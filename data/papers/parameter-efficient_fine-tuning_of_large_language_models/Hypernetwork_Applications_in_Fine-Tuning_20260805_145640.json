@@ -1,0 +1,84 @@
+[
+  {
+    "title": "Parameter-efficient Multi-task Fine-tuning for Transformers via Shared Hypernetworks",
+    "arxiv_id": "http://arxiv.org/abs/2106.04489v1",
+    "categories": [
+      "cs.CL"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Rabeeh Karimi Mahabadi",
+      "Sebastian Ruder",
+      "Mostafa Dehghani",
+      "James Henderson"
+    ],
+    "abstract": "State-of-the-art parameter-efficient fine-tuning methods rely on introducing adapter modules between the layers of a pretrained language model. However, such modules are trained separately for each task and thus do not enable sharing information across tasks. In this paper, we show that we can learn adapter parameters for all layers and tasks by generating them using shared hypernetworks, which condition on task, adapter position, and layer id in a transformer model. This parameter-efficient multi-task learning framework allows us to achieve the best of both worlds by sharing knowledge across tasks via hypernetworks while enabling the model to adapt to each individual task through task-specific adapters. Experiments on the well-known GLUE benchmark show improved performance in multi-task learning while adding only 0.29% parameters per task. We additionally demonstrate substantial performance improvements in few-shot domain generalization across a variety of tasks. Our code is publicly available in https://github.com/rabeehk/hyperformer.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: De paper onderzoekt de vraag hoe parameter-efficiënte multi-task fine-tuning voor transformator modellen kan worden bereikt door gebruik te maken van gedeelde hypernetwerken. Dit is belangrijk omdat traditionele methoden vaak inefficiënt zijn in het delen van kennis over meerdere taken en een groot aantal parameters vergen voor elke afzonderlijke taak, wat de inzet en het onderhoud bemoeilijkt.\n\nMETHODOLOGIE: De auteurs hebben een raamwerk ontwikkeld genaamd HYPERFORMER++, dat gebruikmaakt van gedeelde hypernetwerken om adapter parameters te genereren die zijn aangepast aan elke taak en laag in het model. Dit systeem werkt met het encoder-decoder T5 model en is geëvalueerd op de GLUE benchmark. De aanpak omvat het leren van taak-specifieke embeddings die worden ingevoerd in de hypernetwerken, die vervolgens de parameters genereren voor taak-specifieke adapter lagen en laag-normalisaties binnen het transformer model.\n\nRESULTATEN: HYPERFORMER++ behaalde verbeteringen op de GLUE benchmark, met gemiddelde prestaties van 82.51% en 86.48% respectievelijk voor T5SMALL en T5BASE configuraties. Deze methode verbeterde ook de resultaten op taken met weinig gegevens, zoals CoLA (63.73 versus 54.85) en RTE (75.36 versus 67.39), door positieve overdrachtseffecten mogelijk te maken.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose HYPERFORMER++, which employs a compact hypernetwork shared across tasks and layers.\"\n- \"Experiments on the well-known GLUE benchmark show improved performance in multi-task learning while adding only 0.29% parameters per task.\"\n- \"Our HYPERFORMER++ obtains a better score on average compared to full fine-tuning and Adapters†, while being more parameter-efficient.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het tweede citaat \"Experiments on the well-known GLUE benchmark show improved performance in multi-task learning while adding only 0.29% parameters per task.\" is niet exact terug te vinden in de brontekst. Hoewel de inhoudelijke strekking overeenkomt, is de exacte formulering niet letterlijk terug te vinden."
+  },
+  {
+    "title": "HyperTTS: Parameter Efficient Adaptation in Text to Speech using Hypernetworks",
+    "arxiv_id": "http://arxiv.org/abs/2404.04645v1",
+    "categories": [
+      "cs.CL",
+      "cs.LG",
+      "cs.SD",
+      "eess.AS"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Yingting Li",
+      "Rishabh Bhardwaj",
+      "Ambuj Mehrish",
+      "Bo Cheng",
+      "Soujanya Poria"
+    ],
+    "abstract": "Neural speech synthesis, or text-to-speech (TTS), aims to transform a signal from the text domain to the speech domain. While developing TTS architectures that train and test on the same set of speakers has seen significant improvements, out-of-domain speaker performance still faces enormous limitations. Domain adaptation on a new set of speakers can be achieved by fine-tuning the whole model for each new domain, thus making it parameter-inefficient. This problem can be solved by Adapters that provide a parameter-efficient alternative to domain adaptation. Although famous in NLP, speech synthesis has not seen much improvement from Adapters. In this work, we present HyperTTS, which comprises a small learnable network, \"hypernetwork\", that generates parameters of the Adapter blocks, allowing us to condition Adapters on speaker representations and making them dynamic. Extensive evaluations of two domain adaptation settings demonstrate its effectiveness in achieving state-of-the-art performance in the parameter-efficient regime. We also compare different variants of HyperTTS, comparing them with baselines in different studies. Promising results on the dynamic adaptation of adapter parameters using hypernetworks open up new avenues for domain-generic multi-speaker TTS systems. The audio samples and code are available at https://github.com/declare-lab/HyperTTS.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op het probleem van parameter-inefficiëntie in tekst-naar-spraak (TTS) systemen wanneer deze moeten worden aangepast aan nieuwe sprekers of domeinen. Specifiek onderzoekt het paper hoe hypernetwerken, die dynamisch adapterparameters kunnen genereren, kunnen worden ingezet om sprekeraangepaste aanpassingen in TTS-systemen te bereiken zonder het gehele model te hoeven fine-tunen voor elke nieuwe spreker, wat erg resource-intensief is.\n\nMETHODOLOGIE: De auteurs introduceren HYPERTTS, een benadering waarbij een hypernetwerk wordt gebruikt om parameters van adapterblokken te genereren. Deze adapters worden voorwaardelijk gemaakt op basis van sprekersrepresentaties, waardoor ze dynamisch kunnen reageren op verschillende sprekers en stijlen. Dit wordt bereikt zonder het veranderen van de hoofdsysteemparameters, wat efficiëntie in parameters garandeert. Het model is geëvalueerd op datasets zoals LibriTTS en VCTK, waarbij zowel de adapter als hypernetwork aanpakken worden vergeleken met baselines.\n\nRESULTATEN: HYPERTTS laat zien dat het mogelijk is om dichtbij de prestaties van volledige fine-tuning te komen met minder dan 1% van de parameters van het hoofdsysteem te gebruiken. Bij de evaluaties op parameters zoals cosine similarity (COS), frame error (FFE), en word error rate (WER), presteerde HYPERTTS beter dan traditionele adapters en kon het in sommige gevallen zelfs de prestaties van volledige fine-tuning overtreffen met slechts een 20% toename in parameters.\n\nBEPERKINGEN: De auteurs melden uitdagingen zoals potentiële ondertraining vanwege tijds- en middelenbeperkingen, wat invloed kan hebben op de prestaties. Daarnaast kan de relatieve parameteromvang van hypernetwerken leiden tot inefficiënties in scenario's met weinig middelen.\n\nCITATEN:\n- \"Promising results on the dynamic adaptation of adapter parameters using hypernetworks open up new avenues for domain-generic multi-speaker TTS systems.\"\n- \"This practical and resource-friendly approach enables real-world applications.\"\n- \"HYPERTTS can even surpass fine-tuning in performance with only a 20% increase in parameters.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het eerste citaat (\"Promising results...\") komt niet exact overeen met een enkelvoudige, letterlijk matchende zin in de brontekst; de brontekst zegt: \"Promising results on the dynamic adaptation of adapter parameters using hypernetworks open up new avenues for domain-generic multi-speaker TTS systems.\" Dit is niet anders herschreven of weggelaten in de extractie. Het tweede citaat (\"This practical and...\") en het derde citaat (\"HYPERTTS can even surpass...\") komen niet letterlijk voor zoals weergegeven. Elk van deze moet exact overeenkomen met de tekst uit de bron om correct te zijn."
+  },
+  {
+    "title": "Zhyper: Factorized Hypernetworks for Conditioned LLM Fine-Tuning",
+    "arxiv_id": "http://arxiv.org/abs/2510.19733v2",
+    "categories": [
+      "cs.CL",
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "M. H. I. Abdalla",
+      "Zhipin Wang",
+      "Christian Frey",
+      "Steffen Eger",
+      "Josif Grabocka"
+    ],
+    "abstract": "Large Language Model (LLM) conditioning refers to instructing an LLM to generate content in accordance with the norms and values of a specific culture, beliefs of a particular political orientation, or any desired text-specified semantic conditioning. Unfortunately, prompt engineering does not ensure that LLMs behave in accordance with a desired conditioning due to the inductive bias of the pre-training and alignment datasets. Prior works have focused on fine-tuning LLMs by directly conditioning the LoRA weights; however, such methods introduce a large number of parameters. As a remedy, we propose Zhyper, a parameter-efficient factorized hypernetwork framework that generates context-aware LoRA adapters from textual descriptions. Experiments on multiple benchmarks show that Zhyper achieves competitive performance with up to 26x fewer parameters than the state-of-the-art baselines. Furthermore, we extend Zhyper to cultural alignment, demonstrating improved generalization to out-of-domain settings and a better capturing of fine-grained contextual values.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper adresseert het probleem van het conditioneren van Large Language Models (LLMs) om content te genereren die voldoet aan specifieke normen en waarden, zoals culturele of politieke overtuigingen. Dit is relevant omdat de huidige technieken, zoals prompt engineering en Low-Rank Adaptation (LoRA), vaak inefficiënt zijn qua aantal parameters of niet goed generaliseren naar meerdere taken.\n\nMETHODOLOGIE: De auteurs stellen Zhyper voor, een factorized hypernetwork framework. Dit systeem genereert parameter-efficiënte, contextbewuste LoRA-adapters uit tekstomschrijvingen. De hypernetwerken produceren gewichten die afhankelijk zijn van de laag en het type laag, evenals de context die moet worden aangepast. Zhyper-varianten gebruiken diagonale of vierkante Z-matrix configuraties om de gewichten contextueel aan te passen.\n\nRESULTATEN: Zhyper bereikt vergelijkbare prestaties met 26 keer minder parameters dan state-of-the-art modellen. Op benchmarks voor wiskunde, wetenschap, coderen, redeneren en algemene kennis presteert Zhyper competitief, met slechts een daling van 0.5% in gemiddelde benchmarkprestaties vergeleken met het beste T2L-model.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"Zhyper achieves competitive performance with up to 26x fewer parameters than the state-of-the-art baselines.\"\n- \"Our novel model achieves comparable predictive performance at an order of magnitude fewer parameters.\"\n- \"Improved empirical performances in the important use cases of task conditioning and cultural alignment.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: ALLE CITATEN CORRECT\nCITATEN DETAILS: n.v.t."
+  },
+  {
+    "title": "NaRA: Noise-Aware LoRA for Parameter-Efficient Fine-Tuning of Diffusion LLMs",
+    "arxiv_id": "http://arxiv.org/abs/2605.29716v1",
+    "categories": [
+      "cs.AI"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Shuaidi Wang",
+      "Zhan Zhuang",
+      "Ruping Huang",
+      "Yu Zhang"
+    ],
+    "abstract": "Diffusion Large Language Models (dLLMs) have emerged as a promising non-autoregressive generative paradigm. Given the prohibitive computational cost of full fine-tuning, Parameter-Efficient Fine-Tuning (PEFT) has become the standard approach. However, existing PEFT methods (e.g., LoRA), originally tailored for autoregressive models, rely on static parameters that are agnostic to the noise level. Consequently, they ignore the intrinsic dynamics of the diffusion process, where input distributions and generation difficulty shift significantly along the denoising trajectory, rendering them suboptimal for dLLMs. To address this, we propose Noise-aware Low-Rank Adaptation (NaRA), which introduces a low-rank core matrix generated by a lightweight, globally shared hypernetwork conditioned on the noise level. This design enables the update matrices to vary continuously along the diffusion process while keeping parameter and latency overhead negligible. We provide a theoretical justification for the proposed NaRA framework and empirically demonstrate consistent improvements over noise-agnostic baselines across commonsense reasoning, mathematical reasoning, and code generation benchmarks. Our code is available at https://github.com/generaldi/NaRA.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op de beperkingen van bestaande Parameter-Efficient Fine-Tuning (PEFT)-methoden zoals LoRA bij diffusie Large Language Models (dLLMs), die niet rekening houden met het aspect van het ruisniveau in het diffusieproces. Deze methoden zijn meestal gebaseerd op autoregressieve modellen waarbij statische parameters worden gebruikt, die niet optimaal zijn voor de dynamieken van dLLMs. Dit is relevant omdat dLLMs een veelbelovend alternatief bieden voor de beperkingen van autoregressieve modellen, maar opnieuw trainen op volledige schaal kostentechnisch niet haalbaar is.\n\nMETHODOLOGIE: De auteurs introduceren Noise-Aware Low-Rank Adaptation (NaRA), dat een low-rank core matrix gebruikt, gegenereerd door een lichte, wereldwijd gedeelde hypernetwerk die afhankelijk is van het ruisniveau. Hierdoor kunnen de update matrices continu variëren langs het diffusieproces, zonder merkbare toename van parameter- of latentieoverhead. NaRA maakt gebruik van Gaussian Fourier-embedgingen om het ruisniveau in te bedden en te projecteren met behulp van een MLP.\n\nRESULTATEN: NaRA toont consistente verbeteringen in prestaties bij commonsense redenering, wiskundige redenering, en codegeneratie benchmarks vergeleken met ruis-agnostische baselines zoals LoRA. Op de benchmark LLaDA-8B-Instruct bereikt NaRA een gemiddelde nauwkeurigheid van 84.09% vergeleken met 80.18% van LoRA. Op wiskundige rekenopgaven hielp NaRA de prestaties van de tweede beste methode met meer dan 2% te overtreffen.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"To the best of our knowledge, we are the first to identify the limitation of applying standard PEFT methods...\"\n- \"NaRA captures noise-dependent dynamics with negligible parameter overhead.\"\n- \"Our analysis confirms that the hypernetwork effectively modulates the update magnitude in correlation with the noise level.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN\nINHOUDELIJKE DETAILS: De extractie bevat een onnauwkeurigheid in de sectie \"BEPERKINGEN.\" De brontekst bevat geen expliciete vermelding van beperkingen in de conclusie of de impactsectie. Daarnaast is er in de extractie gesuggereerd dat NaRA de prestaties van de tweede beste methode op wiskundige redenering met meer dan 2% overtreft, maar dit specifieke cijfer wordt niet exact benadrukt in de brontekst.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het citaat \"To the best of our knowledge, we are the first to identify the limitation of applying standard PEFT methods...\" komt exact voor in de brontekst. \n- Het citaat \"NaRA captures noise-dependent dynamics with negligible parameter overhead.\" komt niet letterlijk overeen; in de brontekst staat het in een andere context en structuur.\n- Het citaat \"Our analysis confirms that the hypernetwork effectively modulates the update magnitude in correlation with the noise level.\" is ook niet exact terug te vinden; het is een parafrasering van het idee uit de brontekst."
+  }
+]

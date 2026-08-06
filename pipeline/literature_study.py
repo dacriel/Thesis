@@ -1,0 +1,350 @@
+import os
+import json
+import requests
+from datetime import datetime
+from dotenv import load_dotenv
+from openai import OpenAI
+import arxiv
+import fitz  # PyMuPDF
+import time
+
+load_dotenv()
+
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+
+# ---------------------------------------------------------
+# STAP 1: Retrieval — betere arXiv-query met AND-combinatie
+# ---------------------------------------------------------
+
+def build_and_query(terms: list[str], field: str = "all") -> str:
+    quoted_terms = [f'{field}:"{term}"' for term in terms]
+    return " AND ".join(quoted_terms)
+
+
+def search_arxiv(terms: list[str], max_results=5, category: str | None = None):
+    client_arxiv = arxiv.Client()
+
+    query = build_and_query(terms, field="all")
+    if category:
+        query = f"({query}) AND cat:{category}"
+
+    search = arxiv.Search(
+        query=query,
+        max_results=max_results,
+        sort_by=arxiv.SortCriterion.Relevance
+    )
+    return list(client_arxiv.results(search))
+
+
+# ---------------------------------------------------------
+# NIEUW: PDF downloaden en tekst extraheren
+# ---------------------------------------------------------
+
+def download_pdf(pdf_url: str, save_path: str) -> str:
+    response = requests.get(pdf_url, timeout=30)
+    response.raise_for_status()
+    with open(save_path, "wb") as f:
+        f.write(response.content)
+    return save_path
+
+
+def extract_text_from_pdf(pdf_path: str, max_chars: int = 60000) -> str:
+    """
+    Haalt platte tekst uit een PDF. max_chars beperkt de lengte om te vermijden
+    dat een extreem lang paper je context window/kosten laat ontploffen.
+    """
+    doc = fitz.open(pdf_path)
+    full_text = ""
+    for page in doc:
+        full_text += page.get_text()
+    doc.close()
+
+    if len(full_text) > max_chars:
+        full_text = full_text[:max_chars] + "\n\n[TEKST INGEKORT WEGENS LENGTE]"
+
+    return full_text
+
+
+def get_full_text(paper, folder: str = "data/pdfs", max_retries: int = 2, timeout: int = 60) -> str | None:
+    os.makedirs(folder, exist_ok=True)
+    safe_id = paper.entry_id.split("/")[-1]
+    pdf_path = f"{folder}/{safe_id}.pdf"
+
+    for attempt in range(max_retries + 1):
+        try:
+            response = requests.get(paper.pdf_url, timeout=timeout)
+            response.raise_for_status()
+            with open(pdf_path, "wb") as f:
+                f.write(response.content)
+            return extract_text_from_pdf(pdf_path)
+        except Exception as e:
+            if attempt < max_retries:
+                wait = 5 * (attempt + 1)
+                print(f"Poging {attempt + 1} mislukt ({e}), probeer opnieuw over {wait}s...")
+                time.sleep(wait)
+            else:
+                print(f"Kon volledige tekst niet ophalen voor {paper.title} na {max_retries + 1} pogingen: {e}")
+                return None
+
+
+# ---------------------------------------------------------
+# STAP 2a: Relevantiecheck (blijft op abstract, want dat is
+# snel en goedkoop genoeg om vroeg te filteren)
+# ---------------------------------------------------------
+
+def is_relevant(topic: str, title: str, abstract: str) -> bool:
+    prompt = f"""Onderwerp van het onderzoek: {topic}
+
+Paper titel: {title}
+Paper abstract: {abstract}
+
+Is dit paper inhoudelijk relevant voor het onderzoeksonderwerp? Antwoord met exact
+één woord: JA of NEE."""
+
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        max_tokens=5,
+        messages=[{"role": "user", "content": prompt}]
+    )
+    answer = response.choices[0].message.content.strip().upper()
+    return answer.startswith("JA")
+
+
+# ---------------------------------------------------------
+# STAP 2b: Samenvatten — nu op basis van VOLLEDIGE TEKST
+# ---------------------------------------------------------
+
+DEEP_EXTRACTION_SYSTEM_PROMPT = """Je bent een academische onderzoeksassistent die een
+grondige, gestructureerde extractie maakt van een wetenschappelijk paper, bedoeld als
+bouwsteen voor een latere literatuurstudie.
+
+Je krijgt de titel en de volledige tekst (of een groot deel ervan) van een paper. Extraheer
+de volgende onderdelen, zo gedetailleerd mogelijk (elk deel mag ongeveer 10 zinnen lang zijn, indien je hier zoveel over kan vertellen):
+
+1. ONDERZOEKSVRAAG/PROBLEEMSTELLING: wat is het specifieke probleem of de vraag die dit
+   paper aanpakt? Waarom is dit relevant/nodig (de motivatie)?
+
+2. METHODOLOGIE: hoe pakken de auteurs dit aan? Wees concreet — welke aanpak, welk soort
+   model/systeem/experiment, welke data of setup gebruiken ze? Niet enkel "ze gebruiken
+   machine learning" maar wat voor soort, met welke configuratie indien vermeld.
+
+3. BELANGRIJKSTE RESULTATEN: wat zijn de concrete bevindingen? Vermeld exacte cijfers,
+   percentages, of scores waar die in de tekst staan. Wees specifiek in plaats van vaag
+   ("verbetert de score" i.p.v. "verbetert de score met 12%, van 0.71 naar 0.83").
+
+4. BEPERKINGEN: welke beperkingen, zwaktes, of open vragen vermelden de auteurs zelf
+   (vaak in een 'Limitations' of 'Discussion'-sectie)? Als dit niet expliciet vermeld
+   wordt, schrijf dan "Niet expliciet vermeld door de auteurs" — verzin niets.
+
+5. RELEVANTE CITATEN: geef 1-3 korte, letterlijke citaten (max 25 woorden elk) uit de
+   tekst die een kernpunt goed illustreren en mogelijk bruikbaar zijn in een latere tekst.
+   Vermeld ze exact zoals ze in de brontekst staan, tussen aanhalingstekens.
+
+BELANGRIJKE REGELS:
+- Gebruik UITSLUITEND informatie die letterlijk in de gegeven tekst staat.
+- Verzin GEEN cijfers, resultaten, methodes of claims die niet expliciet vermeld worden.
+- Als iets niet in de tekst staat, schrijf dan expliciet "Niet vermeld in de tekst" in
+  plaats van te gokken of iets in te vullen.
+- Als de tekst is ingekort ('[TEKST INGEKORT WEGENS LENGTE]'), baseer je extractie enkel
+  op het deel dat je wel gekregen hebt.
+
+Antwoord in dit exacte formaat:
+
+ONDERZOEKSVRAAG: <tekst>
+
+METHODOLOGIE: <tekst>
+
+RESULTATEN: <tekst>
+
+BEPERKINGEN: <tekst>
+
+CITATEN:
+- "<citaat 1>"
+- "<citaat 2>"
+- ...
+"""
+
+SYSTEM_PROMPT = """Je bent een academische onderzoeksassistent. Je krijgt de titel en de
+volledige tekst (of een groot deel ervan) van een wetenschappelijk paper. Je taak:
+
+1. Vat het paper samen in 4-6 zinnen, in het Engels, in je eigen woorden. Behandel kort:
+   het probleem/de motivatie, de gebruikte methode/aanpak, en de belangrijkste resultaten.
+2. Lijst de belangrijkste bevindingen/bijdragen op als bullet points (max 6).
+
+BELANGRIJKE REGELS:
+- Gebruik UITSLUITEND informatie die letterlijk in de gegeven tekst staat.
+- Verzin GEEN cijfers, resultaten, methodes of claims die niet expliciet vermeld worden.
+- Als iets niet in de tekst staat (bv. exacte scores, dataset-namen), laat het dan gewoon
+  weg in plaats van te gokken.
+- Als de tekst is ingekort ('[TEKST INGEKORT WEGENS LENGTE]'), baseer je samenvatting
+  enkel op het deel dat je wel gekregen hebt en vermeld dit niet als een probleem, focus
+  gewoon op wat beschikbaar is.
+- Antwoord in dit exacte formaat:
+
+SAMENVATTING: <4-6 zinnen>
+KERNBEVINDINGEN:
+- <bevinding 1>
+- <bevinding 2>
+- ...
+"""
+
+def summarize_paper(title: str, full_text: str) -> str:
+    if not full_text:
+        return "Geen volledige tekst beschikbaar voor dit paper."
+
+    user_prompt = f"Titel: {title}\n\nVolledige tekst:\n{full_text}"
+
+    response = client.chat.completions.create(
+        model="gpt-4o",
+        max_tokens=600,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt}
+        ]
+    )
+    return response.choices[0].message.content
+
+def extract_deep_summary(title: str, full_text: str) -> str:
+    if not full_text:
+        return "Geen volledige tekst beschikbaar voor dit paper."
+
+    user_prompt = f"Titel: {title}\n\nVolledige tekst:\n{full_text}"
+
+    response = client.chat.completions.create(
+        model="gpt-4o",
+        max_tokens=1000,
+        messages=[
+            {"role": "system", "content": DEEP_EXTRACTION_SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt}
+        ]
+    )
+    return response.choices[0].message.content
+
+# ---------------------------------------------------------
+# STAP 4: Hallucinatiecheck — nu tegen de volledige tekst
+# ---------------------------------------------------------
+
+def check_hallucination(source_text: str, extraction: str) -> str:
+    prompt = f"""Hier is de (volledige of ingekorte) brontekst van een paper en een
+gestructureerde extractie die daarvan gemaakt werd.
+
+BRONTEKST:
+{source_text}
+
+EXTRACTIE:
+{extraction}
+
+Controleer grondig op TWEE zaken:
+
+1. INHOUDELIJKE CLAIMS: bevat de extractie (onderzoeksvraag, methodologie, resultaten,
+   beperkingen) enige claim, cijfer, of bewering die niet letterlijk of duidelijk
+   afgeleid kan worden uit de brontekst? Let ook op subtiele betekenisverschuivingen
+   (bv. een eigenschap die aan het verkeerde onderdeel wordt toegeschreven, of een
+   voorzichtige claim die te stellig wordt weergegeven).
+
+2. CITATEN: controleer elk citaat onder "CITATEN" afzonderlijk. Komt het EXACT
+   (woord voor woord) voor in de brontekst? Een citaat dat licht herschreven,
+   ingekort zonder '...', of parafraseerd is telt als een probleem, ook al is de
+   strekking correct.
+
+Antwoord in dit exacte formaat:
+
+INHOUDELIJK OORDEEL: <GEEN PROBLEMEN of PROBLEMEN GEVONDEN>
+INHOUDELIJKE DETAILS: <leg uit welke claim problematisch is, of 'n.v.t.'>
+
+CITATEN OORDEEL: <ALLE CITATEN CORRECT of PROBLEMEN GEVONDEN>
+CITATEN DETAILS: <geef aan welk citaat niet exact overeenkomt en waarom, of 'n.v.t.'>"""
+
+    response = client.chat.completions.create(
+        model="gpt-4o",
+        max_tokens=400,
+        messages=[{"role": "user", "content": prompt}]
+    )
+    return response.choices[0].message.content
+
+
+# ---------------------------------------------------------
+# Opslaan van resultaten
+# ---------------------------------------------------------
+
+def save_results(topic: str, results: list[dict], folder: str = "data/papers"):
+    os.makedirs(folder, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_topic = topic.replace(" ", "_").replace("/", "_")
+    filename = f"{folder}/{safe_topic}_{timestamp}.json"
+
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(results, f, indent=2, ensure_ascii=False)
+
+    print(f"\nResultaten opgeslagen in: {filename}")
+    return filename
+
+
+# ---------------------------------------------------------
+# Alles samen: retrieval -> relevantie -> full text -> samenvatting -> check
+# ---------------------------------------------------------
+
+if __name__ == "__main__":
+    topic = "large language models for scientific research"
+
+    papers = search_arxiv(
+        terms=["large language model", "scientific research"],
+        max_results=5,
+        category="cs.CL"
+    )
+
+    if not papers:
+        print("Geen papers gevonden. Probeer je query of category aan te passen.")
+
+    all_results = []
+
+    for paper in papers:
+        print("=" * 80)
+        print("Titel:", paper.title)
+        print("Categorieën:", paper.categories)
+
+        relevant = is_relevant(topic, paper.title, paper.summary)
+        print("Relevant volgens model:", "JA" if relevant else "NEE")
+
+        result = {
+            "title": paper.title,
+            "arxiv_id": paper.entry_id,
+            "categories": paper.categories,
+            "published_year": paper.published.year,
+            "authors": [a.name for a in paper.authors],
+            "abstract": paper.summary,
+            "relevant": relevant,
+            "full_text_extracted": False,
+            "summary": None,
+            "hallucination_check": None,
+        }
+
+        if not relevant:
+            print("(Overgeslagen wegens niet-relevant)")
+            all_results.append(result)
+            continue
+
+        print("\nVolledige tekst ophalen...")
+        full_text = get_full_text(paper)
+
+        if full_text is None:
+            print("Val terug op samenvatting op basis van abstract...")
+            summary = extract_deep_summary(paper.title, paper.abstract if hasattr(paper, "abstract") else paper.summary)
+            check = check_hallucination(paper.summary, summary)
+        else:
+            result["full_text_extracted"] = True
+            print("\n=== SAMENVATTING VAN HET MODEL (op basis van volledige tekst) ===")
+            summary = extract_deep_summary(paper.title, full_text)
+            print(summary)
+
+            print("\n=== HALLUCINATIE-CHECK ===")
+            check = check_hallucination(full_text, summary)
+            print(check)
+
+        result["summary"] = summary
+        result["hallucination_check"] = check
+        all_results.append(result)
+
+    save_results(topic, all_results)
