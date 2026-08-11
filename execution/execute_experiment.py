@@ -74,10 +74,37 @@ def strip_markdown_fences(code: str) -> str:
     return code.strip()
 
 
+MAX_PREVIOUS_CODE_CHARS = 6000
+MAX_ERROR_MESSAGE_CHARS = 3000
+
+
+def _truncate(text: str, max_chars: int, keep: str = "end") -> str:
+    """
+    Kapt lange tekst af voor die in een prompt gaat. Vooral bedoeld voor stderr: een
+    gegenereerd script kan bij een fout (bv. een print/waarschuwing in een lus) een
+    zeer lange stderr produceren, die anders bij elke herstelpoging opnieuw en
+    ONGEWIJZIGD wordt meegestuurd — dat kan de prompt zo groot maken dat hij de
+    token-rate-limit van de API overschrijdt. Herhaaldelijk wachten en exact dezelfde
+    (te grote) aanvraag opnieuw sturen lost dat niet op, dus wordt hier vooraf
+    ingekort. keep="end" behoudt het laatste stuk (bij stderr staat de eigenlijke
+    foutmelding meestal onderaan); keep="start" behoudt het begin (bv. voor code,
+    waar imports/structuur bovenaan staan).
+    """
+    if len(text) <= max_chars:
+        return text
+    marker = f"\n...[INGEKORT, {len(text) - max_chars} tekens weggelaten]...\n"
+    if keep == "end":
+        return marker + text[-max_chars:]
+    return text[:max_chars] + marker
+
+
 def generate_experiment_code(spec: dict, previous_code: str | None = None,
                               error_message: str | None = None,
                               model: str = "gpt-4o", max_retries: int = 2) -> str:
     if previous_code and error_message:
+        previous_code = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
+        error_message = _truncate(error_message, MAX_ERROR_MESSAGE_CHARS, keep="end")
+
         user_prompt = f"""Experiment-specificatie:
 {json.dumps(spec, ensure_ascii=False, indent=2)}
 
@@ -205,7 +232,27 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
     for attempt_num in range(1, max_attempts + 1):
         print(f"\n--- Poging {attempt_num}/{max_attempts} ---")
         print("Code genereren..." if code is None else "Code herstellen op basis van vorige fout...")
-        code = generate_experiment_code(spec, previous_code=code, error_message=error_message)
+
+        try:
+            code = generate_experiment_code(spec, previous_code=code, error_message=error_message)
+        except Exception as e:
+            # Code-generatie zelf kan mislukken (bv. een niet-tijdelijke rate-limit-
+            # fout die de eigen retry-logica van generate_experiment_code() al
+            # uitgeput heeft). Dit mag de hele pipeline niet ongelogd laten crashen —
+            # registreer het als mislukte poging en stop netjes (zonder nieuwe code
+            # kan de lus niet zinvol verder).
+            print(f"Poging {attempt_num}/{max_attempts}: MISLUKT (code-generatie zelf faalde: {e})")
+            attempts_log.append({
+                "attempt": attempt_num,
+                "code": code,
+                "success": False,
+                "stdout": "",
+                "stderr": f"[CODE-GENERATIE MISLUKT] {e}",
+                "timed_out": False,
+                "output": None,
+            })
+            error_message = f"Code-generatie faalde: {e}"
+            break
 
         print("Code uitvoeren in de sandbox...")
         result = execute_and_collect(code, timeout=timeout)
