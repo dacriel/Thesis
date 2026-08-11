@@ -1,0 +1,23 @@
+{
+  "topic": "graph coloring algorithm optimization",
+  "experiment_type": "Ablatie/Variatie-Experiment",
+  "research_question": "Wat is het effect van verschillende heuristieken op de prestaties van een grafkleuringsalgoritme op kleine grafen?",
+  "rationale": "Grafkleuringsproblemen zijn NP-compleet, en het optimaliseren van algoritmes door middel van heuristieken kan de prestaties in bepaalde gevallen aanzienlijk verbeteren. Door verschillende heuristieken te testen op kleine grafen, kunnen we inzicht krijgen in hun relatieve effectiviteit en efficiëntie bezien vanuit tijds- en kleur-minimalisatie.",
+  "required_tools_or_libraries": [
+    "networkx",
+    "Python",
+    "time library"
+  ],
+  "steps": [
+    "1. Implementeer een eenvoudig backtracking-grafkleuringsalgoritme in Python.",
+    "2. Stel een reeks van netwerkx-grafen samen, elk met verschillende topologieën en klein aantal knopen (bv. 10 tot 30).",
+    "3. Implementeer drie verschillende heuristieken voor kleurvolgorde: Minimum Degree Ordering, Saturation Degree Ordering, en Largest First Ordering.",
+    "4. Voor elke graaf, voer het kleuringsalgoritme uit op de drie verschillende heuristieken.",
+    "5. Meet en registreer voor elke uitvoering de verwerkingstijd en het aantal gebruikte kleuren.",
+    "6. Vergelijk de resultaten systeemgeautomatiseerd voor elk van de heuristieken op basis van zowel verwerkingstijd als kleurgebruik, en bereken gemiddelde prestatiestatistieken voor elke heuristiek.",
+    "7. Exporteer de resultaten in een gestructureerd formaat, zoals CSV, voor later gebruik in visuele analyse of rapportage."
+  ],
+  "expected_output": "Een CSV-bestand met de verwerkingstijd en aantal gebruikte kleuren voor elke heuristiek per geteste graaf. Algemene statistieken zoals gemiddelde verwerkingstijd en kleurgebruik per heuristiek.",
+  "estimated_feasibility": "Dit experiment is haalbaar op een gewone laptop en moet binnen enkele minuten tot maximaal een uur kunnen worden uitgevoerd, afhankelijk van de gekozen grafgrootte en complexiteit.",
+  "potential_risks_or_limitations": "De belangrijkste beperking is dat we alleen kleine grafen kunnen testen vanwege de rekentijd en complexiteit van het probleem. De prestaties van heuristieken kunnen aanzienlijk variëren voor grotere of specifiek andere soorten grafen."
+}

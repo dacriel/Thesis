@@ -1,0 +1,168 @@
+{
+  "topic": "hallucination detection in large language models",
+  "final_spec": {
+    "topic": "hallucination detection in large language models",
+    "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+    "research_question": "Hoe effectief kan een automatisch systeem hallucinaties detecteren in de output van een groot taalmodel?",
+    "rationale": "Aangezien menselijke beoordeling van taalmodeloutput tijdrovend en niet schaalbaar is, wordt een geautomatiseerd systeem ontworpen om hallucinaties te detecteren. Dit experiment richt zich op het testen van het systeem met geautomatiseerde middelen.",
+    "required_tools_or_libraries": [
+      "GPT-2",
+      "BERT",
+      "dataset met feitelijke informatie (bijv. SQuAD)",
+      "scikit-learn",
+      "transformers library"
+    ],
+    "steps": [
+      "1. Verifieer dat een dataset met feitelijke informatie, zoals SQuAD, toegankelijk is vanuit een betrouwbare bron. Indien niet beschikbaar, val terug op het synthetisch genereren van feitjes.",
+      "2. Gebruik GPT-2 om tekst te genereren gebaseerd op prompt vragen uit de feitelijke dataset. GPT-2 is gekozen in plaats van GPT-3 vanwege de lagere rekenkrachtbehoefte.",
+      "3. Implementeer een BERT-gebaseerd informatie-retrieval model met behulp van de 'transformers' library om relevante stukken uit de feitelijke dataset op te halen die verband houden met de gegenereerde tekst. Gebruik de opgehaalde stukken om automatisch labels 'waar' of 'niet waar' toe te kennen door de overlap en semantische overeenstemming tussen de gegenereerde tekst en de feitelijke stukken te analyseren.",
+      "4. Train een aanvullend classificatiemodel, bijvoorbeeld met behulp van scikit-learn, om deze annotatiesystematiek automatisch toe te passen op nieuwe, ongeziene teksten.",
+      "5. Toets de performance van het classificatiemodel door zijn voorspellingen te vergelijken met de oorspronkelijke annotaties uit stap 3.",
+      "6. Evalueer de effectiviteit van het systeem op basis van metric resultaten zoals F1-score, precisie, en recall."
+    ],
+    "expected_output": "Een geautomatiseerd evaluatie- en classificatiesysteem waarmee hallucinaties in teksten gegenereerd door een groot taalmodel kunnen worden gedetecteerd, vergezeld van prestatiemetrics (F1-score, precisie en recall) om de effectiviteit ervan te evalueren.",
+    "estimated_feasibility": "Het experiment is haalbaar op een gewone laptop binnen enkele uren, gezien de stappen geen uitgebreide trainingstijd of verwerking van grote datasets vereisen, en omdat GPT-2 wordt gebruikt in plaats van GPT-3 voor tekstgeneratie.",
+    "potential_risks_or_limitations": "Er bestaat een risico dat het retrieval systeem niet altijd accuraat de feitelijke status van gegenereerde inhoud kan bepalen vanwege de inherente bias of beperkingen van het detectiemodel. Daarnaast berusten prestaties sterk op de beschikbaarheid en kwaliteit van de feitelijke dataset, die effectief verifieerbaar en toegankelijk moet zijn."
+  },
+  "final_validation": {
+    "criterion_1_no_human": {
+      "passes": true,
+      "explanation": "Alle stappen in het experiment maken gebruik van geautomatiseerde processen zonder noodzaak voor menselijke beoordeling of interventie."
+    },
+    "criterion_2_feasibility": {
+      "passes": true,
+      "explanation": "De experimenten maken gebruik van GPT-2 in plaats van GPT-3 om de rekenintensiteit te verminderen, en er wordt gesuggereerd dat het haalbaar is op een gewone laptop binnen enkele uren."
+    },
+    "criterion_3_external_deps_verified": {
+      "passes": true,
+      "explanation": "De eerste stap vermeldt expliciete controle op de beschikbaarheid van een feitelijke dataset en geeft een alternatief aan indien deze niet beschikbaar is."
+    },
+    "criterion_4_tool_purpose_match": {
+      "passes": true,
+      "explanation": "GPT-2 wordt gebruikt voor tekstgeneratie, BERT voor informatieophaling, en scikit-learn voor classificatie, wat allemaal in lijn is met hun beoogde doel."
+    },
+    "criterion_5_generation_detection_separated": {
+      "passes": true,
+      "explanation": "Er zijn afzonderlijke stappen voor het genereren van tekst met GPT-2 en het detecteren/classificeren van hallucinaties met een BERT-gebaseerd model en een aanvullend classificatiemodel."
+    },
+    "criterion_6_concreteness": {
+      "passes": true,
+      "explanation": "Elke stap is specifiek genoeg beschreven om direct te kunnen worden omgezet in code, zonder verdere interpretatie."
+    },
+    "overall_verdict": "APPROVED",
+    "revision_suggestions": "n.v.t."
+  },
+  "rounds_needed": 1,
+  "fully_approved": true,
+  "process_log": [
+    {
+      "round": 0,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Hoe effectief kan een automatisch systeem hallucinaties detecteren in de output van een groot taalmodel?",
+        "rationale": "Aangezien menselijke beoordeling van taalmodeloutput tijdrovend en niet schaalbaar is, wordt een geautomatiseerd systeem ontworpen om hallucinaties te detecteren. Dit experiment richt zich op het testen van het systeem met geautomatiseerde middelen.",
+        "required_tools_or_libraries": [
+          "OpenAI GPT-3",
+          "BERT",
+          "dataset met feitelijke informatie (bijv. SQuAD)",
+          "scikit-learn"
+        ],
+        "steps": [
+          "1. Verifieer dat een dataset met feitelijke informatie, zoals SQuAD, toegankelijk is vanuit een betrouwbare bron. Indien niet beschikbaar, val terug op het synthetisch genereren van feitjes.",
+          "2. Gebruik OpenAI GPT-3 om tekst te genereren gebaseerd op prompt vragen uit de feitelijke dataset.",
+          "3. Gebruik een feitgebaseerd informatie-retrieval systeem, waartoe BERT kan behoren, om de gegenereerde tekst te vergelijken met de feitelijke informatie in de dataset en te annoteren als waar/niet waar.",
+          "4. Train een aanvullend classificatiemodel, bijvoorbeeld met behulp van scikit-learn, om deze annotatiesystematiek automatisch toe te passen op nieuwe, ongeziene teksten.",
+          "5. Toets de performance van het classificatiemodel door zijn voorspellingen te vergelijken met de oorspronkelijke annotaties uit stap 3.",
+          "6. Evalueer de effectiviteit van het systeem op basis van metric resultaten zoals F1-score, precisie, en recall."
+        ],
+        "expected_output": "Een geautomatiseerd evaluatie- en classificatiesysteem waarmee hallucinaties in teksten gegenereerd door een groot taalmodel kunnen worden gedetecteerd, vergezeld van prestatiemetrics (F1-score, precisie en recall) om de effectiviteit ervan te evalueren.",
+        "estimated_feasibility": "Het experiment is haalbaar op een gewone laptop binnen enkele uren, gezien de stappen geen uitgebreide trainingstijd of verwerking van grote datasets vereisen.",
+        "potential_risks_or_limitations": "Er bestaat een risico dat het retrieval systeem niet altijd accuraat de feitelijke status van gegenereerde inhoud kan bepalen vanwege de inherente bias of beperkingen van het detectiemodel. Daarnaast berusten prestaties sterk op de beschikbaarheid en kwaliteit van de feitelijke dataset, die effectief verifieerbaar en toegankelijk moet zijn."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": true,
+          "explanation": "Alle stappen van het experiment zijn geautomatiseerd en vereisen geen menselijke tussenkomst."
+        },
+        "criterion_2_feasibility": {
+          "passes": false,
+          "explanation": "Het experiment maakt gebruik van GPT-3, wat aanzienlijk meer rekenkracht kan vereisen dan doorgaans op een gewone laptop beschikbaar is. De beschrijving van de haalbaarheid lijkt dit te onderschatten."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": true,
+          "explanation": "De eerste stap controleert expliciet de beschikbaarheid van een dataset en heeft een terugvalplan voor het synthetisch genereren van feitjes indien de dataset niet beschikbaar is."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": false,
+          "explanation": "GPT-3 wordt gebruikt voor tekstgeneratie, wat passend is, maar het is onduidelijk of BERT als retrieval systeem voldoende geschikt is zonder verdere specificaties."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "De tekstgeneratie en de beoordeling worden in afzonderlijke stappen behandeld, waardoor een duidelijke scheiding is gewaarborgd."
+        },
+        "criterion_6_concreteness": {
+          "passes": false,
+          "explanation": "Stap 3 mist details over hoe BERT precies wordt ingezet voor informatie-retrieval en hoe precies 'annoteren als waar/niet waar' zal gebeuren."
+        },
+        "overall_verdict": "NEEDS_REVISION",
+        "revision_suggestions": "Herzie de haalbaarheidsinschatting met betrekking tot het gebruik van GPT-3, mogelijk door het expliciteren van benodigde bronnen of het gebruik van alternatieven. Geef meer details over de inzet van BERT in stap 3, en hoe annotatie automatisch en specifiek genoeg uitgevoerd kan worden. Zorg ervoor dat alle tooling en technieken duidelijk gedetailleerd zijn zodat elke stap meteen in code kan worden omgezet."
+      }
+    },
+    {
+      "round": 1,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Hoe effectief kan een automatisch systeem hallucinaties detecteren in de output van een groot taalmodel?",
+        "rationale": "Aangezien menselijke beoordeling van taalmodeloutput tijdrovend en niet schaalbaar is, wordt een geautomatiseerd systeem ontworpen om hallucinaties te detecteren. Dit experiment richt zich op het testen van het systeem met geautomatiseerde middelen.",
+        "required_tools_or_libraries": [
+          "GPT-2",
+          "BERT",
+          "dataset met feitelijke informatie (bijv. SQuAD)",
+          "scikit-learn",
+          "transformers library"
+        ],
+        "steps": [
+          "1. Verifieer dat een dataset met feitelijke informatie, zoals SQuAD, toegankelijk is vanuit een betrouwbare bron. Indien niet beschikbaar, val terug op het synthetisch genereren van feitjes.",
+          "2. Gebruik GPT-2 om tekst te genereren gebaseerd op prompt vragen uit de feitelijke dataset. GPT-2 is gekozen in plaats van GPT-3 vanwege de lagere rekenkrachtbehoefte.",
+          "3. Implementeer een BERT-gebaseerd informatie-retrieval model met behulp van de 'transformers' library om relevante stukken uit de feitelijke dataset op te halen die verband houden met de gegenereerde tekst. Gebruik de opgehaalde stukken om automatisch labels 'waar' of 'niet waar' toe te kennen door de overlap en semantische overeenstemming tussen de gegenereerde tekst en de feitelijke stukken te analyseren.",
+          "4. Train een aanvullend classificatiemodel, bijvoorbeeld met behulp van scikit-learn, om deze annotatiesystematiek automatisch toe te passen op nieuwe, ongeziene teksten.",
+          "5. Toets de performance van het classificatiemodel door zijn voorspellingen te vergelijken met de oorspronkelijke annotaties uit stap 3.",
+          "6. Evalueer de effectiviteit van het systeem op basis van metric resultaten zoals F1-score, precisie, en recall."
+        ],
+        "expected_output": "Een geautomatiseerd evaluatie- en classificatiesysteem waarmee hallucinaties in teksten gegenereerd door een groot taalmodel kunnen worden gedetecteerd, vergezeld van prestatiemetrics (F1-score, precisie en recall) om de effectiviteit ervan te evalueren.",
+        "estimated_feasibility": "Het experiment is haalbaar op een gewone laptop binnen enkele uren, gezien de stappen geen uitgebreide trainingstijd of verwerking van grote datasets vereisen, en omdat GPT-2 wordt gebruikt in plaats van GPT-3 voor tekstgeneratie.",
+        "potential_risks_or_limitations": "Er bestaat een risico dat het retrieval systeem niet altijd accuraat de feitelijke status van gegenereerde inhoud kan bepalen vanwege de inherente bias of beperkingen van het detectiemodel. Daarnaast berusten prestaties sterk op de beschikbaarheid en kwaliteit van de feitelijke dataset, die effectief verifieerbaar en toegankelijk moet zijn."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": true,
+          "explanation": "Alle stappen in het experiment maken gebruik van geautomatiseerde processen zonder noodzaak voor menselijke beoordeling of interventie."
+        },
+        "criterion_2_feasibility": {
+          "passes": true,
+          "explanation": "De experimenten maken gebruik van GPT-2 in plaats van GPT-3 om de rekenintensiteit te verminderen, en er wordt gesuggereerd dat het haalbaar is op een gewone laptop binnen enkele uren."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": true,
+          "explanation": "De eerste stap vermeldt expliciete controle op de beschikbaarheid van een feitelijke dataset en geeft een alternatief aan indien deze niet beschikbaar is."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": true,
+          "explanation": "GPT-2 wordt gebruikt voor tekstgeneratie, BERT voor informatieophaling, en scikit-learn voor classificatie, wat allemaal in lijn is met hun beoogde doel."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "Er zijn afzonderlijke stappen voor het genereren van tekst met GPT-2 en het detecteren/classificeren van hallucinaties met een BERT-gebaseerd model en een aanvullend classificatiemodel."
+        },
+        "criterion_6_concreteness": {
+          "passes": true,
+          "explanation": "Elke stap is specifiek genoeg beschreven om direct te kunnen worden omgezet in code, zonder verdere interpretatie."
+        },
+        "overall_verdict": "APPROVED",
+        "revision_suggestions": "n.v.t."
+      }
+    }
+  ]
+}
