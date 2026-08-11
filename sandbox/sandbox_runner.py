@@ -1,0 +1,118 @@
+import subprocess
+import os
+import json
+import uuid
+from pathlib import Path
+
+SANDBOX_DIR = Path(__file__).parent
+RUNS_DIR = SANDBOX_DIR / "runs"
+
+DOCKER_IMAGE = "research-sandbox"
+TIMEOUT_SECONDS = 30
+MEMORY_LIMIT = "512m"
+CPU_LIMIT = "1"
+PIDS_LIMIT = "50"
+
+
+def run_in_sandbox(code: str, timeout: int = TIMEOUT_SECONDS) -> dict:
+    """
+    Voert een stuk Python-code uit in de gesandboxte Docker-container.
+
+    Geeft een dict terug met:
+    - success (bool)
+    - stdout (str)
+    - stderr (str)
+    - return_code (int of None bij timeout)
+    - timed_out (bool)
+    - run_dir (str): pad naar de map met het script en eventuele output-bestanden
+    """
+    run_id = str(uuid.uuid4())[:8]
+    run_dir = RUNS_DIR / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    script_path = run_dir / "script.py"
+    script_path.write_text(code, encoding="utf-8")
+
+    docker_command = [
+        "docker", "run", "--rm",
+        "-v", f"{run_dir.resolve()}:/app",
+        "--memory", MEMORY_LIMIT,
+        "--cpus", CPU_LIMIT,
+        "--network", "none",
+        "--pids-limit", PIDS_LIMIT,
+        DOCKER_IMAGE,
+        "timeout", str(timeout),
+        "python", "/app/script.py"
+    ]
+
+    try:
+        result = subprocess.run(
+            docker_command,
+            capture_output=True,
+            text=True,
+            timeout=timeout + 10  # kleine marge bovenop de interne timeout
+        )
+        timed_out = (result.returncode == 124)  # 'timeout'-commando geeft 124 terug bij afbreken
+
+        return {
+            "success": result.returncode == 0,
+            "stdout": result.stdout,
+            "stderr": result.stderr,
+            "return_code": result.returncode,
+            "timed_out": timed_out,
+            "run_dir": str(run_dir),
+        }
+
+    except subprocess.TimeoutExpired:
+        return {
+            "success": False,
+            "stdout": "",
+            "stderr": "Sandbox-uitvoering overschreed de externe timeout (mogelijk hing Docker zelf vast).",
+            "return_code": None,
+            "timed_out": True,
+            "run_dir": str(run_dir),
+        }
+
+
+def read_output_file(run_dir: str, filename: str = "output.json") -> dict | None:
+    """
+    Leest een JSON-outputbestand dat de gegenereerde code zelf zou moeten wegschrijven
+    binnen de container (bv. resultaten van het experiment).
+    """
+    output_path = Path(run_dir) / filename
+    if not output_path.exists():
+        return None
+    with open(output_path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+if __name__ == "__main__":
+    # Test 1: normaal, succesvol script
+    test_code = """
+print("Test vanuit de Python-wrapper!")
+import networkx as nx
+G = nx.Graph()
+G.add_edge(1, 2)
+print("Aantal knopen:", G.number_of_nodes())
+"""
+    result = run_in_sandbox(test_code)
+    print("=== TEST 1: normaal script ===")
+    print(json.dumps(result, indent=2))
+
+    # Test 2: script met een fout erin
+    broken_code = """
+print("Dit gaat straks stuk...")
+x = 1 / 0
+"""
+    result2 = run_in_sandbox(broken_code)
+    print("\n=== TEST 2: script met fout ===")
+    print(json.dumps(result2, indent=2))
+
+    # Test 3: oneindige lus, moet door de timeout afgebroken worden
+    infinite_code = """
+while True:
+    pass
+"""
+    result3 = run_in_sandbox(infinite_code, timeout=10)
+    print("\n=== TEST 3: oneindige lus (moet timeout geven) ===")
+    print(json.dumps(result3, indent=2))

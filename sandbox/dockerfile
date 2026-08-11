@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Basis packages die experimenten vaak nodig hebben
+RUN pip install --no-cache-dir networkx numpy pandas
+
+# Geen COPY van code hier -- die geven we straks per run mee

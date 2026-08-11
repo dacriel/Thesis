@@ -1,0 +1,217 @@
+{
+  "topic": "hallucination detection in large language models",
+  "final_spec": {
+    "topic": "hallucination detection in large language models",
+    "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+    "research_question": "Hoe effectief zijn bestaande classificatiemodellen in het automatisch detecteren van hallucinaties in outputs gegenereerd door een groot taalmodel?",
+    "rationale": "Hallucinaties in outputs van taalmodellen kunnen leiden tot misinformatie. Het is belangrijk een effectief automatisch systeem te ontwikkelen dat deze hallucinaties kan detecteren. Dit experiment ontwerpt een simulatie waarbij outputs van een taalmodel worden gegenereerd en vervolgens automatisch geclassificeerd.",
+    "required_tools_or_libraries": [
+      "Hugging Face Transformers",
+      "Synthetic dataset generation library",
+      "Bestaand classificatiemodel zoals BERT"
+    ],
+    "steps": [
+      "1. Verifieer het bestaan van een publiek beschikbare dataset met gelabelde gegevens die feitelijk correcte teksten onderscheiden van teksten met hallucinaties, beschikbaar via platforms zoals Hugging Face.",
+      "2. Als er geen geschikte dataset beschikbaar is, genereer een synthetische dataset: gebruik een groot taalmodel om teksten te creëren en pas automatisch variatie op de gegenereerde teksten toe om hallucinaties te simuleren zonder handmatige annotatie.",
+      "3. Kies een groot taalmodel zoals GPT-3, beschikbaar via Hugging Face, en genereer een reeks teksten gebaseerd op verschillende input prompts.",
+      "4. Pas automatische technieken toe zoals tekstparafrasering of invoeging van bekende fouten om een gevarieerde synthetische dataset te creëren met simulaties van hallucinaties.",
+      "5. Gebruik een bestaand classificatiemodel, zoals BERT, om zowel de gegenereerde teksten als de synthetische dataset te evalueren op de aanwezigheid van hallucinaties.",
+      "6. Meet de nauwkeurigheid en precisie van het classificatiemodel bij het labelen van teksten als 'gefaxtueerde' of met 'hallucinaties'.",
+      "7. Vergelijk de resultaten van de classificatie van synthetisch gegenereerde teksten met de oorspronkelijke teksten om de effectiviteit van het hallucinatiedetectiemodel te beoordelen."
+    ],
+    "expected_output": "Een kwantitatieve meting van de effectiviteit van het classificatiemodel in het detecteren van hallucinaties, inclusief nauwkeurigheid, recall, precisie en f1-score.",
+    "estimated_feasibility": "Het experiment is goed uitvoerbaar binnen de tijdslimiet op een enkele machine, omdat zowel de generatie als de classificatieprocessen gebruik kunnen maken van vooraf getrainde modellen die niet veel rekenkracht vereisen.",
+    "potential_risks_or_limitations": "Hoewel de datasets automatisch gegenereerd zijn, kan de variëteit aan gesimuleerde hallucinaties beperkt zijn door de gebruikte automatiseringstechnieken. Hierdoor moeten de beperkingen van het model bij de interpretatie van de resultaten worden erkend."
+  },
+  "final_validation": {
+    "criterion_1_no_human": {
+      "passes": true,
+      "explanation": "Alle stappen in het experiment kunnen automatisch worden uitgevoerd zonder menselijke tussenkomst, inclusief synthetische datasetgeneratie en classificatie."
+    },
+    "criterion_2_feasibility": {
+      "passes": true,
+      "explanation": "Het experiment kan worden uitgevoerd met vooraf getrainde modellen zoals BERT en standaarddatasets, wat binnen de capaciteiten van een enkele machine valt. Er wordt geen grootschalige training of gespecialiseerde hardware vereist."
+    },
+    "criterion_3_external_deps_verified": {
+      "passes": false,
+      "explanation": "De eerste stap verifieert het bestaan van een dataset op platforms zoals Hugging Face; er is echter geen concreet automatisch fallback-plan beschreven als er geen geschikte dataset beschikbaar is."
+    },
+    "criterion_4_tool_purpose_match": {
+      "passes": true,
+      "explanation": "De gebruikte tools, zoals BERT voor classificatie, worden ingezet voor hun beoogde doelen en zijn geschikt voor de taken in het experiment."
+    },
+    "criterion_5_generation_detection_separated": {
+      "passes": true,
+      "explanation": "Er is een duidelijke scheiding tussen het genereren van teksten en het evalueren ervan op hallucinaties, met verschillende modellen voor generatie en detectie."
+    },
+    "criterion_6_concreteness": {
+      "passes": true,
+      "explanation": "Elke stap is specifiek en kan direct worden omgezet in uit te voeren code zonder verdere interpretatie. Alle benodigde acties zijn duidelijk omschreven."
+    },
+    "overall_verdict": "APPROVED",
+    "revision_suggestions": "Het experiment kan worden verbeterd door een concreet automatisch fallback-plan op te nemen voor het geval dat er geen geschikte dataset beschikbaar is, naast het gebruik van synthetische data."
+  },
+  "rounds_needed": 2,
+  "fully_approved": true,
+  "process_log": [
+    {
+      "round": 0,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Hoe effectief zijn bestaande classificatiemodellen in het automatisch detecteren van hallucinaties in outputs gegenereerd door een groot taalmodel?",
+        "rationale": "Hallucinaties in outputs van taalmodellen kunnen leiden tot misinformatie. Het is belangrijk een effectief automatisch systeem te ontwikkelen dat deze hallucinaties kan detecteren. Dit experiment ontwerpt een simulatie waarbij outputs van een taalmodel worden gegenereerd en vervolgens automatisch geclassificeerd.",
+        "required_tools_or_libraries": [
+          "Hugging Face Transformers",
+          "Bepaalde dataset voor classificatie zoals een publiek beschikbare dataset met gelabelde gecontroleerde teksten en hallucinaties",
+          "Beschikbaar classificatiemodel zoals BERT"
+        ],
+        "steps": [
+          "1. Verifieer dat er een publiek beschikbare dataset bestaat met gelabelde gegevens die onderscheiden tussen feitelijk correcte teksten en teksten met hallucinaties, zoals op platforms als Hugging Face.",
+          "2. Kies een bestaand groot taalmodel, zoals GPT-3, beschikbaar via Hugging Face, en genereer een reeks teksten gebaseerd op verschillende input prompts.",
+          "3. Gebruik een bestaand classificatiemodel, zoals BERT, om zowel de gegenereerde teksten als de bestaande gelabelde dataset te evalueren op de aanwezigheid van hallucinaties.",
+          "4. Meet de nauwkeurigheid en precisie van het classificatiemodel bij het labelen van teksten als 'gefaxtueerde' of met 'hallucinaties'.",
+          "5. Vergelijk de resultaten van de classificatie van gegenereerde teksten met de gelabelde dataset om de effectiviteit van het hallucinatiedetectiemodel te beoordelen."
+        ],
+        "expected_output": "Een kwantitatieve meting van de effectiviteit van het classificatiemodel in het detecteren van hallucinaties, inclusief nauwkeurigheid, recall, precisie en f1-score.",
+        "estimated_feasibility": "Het experiment is goed uitvoerbaar binnen de tijdslimiet op een enkele machine, omdat zowel de generatie als de classificatieprocessen gebruik kunnen maken van vooraf getrainde modellen die niet veel rekenkracht vereisen.",
+        "potential_risks_or_limitations": "Het meeste risico ligt bij het vinden van een geschikte dataset die voldoende hallucinaties bevat om de effectiviteit van de detectie goed te kunnen evalueren. Bovendien zijn de gebruikte classificatiemodellen mogelijk niet ideaal voor elke vorm van hallucinatie, waardoor het noodzakelijk is om de beperkingen van het model bij de interpretatie van de resultaten te erkennen."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": true,
+          "explanation": "Alle stappen in het experiment worden automatisch uitgevoerd door het gebruik van bestaande modellen en datasets zonder menselijke interventie."
+        },
+        "criterion_2_feasibility": {
+          "passes": true,
+          "explanation": "Het experiment maakt gebruik van vooraf getrainde modellen die geen grootschalige training vereisen en kan uitgevoerd worden op een enkele machine binnen een redelijke tijdsduur."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": false,
+          "explanation": "Hoewel er een stap is om te verifiëren dat een geschikte dataset beschikbaar is, ontbreekt een concreet automatisch terugvalplan in het geval dat een dergelijke dataset niet gevonden wordt."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": true,
+          "explanation": "De gekozen tools en modellen zoals BERT en GPT-3 worden correct gebruikt voor het genereren en classificeren van teksten en zijn geschikt voor de doelen van het experiment."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "Generatie en classificatie zijn duidelijk gescheiden stappen, waarbij eerst teksten worden gegenereerd en daarna geclassificeerd op hallucinaties."
+        },
+        "criterion_6_concreteness": {
+          "passes": true,
+          "explanation": "Elke stap is specifiek genoeg beschreven om direct om te zetten in uit te voeren code, met duidelijke aanwijzingen voor het gebruik van bepaalde modellen en datasets."
+        },
+        "overall_verdict": "NEEDS_REVISION",
+        "revision_suggestions": "Voeg een automatisch terugvalplan toe voor het geval een geschikte dataset met gelabelde gegevens niet beschikbaar is. Dit kan bijvoorbeeld een alternatieve aanpak of het creëren van synthetische data omvatten."
+      }
+    },
+    {
+      "round": 1,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Hoe effectief zijn bestaande classificatiemodellen in het automatisch detecteren van hallucinaties in outputs gegenereerd door een groot taalmodel?",
+        "rationale": "Hallucinaties in outputs van taalmodellen kunnen leiden tot misinformatie. Het is belangrijk een effectief automatisch systeem te ontwikkelen dat deze hallucinaties kan detecteren. Dit experiment ontwerpt een simulatie waarbij outputs van een taalmodel worden gegenereerd en vervolgens automatisch geclassificeerd.",
+        "required_tools_or_libraries": [
+          "Hugging Face Transformers",
+          "Bepaalde dataset voor classificatie zoals een publiek beschikbare dataset met gelabelde gecontroleerde teksten en hallucinaties",
+          "Beschikbaar classificatiemodel zoals BERT"
+        ],
+        "steps": [
+          "1. Verifieer dat er een publiek beschikbare dataset bestaat met gelabelde gegevens die onderscheiden tussen feitelijk correcte teksten en teksten met hallucinaties, zoals op platforms als Hugging Face.",
+          "2. Indien een geschikte dataset niet kan worden gevonden, gebruik een synthetische benadering door teksten te genereren met een groot taalmodel en handmatig hallucinaties te annoteren in een klein deel van deze dataset om een training set te creëren.",
+          "3. Kies een bestaand groot taalmodel, zoals GPT-3, beschikbaar via Hugging Face, en genereer een reeks teksten gebaseerd op verschillende input prompts.",
+          "4. Gebruik een bestaand classificatiemodel, zoals BERT, om zowel de gegenereerde teksten als de gelabelde dataset te evalueren op de aanwezigheid van hallucinaties.",
+          "5. Meet de nauwkeurigheid en precisie van het classificatiemodel bij het labelen van teksten als 'gefaxtueerde' of met 'hallucinaties'.",
+          "6. Vergelijk de resultaten van de classificatie van gegenereerde teksten met de gelabelde dataset om de effectiviteit van het hallucinatiedetectiemodel te beoordelen."
+        ],
+        "expected_output": "Een kwantitatieve meting van de effectiviteit van het classificatiemodel in het detecteren van hallucinaties, inclusief nauwkeurigheid, recall, precisie en f1-score.",
+        "estimated_feasibility": "Het experiment is goed uitvoerbaar binnen de tijdslimiet op een enkele machine, omdat zowel de generatie als de classificatieprocessen gebruik kunnen maken van vooraf getrainde modellen die niet veel rekenkracht vereisen.",
+        "potential_risks_or_limitations": "Het meeste risico ligt bij het vinden van een geschikte dataset die voldoende hallucinaties bevat om de effectiviteit van de detectie goed te kunnen evalueren. Bovendien zijn de gebruikte classificatiemodellen mogelijk niet ideaal voor elke vorm van hallucinatie, waardoor het noodzakelijk is om de beperkingen van het model bij de interpretatie van de resultaten te erkennen."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": false,
+          "explanation": "Stap 2 suggereert handmatige annotatie van hallucinaties in gegenereerde teksten indien er geen geschikte dataset beschikbaar is. Dit vereist menselijke tussenkomst."
+        },
+        "criterion_2_feasibility": {
+          "passes": true,
+          "explanation": "Het experiment maakt gebruik van vooraf getrainde modellen en specifiek vermelde processen zijn haalbaar op een enkele machine zonder significante rekenkracht."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": false,
+          "explanation": "Stap 1 vraagt om verificatie van het bestaan van een publiek beschikbare dataset, maar biedt geen concreet automatisch terugvalplan indien een geschikte dataset niet wordt gevonden, behalve handmatige annotatie."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": true,
+          "explanation": "De vermelde tools zoals de Hugging Face Transformers en BERT worden passend gebruikt voor hun doelen van generatie en classificatie."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "Er is een duidelijke scheiding tussen het genereren van teksten door een groot taalmodel en het evalueren van die teksten door een classificatiemodel."
+        },
+        "criterion_6_concreteness": {
+          "passes": false,
+          "explanation": "Hoewel de stappen over het algemeen concreet zijn, ontbreekt het aan een concreet automatisch plan bij gebrek aan een geschikte dataset, afgezien van menselijke tussenkomst."
+        },
+        "overall_verdict": "NEEDS_REVISION",
+        "revision_suggestions": "Specificeer een volledig automatisch terugvalplan voor het geval er geen geschikte dataset wordt gevonden, bijvoorbeeld door gebruik te maken van een synthetische dataset zonder menselijke annotatie. Zorg ervoor dat het experiment op geen enkel punt handmatige tussenkomst van mensen vereist."
+      }
+    },
+    {
+      "round": 2,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Hoe effectief zijn bestaande classificatiemodellen in het automatisch detecteren van hallucinaties in outputs gegenereerd door een groot taalmodel?",
+        "rationale": "Hallucinaties in outputs van taalmodellen kunnen leiden tot misinformatie. Het is belangrijk een effectief automatisch systeem te ontwikkelen dat deze hallucinaties kan detecteren. Dit experiment ontwerpt een simulatie waarbij outputs van een taalmodel worden gegenereerd en vervolgens automatisch geclassificeerd.",
+        "required_tools_or_libraries": [
+          "Hugging Face Transformers",
+          "Synthetic dataset generation library",
+          "Bestaand classificatiemodel zoals BERT"
+        ],
+        "steps": [
+          "1. Verifieer het bestaan van een publiek beschikbare dataset met gelabelde gegevens die feitelijk correcte teksten onderscheiden van teksten met hallucinaties, beschikbaar via platforms zoals Hugging Face.",
+          "2. Als er geen geschikte dataset beschikbaar is, genereer een synthetische dataset: gebruik een groot taalmodel om teksten te creëren en pas automatisch variatie op de gegenereerde teksten toe om hallucinaties te simuleren zonder handmatige annotatie.",
+          "3. Kies een groot taalmodel zoals GPT-3, beschikbaar via Hugging Face, en genereer een reeks teksten gebaseerd op verschillende input prompts.",
+          "4. Pas automatische technieken toe zoals tekstparafrasering of invoeging van bekende fouten om een gevarieerde synthetische dataset te creëren met simulaties van hallucinaties.",
+          "5. Gebruik een bestaand classificatiemodel, zoals BERT, om zowel de gegenereerde teksten als de synthetische dataset te evalueren op de aanwezigheid van hallucinaties.",
+          "6. Meet de nauwkeurigheid en precisie van het classificatiemodel bij het labelen van teksten als 'gefaxtueerde' of met 'hallucinaties'.",
+          "7. Vergelijk de resultaten van de classificatie van synthetisch gegenereerde teksten met de oorspronkelijke teksten om de effectiviteit van het hallucinatiedetectiemodel te beoordelen."
+        ],
+        "expected_output": "Een kwantitatieve meting van de effectiviteit van het classificatiemodel in het detecteren van hallucinaties, inclusief nauwkeurigheid, recall, precisie en f1-score.",
+        "estimated_feasibility": "Het experiment is goed uitvoerbaar binnen de tijdslimiet op een enkele machine, omdat zowel de generatie als de classificatieprocessen gebruik kunnen maken van vooraf getrainde modellen die niet veel rekenkracht vereisen.",
+        "potential_risks_or_limitations": "Hoewel de datasets automatisch gegenereerd zijn, kan de variëteit aan gesimuleerde hallucinaties beperkt zijn door de gebruikte automatiseringstechnieken. Hierdoor moeten de beperkingen van het model bij de interpretatie van de resultaten worden erkend."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": true,
+          "explanation": "Alle stappen in het experiment kunnen automatisch worden uitgevoerd zonder menselijke tussenkomst, inclusief synthetische datasetgeneratie en classificatie."
+        },
+        "criterion_2_feasibility": {
+          "passes": true,
+          "explanation": "Het experiment kan worden uitgevoerd met vooraf getrainde modellen zoals BERT en standaarddatasets, wat binnen de capaciteiten van een enkele machine valt. Er wordt geen grootschalige training of gespecialiseerde hardware vereist."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": false,
+          "explanation": "De eerste stap verifieert het bestaan van een dataset op platforms zoals Hugging Face; er is echter geen concreet automatisch fallback-plan beschreven als er geen geschikte dataset beschikbaar is."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": true,
+          "explanation": "De gebruikte tools, zoals BERT voor classificatie, worden ingezet voor hun beoogde doelen en zijn geschikt voor de taken in het experiment."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "Er is een duidelijke scheiding tussen het genereren van teksten en het evalueren ervan op hallucinaties, met verschillende modellen voor generatie en detectie."
+        },
+        "criterion_6_concreteness": {
+          "passes": true,
+          "explanation": "Elke stap is specifiek en kan direct worden omgezet in uit te voeren code zonder verdere interpretatie. Alle benodigde acties zijn duidelijk omschreven."
+        },
+        "overall_verdict": "APPROVED",
+        "revision_suggestions": "Het experiment kan worden verbeterd door een concreet automatisch fallback-plan op te nemen voor het geval dat er geen geschikte dataset beschikbaar is, naast het gebruik van synthetische data."
+      }
+    }
+  ]
+}
