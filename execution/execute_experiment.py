@@ -1,0 +1,308 @@
+import os
+import sys
+import json
+import time
+from pathlib import Path
+from datetime import datetime
+from dotenv import load_dotenv
+from openai import OpenAI
+
+# sandbox/ en research_design/ zijn buurmappen van execution/ — toevoegen aan
+# sys.path zodat hun functies rechtstreeks hergebruikt kunnen worden, ongeacht
+# vanuit welke working directory dit script gestart wordt.
+THESIS_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(THESIS_ROOT / "sandbox"))
+sys.path.insert(0, str(THESIS_ROOT / "research_design"))
+
+from sandbox_runner import run_in_sandbox, read_output_file  # noqa: E402
+from design_experiment import design_and_validate_experiment  # noqa: E402
+
+load_dotenv()
+
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas"]  # zie sandbox/dockerfile
+
+
+# ---------------------------------------------------------
+# STAP 1: Code-generatie — specificatie -> effectief uitvoerbare Python-code
+# ---------------------------------------------------------
+
+CODE_GENERATION_SYSTEM_PROMPT = f"""Je bent een Python-ontwikkelaar die een
+experiment-specificatie omzet in effectief uitvoerbare Python-code. Je krijgt een
+experiment-specificatie (JSON) met een concreet stappenplan, en genereert de Python-
+code die dat stappenplan daadwerkelijk implementeert.
+
+BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
+1. VOLLEDIG ZELFSTANDIG: geen input() of andere interactieve elementen, geen
+   afhankelijkheid van bestanden buiten wat de code zelf aanmaakt tijdens de
+   uitvoering. De code moet van begin tot einde zonder tussenkomst kunnen draaien.
+2. RESULTATEN WEGSCHRIJVEN: de code moet ALTIJD, aan het einde, de resultaten
+   wegschrijven naar EXACT het pad "/app/output.json", met een JSON-structuur die
+   de "expected_output" van de specificatie weerspiegelt — concrete cijfers/
+   metrieken (bv. {{"average_time_seconds": 0.42, "colors_used": {{...}}}}), geen
+   losse tekstuele samenvatting. Dit is VERPLICHT, ook als een stap onderweg
+   faalt of moet worden overgeslagen (schrijf dan een output.json met wat wel
+   gelukt is plus een "warnings"-veld).
+3. BEPERKTE LIBRARIES: gebruik UITSLUITEND de standaard Python-library plus
+   {", ".join(AVAILABLE_LIBRARIES)} — dit zijn de ENIGE packages die geïnstalleerd
+   zijn in de uitvoeringsomgeving. Als de specificatie iets anders lijkt te
+   vereisen (bv. transformers, scikit-learn, requests, een externe API): gebruik
+   dit dan NIET als import, maar print in plaats daarvan een duidelijke
+   waarschuwing ("WAARSCHUWING: [package] is niet beschikbaar in deze omgeving,
+   val terug op [alternatieve aanpak]") en implementeer een haalbaar alternatief
+   met de wel beschikbare libraries — crash NOOIT op een ontbrekende import.
+4. VOORTGANG ZICHTBAAR MAKEN: voeg voldoende print-statements toe die de voortgang
+   van elke stap tonen (nuttig voor foutopsporing als er iets misgaat).
+5. Als je een eerdere versie van de code en een foutmelding krijgt: los SPECIFIEK
+   dat probleem op. Herschrijf de code NIET volledig van nul — behoud wat al werkte.
+
+Antwoord UITSLUITEND met de volledige Python-code, zonder uitleg errond en zonder
+markdown-codeblok-markering (geen ```python)."""
+
+
+def strip_markdown_fences(code: str) -> str:
+    """Defensieve opkuis: soms omringt het model de code alsnog met markdown-
+    codeblok-markering ondanks de instructie dat niet te doen."""
+    code = code.strip()
+    if code.startswith("```"):
+        lines = code.split("\n")
+        lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        code = "\n".join(lines)
+    return code.strip()
+
+
+def generate_experiment_code(spec: dict, previous_code: str | None = None,
+                              error_message: str | None = None,
+                              model: str = "gpt-4o", max_retries: int = 2) -> str:
+    if previous_code and error_message:
+        user_prompt = f"""Experiment-specificatie:
+{json.dumps(spec, ensure_ascii=False, indent=2)}
+
+Dit is een HERSTELPOGING. Hier is de vorige versie van de code:
+
+{previous_code}
+
+Deze code faalde met de volgende foutmelding (stderr uit de sandbox):
+{error_message}
+
+Los dit SPECIFIEKE probleem op. Behoud de rest van de code zoals die was."""
+    else:
+        user_prompt = f"""Experiment-specificatie:
+{json.dumps(spec, ensure_ascii=False, indent=2)}
+
+Genereer de Python-code die de "steps" hierboven implementeert."""
+
+    for attempt in range(max_retries + 1):
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                max_tokens=3000,
+                messages=[
+                    {"role": "system", "content": CODE_GENERATION_SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+            )
+            code = strip_markdown_fences(response.choices[0].message.content)
+            if not code:
+                raise ValueError("Leeg antwoord ontvangen")
+            return code
+        except Exception as e:
+            if attempt < max_retries:
+                wait = 5 * (attempt + 1)
+                print(f"Code-generatie poging {attempt + 1} mislukt ({e}), probeer opnieuw over {wait}s...")
+                time.sleep(wait)
+            else:
+                raise RuntimeError(f"Kon geen code genereren na {max_retries + 1} pogingen: {e}")
+
+
+# ---------------------------------------------------------
+# STAP 2: Uitvoeren in de sandbox + resultaat verzamelen
+# ---------------------------------------------------------
+
+def execute_and_collect(code: str, timeout: int = 60) -> dict:
+    """
+    Voert de gegenereerde code uit via run_in_sandbox() en verzamelt het resultaat.
+    Een run die zonder crash afloopt maar geen /app/output.json wegschrijft wordt
+    ook als mislukking behandeld — dat is een harde eis aan de gegenereerde code,
+    dus de herstel-lus moet dit net als een echte fout kunnen oppikken.
+    """
+    sandbox_result = run_in_sandbox(code, timeout=timeout)
+
+    result = {
+        "success": sandbox_result["success"],
+        "code": code,
+        "stdout": sandbox_result["stdout"],
+        "stderr": sandbox_result["stderr"],
+        "return_code": sandbox_result["return_code"],
+        "timed_out": sandbox_result["timed_out"],
+        "run_dir": sandbox_result["run_dir"],
+        "output": None,
+    }
+
+    if sandbox_result["success"]:
+        output = read_output_file(sandbox_result["run_dir"])
+        if output is None:
+            result["success"] = False
+            result["stderr"] = (
+                (result["stderr"] or "")
+                + "\n[VALIDATIEFOUT] De code liep zonder crash af, maar schreef geen "
+                  "output.json weg naar /app/output.json zoals vereist."
+            )
+        else:
+            result["output"] = output
+
+    return result
+
+
+# ---------------------------------------------------------
+# STAP 3: Herstel-lus — genereren, uitvoeren, bij falen gericht herstellen
+# ---------------------------------------------------------
+
+def classify_error(stderr: str | None, timed_out: bool) -> str:
+    """Korte, leesbare foutcategorie voor de voortgangsprint (geen invloed op de
+    herstel-lus zelf, enkel nuttig als samenvatting)."""
+    if timed_out:
+        return "timeout"
+    if not stderr:
+        return "onbekende fout (geen stderr)"
+    stderr_lower = stderr.lower()
+    if "[validatiefout]" in stderr_lower:
+        return "geen output.json geschreven"
+    if "modulenotfounderror" in stderr_lower or "importerror" in stderr_lower:
+        return "ontbrekende module/import"
+    if "syntaxerror" in stderr_lower:
+        return "syntaxfout"
+    if "keyerror" in stderr_lower:
+        return "KeyError"
+    if "typeerror" in stderr_lower:
+        return "TypeError"
+    if "valueerror" in stderr_lower:
+        return "ValueError"
+    if "nameerror" in stderr_lower:
+        return "NameError"
+    return "onbekende fout (zie stderr)"
+
+
+def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int = 60) -> dict:
+    """
+    Genereert en voert de experiment-code uit, met automatisch foutherstel: bij
+    falen wordt de vorige code + exacte foutmelding teruggegeven aan de
+    code-generator om SPECIFIEK dat probleem op te lossen (geen herschrijving vanaf
+    nul). Stopt bij succes of bij max_attempts, en geeft altijd een volledig
+    verslag van elke poging terug.
+    """
+    print(f"Experiment-uitvoering starten voor: {spec['topic']}")
+
+    attempts_log = []
+    code = None
+    error_message = None
+    success = False
+    final_result = None
+
+    for attempt_num in range(1, max_attempts + 1):
+        print(f"\n--- Poging {attempt_num}/{max_attempts} ---")
+        print("Code genereren..." if code is None else "Code herstellen op basis van vorige fout...")
+        code = generate_experiment_code(spec, previous_code=code, error_message=error_message)
+
+        print("Code uitvoeren in de sandbox...")
+        result = execute_and_collect(code, timeout=timeout)
+        final_result = result
+
+        attempts_log.append({
+            "attempt": attempt_num,
+            "code": code,
+            "success": result["success"],
+            "stdout": result["stdout"],
+            "stderr": result["stderr"],
+            "timed_out": result["timed_out"],
+            "output": result["output"],
+        })
+
+        if result["success"]:
+            print(f"Poging {attempt_num}/{max_attempts}: SUCCES")
+            success = True
+            break
+
+        error_type = classify_error(result["stderr"], result["timed_out"])
+        print(f"Poging {attempt_num}/{max_attempts}: MISLUKT ({error_type})")
+        error_message = result["stderr"] or "(geen stderr beschikbaar)"
+
+    report = {
+        "topic": spec["topic"],
+        "spec": spec,
+        "max_attempts": max_attempts,
+        "attempts_made": len(attempts_log),
+        "success": success,
+        "attempts_log": attempts_log,
+        "final_output": final_result["output"] if success else None,
+        "final_error": None if success else error_message,
+        "generated_at": datetime.now().isoformat(),
+    }
+
+    if not success:
+        print(f"\nWAARSCHUWING: het experiment is mislukt na {len(attempts_log)}/{max_attempts} pogingen.")
+        print(f"Laatste foutmelding:\n{error_message}")
+
+    return report
+
+
+# ---------------------------------------------------------
+# STAP 4: Opslaan
+# ---------------------------------------------------------
+
+def save_execution_report(report: dict, folder: str = "execution/output") -> str:
+    os.makedirs(folder, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_topic = report["topic"].replace(" ", "_").replace("/", "_")
+    filename = f"{folder}/{safe_topic}_{timestamp}.json"
+
+    with open(filename, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2, ensure_ascii=False)
+
+    print(f"\nUitvoeringsverslag opgeslagen in: {filename}")
+    return filename
+
+
+# ---------------------------------------------------------
+# Test: ontwerp -> valideer -> voer uit (met herstel)
+# ---------------------------------------------------------
+
+if __name__ == "__main__":
+    topic = "graph coloring algorithm optimization"
+
+    print(f"Experiment-specificatie ontwerpen en valideren voor: {topic}")
+    design_result = design_and_validate_experiment(topic)
+    spec = design_result["final_spec"]
+
+    if not design_result["fully_approved"]:
+        print("WAARSCHUWING: de specificatie is niet volledig goedgekeurd door de "
+              "validatiestap, maar wordt toch uitgevoerd.")
+
+    print("\n" + "=" * 80)
+    print("EXPERIMENT-SPECIFICATIE")
+    print("=" * 80)
+    print(f"Onderzoeksvraag: {spec['research_question']}")
+    print(f"Aantal stappen: {len(spec['steps'])}")
+    for step in spec["steps"]:
+        print(f"  {step}")
+
+    report = run_experiment_with_retries(spec)
+
+    print("\n" + "=" * 80)
+    print("EINDRESULTAAT")
+    print("=" * 80)
+    print(f"Onderwerp: {report['topic']}")
+    print(f"Gelukt: {'ja' if report['success'] else 'nee'}")
+    print(f"Aantal pogingen: {report['attempts_made']}/{report['max_attempts']}")
+
+    if report["success"]:
+        print("\ninhoud van output.json:")
+        print(json.dumps(report["final_output"], indent=2, ensure_ascii=False))
+    else:
+        print(f"\nLaatste foutmelding:\n{report['final_error']}")
+
+    save_execution_report(report)

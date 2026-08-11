@@ -1,76 +1,150 @@
-# Thesis — Geautomatiseerde literatuurstudie-pipeline
+# Thesis — een AI-systeem dat zelfstandig CS-onderzoek doet
 
-Deze pipeline zoekt papers op arXiv, vat ze samen met GPT-4o (met een ingebouwde
-hallucinatiecheck), en schrijft er een samenhangend literatuurstudie-hoofdstuk over —
-opgedeeld in meerdere subonderwerpen.
+Het doel van dit project: gegeven enkel een onderzoeksonderwerp (bv. *"hallucination
+detection in large language models"* of *"graph coloring algorithm optimization"*),
+laat een AI-systeem zelfstandig zowel een **literatuurstudie** als een eigen
+**experiment** uitvoeren — zonder menselijke tussenkomst tijdens de uitvoering.
+
+Er zijn twee onafhankelijke subsystemen: de literatuurstudie-pipeline (bestond eerst)
+en de experiment-pipeline (drie opeenvolgende, samenwerkende stappen).
 
 ## Mappenstructuur
 
 ```
 Thesis/
-├── pipeline/                  scripts — draai ze vanuit de Thesis-rootmap
-│   ├── literature_study.py    kernmodule: arXiv-zoeken, PDF ophalen, samenvatten,
-│   │                          hallucinatiecheck (ook los draaibaar voor één smal
-│   │                          onderwerp, zie onderaan)
-│   ├── literature_chapter.py  hulpmodule: helperfuncties (referenties, paper-
-│   │                          blokken opmaken, hoofdstuk opslaan) hergebruikt door
-│   │                          generate_chapter.py
-│   ├── generate_outline.py    STAP 1: breed onderwerp -> 4-6 subonderwerpen
-│   ├── run_chapter_pipeline.py STAP 2: outline -> per subonderwerp papers zoeken,
-│   │                          samenvatten en controleren (met gedeelde cache over
-│   │                          subonderwerpen heen)
-│   └── generate_chapter.py    STAP 3: per-subsectie data -> één samenhangend
-│                              hoofdstuk (eerst elke subsectie apart schrijven,
-│                              dan titel/inleiding/synthese toevoegen)
-│
-├── data/
-│   ├── outlines/               gegenereerde outlines (JSON)
-│   ├── papers/                 per hoofdonderwerp: per-subsectie paper-extracties
-│   │                            (JSON) + een paper_index.json (welk paper in welke
-│   │                            subsectie gebruikt is)
-│   ├── pdfs/                   gedownloade PDF's van arXiv
-│   └── chapters/                de uiteindelijke literatuurstudie-hoofdstukken (.md)
-│
-├── archive/                    oude/niet meer gebruikte scripts (bv. een vroege,
-│                                voorloper-versie van literature_study.py)
-│
+├── pipeline/                   LITERATUURSTUDIE — scripts, draai vanuit de rootmap
+├── data/                       output van de literatuurstudie-pipeline
+├── research_design/            EXPERIMENT stap 1: ontwerp + validatie
+├── sandbox/                    EXPERIMENT stap 2: veilige uitvoeringsomgeving (Docker)
+├── execution/                  EXPERIMENT stap 3: code genereren + draaien + herstellen
+├── archive/                    oude/overbodige code, bewaard als documentatie
 ├── .env                        bevat OPENAI_API_KEY
 └── venv/                       Python virtual environment
 ```
 
-## De volledige pipeline draaien
+---
 
-Draai deze commando's vanuit de **Thesis-rootmap** (niet vanuit `pipeline/`), zodat
-alles in `data/` terechtkomt:
+## 1. Literatuurstudie-pipeline (`pipeline/` + `data/`)
 
+Zoekt papers op arXiv rond een breed onderwerp, verdeeld over subonderwerpen, en
+schrijft er een samenhangend hoofdstuk over — elk paper wordt samengevat mét een
+aparte hallucinatiecheck op die samenvatting.
+
+| Script | Doet wat |
+|---|---|
+| `literature_study.py` | Kernmodule: arXiv doorzoeken, PDF's ophalen, per paper een gestructureerde extractie maken, en die extractie controleren op verzonnen claims (`check_hallucination`). Ook los draaibaar voor één smal onderwerp. |
+| `literature_chapter.py` | Hulpfuncties (referenties opmaken, hoofdstuk opslaan) die door `generate_chapter.py` hergebruikt worden. Ook los draaibaar voor één smal onderwerp. |
+| `generate_outline.py` | **Stap 1**: breed onderwerp → 4-6 subonderwerpen met arXiv-zoektermen, in logische leesvolgorde. |
+| `run_chapter_pipeline.py` | **Stap 2**: doorloopt elk subonderwerp met de kernpipeline uit `literature_study.py`, met een gedeelde cache zodat eenzelfde paper in meerdere subsecties niet dubbel verwerkt wordt. |
+| `generate_chapter.py` | **Stap 3**: schrijft eerst elke subsectie apart (eigen tokenbudget → meer diepgang), en voegt dan pas titel/inleiding/synthese toe — met expliciete hints voor het model wanneer de hallucinatiecheck van stap 2 al iets verdachts vond. |
+
+Draaien (vanuit de Thesis-rootmap):
 ```bash
 python pipeline/generate_outline.py
 python pipeline/run_chapter_pipeline.py
 python pipeline/generate_chapter.py
 ```
 
-- `generate_outline.py`: hoofdonderwerp staat hardcoded in `if __name__ == "__main__":`
-  onderaan het bestand — pas dat aan voor een nieuw onderwerp.
-- `run_chapter_pipeline.py`: `max_results` in hetzelfde blok bepaalt hoeveel papers
-  er maximaal per subsectie gezocht worden (kostenafweging).
-- `generate_chapter.py`: leest automatisch de meest recente outline + bijhorende
-  paper-data in en schrijft het hoofdstuk naar `data/chapters/`.
+Output landt in `data/outlines/`, `data/papers/`, `data/pdfs/`, `data/chapters/`.
 
-## Eén smal onderwerp (zonder outline/subsecties)
+---
 
-Voor een snelle test op één enkel, smal onderwerp (geen opdeling in subsecties) kan
-je ook rechtstreeks draaien:
+## 2. Experiment-pipeline (`research_design/` → `sandbox/` → `execution/`)
 
+Drie opeenvolgende stappen die samen een onderzoeksonderwerp omzetten in een
+daadwerkelijk uitgevoerd, kwantitatief experiment — generiek genoeg voor eender welk
+CS-subdomein (ML, algoritmes, security, systemen, ...), niet enkel taken die zich
+lenen tot "een model op een dataset benchmarken".
+
+### Stap 1 — Ontwerp + validatie (`research_design/design_experiment.py`)
+
+- `design_experiment(topic)`: bedenkt een concreet, haalbaar experiment (JSON-
+  specificatie met o.a. `research_question`, `steps`, `required_tools_or_libraries`,
+  `expected_output`). Harde regels: geen menselijke tussenkomst, haalbaar op een
+  gewone laptop (geen grootschalige training/gespecialiseerde hardware), geen
+  verzonnen datasets/tools.
+- `validate_experiment_design(spec)`: een **aparte**, strenge check op 6 criteria
+  (zelfde principe als `check_hallucination()` los van de extractie zelf — apart
+  controleren werkt beter dan alles in 1 prompt proppen). De criteria zijn verdeeld
+  in **kerncriteria** (geen mens, haalbaarheid, tool-doel-match — nooit onderhandelbaar)
+  en **kwaliteitscriteria** (externe-afhankelijkheden-verificatie, generatie/detectie-
+  scheiding, concreetheid — best effort, blokkeert de goedkeuring niet als er maar
+  1 van de 3 niet perfect is).
+- `revise_experiment_design(...)` + `design_and_validate_experiment(topic,
+  max_revision_rounds)`: herzien-en-hervalideren-lus die tot `max_revision_rounds`
+  keer probeert een `APPROVED`-verdict te krijgen, en het volledige proces
+  (elke poging + elk validatieresultaat) logt.
+
+Output: `research_design/output/`.
+
+### Stap 2 — Sandbox (`sandbox/`)
+
+Een geïsoleerde Docker-omgeving om AI-gegenereerde code veilig uit te voeren, zonder
+risico voor de rest van het systeem.
+
+- `sandbox_runner.py` → `run_in_sandbox(code, timeout)`: schrijft een string met
+  Python-code weg en voert ze uit in de `research-sandbox`-container: **geen
+  netwerktoegang**, memory/cpu/pids-limieten, harde timeout. Geeft `success`,
+  `stdout`, `stderr`, `return_code`, `run_dir` terug.
+- `read_output_file(run_dir)`: leest het resultaatbestand (`output.json`) terug dat
+  de uitgevoerde code zelf moet wegschrijven.
+- `dockerfile`: bouwt de `research-sandbox`-image (Python 3.11-slim + networkx,
+  numpy, pandas — bewust beperkt tot wat de meeste kleine experimenten nodig hebben).
+
+Image (her)bouwen indien nodig:
 ```bash
-python pipeline/literature_study.py
-python pipeline/literature_chapter.py
+docker build -t research-sandbox -f sandbox/dockerfile sandbox/
 ```
 
-(ook hier: onderwerp staat hardcoded onderaan `literature_study.py`)
+### Stap 3 — Uitvoering met zelfherstel (`execution/execute_experiment.py`)
 
-## Kostenbewust testen
+Verbindt stap 1 en 2: zet een goedgekeurde specificatie om in effectief draaiende
+code, en herstelt zichzelf bij fouten.
 
-Elke stap leest de output van de vorige stap gewoon van schijf. Wil je bv. enkel de
-manier van hoofdstuk-schrijven bijstellen, dan volstaat het om enkel
-`generate_chapter.py` opnieuw te draaien op reeds bestaande data in `data/papers/` —
-dat kost maar een fractie van een volledige pipeline-run.
+- `generate_experiment_code(spec, previous_code=None, error_message=None)`: laat het
+  taalmodel de `steps` van de specificatie omzetten in een zelfstandig Python-script.
+  Harde eisen: geen `input()`/interactie, schrijft altijd concrete resultaten naar
+  `/app/output.json`, gebruikt uitsluitend standaardlibrary + networkx/numpy/pandas
+  (bij een ontbrekende package: waarschuwen en een haalbaar alternatief gebruiken,
+  nooit crashen op een import).
+- `execute_and_collect(code)`: voert de code uit via `run_in_sandbox()` en leest het
+  resultaat; een run zonder crash maar zonder `output.json` telt ook als mislukking.
+- `run_experiment_with_retries(spec, max_attempts=4)`: genereert → voert uit → bij
+  falen: genereert opnieuw met de vorige code + exacte foutmelding erbij, zodat het
+  model gericht *dat specifieke probleem* oplost in plaats van alles te herschrijven.
+  Logt elke poging (code, stdout, stderr, resultaat) in het eindverslag.
+
+Output: `execution/output/`.
+
+### De volledige experiment-pipeline draaien
+
+```bash
+python execution/execute_experiment.py
+```
+Dit roept intern `design_and_validate_experiment()` op (stap 1) en geeft de
+goedgekeurde specificatie door aan `run_experiment_with_retries()` (stap 2+3). Pas
+het onderwerp aan onderaan het bestand (`if __name__ == "__main__":`).
+
+**Wat nog ontbreekt:** een interpretatie-agent die de resultaten in `output.json`
+achteraf bespreekt/duidt — dat is de geplande volgende stap, nog niet gebouwd.
+
+---
+
+## 3. `archive/` — overbodig geworden code, bewaard als documentatie
+
+- `summarize_paper.py`: vroege voorloper van `literature_study.py`.
+- `experiment/`: de **eerste, geautomatiseerde poging** tot een experiment-pipeline,
+  vóór de pivot naar de generieke `research_design/`→`sandbox/`→`execution/`-aanpak
+  hierboven. Bevat:
+  - de originele **handmatige** haalbaarheidstest (`run_experiment.py`,
+    `explore_dataset.py`, `explore_model.py`): een zelfgekozen dataset (HaluEval) op
+    een zelfgekozen Hugging Face-model laten draaien — het allereerste bewijs dat het
+    concept haalbaar was, nog voor er iets geautomatiseerd werd.
+  - een geautomatiseerde maar **ML-specifieke** aanpak (`discover_dataset.py`,
+    `discover_model.py`, `execute_experiment.py`): zoekt zelfstandig een passende
+    Hugging Face-dataset én -model. Werkte, maar enkel voor taken die zich lenen tot
+    "dataset + model benchmarken" — vandaar de pivot naar de huidige, domein-
+    onafhankelijke aanpak.
+
+Niets hierin wordt nog door de actieve pipeline aangeroepen; het blijft staan als
+onderbouwing van de gemaakte ontwerpkeuzes (waarom van aanpak veranderd is).
