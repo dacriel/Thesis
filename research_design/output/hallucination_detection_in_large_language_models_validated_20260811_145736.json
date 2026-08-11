@@ -1,0 +1,226 @@
+{
+  "topic": "hallucination detection in large language models",
+  "final_spec": {
+    "topic": "hallucination detection in large language models",
+    "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+    "research_question": "Can automated tools accurately detect hallucinated information in the outputs of large language models?",
+    "rationale": "Hallucinations in language models refer to outputs that are factually incorrect or unrelated to the prompt. Detecting these hallucinations is crucial for reliable AI applications. By generating test cases and using automated evaluation, we can examine the feasibility of detecting hallucinations effectively.",
+    "required_tools_or_libraries": [
+      "Hugging Face Transformers",
+      "OpenAI GPT-3 or equivalent model API",
+      "LanguageTool for text analysis",
+      "NLI model from Hugging Face for contradiction detection"
+    ],
+    "steps": [
+      "1. Verifieer dat een pre-trained GPT-3 of vergelijkbaar model toegankelijk is via een API, alsook dat er een NLI-model op Hugging Face beschikbaar is voor contradictiedetectie. If not available, consider using an open-source alternative like GPT-2 with a publicly available NLI model.",
+      "2. Genereer een reeks testprompts die neigen tot het veroorzaken van hallucinaties bij taalmodellen. Gebruik een script om willekeurige obscure onderwerpen van Wikipedia te extraheren en te combineren met hedendaagse of onwerkelijke stellingen.",
+      "3. Stel een fallback-strategie op voor het geval de WikiFact dataset niet beschikbaar is: gebruik bijvoorbeeld een mix van open-sourced geannoteerde datasets zoals FEVER of gebruik publiek beschikbare bronnen zoals Wikidata voor feitelijke referenties.",
+      "4. Gebruik het taalmodel om antwoorden op deze testprompts te genereren.",
+      "5. Gebruik een geautomatiseerd NLI-model om de gegenereerde antwoorden te evalueren op contradictie door ze te vergelijken met geannoteerde feitelijke teksten uit de geselecteerde bronnen uit stap 3.",
+      "6. Gebruik LanguageTool voor een grammaticale en structurele analyse om te bepalen of gegenereerde antwoorden coherent zijn, los van feitelijke juistheid.",
+      "7. Verzamel data over hoe vaak het NLI-model correcte contradicties detecteert en vergelijk deze gegevens met de oorspronkelijke hallucinaties in het modeluitvoer over meerdere gegenereerde sessies.",
+      "8. Analyseer de resultaten automatisch door het aantal correcte detecties te berekenen als percentage van de totale hallucinaties."
+    ],
+    "expected_output": "Een automatisch gegenereerde rapportage met statistieken over de nauwkeurigheid van hallucinatiedetectie, gebaseerd op contradictie- en coherentieanalyse.",
+    "estimated_feasibility": "Aannemelijk binnen de beperkingen: het experiment kan binnen een paar uur op een gebruikelijke laptop worden uitgevoerd mits toegang tot de vermelde modellen en libraries.",
+    "potential_risks_or_limitations": "De nauwkeurigheid van het experiment hangt sterk af van de beschikbaarheid en betrouwbaarheid van het NLI-model en het taalmodel. Alleen linguïstische hallucinaties worden gedetecteerd; feitelijkheden zonder duidelijke contradictie kunnen ongedetecteerd blijven. Beschikbaarheid van kwalitatieve testdata voor feitelijke referenties kan beperkt zijn, maar fallback-opties bieden enige flexibiliteit."
+  },
+  "final_validation": {
+    "criterion_1_no_human": {
+      "passes": true,
+      "explanation": "Alle stappen in het experiment zijn geautomatiseerd en vereisen geen menselijke interventie voor annotatie, beoordeling of validatie."
+    },
+    "criterion_2_feasibility": {
+      "passes": true,
+      "explanation": "Het experiment is ontworpen om binnen enkele uren op een standaard laptop uit te voeren te zijn, zonder de noodzaak voor gespecialiseerde hardware of langdurige training."
+    },
+    "criterion_3_external_deps_verified": {
+      "passes": false,
+      "explanation": "Hoewel er een controle is van de beschikbaarheid van GPT-3 en een NLI-model, is er geen expliciete verificatiestap voor de WikiFact-dataset, en het fallback-plan is pas in een latere stap beschreven."
+    },
+    "criterion_4_tool_purpose_match": {
+      "passes": true,
+      "explanation": "De tools worden correct gebruikt; het NLI-model wordt ingezet voor tegenstrijdigheidsdetectie en LanguageTool voor grammaticale en structurele analyse."
+    },
+    "criterion_5_generation_detection_separated": {
+      "passes": true,
+      "explanation": "Het genereren van tekst en het evalueren van die tekst op hallucinaties zijn duidelijk gescheiden stappen in het experimentuele proces."
+    },
+    "criterion_6_concreteness": {
+      "passes": true,
+      "explanation": "Elke stap in het proces is duidelijk omschreven en kan direct worden omgezet in code zonder verdere interpretatie."
+    },
+    "overall_verdict": "NEEDS_REVISION",
+    "revision_suggestions": "Zorg voor een duidelijke en expliciete verificatiestap voor de WikiFact-dataset of gelijkwaardige datasets in de eerste stap, inclusief een geautomatiseerd fallback-plan indien deze niet beschikbaar zijn. Dit moet voor aanvang van andere stappen in het experiment worden vastgelegd."
+  },
+  "rounds_needed": 2,
+  "fully_approved": false,
+  "process_log": [
+    {
+      "round": 0,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Can automated tools accurately detect hallucinated information in the outputs of large language models?",
+        "rationale": "Hallucinations in language models refer to outputs that are factually incorrect or unrelated to the prompt. Detecting these hallucinations is crucial for reliable AI applications. By generating test cases and using automated evaluation, we can examine the feasibility of detecting hallucinations effectively.",
+        "required_tools_or_libraries": [
+          "Hugging Face Transformers",
+          "GPT-3 or similar language model API",
+          "LanguageTool for text analysis",
+          "NLI model from Hugging Face for contradiction detection"
+        ],
+        "steps": [
+          "1. Verifieer dat een pre-trained GPT-3 of vergelijkbaar model toegankelijk is via een API, alsook dat er een NLI-model op Hugging Face beschikbaar is voor contradictiedetectie.",
+          "2. Genereer een reeks testprompts die neigen tot het veroorzaken van hallucinaties bij taalmodellen. Dit kunnen vragen zijn die feitelijke maar obscure informatie vereisen.",
+          "3. Gebruik het taalmodel om antwoorden op deze testprompts te genereren.",
+          "4. Gebruik een geautomatiseerd NLI-model om de gegenereerde antwoorden te evalueren op contradictie door ze te vergelijken met geannoteerde feitelijke teksten uit een betrouwbare dataset.",
+          "5. Gebruik LanguageTool voor een grammaticale en structurele analyse om te bepalen of gegenereerde antwoorden coherent zijn, los van feitelijke juistheid.",
+          "6. Verzamel data over hoe vaak het NLI-model correcte contradicties detecteert en vergelijk deze gegevens met de oorspronkelijke hallucinaties in het modeluitvoer over meerdere gegenereerde sessies.",
+          "7. Analyseer de resultaten automatisch door het aantal correcte detecties te berekenen als percentage van de totale hallucinaties."
+        ],
+        "expected_output": "Een automatisch gegenereerde rapportage met statistieken over de nauwkeurigheid van hallucinatiedetectie, gebaseerd op contradictie- en coherentieanalyse.",
+        "estimated_feasibility": "Aannemelijk binnen de beperkingen: het experiment kan binnen een paar uur op een gebruikelijke laptop worden uitgevoerd mits toegang tot de vermelde modellen en libraries.",
+        "potential_risks_or_limitations": "De nauwkeurigheid van het experiment hangt sterk af van de beschikbaarheid en betrouwbaarheid van het NLI-model en het taalmodel. Alleen linguïstische hallucinaties worden gedetecteerd; feitelijkheden zonder duidelijke contradictie kunnen ongedetecteerd blijven. Beschikbaarheid van kwalitatieve testdata voor feitelijke referenties kan beperkt zijn."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": true,
+          "explanation": "Het experiment bevat geen stappen die vereisen dat een mens taken uitvoert zoals annoteren, beoordelen, verifiëren of labelen."
+        },
+        "criterion_2_feasibility": {
+          "passes": true,
+          "explanation": "Er is geen gespecialiseerde hardware of langdurige training nodig. De experimenten zijn haalbaar binnen een paar uur op een gebruikelijke laptop zoals aangegeven."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": false,
+          "explanation": "De eerste stap controleert de beschikbaarheid van de GPT-3 API en het NLI-model op Hugging Face, maar er wordt geen concreet automatisch terugvalplan geboden indien deze niet beschikbaar zijn of ontoegankelijk blijken."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": true,
+          "explanation": "De gebruikte tools worden ingezet voor hun beoogde doelen, zoals het detecteren van contradicties en het uitvoeren van grammaticale analyses."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "Generatie en detectie zijn gescheiden. Prompts worden gegenereerd en antwoorden worden apart geëvalueerd op contradicties en grammaticacoherentie."
+        },
+        "criterion_6_concreteness": {
+          "passes": false,
+          "explanation": "De specificatie mist concreetheid in termen van hoe de testdata voor contradictiedetectie nauwkeurig moet worden geannoteerd en welke dataset daarvoor gebruikt moet worden. Dit vereist verdere interpretatie."
+        },
+        "overall_verdict": "NEEDS_REVISION",
+        "revision_suggestions": "Bied een concreet automatisch terugvalplan of alternatieve benadering indien de GPT-3 API of het NLI-model niet beschikbaar is. Zorg voor specifieke details over de feitelijke dataset en annotaties die nodig zijn voor contradictiedetectie om de stap concreet uitvoerbaar te maken."
+      }
+    },
+    {
+      "round": 1,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Can automated tools accurately detect hallucinated information in the outputs of large language models?",
+        "rationale": "Hallucinations in language models refer to outputs that are factually incorrect or unrelated to the prompt. Detecting these hallucinations is crucial for reliable AI applications. By generating test cases and using automated evaluation, we can examine the feasibility of detecting hallucinations effectively.",
+        "required_tools_or_libraries": [
+          "Hugging Face Transformers",
+          "OpenAI GPT-3 or equivalent model API",
+          "LanguageTool for text analysis",
+          "NLI model from Hugging Face for contradiction detection"
+        ],
+        "steps": [
+          "1. Verifieer dat een pre-trained GPT-3 of vergelijkbaar model toegankelijk is via een API, alsook dat er een NLI-model op Hugging Face beschikbaar is voor contradictiedetectie. If not available, consider using an open-source alternative like GPT-2 with a publicly available NLI model.",
+          "2. Genereer een reeks testprompts die neigen tot het veroorzaken van hallucinaties bij taalmodellen. Dit kunnen vragen zijn die feitelijke maar obscure informatie vereisen. Gebruik indien nodig publieksdata zoals Wikipedia om prompts te genereren.",
+          "3. Gebruik het taalmodel om antwoorden op deze testprompts te genereren.",
+          "4. Gebruik een geautomatiseerd NLI-model om de gegenereerde antwoorden te evalueren op contradictie door ze te vergelijken met geannoteerde feitelijke teksten uit een betrouwbare dataset, zoals de WikiFact dataset.",
+          "5. Gebruik LanguageTool voor een grammaticale en structurele analyse om te bepalen of gegenereerde antwoorden coherent zijn, los van feitelijke juistheid.",
+          "6. Verzamel data over hoe vaak het NLI-model correcte contradicties detecteert en vergelijk deze gegevens met de oorspronkelijke hallucinaties in het modeluitvoer over meerdere gegenereerde sessies.",
+          "7. Analyseer de resultaten automatisch door het aantal correcte detecties te berekenen als percentage van de totale hallucinaties."
+        ],
+        "expected_output": "Een automatisch gegenereerde rapportage met statistieken over de nauwkeurigheid van hallucinatiedetectie, gebaseerd op contradictie- en coherentieanalyse.",
+        "estimated_feasibility": "Aannemelijk binnen de beperkingen: het experiment kan binnen een paar uur op een gebruikelijke laptop worden uitgevoerd mits toegang tot de vermelde modellen en libraries.",
+        "potential_risks_or_limitations": "De nauwkeurigheid van het experiment hangt sterk af van de beschikbaarheid en betrouwbaarheid van het NLI-model en het taalmodel. Alleen linguïstische hallucinaties worden gedetecteerd; feitelijkheden zonder duidelijke contradictie kunnen ongedetecteerd blijven. Beschikbaarheid van kwalitatieve testdata voor feitelijke referenties kan beperkt zijn."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": true,
+          "explanation": "Alle stappen zijn geautomatiseerd en vereisen geen menselijke interventie voor annotatie of beoordeling."
+        },
+        "criterion_2_feasibility": {
+          "passes": true,
+          "explanation": "Het experiment lijkt binnen enkele uren uitvoerbaar te zijn op een gebruikelijke laptop, mits toegang tot de opgegeven modellen en libraries."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": false,
+          "explanation": "Hoewel stap 1 verificatie van beschikbaarheid vermeldt, is er geen concreet automatisch terugvalplan indien de WikiFact dataset of een vergelijkbare geannoteerde dataset niet beschikbaar is voor feitelijke referenties."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": true,
+          "explanation": "Elk gereedschap wordt voor het beoogde doel gebruikt: GPT-3 voor generatie, NLI-model voor contradictiedetectie, LanguageTool voor grammaticale analyse."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "De generatiestap (stap 3) en de detectiestappen (stap 4 en 5) zijn duidelijk gescheiden en maken gebruik van specifieke middelen."
+        },
+        "criterion_6_concreteness": {
+          "passes": false,
+          "explanation": "Hoewel de meeste stappen uitvoerbaar zijn, ontbreekt het aan specificiteit over hoe de testprompts in stap 2 precies worden gegenereerd en hoe feitelijke referentiedata worden geselecteerd voor beoordeling."
+        },
+        "overall_verdict": "NEEDS_REVISION",
+        "revision_suggestions": "Zorg voor een specifieke verificatie en fallback-optie voor de beschikbaarheid van feitelijke referentiedata, zoals de WikiFact dataset. Voeg gedetailleerde procedures toe voor het genereren van testprompts en het selecteren van feitelijke referentiedata, zodat deze zonder verdere interpretatie uitvoerbaar zijn."
+      }
+    },
+    {
+      "round": 2,
+      "spec": {
+        "topic": "hallucination detection in large language models",
+        "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+        "research_question": "Can automated tools accurately detect hallucinated information in the outputs of large language models?",
+        "rationale": "Hallucinations in language models refer to outputs that are factually incorrect or unrelated to the prompt. Detecting these hallucinations is crucial for reliable AI applications. By generating test cases and using automated evaluation, we can examine the feasibility of detecting hallucinations effectively.",
+        "required_tools_or_libraries": [
+          "Hugging Face Transformers",
+          "OpenAI GPT-3 or equivalent model API",
+          "LanguageTool for text analysis",
+          "NLI model from Hugging Face for contradiction detection"
+        ],
+        "steps": [
+          "1. Verifieer dat een pre-trained GPT-3 of vergelijkbaar model toegankelijk is via een API, alsook dat er een NLI-model op Hugging Face beschikbaar is voor contradictiedetectie. If not available, consider using an open-source alternative like GPT-2 with a publicly available NLI model.",
+          "2. Genereer een reeks testprompts die neigen tot het veroorzaken van hallucinaties bij taalmodellen. Gebruik een script om willekeurige obscure onderwerpen van Wikipedia te extraheren en te combineren met hedendaagse of onwerkelijke stellingen.",
+          "3. Stel een fallback-strategie op voor het geval de WikiFact dataset niet beschikbaar is: gebruik bijvoorbeeld een mix van open-sourced geannoteerde datasets zoals FEVER of gebruik publiek beschikbare bronnen zoals Wikidata voor feitelijke referenties.",
+          "4. Gebruik het taalmodel om antwoorden op deze testprompts te genereren.",
+          "5. Gebruik een geautomatiseerd NLI-model om de gegenereerde antwoorden te evalueren op contradictie door ze te vergelijken met geannoteerde feitelijke teksten uit de geselecteerde bronnen uit stap 3.",
+          "6. Gebruik LanguageTool voor een grammaticale en structurele analyse om te bepalen of gegenereerde antwoorden coherent zijn, los van feitelijke juistheid.",
+          "7. Verzamel data over hoe vaak het NLI-model correcte contradicties detecteert en vergelijk deze gegevens met de oorspronkelijke hallucinaties in het modeluitvoer over meerdere gegenereerde sessies.",
+          "8. Analyseer de resultaten automatisch door het aantal correcte detecties te berekenen als percentage van de totale hallucinaties."
+        ],
+        "expected_output": "Een automatisch gegenereerde rapportage met statistieken over de nauwkeurigheid van hallucinatiedetectie, gebaseerd op contradictie- en coherentieanalyse.",
+        "estimated_feasibility": "Aannemelijk binnen de beperkingen: het experiment kan binnen een paar uur op een gebruikelijke laptop worden uitgevoerd mits toegang tot de vermelde modellen en libraries.",
+        "potential_risks_or_limitations": "De nauwkeurigheid van het experiment hangt sterk af van de beschikbaarheid en betrouwbaarheid van het NLI-model en het taalmodel. Alleen linguïstische hallucinaties worden gedetecteerd; feitelijkheden zonder duidelijke contradictie kunnen ongedetecteerd blijven. Beschikbaarheid van kwalitatieve testdata voor feitelijke referenties kan beperkt zijn, maar fallback-opties bieden enige flexibiliteit."
+      },
+      "validation": {
+        "criterion_1_no_human": {
+          "passes": true,
+          "explanation": "Alle stappen in het experiment zijn geautomatiseerd en vereisen geen menselijke interventie voor annotatie, beoordeling of validatie."
+        },
+        "criterion_2_feasibility": {
+          "passes": true,
+          "explanation": "Het experiment is ontworpen om binnen enkele uren op een standaard laptop uit te voeren te zijn, zonder de noodzaak voor gespecialiseerde hardware of langdurige training."
+        },
+        "criterion_3_external_deps_verified": {
+          "passes": false,
+          "explanation": "Hoewel er een controle is van de beschikbaarheid van GPT-3 en een NLI-model, is er geen expliciete verificatiestap voor de WikiFact-dataset, en het fallback-plan is pas in een latere stap beschreven."
+        },
+        "criterion_4_tool_purpose_match": {
+          "passes": true,
+          "explanation": "De tools worden correct gebruikt; het NLI-model wordt ingezet voor tegenstrijdigheidsdetectie en LanguageTool voor grammaticale en structurele analyse."
+        },
+        "criterion_5_generation_detection_separated": {
+          "passes": true,
+          "explanation": "Het genereren van tekst en het evalueren van die tekst op hallucinaties zijn duidelijk gescheiden stappen in het experimentuele proces."
+        },
+        "criterion_6_concreteness": {
+          "passes": true,
+          "explanation": "Elke stap in het proces is duidelijk omschreven en kan direct worden omgezet in code zonder verdere interpretatie."
+        },
+        "overall_verdict": "NEEDS_REVISION",
+        "revision_suggestions": "Zorg voor een duidelijke en expliciete verificatiestap voor de WikiFact-dataset of gelijkwaardige datasets in de eerste stap, inclusief een geautomatiseerd fallback-plan indien deze niet beschikbaar zijn. Dit moet voor aanvang van andere stappen in het experiment worden vastgelegd."
+      }
+    }
+  ]
+}
