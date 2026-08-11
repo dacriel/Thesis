@@ -6,7 +6,7 @@ laat een AI-systeem zelfstandig zowel een **literatuurstudie** als een eigen
 **experiment** uitvoeren — zonder menselijke tussenkomst tijdens de uitvoering.
 
 Er zijn twee onafhankelijke subsystemen: de literatuurstudie-pipeline (bestond eerst)
-en de experiment-pipeline (drie opeenvolgende, samenwerkende stappen).
+en de experiment-pipeline (vier opeenvolgende, samenwerkende stappen).
 
 ## Mappenstructuur
 
@@ -17,6 +17,7 @@ Thesis/
 ├── research_design/            EXPERIMENT stap 1: ontwerp + validatie
 ├── sandbox/                    EXPERIMENT stap 2: veilige uitvoeringsomgeving (Docker)
 ├── execution/                  EXPERIMENT stap 3: code genereren + draaien + herstellen
+├── interpretation/             EXPERIMENT stap 4: resultaten bespreken/duiden
 ├── archive/                    oude/overbodige code, bewaard als documentatie
 ├── .env                        bevat OPENAI_API_KEY
 └── venv/                       Python virtual environment
@@ -49,12 +50,12 @@ Output landt in `data/outlines/`, `data/papers/`, `data/pdfs/`, `data/chapters/`
 
 ---
 
-## 2. Experiment-pipeline (`research_design/` → `sandbox/` → `execution/`)
+## 2. Experiment-pipeline (`research_design/` → `sandbox/` → `execution/` → `interpretation/`)
 
-Drie opeenvolgende stappen die samen een onderzoeksonderwerp omzetten in een
-daadwerkelijk uitgevoerd, kwantitatief experiment — generiek genoeg voor eender welk
-CS-subdomein (ML, algoritmes, security, systemen, ...), niet enkel taken die zich
-lenen tot "een model op een dataset benchmarken".
+Vier opeenvolgende stappen die samen een onderzoeksonderwerp omzetten in een
+daadwerkelijk uitgevoerd, kwantitatief experiment mét bespreking — generiek genoeg
+voor eender welk CS-subdomein (ML, algoritmes, security, systemen, ...), niet enkel
+taken die zich lenen tot "een model op een dataset benchmarken".
 
 ### Stap 1 — Ontwerp + validatie (`research_design/design_experiment.py`)
 
@@ -116,21 +117,43 @@ code, en herstelt zichzelf bij fouten.
 
 Output: `execution/output/`.
 
+### Stap 4 — Interpretatie (`interpretation/interpret_results.py`)
+
+Bespreekt en duidt het uitvoeringsverslag achteraf — grondig, niet enkel een
+samenvatting.
+
+- `interpret_results(report)`: krijgt zowel de **originele specificatie** (geplande
+  `steps`, `research_question`, `expected_output`) als de **effectief uitgevoerde
+  code + stdout + resultaat** te zien, en:
+  1. beantwoordt de onderzoeksvraag met de concrete cijfers uit `output.json`;
+  2. beoordeelt de **trouw aan de specificatie** — werd alles geïmplementeerd, of
+     moest er iets vereenvoudigd/weggelaten worden (bv. door een ontbrekende
+     library)? Dit door de geplande stappen expliciet te vergelijken met wat de
+     code écht deed;
+  3. lijst beperkingen op (vooraf ingeschat + nieuw ontstaan door de vereenvoudiging);
+  4. geeft een eerlijk voorbehoud over hoeveel gewicht de resultaten mogen krijgen;
+  5. stelt concrete vervolgstappen voor.
+- Bij een **mislukt** experiment (geen `output.json` na alle pogingen): geen
+  resultaten verzinnen — bespreekt in plaats daarvan wat er misging.
+
+Output: `interpretation/output/`.
+
 ### De volledige experiment-pipeline draaien
 
 ```bash
-python execution/execute_experiment.py
+python execution/execute_experiment.py       # stap 1 + 2 + 3
+python interpretation/interpret_results.py   # stap 4, op het laatste verslag
 ```
-Dit roept intern `design_and_validate_experiment()` op (stap 1) en geeft de
-goedgekeurde specificatie door aan `run_experiment_with_retries()` (stap 2+3). Pas
-het onderwerp aan onderaan het bestand (`if __name__ == "__main__":`).
-
-**Wat nog ontbreekt:** een interpretatie-agent die de resultaten in `output.json`
-achteraf bespreekt/duidt — dat is de geplande volgende stap, nog niet gebouwd.
+`execute_experiment.py` roept intern `design_and_validate_experiment()` op (stap 1)
+en geeft de goedgekeurde specificatie door aan `run_experiment_with_retries()`
+(stap 2+3). `interpret_results.py` is bewust een **apart** script — geen automatische
+keten — en pakt gewoon het meest recente verslag uit `execution/output/`. Pas het
+onderwerp aan onderaan `execute_experiment.py` (`if __name__ == "__main__":`).
 
 ---
 
 ## 3. `archive/` — overbodig geworden code, bewaard als documentatie
+
 
 - `summarize_paper.py`: vroege voorloper van `literature_study.py`.
 - `experiment/`: de **eerste, geautomatiseerde poging** tot een experiment-pipeline,
