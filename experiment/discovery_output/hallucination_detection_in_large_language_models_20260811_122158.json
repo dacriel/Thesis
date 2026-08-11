@@ -1,0 +1,398 @@
+{
+  "topic": "hallucination detection in large language models",
+  "generated_at": "2026-08-11T12:21:58.915810",
+  "candidates": [
+    {
+      "details": {
+        "dataset_id": "Cleanlab/FinQA-hallucination-detection",
+        "downloads": 1148,
+        "likes": 1,
+        "tags": [
+          "language:en",
+          "license:mit",
+          "size_categories:1K<n<10K",
+          "format:csv",
+          "modality:text",
+          "library:datasets",
+          "library:pandas",
+          "library:mlcroissant",
+          "library:polars",
+          "region:us",
+          "finance"
+        ],
+        "description": "FinQA Hallucination Detection\n\t\n\n\n\t\n\t\t\n\t\n\t\n\t\tDataset Summary\n\t\n\nThis dataset was created from a subset of the original FinQA dataset.  For each user query (financial questions), we prompted an LLM to  generate a response to this query based on provided context (financial statements and tables from the original FinQA). \nEach generated LLM response is labeled based on whether it is correct or not.  This dataset is thus useful for benchmarking reference-free LLM Eval and Hallucination… See the full description on the dataset page: https://huggingface.co/datasets/Cleanlab/FinQA-hallucination-detection.",
+        "configs": [
+          "default"
+        ],
+        "used_config": "default",
+        "features": {
+          "query": "Value('string')",
+          "context": "Value('string')",
+          "llm_response": "Value('string')",
+          "is_correct": "Value('int64')"
+        },
+        "features_error": null
+      },
+      "assessment": {
+        "geschikt": "ja",
+        "motivatie": "De dataset bevat gegenereerde LLM-responses op basis van een gegeven context en is gelabeld met informatie over de correctheid van deze responses. Dit is direct relevant voor hallucinatiedetectie in grote taalmodellen.",
+        "input_velden": [
+          "query",
+          "context",
+          "llm_response"
+        ],
+        "label_velden": [
+          "is_correct"
+        ]
+      }
+    },
+    {
+      "details": {
+        "dataset_id": "seyled/Phantom_Hallucination_Detection",
+        "downloads": 226,
+        "likes": 1,
+        "tags": [
+          "language:en",
+          "license:apache-2.0",
+          "size_categories:10K<n<100K",
+          "format:csv",
+          "modality:text",
+          "library:datasets",
+          "library:dask",
+          "library:mlcroissant",
+          "library:polars",
+          "region:us"
+        ],
+        "description": "Phantom: A Benchmark for Hallucination Detection in Financial Long-Context QA\n\t\n\nAuthors: Lanlan Ji, Dominic Seyler, Gunkirat Kaur, Manjunath Hegde, Koustuv Dasgupta, Bing Xiang\nThis is the repository containing the dataset for the submission mentioned above.\nThis dataset is designed for hallucination detection in language models. It includes multiple variants of the Phantom dataset with different token lengths (seed, 2k, 5K, 10K, 20K, 30K) for long context experiments , segments… See the full description on the dataset page: https://huggingface.co/datasets/seyled/Phantom_Hallucination_Detection.",
+        "configs": [
+          "default"
+        ],
+        "used_config": "default",
+        "features": {
+          "Unnamed: 0": "Value('int64')",
+          "query": "Value('string')",
+          "context": "Value('string')",
+          "answer": "Value('string')",
+          "ground_truth_label": "Value('string')"
+        },
+        "features_error": null
+      },
+      "assessment": {
+        "geschikt": "ja",
+        "motivatie": "De dataset is speciaal ontworpen voor hallucination detection in language models, wat precies overeenkomt met het onderzoeksonderwerp. De aanwezigheid van velden zoals query, context en ground_truth_label maakt het mogelijk om voorspellingen en hun validiteit te evalueren.",
+        "input_velden": [
+          "query",
+          "context"
+        ],
+        "label_velden": [
+          "ground_truth_label"
+        ]
+      }
+    },
+    {
+      "details": {
+        "dataset_id": "tourist800/LLM-Hallucination-Detection-complex-mathematics",
+        "downloads": 49,
+        "likes": 0,
+        "tags": [
+          "license:mit",
+          "size_categories:n<1K",
+          "format:csv",
+          "modality:tabular",
+          "modality:text",
+          "library:datasets",
+          "library:pandas",
+          "library:mlcroissant",
+          "library:polars",
+          "region:us"
+        ],
+        "description": "AIME Hallucination Detection Dataset\n\t\n\nThis dataset is created for detecting hallucinations in Large Language Models (LLMs), particularly focusing on complex mathematical problems. It can be used for tasks like model evaluation, fine-tuning, and research.\n\n\t\n\t\t\n\t\n\t\n\t\tDataset Details\n\t\n\n\nName: AIME Hallucination Detection Dataset  \nFormat: CSV  \nSize: (add size, e.g., 10MB)  \nFiles Included:  \nAIME-hallucination-detection-dataset.csv: Contains the dataset.\n\n\n\n\n\t\n\t\t\n\t\n\t\n\t\tContent… See the full description on the dataset page: https://huggingface.co/datasets/tourist800/LLM-Hallucination-Detection-complex-mathematics.",
+        "configs": [
+          "default"
+        ],
+        "used_config": "default",
+        "features": {
+          "Year": "Value('int64')",
+          "Set": "Value('string')",
+          "Problem Number": "Value('int64')",
+          "URL": "Value('string')",
+          "Problem Statement": "Value('string')",
+          "Exact Answer": "Value('int64')",
+          "Solution 1": "Value('string')",
+          "Solution 2": "Value('string')",
+          "Solution 3": "Value('string')",
+          "Solution 4": "Value('string')",
+          "Solution 5": "Value('string')",
+          "Solution 6": "Value('string')",
+          "Solution 7": "Value('string')",
+          "Solution 8": "Value('string')",
+          "Solution 9": "Value('string')",
+          "Solution 10": "Value('string')",
+          "Solution 11": "Value('string')",
+          "Solution 12": "Value('string')",
+          "Solution 13": "Value('string')",
+          "LLM Solution(gpt-4o)": "Value('string')",
+          "Exact Answer (gpt-4o)": "Value('string')",
+          "annotation": "Value('string')",
+          "sampled responses": "Value('string')"
+        },
+        "features_error": null
+      },
+      "assessment": {
+        "geschikt": "ja",
+        "motivatie": "De dataset is specifiek ontworpen voor het detecteren van hallucinaties in Large Language Models met een focus op complexe wiskundige problemen, wat nauw aansluit bij het onderzoeksonderwerp.",
+        "input_velden": [
+          "Problem Statement",
+          "LLM Solution(gpt-4o)"
+        ],
+        "label_velden": [
+          "Exact Answer",
+          "annotation"
+        ]
+      }
+    },
+    {
+      "details": {
+        "dataset_id": "Feudor2/hallucination_bin_detection_v4.0",
+        "downloads": 41,
+        "likes": 0,
+        "tags": [
+          "size_categories:1K<n<10K",
+          "format:parquet",
+          "format:optimized-parquet",
+          "modality:text",
+          "library:datasets",
+          "library:pandas",
+          "library:polars",
+          "library:mlcroissant",
+          "region:us"
+        ],
+        "description": null,
+        "configs": [
+          "default"
+        ],
+        "used_config": "default",
+        "features": {
+          "messages": "List({'content': Value('string'), 'role': Value('string')})",
+          "label": "ClassLabel(names=['None', 'Contradiction', 'Unconfirmed', 'Excess', 'Partial', 'Missing', 'Oversight'])",
+          "prompt": "Value('string')",
+          "completion": "Value('string')"
+        },
+        "features_error": null
+      },
+      "assessment": {
+        "geschikt": "ja",
+        "motivatie": "De dataset bevat een labelveld dat verschillende klassen van hallucinations/contradicties aanduidt, wat relevant is voor het detecteren van hallucinaties in taalmodellen.",
+        "input_velden": [
+          "messages",
+          "prompt",
+          "completion"
+        ],
+        "label_velden": [
+          "label"
+        ]
+      }
+    },
+    {
+      "details": {
+        "dataset_id": "kankshith123/FinQA-hallucination-detection",
+        "downloads": 39,
+        "likes": 0,
+        "tags": [
+          "language:en",
+          "license:mit",
+          "size_categories:1K<n<10K",
+          "format:csv",
+          "modality:text",
+          "library:datasets",
+          "library:pandas",
+          "library:polars",
+          "library:mlcroissant",
+          "region:us",
+          "finance"
+        ],
+        "description": "FinQA Hallucination Detection\n\t\n\n\n\t\n\t\t\n\t\n\t\n\t\tDataset Summary\n\t\n\nThis dataset was created from a subset of the original FinQA dataset.  For each user query (financial questions), we prompted an LLM to  generate a response to this query based on provided context (financial statements and tables from the original FinQA). \nEach generated LLM response is labeled based on whether it is correct or not.  This dataset is thus useful for benchmarking reference-free LLM Eval and Hallucination… See the full description on the dataset page: https://huggingface.co/datasets/kankshith123/FinQA-hallucination-detection.",
+        "configs": [
+          "default"
+        ],
+        "used_config": "default",
+        "features": {
+          "query": "Value('string')",
+          "context": "Value('string')",
+          "llm_response": "Value('string')",
+          "is_correct": "Value('int64')"
+        },
+        "features_error": null
+      },
+      "assessment": {
+        "geschikt": "ja",
+        "motivatie": "De dataset bevat financiële vragen, context en LLM-antwoorden met een label dat aangeeft of het antwoord correct is, wat direct relevant is voor het detecteren van hallucinaties in LLM-responses.",
+        "input_velden": [
+          "query",
+          "context",
+          "llm_response"
+        ],
+        "label_velden": [
+          "is_correct"
+        ]
+      }
+    },
+    {
+      "details": {
+        "dataset_id": "eve-esa/hallucination-detection",
+        "downloads": 38,
+        "likes": 0,
+        "tags": [
+          "task_categories:text-classification",
+          "size_categories:1K<n<10K",
+          "format:parquet",
+          "format:optimized-parquet",
+          "modality:text",
+          "library:datasets",
+          "library:pandas",
+          "library:polars",
+          "library:mlcroissant",
+          "arxiv:2604.13071",
+          "region:us",
+          "earth-observation",
+          "hallucination-detection",
+          "earth-intelligence"
+        ],
+        "description": "Dataset Summary\n\t\n\nHallucination Detection dataset is a specialized dataset designed to evaluate language models' tendency to hallucinate (generate factually incorrect or unsupported information) in the Earth Observation (EO) domain. Unlike typical QA datasets that focus on correctness, this dataset contains deliberately hallucinated answers with detailed annotations marking which portions of the text are hallucinated.\nThis dataset was introduced as part of the paper EVE: A… See the full description on the dataset page: https://huggingface.co/datasets/eve-esa/hallucination-detection.",
+        "configs": [
+          "default"
+        ],
+        "used_config": "default",
+        "features": {
+          "Question": "Value('string')",
+          "Answer": "Value('string')",
+          "Soft labels": "List({'end': Value('int64'), 'prob': Value('float64'), 'start': Value('int64'), 'text': Value('string')})",
+          "Hard labels": "List(List(Value('int64')))",
+          "is_hallucinated": "Value('bool')"
+        },
+        "features_error": null
+      },
+      "assessment": {
+        "geschikt": "ja",
+        "motivatie": "De beschreven dataset is specifiek ontworpen voor het evalueren van hallucinerende neigingen van taalmodellen. Het bevat geannoteerde antwoorden waarin 'hallucinaties' expliciet worden gemarkeerd, wat exact overeenkomt met het onderzoeksonderwerp.",
+        "input_velden": [
+          "Question",
+          "Answer",
+          "Soft labels",
+          "Hard labels"
+        ],
+        "label_velden": [
+          "is_hallucinated"
+        ]
+      }
+    },
+    {
+      "details": {
+        "dataset_id": "Karamjit99/Hallucination-Detection",
+        "downloads": 34,
+        "likes": 0,
+        "tags": [
+          "region:us"
+        ],
+        "description": null,
+        "configs": [],
+        "used_config": null,
+        "features": null,
+        "features_error": "Kon features niet ophalen: No (supported) data files found in Karamjit99/Hallucination-Detection"
+      },
+      "assessment": {
+        "geschikt": "nee",
+        "motivatie": "De dataset mist een beschrijving en de features konden niet opgehaald worden, waardoor het onmogelijk is om te bepalen of het geschikt is voor een experiment over hallucination detection in grote taalmodellen.",
+        "input_velden": [],
+        "label_velden": []
+      }
+    },
+    {
+      "details": {
+        "dataset_id": "Feudor2/bert_hallucination_detection_trusted",
+        "downloads": 32,
+        "likes": 0,
+        "tags": [
+          "size_categories:1K<n<10K",
+          "format:parquet",
+          "format:optimized-parquet",
+          "modality:tabular",
+          "modality:text",
+          "library:datasets",
+          "library:pandas",
+          "library:polars",
+          "library:mlcroissant",
+          "region:us"
+        ],
+        "description": null,
+        "configs": [
+          "default"
+        ],
+        "used_config": "default",
+        "features": {
+          "query_id": "Value('string')",
+          "query": "Value('string')",
+          "model_output": "Value('string')",
+          "answer": "List({'end': Value('float64'), 'label': Value('string'), 'labels': List(Value('string')), 'span': Value('string'), 'start': Value('float64'), 'text': Value('string'), 'type': Value('string')})",
+          "filtered_documents": "Value('string')",
+          "prompt": "Value('string')",
+          "input_ids": "List(Value('int32'))",
+          "attention_mask": "List(Value('int8'))",
+          "n_tokens": "Value('int64')",
+          "labels": "Value('int64')"
+        },
+        "features_error": null
+      },
+      "assessment": {
+        "geschikt": "twijfelachtig",
+        "motivatie": "De dataset bevat relevante velden zoals 'model_output' en 'answer', die verband kunnen houden met hallucination detection, maar zonder beschrijving is het onduidelijk hoe deze precies zijn bedoeld. De aanwezigheid van specifieke velden zoals 'labels' suggereert wel potentie voor hallucinatie detectie, maar is niet voldoende zonder nadere toelichting.",
+        "input_velden": [],
+        "label_velden": []
+      }
+    }
+  ],
+  "chosen_dataset": {
+    "details": {
+      "dataset_id": "Cleanlab/FinQA-hallucination-detection",
+      "downloads": 1148,
+      "likes": 1,
+      "tags": [
+        "language:en",
+        "license:mit",
+        "size_categories:1K<n<10K",
+        "format:csv",
+        "modality:text",
+        "library:datasets",
+        "library:pandas",
+        "library:mlcroissant",
+        "library:polars",
+        "region:us",
+        "finance"
+      ],
+      "description": "FinQA Hallucination Detection\n\t\n\n\n\t\n\t\t\n\t\n\t\n\t\tDataset Summary\n\t\n\nThis dataset was created from a subset of the original FinQA dataset.  For each user query (financial questions), we prompted an LLM to  generate a response to this query based on provided context (financial statements and tables from the original FinQA). \nEach generated LLM response is labeled based on whether it is correct or not.  This dataset is thus useful for benchmarking reference-free LLM Eval and Hallucination… See the full description on the dataset page: https://huggingface.co/datasets/Cleanlab/FinQA-hallucination-detection.",
+      "configs": [
+        "default"
+      ],
+      "used_config": "default",
+      "features": {
+        "query": "Value('string')",
+        "context": "Value('string')",
+        "llm_response": "Value('string')",
+        "is_correct": "Value('int64')"
+      },
+      "features_error": null
+    },
+    "assessment": {
+      "geschikt": "ja",
+      "motivatie": "De dataset bevat gegenereerde LLM-responses op basis van een gegeven context en is gelabeld met informatie over de correctheid van deze responses. Dit is direct relevant voor hallucinatiedetectie in grote taalmodellen.",
+      "input_velden": [
+        "query",
+        "context",
+        "llm_response"
+      ],
+      "label_velden": [
+        "is_correct"
+      ]
+    }
+  }
+}
