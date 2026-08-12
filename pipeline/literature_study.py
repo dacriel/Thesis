@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import requests
 from datetime import datetime
@@ -7,6 +8,12 @@ from openai import OpenAI
 import arxiv
 import fitz  # PyMuPDF
 import time
+
+# Windows-console-encoding (cp1252) kan crashen op bepaalde Unicode-tekens in
+# AI-gegenereerde tekst (bv. accenten buiten West-Europese talen) — dit voorkomt
+# dat een print() de hele pipeline halverwege laat crashen.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 load_dotenv()
 

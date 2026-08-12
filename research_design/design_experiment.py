@@ -1,9 +1,15 @@
 import os
+import sys
 import json
 import time
 from datetime import datetime
 from dotenv import load_dotenv
 from openai import OpenAI
+
+# Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
+# console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 load_dotenv()
 

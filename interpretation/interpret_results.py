@@ -1,10 +1,18 @@
 import os
+import sys
 import json
 import time
 import glob
 from datetime import datetime
 from dotenv import load_dotenv
 from openai import OpenAI
+
+# Op Windows kan de console-encoding (cp1252) crashen op bepaalde Unicode-tekens
+# in AI-gegenereerde tekst (bv. accenten buiten West-Europese talen). Dit zorgt
+# dat print() zulke tekens vervangt i.p.v. de hele run te laten crashen NA een
+# geslaagde, maar nog niet opgeslagen, interpretatie.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 load_dotenv()
 

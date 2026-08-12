@@ -1,6 +1,12 @@
 import os
+import sys
 import json
 import glob
+
+# Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
+# console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from literature_chapter import (
     load_results,

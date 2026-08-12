@@ -18,6 +18,11 @@ from sandbox_runner import run_in_sandbox, read_output_file  # noqa: E402
 from design_experiment import design_and_validate_experiment  # noqa: E402
 from resolve_dataset import needs_external_dataset, find_real_dataset_file  # noqa: E402
 
+# Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
+# console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
