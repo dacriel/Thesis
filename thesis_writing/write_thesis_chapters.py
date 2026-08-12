@@ -1,0 +1,381 @@
+import os
+import json
+import time
+import glob
+from datetime import datetime
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv()
+
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+MODEL = "gpt-4o"
+
+
+# ---------------------------------------------------------
+# STAP 0: Bronmateriaal inladen (per onderwerp)
+# ---------------------------------------------------------
+# Drie bronnen, elk optioneel — als er iets ontbreekt, wordt dat expliciet
+# vermeld i.p.v. te doen alsof de bron er is:
+#   - execution/output/*.json       -> nodig voor Method (wat werd ontworpen/
+#                                       uitgevoerd, met welke tools/data)
+#   - interpretation/output/*.json  -> nodig voor Results en Discussion
+#   - data/chapters/*.md            -> nodig voor Discussion (literatuurcontext)
+
+def _safe_topic(topic: str) -> str:
+    return topic.replace(" ", "_").replace("/", "_")
+
+
+def find_latest_file(folder: str, topic: str, extension: str) -> str | None:
+    safe_topic = _safe_topic(topic)
+    files = glob.glob(os.path.join(folder, f"{safe_topic}_*{extension}"))
+    if not files:
+        return None
+    return max(files, key=os.path.getmtime)
+
+
+def load_source_materials(topic: str) -> dict:
+    execution_path = find_latest_file("execution/output", topic, ".json")
+    interpretation_path = find_latest_file("interpretation/output", topic, ".json")
+    literature_path = find_latest_file("data/chapters", topic, ".md")
+
+    execution_report = None
+    if execution_path:
+        with open(execution_path, encoding="utf-8") as f:
+            execution_report = json.load(f)
+
+    interpretation_report = None
+    if interpretation_path:
+        with open(interpretation_path, encoding="utf-8") as f:
+            interpretation_report = json.load(f)
+
+    literature_text = None
+    if literature_path:
+        with open(literature_path, encoding="utf-8") as f:
+            literature_text = f.read()
+
+    return {
+        "topic": topic,
+        "execution_report": execution_report,
+        "execution_path": execution_path,
+        "interpretation_report": interpretation_report,
+        "interpretation_path": interpretation_path,
+        "literature_text": literature_text,
+        "literature_path": literature_path,
+    }
+
+
+# ---------------------------------------------------------
+# Gedeelde retry-wrapper voor de 3 hoofdstuk-generatoren
+# ---------------------------------------------------------
+
+def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MODEL,
+                            max_retries: int = 2, max_tokens: int = 2000) -> str:
+    for attempt in range(max_retries + 1):
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                max_tokens=max_tokens,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            )
+            text = response.choices[0].message.content.strip()
+            if not text:
+                raise ValueError("Leeg antwoord ontvangen")
+            return text
+        except Exception as e:
+            if attempt < max_retries:
+                wait = 5 * (attempt + 1)
+                print(f"    Poging {attempt + 1} mislukt ({e}), probeer opnieuw over {wait}s...")
+                time.sleep(wait)
+            else:
+                raise RuntimeError(f"Kon hoofdstuk niet genereren na {max_retries + 1} pogingen: {e}")
+
+
+# ---------------------------------------------------------
+# STAP 1: METHOD
+# ---------------------------------------------------------
+
+METHOD_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel METHOD-hoofdstuk voor
+een masterproef. Het experiment dat je beschrijft werd autonoom, zonder menselijke
+tussenkomst, ONTWORPEN en UITGEVOERD door een AI-onderzoekssysteem — dat is zelf een
+kernonderdeel van deze thesis, dus dit hoort expliciet en kort vermeld te worden, niet
+verstopt of weggelaten.
+
+Je krijgt: de experiment-specificatie (type experiment, onderzoeksvraag, rationale,
+geplande stappen, initieel ingeschatte tools/libraries), informatie over een eventueel
+gebruikte externe databron, en de effectief uitgevoerde code van de geslaagde poging.
+
+Het hoofdstuk moet behandelen:
+1. Het onderzoeksdesign: welk type experiment (bv. comparative benchmarking,
+   simulation), en waarom dat past bij de onderzoeksvraag.
+2. De data: welke dataset werd gebruikt — vermeld de exacte, gegeven bron/naam als
+   die aanwezig is. Als GEEN externe dataset gebruikt werd, vermeld dat expliciet en
+   waarom (bv. geen geschikte, geverifieerde bron gevonden), gebruik dit niet als
+   reden om te doen alsof er wel iets geschikts was.
+3. De experimentele opzet: welke methode/aanpak werd effectief geïmplementeerd (op
+   basis van de gegeven code), en hoe de evaluatie gebeurde (welke metrieken).
+4. Eén paragraaf over de autonome uitvoering zelf: dat de code door een taalmodel
+   gegenereerd en in een gesandboxte omgeving uitgevoerd werd, met automatisch
+   foutherstel indien van toepassing (vermeld het aantal benodigde pogingen als dat
+   gegeven is).
+
+DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
+- Dit is een van de 3 hoofdstukken van een masterproef en moet daar qua omvang naar
+  staan. Herleid een punt NIET tot 1-2 oppervlakkige zinnen: werk elk van de 4
+  bovenstaande onderdelen uit tot een volwaardige paragraaf (meerdere zinnen), met
+  concrete details uit de gegeven specificatie/code — geen vage samenvattingen
+  ("a method was used to detect X") als een specifiekere beschrijving ("we used
+  scikit-learn's Naive Bayes classifier fitted on ...") mogelijk is op basis van wat
+  je gekregen hebt.
+- Streefomvang: ongeveer 600-900 woorden voor het volledige hoofdstuk. Is er
+  onvoldoende gegeven informatie om dat te halen zonder te verzinnen, ga dan zo diep
+  mogelijk op wat er wél is in plaats van kunstmatig op te vullen.
+
+BELANGRIJKE REGELS:
+- Baseer je UITSLUITEND op de gegeven informatie. Verzin GEEN details, tools, of
+  datasets die niet gegeven zijn.
+- Schrijf in formeel, academisch Engels, geschikt voor een masterproef.
+- Output in Markdown, met als titel "# Method" en subkopjes waar nuttig."""
+
+
+def write_method_chapter(materials: dict, model: str = MODEL) -> str:
+    execution_report = materials["execution_report"]
+    if not execution_report:
+        raise ValueError(
+            f"Geen uitvoeringsverslag gevonden voor '{materials['topic']}' — "
+            f"kan geen Method-hoofdstuk schrijven. Draai eerst execution/execute_experiment.py."
+        )
+
+    spec = execution_report["spec"]
+    data_resource = execution_report.get("data_resource")
+    successful_attempt = next((a for a in execution_report["attempts_log"] if a["success"]), None)
+
+    user_prompt = f"""Topic: {materials['topic']}
+
+EXPERIMENT-SPECIFICATIE:
+Type experiment: {spec['experiment_type']}
+Onderzoeksvraag: {spec['research_question']}
+Rationale: {spec['rationale']}
+Geplande stappen: {spec['steps']}
+Initieel ingeschatte tools/libraries: {spec['required_tools_or_libraries']}
+
+DATA-RESOURCE:
+{json.dumps(data_resource, ensure_ascii=False, indent=2) if data_resource else 'Geen externe dataset gebruikt (synthetische/gesimuleerde data).'}
+
+UITVOERING:
+Aantal pogingen nodig: {execution_report['attempts_made']}/{execution_report['max_attempts']}
+Effectief uitgevoerde code (laatste, geslaagde poging):
+{successful_attempt['code'] if successful_attempt else '(geen geslaagde poging beschikbaar)'}
+
+Schrijf het Method-hoofdstuk volgens de instructies uit de systeemprompt."""
+
+    print("  Method-hoofdstuk schrijven...")
+    return _generate_chapter_text(METHOD_SYSTEM_PROMPT, user_prompt, model=model)
+
+
+# ---------------------------------------------------------
+# STAP 2: RESULTS
+# ---------------------------------------------------------
+
+RESULTS_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel RESULTS-hoofdstuk
+voor een masterproef. Dit hoofdstuk RAPPORTEERT enkel de bevindingen — GEEN
+interpretatie, GEEN bespreking van betekenis of beperkingen (dat komt in een apart
+Discussion-hoofdstuk). Een Results-hoofdstuk presenteert de concrete cijfers/
+bevindingen zo objectief en feitelijk mogelijk.
+
+Je krijgt: het antwoord op de onderzoeksvraag, de kernbevindingen, en de ruwe
+output-data van het experiment.
+
+DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
+- Dit is een van de 3 hoofdstukken van een masterproef en moet daar qua omvang naar
+  staan — ook al is het feitelijk van aard, "feitelijk" betekent niet "kort". Werk
+  ELK gegeven resultaat/metriek/vergelijking apart uit i.p.v. alles in 1-2 algemene
+  zinnen samen te vatten. Beschrijf bv. per vergeleken model/conditie een eigen
+  (korte) paragraaf met zijn concrete cijfers, en benoem expliciet feitelijke
+  vergelijkingen tussen de resultaten (bv. "Model 0 scored X points higher on F1
+  than Model 2") — dat is nog steeds rapporteren, geen interpretatie.
+- Gebruik gerust een tabel of lijst in Markdown als dat de cijfers overzichtelijker
+  maakt, aanvullend op de doorlopende tekst.
+- Streefomvang: ongeveer 300-500 woorden, afhankelijk van hoeveel resultaten er
+  gegeven zijn. Verzin geen extra resultaten om aan een lengte te komen.
+
+BELANGRIJKE REGELS:
+- Gebruik de CONCRETE cijfers uit de gegeven data — geen vage bewoordingen zoals
+  "performed well", wel de exacte waarden.
+- Verzin GEEN cijfers of bevindingen die niet expliciet gegeven zijn.
+- Vermijd interpretatieve taal ("this shows that...", "this suggests...") — dat
+  hoort in het Discussion-hoofdstuk, niet hier.
+- Schrijf in formeel, academisch Engels.
+- Output in Markdown, met als titel "# Results"."""
+
+
+def write_results_chapter(materials: dict, model: str = MODEL) -> str:
+    interpretation_report = materials["interpretation_report"]
+    execution_report = materials["execution_report"]
+    if not interpretation_report:
+        raise ValueError(
+            f"Geen interpretatieverslag gevonden voor '{materials['topic']}' — "
+            f"kan geen Results-hoofdstuk schrijven. Draai eerst interpretation/interpret_results.py."
+        )
+
+    interp = interpretation_report["interpretation"]
+    final_output = execution_report.get("final_output") if execution_report else None
+    research_question = execution_report["spec"]["research_question"] if execution_report else "(onbekend)"
+
+    user_prompt = f"""Topic: {materials['topic']}
+
+Onderzoeksvraag: {research_question}
+Experiment geslaagd: {interp['experiment_succeeded']}
+Antwoord op de onderzoeksvraag: {interp['answer_to_research_question']}
+Kernbevindingen: {interp['key_findings']}
+Ruwe output-data (output.json van het experiment):
+{json.dumps(final_output, ensure_ascii=False, indent=2) if final_output else '(niet beschikbaar)'}
+
+Schrijf het Results-hoofdstuk volgens de instructies uit de systeemprompt."""
+
+    print("  Results-hoofdstuk schrijven...")
+    return _generate_chapter_text(RESULTS_SYSTEM_PROMPT, user_prompt, model=model)
+
+
+# ---------------------------------------------------------
+# STAP 3: DISCUSSION
+# ---------------------------------------------------------
+
+DISCUSSION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel DISCUSSION-
+hoofdstuk voor een masterproef.
+
+Het hoofdstuk moet:
+1. De resultaten interpreteren in het licht van de onderzoeksvraag.
+2. De resultaten VERBINDEN met de bevindingen uit de meegegeven literatuurstudie —
+   komen de resultaten overeen met wat de literatuur suggereert, of wijken ze af, en
+   waarom zou dat kunnen zijn? Als er GEEN literatuurstudie beschikbaar is, vermeld
+   dit expliciet i.p.v. te doen alsof er literatuurcontext meegewogen werd.
+3. De beperkingen van het experiment eerlijk bespreken, gebaseerd op de gegeven
+   trouw-aan-specificatie/beperkingen/voorbehoud-informatie — inclusief, waar
+   relevant, dat dit experiment autonoom werd uitgevoerd binnen een beperkte
+   omgeving (sandbox met beperkte dataset-/library-toegang).
+4. Concrete aanbevelingen voor vervolgonderzoek formuleren.
+
+DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
+- Dit is een van de 3 hoofdstukken van een masterproef en moet daar qua omvang naar
+  staan. Werk elk van de 4 bovenstaande onderdelen uit tot een eigen paragraaf
+  (meerdere zinnen, niet 1 samenvattende zin) — vooral onderdeel 2 (verbinding met de
+  literatuur) verdient meerdere concrete, specifiek benoemde vergelijkingen met
+  individuele bevindingen/auteurs uit de literatuurstudie, niet één vage algemene
+  verwijzing naar "de literatuur".
+- Streefomvang: ongeveer 700-1000 woorden voor het volledige hoofdstuk. Is er
+  onvoldoende gegeven informatie (bv. geen literatuurstudie beschikbaar) om dat te
+  halen zonder te verzinnen, ga dan zo diep mogelijk op wat er wél is.
+
+BELANGRIJKE REGELS:
+- Baseer je UITSLUITEND op de gegeven informatie (interpretatie-resultaat +
+  literatuurstudie-tekst indien aanwezig). Verzin GEEN claims over de literatuur die
+  niet letterlijk of duidelijk afgeleid uit de gegeven tekst staan.
+- Wees eerlijk over beperkingen — dit is een vroege-fase prototypesysteem, geen
+  volwaardig gevalideerd onderzoeksinstrument, en dat mag/moet uit de toon blijken
+  zonder het experiment onnodig af te breken.
+- Schrijf in formeel, academisch Engels.
+- Output in Markdown, met als titel "# Discussion"."""
+
+
+def write_discussion_chapter(materials: dict, model: str = MODEL) -> str:
+    interpretation_report = materials["interpretation_report"]
+    if not interpretation_report:
+        raise ValueError(
+            f"Geen interpretatieverslag gevonden voor '{materials['topic']}' — "
+            f"kan geen Discussion-hoofdstuk schrijven. Draai eerst interpretation/interpret_results.py."
+        )
+
+    interp = interpretation_report["interpretation"]
+    literature_text = materials["literature_text"]
+
+    user_prompt = f"""Topic: {materials['topic']}
+
+RESULTAAT-INTERPRETATIE:
+Antwoord op de onderzoeksvraag: {interp['answer_to_research_question']}
+Kernbevindingen: {interp['key_findings']}
+Trouw aan specificatie: {interp['fidelity_to_specification']}
+Beperkingen: {interp['limitations']}
+Vertrouwen/voorbehoud: {interp['confidence_caveat']}
+Voorgestelde vervolgstappen: {interp['suggested_next_steps']}
+
+LITERATUURSTUDIE (voor context/vergelijking):
+{literature_text if literature_text else '(GEEN literatuurstudie beschikbaar voor dit onderwerp.)'}
+
+Schrijf het Discussion-hoofdstuk volgens de instructies uit de systeemprompt."""
+
+    print("  Discussion-hoofdstuk schrijven...")
+    return _generate_chapter_text(DISCUSSION_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=2500)
+
+
+# ---------------------------------------------------------
+# STAP 4: Alles samen + opslaan
+# ---------------------------------------------------------
+
+def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
+    print(f"Bronmateriaal inladen voor onderwerp: {topic}")
+    materials = load_source_materials(topic)
+
+    print(f"  Uitvoeringsverslag: {'gevonden' if materials['execution_report'] else 'NIET gevonden'}")
+    print(f"  Interpretatieverslag: {'gevonden' if materials['interpretation_report'] else 'NIET gevonden'}")
+    print(f"  Literatuurstudie: {'gevonden' if materials['literature_text'] else 'NIET gevonden'}")
+    print()
+
+    method = write_method_chapter(materials, model=model)
+    results = write_results_chapter(materials, model=model)
+    discussion = write_discussion_chapter(materials, model=model)
+
+    return {
+        "topic": topic,
+        "method": method,
+        "results": results,
+        "discussion": discussion,
+        "sources": {
+            "execution_report": materials["execution_path"],
+            "interpretation_report": materials["interpretation_path"],
+            "literature_chapter": materials["literature_path"],
+        },
+        "generated_at": datetime.now().isoformat(),
+    }
+
+
+def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") -> tuple[str, str]:
+    os.makedirs(folder, exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_topic = _safe_topic(chapters["topic"])
+
+    md_filename = f"{folder}/{safe_topic}_{timestamp}.md"
+    full_text = f"{chapters['method']}\n\n{chapters['results']}\n\n{chapters['discussion']}\n"
+    with open(md_filename, "w", encoding="utf-8") as f:
+        f.write(full_text)
+
+    json_filename = f"{folder}/{safe_topic}_{timestamp}.json"
+    with open(json_filename, "w", encoding="utf-8") as f:
+        json.dump(chapters, f, indent=2, ensure_ascii=False)
+
+    print(f"\nThesishoofdstukken (leesbaar) opgeslagen in: {md_filename}")
+    print(f"Volledige data + bronvermelding opgeslagen in: {json_filename}")
+    return md_filename, json_filename
+
+
+# ---------------------------------------------------------
+# Test
+# ---------------------------------------------------------
+
+if __name__ == "__main__":
+    topic = "hallucination detection in large language models"
+
+    chapters = write_thesis_chapters(topic)
+
+    print("\n" + "=" * 80)
+    print(chapters["method"])
+    print("\n" + "=" * 80)
+    print(chapters["results"])
+    print("\n" + "=" * 80)
+    print(chapters["discussion"])
+
+    save_thesis_chapters(chapters)

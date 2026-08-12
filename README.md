@@ -5,8 +5,9 @@ detection in large language models"* of *"graph coloring algorithm optimization"
 laat een AI-systeem zelfstandig zowel een **literatuurstudie** als een eigen
 **experiment** uitvoeren — zonder menselijke tussenkomst tijdens de uitvoering.
 
-Er zijn twee onafhankelijke subsystemen: de literatuurstudie-pipeline (bestond eerst)
-en de experiment-pipeline (vier opeenvolgende, samenwerkende stappen).
+Er zijn drie subsystemen: de literatuurstudie-pipeline, de experiment-pipeline (vier
+opeenvolgende stappen), en een laatste module die van beide samen thesishoofdstukken
+schrijft.
 
 ## Mappenstructuur
 
@@ -18,6 +19,7 @@ Thesis/
 ├── sandbox/                    EXPERIMENT stap 2: veilige uitvoeringsomgeving (Docker)
 ├── execution/                  EXPERIMENT stap 3: code genereren + draaien + herstellen
 ├── interpretation/             EXPERIMENT stap 4: resultaten bespreken/duiden
+├── thesis_writing/             Method/Results/Discussion-hoofdstukken schrijven
 ├── archive/                    oude/overbodige code, bewaard als documentatie
 ├── .env                        bevat OPENAI_API_KEY
 └── venv/                       Python virtual environment
@@ -163,7 +165,37 @@ onderwerp aan onderaan `execute_experiment.py` (`if __name__ == "__main__":`).
 
 ---
 
-## 3. `archive/` — overbodig geworden code, bewaard als documentatie
+## 3. Thesishoofdstukken schrijven (`thesis_writing/write_thesis_chapters.py`)
+
+Brengt de literatuurstudie-pipeline en de experiment-pipeline samen tot Engelstalige
+tekst: een Method-, Results-, en Discussion-hoofdstuk, voor eender welk onderwerp
+waarvoor beide pipelines al gedraaid zijn.
+
+- `load_source_materials(topic)`: laadt de 3 benodigde bronnen (elk optioneel — een
+  ontbrekende bron wordt expliciet vermeld, niet verzwegen): het laatste
+  uitvoeringsverslag (`execution/output/`, nodig voor Method), het laatste
+  interpretatieverslag (`interpretation/output/`, nodig voor Results en Discussion),
+  en het laatste literatuurstudie-hoofdstuk (`data/chapters/`, nodig voor Discussion).
+- `write_method_chapter()`: beschrijft het onderzoeksdesign, de gebruikte data (of
+  waarom er geen externe dataset was), de experimentele opzet op basis van de
+  effectief uitgevoerde code, én een paragraaf over de autonome uitvoering zelf (AI-
+  gegenereerde code, sandbox, aantal herstelpogingen) — dat laatste is zelf een
+  kernonderdeel van de thesis en wordt dus expliciet vermeld, niet verstopt.
+- `write_results_chapter()`: rapporteert enkel de concrete cijfers, zonder
+  interpretatie (dat komt in Discussion).
+- `write_discussion_chapter()`: verbindt de resultaten expliciet met specifieke
+  bevindingen/auteurs uit de literatuurstudie (niet enkel een vage verwijzing naar
+  "de literatuur"), bespreekt beperkingen eerlijk, en formuleert vervolgstappen.
+- Alle 3 systeemprompts bevatten expliciete streefaantallen woorden — zonder die
+  instructie perst het model rijke brongegevens vaak samen tot een paar zinnen
+  (hetzelfde patroon dat we eerder al bij `generate_chapter.py` tegenkwamen).
+
+Output: `thesis_writing/output/` (leesbare `.md` + volledige `.json` met
+bronvermelding).
+
+---
+
+## 4. `archive/` — overbodig geworden code, bewaard als documentatie
 
 
 - `summarize_paper.py`: vroege voorloper van `literature_study.py`.
