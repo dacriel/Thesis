@@ -21,7 +21,7 @@ load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas"]  # zie sandbox/dockerfile
+AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib"]  # zie sandbox/dockerfile
 
 
 # ---------------------------------------------------------
