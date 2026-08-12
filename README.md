@@ -83,14 +83,25 @@ Output: `research_design/output/`.
 Een geïsoleerde Docker-omgeving om AI-gegenereerde code veilig uit te voeren, zonder
 risico voor de rest van het systeem.
 
-- `sandbox_runner.py` → `run_in_sandbox(code, timeout)`: schrijft een string met
-  Python-code weg en voert ze uit in de `research-sandbox`-container: **geen
-  netwerktoegang**, memory/cpu/pids-limieten, harde timeout. Geeft `success`,
+- `sandbox_runner.py` → `run_in_sandbox(code, timeout, allow_network=False)`: schrijft
+  een string met Python-code weg en voert ze uit in de `research-sandbox`-container:
+  memory/cpu/pids-limieten, harde timeout. Standaard **geen netwerktoegang**
+  (`allow_network=False`, ongewijzigd bestaand gedrag). Op `allow_network=True` krijgt
+  de container toegang tot een harde, op netwerkniveau afgedwongen **domein-allowlist**
+  (zie `NETWORK_ACCESS_PROPOSAL.md`) i.p.v. het volledige internet. Geeft `success`,
   `stdout`, `stderr`, `return_code`, `run_dir` terug.
 - `read_output_file(run_dir)`: leest het resultaatbestand (`output.json`) terug dat
   de uitgevoerde code zelf moet wegschrijven.
-- `dockerfile`: bouwt de `research-sandbox`-image (Python 3.11-slim + networkx,
-  numpy, pandas — bewust beperkt tot wat de meeste kleine experimenten nodig hebben).
+- `dockerfile`: bouwt de `research-sandbox`-image (Python 3.11-slim + networkx, numpy,
+  pandas, scikit-learn, scipy, matplotlib).
+- `network_setup.py`: zet de netwerk-infrastructuur op voor `allow_network=True` — een
+  interne Docker-netwerk zonder eigen internetroute, en een proxy-container
+  (`proxy/dockerfile` + `proxy/squid.conf`, Squid) die als enige doorgang naar buiten
+  dient en de domein-allowlist afdwingt. Wordt automatisch aangeroepen, hoeft niet
+  apart uitgevoerd te worden.
+- `NETWORK_ACCESS_PROPOSAL.md`: het ontwerpdocument achter deze aanpak — welke opties
+  overwogen zijn, wat al werkt, en wat nog een bewuste vervolgstap is (o.a. koppeling
+  aan de automatische pipeline, en welke HTTP-clientlibraries toe te voegen).
 
 Image (her)bouwen indien nodig:
 ```bash

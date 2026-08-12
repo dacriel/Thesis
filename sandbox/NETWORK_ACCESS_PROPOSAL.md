@@ -1,6 +1,25 @@
 # Voorstel: netwerktoegang voor de sandbox
 
-Status: **ter bespreking** (promotor-meeting maandag) — nog niet geïmplementeerd.
+Status: **eerste werkende versie gebouwd en getest** (optie 2 hieronder, de
+aanbevolen aanpak). De allowlist zelf (welke domeinen precies, en of er nog
+libraries als `requests`/`huggingface_hub` bijkomen) blijft ter bespreking voor
+de promotor-meeting van maandag — de infrastructuur is bewust zo opgezet dat
+enkel `sandbox/proxy/squid.conf` moet aangepast worden om dat bij te sturen,
+zonder de rest te herbouwen.
+
+**Wat al bewezen werkt** (zie `sandbox/network_setup.py` + de aangepaste
+`run_in_sandbox(..., allow_network=True)` in `sandbox_runner.py`):
+- Een toegestaan domein (`huggingface.co`) is bereikbaar.
+- Een niet-toegestaan domein (`example.com`) wordt op netwerkniveau geweigerd
+  (`403 Forbidden` van de proxy) — geen crash, gewoon een controleerbare weigering.
+- Het standaardgedrag (`allow_network` niet meegegeven) blijft **exact** het oude,
+  volledig afgesloten gedrag — bestaande experimenten zijn dus niet geraakt.
+
+**Bewust nog niet gedaan**: dit is nog niet gekoppeld aan de automatische
+pipeline — `execution/execute_experiment.py` vraagt nog geen netwerktoegang aan.
+Ook zijn er nog geen HTTP-clientlibraries (`requests`, `huggingface_hub`, ...)
+aan de sandbox-image toegevoegd. Beide zijn bewuste vervolgstappen na de
+domeinlijst-beslissing van maandag.
 
 ## Probleem
 

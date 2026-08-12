@@ -16,12 +16,14 @@ sys.path.insert(0, str(THESIS_ROOT / "research_design"))
 
 from sandbox_runner import run_in_sandbox, read_output_file  # noqa: E402
 from design_experiment import design_and_validate_experiment  # noqa: E402
+from resolve_dataset import needs_external_dataset, find_real_dataset_file  # noqa: E402
 
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib"]  # zie sandbox/dockerfile
+ALLOWED_NETWORK_DOMAINS = ["huggingface.co", "hf.co", "github.com", "githubusercontent.com"]  # zie sandbox/proxy/squid.conf
 
 
 # ---------------------------------------------------------
@@ -47,14 +49,28 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
 3. BEPERKTE LIBRARIES: gebruik UITSLUITEND de standaard Python-library plus
    {", ".join(AVAILABLE_LIBRARIES)} — dit zijn de ENIGE packages die geïnstalleerd
    zijn in de uitvoeringsomgeving. Als de specificatie iets anders lijkt te
-   vereisen (bv. transformers, scikit-learn, requests, een externe API): gebruik
-   dit dan NIET als import, maar print in plaats daarvan een duidelijke
-   waarschuwing ("WAARSCHUWING: [package] is niet beschikbaar in deze omgeving,
-   val terug op [alternatieve aanpak]") en implementeer een haalbaar alternatief
-   met de wel beschikbare libraries — crash NOOIT op een ontbrekende import.
-4. VOORTGANG ZICHTBAAR MAKEN: voeg voldoende print-statements toe die de voortgang
+   vereisen (bv. transformers, een externe API-clientlibrary): gebruik dit dan
+   NIET als import, maar print in plaats daarvan een duidelijke waarschuwing
+   ("WAARSCHUWING: [package] is niet beschikbaar in deze omgeving, val terug op
+   [alternatieve aanpak]") en implementeer een haalbaar alternatief met de wel
+   beschikbare libraries — crash NOOIT op een ontbrekende import.
+4. BEPERKTE NETWERKTOEGANG: de uitvoeringsomgeving mag verbinding maken met een
+   vaste lijst domeinen: {", ".join(ALLOWED_NETWORK_DOMAINS)} (en hun subdomeinen)
+   — verzoeken naar elk ander domein worden op netwerkniveau geweigerd, dus
+   probeer dat niet. Gebruik UITSLUITEND `urllib.request`/`http.client` (standaard
+   Python-library) om verzoeken te doen — `requests`, `huggingface_hub`, en
+   `datasets` zijn NIET geïnstalleerd.
+   - Als hieronder een "GEVERIFIEERDE DATA-RESOURCE" met een concrete URL wordt
+     meegegeven: gebruik EXACT die URL om het bestand op te halen. Verzin ZELF
+     GEEN URL — die is al bevestigd te bestaan, jij hoeft ze enkel te gebruiken.
+   - Als er GEEN geverifieerde resource wordt meegegeven: verzin dan ook GEEN
+     eigen URL (die bestaat vrijwel zeker niet en zal falen) — gebruik meteen
+     synthetische/gesimuleerde data en vermeld dat expliciet met een print-
+     waarschuwing, in plaats van een placeholder-URL te schrijven die toch nooit
+     gaat werken.
+5. VOORTGANG ZICHTBAAR MAKEN: voeg voldoende print-statements toe die de voortgang
    van elke stap tonen (nuttig voor foutopsporing als er iets misgaat).
-5. Als je een eerdere versie van de code en een foutmelding krijgt: los SPECIFIEK
+6. Als je een eerdere versie van de code en een foutmelding krijgt: los SPECIFIEK
    dat probleem op. Herschrijf de code NIET volledig van nul — behoud wat al werkte.
 
 Antwoord UITSLUITEND met de volledige Python-code, zonder uitleg errond en zonder
@@ -100,13 +116,23 @@ def _truncate(text: str, max_chars: int, keep: str = "end") -> str:
 
 def generate_experiment_code(spec: dict, previous_code: str | None = None,
                               error_message: str | None = None,
+                              data_resource: dict | None = None,
                               model: str = "gpt-4o", max_retries: int = 2) -> str:
+    resource_block = ""
+    if data_resource:
+        resource_block = f"""
+
+GEVERIFIEERDE DATA-RESOURCE (bevestigd bestaand en ophaalbaar, gebruik EXACT deze URL):
+- Dataset: {data_resource['dataset_id']}
+- Bestand: {data_resource['filename']}
+- URL: {data_resource['url']}"""
+
     if previous_code and error_message:
         previous_code = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
         error_message = _truncate(error_message, MAX_ERROR_MESSAGE_CHARS, keep="end")
 
         user_prompt = f"""Experiment-specificatie:
-{json.dumps(spec, ensure_ascii=False, indent=2)}
+{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}
 
 Dit is een HERSTELPOGING. Hier is de vorige versie van de code:
 
@@ -118,7 +144,7 @@ Deze code faalde met de volgende foutmelding (stderr uit de sandbox):
 Los dit SPECIFIEKE probleem op. Behoud de rest van de code zoals die was."""
     else:
         user_prompt = f"""Experiment-specificatie:
-{json.dumps(spec, ensure_ascii=False, indent=2)}
+{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}
 
 Genereer de Python-code die de "steps" hierboven implementeert."""
 
@@ -149,14 +175,20 @@ Genereer de Python-code die de "steps" hierboven implementeert."""
 # STAP 2: Uitvoeren in de sandbox + resultaat verzamelen
 # ---------------------------------------------------------
 
-def execute_and_collect(code: str, timeout: int = 60) -> dict:
+def execute_and_collect(code: str, timeout: int = 60, allow_network: bool = True) -> dict:
     """
     Voert de gegenereerde code uit via run_in_sandbox() en verzamelt het resultaat.
     Een run die zonder crash afloopt maar geen /app/output.json wegschrijft wordt
     ook als mislukking behandeld — dat is een harde eis aan de gegenereerde code,
     dus de herstel-lus moet dit net als een echte fout kunnen oppikken.
+
+    allow_network: standaard True — geeft de sandbox toegang tot de domein-
+    allowlist (zie ALLOWED_NETWORK_DOMAINS / sandbox/proxy/squid.conf), niet tot
+    het volledige internet. Kan expliciet op False gezet worden om een run
+    volledig af te sluiten, bv. voor een experiment waarvan je weet dat het geen
+    externe data nodig heeft.
     """
-    sandbox_result = run_in_sandbox(code, timeout=timeout)
+    sandbox_result = run_in_sandbox(code, timeout=timeout, allow_network=allow_network)
 
     result = {
         "success": sandbox_result["success"],
@@ -213,15 +245,38 @@ def classify_error(stderr: str | None, timed_out: bool) -> str:
     return "onbekende fout (zie stderr)"
 
 
-def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int = 60) -> dict:
+def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int = 60,
+                                 allow_network: bool = True) -> dict:
     """
     Genereert en voert de experiment-code uit, met automatisch foutherstel: bij
     falen wordt de vorige code + exacte foutmelding teruggegeven aan de
     code-generator om SPECIFIEK dat probleem op te lossen (geen herschrijving vanaf
     nul). Stopt bij succes of bij max_attempts, en geeft altijd een volledig
     verslag van elke poging terug.
+
+    allow_network: standaard True — zie execute_and_collect(). De code-generatie-
+    prompt wordt hier al over geïnformeerd (ALLOWED_NETWORK_DOMAINS), dus dit hoort
+    bij elkaar: als je hier False zet, moet je ook weten dat de gegenereerde code
+    ten onrechte kan proberen een dataset op te halen die dan geweigerd wordt.
     """
     print(f"Experiment-uitvoering starten voor: {spec['topic']}")
+
+    # Resource-verificatie: EENMALIG, vóór de eerste poging — niet per poging
+    # opnieuw, want dit resultaat blijft geldig ongeacht welke code-fout er
+    # onderweg optreedt. Zie resolve_dataset.py voor waarom dit een aparte stap is.
+    data_resource = None
+    if allow_network:
+        print("\nControleren of dit experiment een externe dataset nodig heeft...")
+        if needs_external_dataset(spec):
+            print("Ja — een echt, geverifieerd databestand zoeken op Hugging Face...")
+            data_resource = find_real_dataset_file(spec)
+            if data_resource:
+                print(f"Gevonden en geverifieerd: {data_resource['url']}")
+            else:
+                print("Geen geschikt, geverifieerd databestand gevonden — de code-generatie "
+                      "zal terugvallen op synthetische data.")
+        else:
+            print("Nee, dit experiment lijkt geen externe dataset nodig te hebben.")
 
     attempts_log = []
     code = None
@@ -234,7 +289,8 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
         print("Code genereren..." if code is None else "Code herstellen op basis van vorige fout...")
 
         try:
-            code = generate_experiment_code(spec, previous_code=code, error_message=error_message)
+            code = generate_experiment_code(spec, previous_code=code, error_message=error_message,
+                                             data_resource=data_resource)
         except Exception as e:
             # Code-generatie zelf kan mislukken (bv. een niet-tijdelijke rate-limit-
             # fout die de eigen retry-logica van generate_experiment_code() al
@@ -255,7 +311,7 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
             break
 
         print("Code uitvoeren in de sandbox...")
-        result = execute_and_collect(code, timeout=timeout)
+        result = execute_and_collect(code, timeout=timeout, allow_network=allow_network)
         final_result = result
 
         attempts_log.append({
@@ -283,6 +339,7 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
         "max_attempts": max_attempts,
         "attempts_made": len(attempts_log),
         "success": success,
+        "data_resource": data_resource,
         "attempts_log": attempts_log,
         "final_output": final_result["output"] if success else None,
         "final_error": None if success else error_message,
