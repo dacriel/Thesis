@@ -55,7 +55,7 @@ def usable_papers(results: list[dict]) -> list[dict]:
 
 def format_authoryear(authors: list[str], year) -> str:
     if not authors:
-        return f"(Onbekend, {year})"
+        return f"(Unknown, {year})"
     last_name = authors[0].split()[-1]
     if len(authors) == 1:
         return f"({last_name}, {year})"
@@ -65,30 +65,30 @@ def format_authoryear(authors: list[str], year) -> str:
 def format_publication_status(paper: dict) -> str:
     check = paper.get("publication_check")
     if not check or check.get("status") != "gevonden":
-        return "arXiv-preprint (geen peer-reviewed publicatie gevonden via OpenAlex)"
+        return "arXiv preprint (no peer-reviewed publication found via OpenAlex)"
     if check.get("is_likely_peer_reviewed"):
-        venue = check.get("venue") or "een tijdschrift/conferentie"
-        return f"peer reviewed gepubliceerd bij {venue}"
-    return "arXiv-preprint (gevonden op OpenAlex, maar geen peer-reviewed venue)"
+        venue = check.get("venue") or "a journal/conference"
+        return f"peer reviewed, published in {venue}"
+    return "arXiv preprint (found on OpenAlex, but no peer-reviewed venue)"
 
 
 def format_paper_block(index: int, paper: dict) -> str:
     authoryear = format_authoryear(paper.get("authors", []), paper.get("published_year"))
     return f"""PAPER {index}
-Titel: {paper['title']}
-Auteurs: {', '.join(paper.get('authors', []))}
-Jaar: {paper.get('published_year')}
-Citeer als: {authoryear}
-Publicatiestatus: {format_publication_status(paper)}
+Title: {paper['title']}
+Authors: {', '.join(paper.get('authors', []))}
+Year: {paper.get('published_year')}
+Cite as: {authoryear}
+Publication status: {format_publication_status(paper)}
 
 {paper['summary']}
 """
 
 
 def format_references(papers: list[dict]) -> str:
-    lines = ["## Referenties", ""]
+    lines = ["## References", ""]
     for paper in papers:
-        authors = ", ".join(paper.get("authors", [])) or "Onbekend"
+        authors = ", ".join(paper.get("authors", [])) or "Unknown"
         lines.append(
             f"- {authors} ({paper.get('published_year')}). *{paper['title']}*. "
             f"{paper.get('arxiv_id')} — {format_publication_status(paper)}."
@@ -138,19 +138,19 @@ aspecten van het onderwerp behandelen.
 BELANGRIJKE REGELS:
 - Gebruik UITSLUITEND informatie uit de gegeven extracties. Verzin geen cijfers,
   resultaten of claims die niet expliciet vermeld worden.
-- Elke extractie vermeldt een "Publicatiestatus" (peer reviewed gepubliceerd, of
+- Elke extractie vermeldt een "Publication status" (peer reviewed gepubliceerd, of
   nog een arXiv-preprint). Wees hier TRANSPARANT over: als een belangrijke,
   stellige claim of cijfer STEUNT op een paper dat nog geen peer-reviewed
   publicatie is (enkel een preprint), benoem dat expliciet (bv. "hoewel dit
   vooralsnog enkel als preprint gepubliceerd is..."). Je hoeft dit niet bij elke
   zin te herhalen, maar verzwijg het niet bij kernclaims van het hoofdstuk.
-- Verwijs naar een paper met de gegeven "Citeer als"-notatie, bv. (Sun et al., 2023).
+- Verwijs naar een paper met de gegeven "Cite as"-notatie, bv. (Sun et al., 2023).
 - Citeer spaarzaam en enkel de letterlijke citaten die je hebt gekregen, tussen
   aanhalingstekens, met bronvermelding.
 - Als er maar één paper beschikbaar is, schrijf dan een korte maar kwalitatieve
   bespreking van dat paper in literatuurstudie-stijl (met synthese en kritische blik),
   in plaats van te doen alsof er meerdere perspectieven zijn.
-- Schrijf in het Nederlands, in academische, vloeiende stijl: doorlopende tekst met
+- Schrijf in het Engels, in academische, vloeiende stijl: doorlopende tekst met
   alinea's en eventueel tussenkopjes, geen bullet points.
 - Output in Markdown met een titel (# ...) en eventuele tussenkopjes (## ...). Voeg
   ZELF geen referentielijst toe aan het einde, die wordt apart toegevoegd.

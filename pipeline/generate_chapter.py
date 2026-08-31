@@ -169,7 +169,7 @@ Je taak: schrijf een korte, kwalitatieve literatuurbespreking van DEZE ENE subse
 BELANGRIJKE REGELS:
 - Gebruik UITSLUITEND informatie uit de gegeven extracties. Verzin geen cijfers,
   resultaten of claims die niet expliciet vermeld worden.
-- Verwijs naar een paper met de gegeven "Citeer als"-notatie, bv. (Sun et al., 2023).
+- Verwijs naar een paper met de gegeven "Cite as"-notatie, bv. (Sun et al., 2023).
 - Citeer spaarzaam en enkel de letterlijke citaten die je hebt gekregen, tussen
   aanhalingstekens, met bronvermelding.
 - Als er geen bruikbare papers gegeven zijn, schrijf dan enkel één eerlijke zin die
@@ -179,7 +179,7 @@ BELANGRIJKE REGELS:
   voorzichtigere formuleringen (bv. "de auteurs rapporteren...", "volgens deze
   extractie...") in plaats van ze als onbetwist feit te brengen. De rest van dat
   paper mag je gewoon met normale stelligheid bespreken.
-- Schrijf in het Nederlands, in academische, vloeiende stijl: doorlopende tekst in
+- Schrijf in het Engels, in academische, vloeiende stijl: doorlopende tekst in
   alinea's, GEEN bullet points.
 - BELANGRIJK — dit is een subsectie, geen los hoofdstuk: voeg ZELF GEEN titel of
   tussenkopjes toe (geen #, ##, ### markdown-headers, geen apart kopje per paper).
@@ -191,7 +191,7 @@ BELANGRIJKE REGELS:
 def write_subsection_content(main_topic: str, subsection: dict, papers: list[dict],
                               model: str = "gpt-4o") -> str:
     if not papers:
-        return "Voor dit subonderwerp werden geen bruikbare papers gevonden."
+        return "No usable papers were found for this subtopic."
 
     user_prompt = f"""Breed hoofdonderwerp: {main_topic}
 Subonderwerp van deze sectie: {subsection['title']}
@@ -255,11 +255,11 @@ Schrijf:
 BELANGRIJKE REGELS:
 - Gebruik uitsluitend informatie die in de gegeven subsecties staat. Verzin geen
   nieuwe cijfers, resultaten of claims.
-- Schrijf in het Nederlands, in academische, vloeiende stijl.
+- Schrijf in het Engels, in academische, vloeiende stijl.
 - Antwoord UITSLUITEND met geldige JSON, in dit exacte formaat, zonder extra tekst of
   markdown-codeblok eromheen:
 
-{"title": "...", "intro": "...", "synthese": "..."}
+{"title": "...", "intro": "...", "synthesis": "..."}
 """
 
 
@@ -301,7 +301,7 @@ def assemble_chapter(subsection_texts: list[dict], meta: dict) -> str:
         parts.append("")
         parts.append(sub["text"])
     parts.append("")
-    parts.append(meta["synthese"])
+    parts.append(meta["synthesis"])
     return "\n".join(parts)
 
 

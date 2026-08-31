@@ -227,10 +227,10 @@ onderwerp aan onderaan `execute_experiment.py` (`if __name__ == "__main__":`).
 
 ## 3. Thesishoofdstukken schrijven (`thesis_writing/write_thesis_chapters.py`)
 
-Brengt de literatuurstudie-pipeline en de experiment-pipeline samen tot Engelstalige
-tekst: **Introduction, Method, Results, Discussion, Conclusion**, voor eender welk
-onderwerp waarvoor beide pipelines al gedraaid zijn. Dit is de "gegenereerde thesis"
-— het autonome eindproduct van het systeem over een gegeven onderwerp, niet de eigen
+Brengt de literatuurstudie-pipeline en de experiment-pipeline samen tot de volledige
+gegenereerde thesis: **Introduction, Literature Review, Method, Results, Discussion,
+Conclusion**, voor eender welk onderwerp waarvoor beide pipelines al gedraaid zijn. Dit
+is het autonome eindproduct van het systeem over een gegeven onderwerp, niet de eigen
 masterproef van de student over dit systeem zelf (zie ook `run_pipeline.py`, dat deze
 stap als laatste aanroept).
 
@@ -239,7 +239,17 @@ stap als laatste aanroept).
   uitvoeringsverslag (`execution/output/`, nodig voor Method/Introduction/Conclusion),
   het laatste interpretatieverslag (`interpretation/output/`, nodig voor Results/
   Discussion/Conclusion), en het laatste literatuurstudie-hoofdstuk (`data/chapters/`,
-  nodig voor Discussion, gebruikt indien aanwezig voor Introduction).
+  nodig voor Discussion, gebruikt indien aanwezig voor Introduction, en LETTERLIJK
+  (niet herschreven) opgenomen tussen Introduction en Method in het samengevoegde
+  document — zie `save_thesis_chapters()`).
+- De literatuurstudie (`pipeline/generate_chapter.py` + `literature_chapter.py`) wordt
+  sinds 31 augustus 2026 ook in het Engels geschreven, net als de andere hoofdstukken —
+  het samengevoegde document is dus doorheen consistent Engelstalig. De onderliggende,
+  per-paper diepte-extractie (`literature_study.py`, `DEEP_EXTRACTION_SYSTEM_PROMPT`)
+  gebruikt nog Nederlandstalige veldlabels als interne context — dat beïnvloedt de
+  taal van het EINDRESULTAAT niet (het model synthetiseert er gewoon Engelse tekst
+  uit), maar is wel de reden waarom die tussenstap zelf nog Nederlands oogt als je in
+  `data/papers/` kijkt.
 - `write_introduction_chapter()`: kadert het onderwerp (op basis van de literatuurstudie
   indien aanwezig), vermeldt kort (1-2 zinnen, niet uitgebreid) dat het volledige
   onderzoek autonoom gebeurde, en vermeldt de onderzoeksvraag + hypothese expliciet.

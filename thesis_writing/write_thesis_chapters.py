@@ -489,6 +489,10 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
     return {
         "topic": topic,
         "introduction": introduction,
+        # Letterlijk het al bestaande literatuurstudie-hoofdstuk (data/chapters/) --
+        # NIET opnieuw laten schrijven. None als er geen literatuurstudie gevonden
+        # werd voor dit onderwerp (zie load_source_materials()).
+        "literature_review": materials["literature_text"],
         "method": method,
         "results": results,
         "discussion": discussion,
@@ -509,9 +513,16 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
     safe_topic = _safe_topic(chapters["topic"])
 
     md_filename = f"{folder}/{safe_topic}_{timestamp}.md"
+    # Literatuurstudie komt tussen Introduction en Method -- letterlijk overgenomen,
+    # niet herschreven. Ontbreekt ze (geen literatuurstudie gedraaid voor dit
+    # onderwerp), dan wordt dat expliciet vermeld i.p.v. gewoon overgeslagen.
+    literature_section = chapters.get("literature_review") or (
+        "# Literature Review\n\n*(No literature review was available for this topic "
+        "at the time these chapters were generated.)*"
+    )
     full_text = (
-        f"{chapters['introduction']}\n\n{chapters['method']}\n\n{chapters['results']}\n\n"
-        f"{chapters['discussion']}\n\n{chapters['conclusion']}\n"
+        f"{chapters['introduction']}\n\n{literature_section}\n\n{chapters['method']}\n\n"
+        f"{chapters['results']}\n\n{chapters['discussion']}\n\n{chapters['conclusion']}\n"
     )
     with open(md_filename, "w", encoding="utf-8") as f:
         f.write(full_text)
@@ -536,6 +547,8 @@ if __name__ == "__main__":
 
     print("\n" + "=" * 80)
     print(chapters["introduction"])
+    print("\n" + "=" * 80)
+    print(chapters["literature_review"] or "(geen literatuurstudie beschikbaar)")
     print("\n" + "=" * 80)
     print(chapters["method"])
     print("\n" + "=" * 80)
