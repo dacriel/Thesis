@@ -116,12 +116,19 @@ geplande stappen, initieel ingeschatte tools/libraries), informatie over een eve
 gebruikte externe databron, en de effectief uitgevoerde code van de geslaagde poging.
 
 Het hoofdstuk moet behandelen:
+0. De hypothese: de concrete, toetsbare hypothese die het AI-systeem zelf
+   formuleerde (in een aparte stap, VOOR de methodologie ontworpen werd) — en,
+   indien vermeld, of/hoe die expliciet gebaseerd was op een bevinding uit de
+   literatuurstudie.
 1. Het onderzoeksdesign: welk type experiment (bv. comparative benchmarking,
-   simulation), en waarom dat past bij de onderzoeksvraag.
-2. De data: welke dataset werd gebruikt — vermeld de exacte, gegeven bron/naam als
-   die aanwezig is. Als GEEN externe dataset gebruikt werd, vermeld dat expliciet en
-   waarom (bv. geen geschikte, geverifieerde bron gevonden), gebruik dit niet als
-   reden om te doen alsof er wel iets geschikts was.
+   simulation), en waarom dat past bij de onderzoeksvraag EN de hypothese.
+2. De data: of een externe dataset nodig werd geacht is een BEWUSTE methodologische
+   keuze (zie de gegeven "dataset_justification") — vermeld die onderbouwing expliciet.
+   Vermeld daarna de exacte, gegeven bron/naam als een externe dataset effectief
+   gebruikt werd. Als GEEN externe dataset gebruikt werd (ofwel omdat de methodologie
+   dat niet nodig achtte, ofwel omdat er ondanks een geverifieerde bron toch op
+   synthetische data teruggevallen moest worden tijdens de uitvoering — dit zijn TWEE
+   verschillende situaties, verwar ze niet), vermeld dat expliciet en waarom.
 3. De experimentele opzet: welke methode/aanpak werd effectief geïmplementeerd (op
    basis van de gegeven code), en hoe de evaluatie gebeurde (welke metrieken).
 4. Eén paragraaf over de autonome uitvoering zelf: dat de code door een taalmodel
@@ -163,9 +170,12 @@ def write_method_chapter(materials: dict, model: str = MODEL) -> str:
     user_prompt = f"""Topic: {materials['topic']}
 
 EXPERIMENT-SPECIFICATIE:
+Hypothese: {spec.get('hypothesis', '(geen hypothese vooraf geformuleerd — ouder ontwerp, van vóór deze stap bestond)')}
 Type experiment: {spec['experiment_type']}
 Onderzoeksvraag: {spec['research_question']}
 Rationale: {spec['rationale']}
+Externe dataset nodig geacht (methodologische keuze): {spec.get('requires_external_dataset', '(onbekend, ouder ontwerp)')}
+Onderbouwing van die dataset-keuze: {spec.get('dataset_justification', '(niet gegeven, ouder ontwerp)')}
 Geplande stappen: {spec['steps']}
 Initieel ingeschatte tools/libraries: {spec['required_tools_or_libraries']}
 
@@ -255,7 +265,9 @@ DISCUSSION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel DISCUSSION
 hoofdstuk voor een masterproef.
 
 Het hoofdstuk moet:
-1. De resultaten interpreteren in het licht van de onderzoeksvraag.
+1. De resultaten interpreteren in het licht van de onderzoeksvraag EN expliciet
+   het lot van de oorspronkelijke hypothese bespreken (bevestigd, verworpen,
+   gedeeltelijk, of niet conclusief) — vermeld dit expliciet, verstop het niet.
 2. De resultaten VERBINDEN met de bevindingen uit de meegegeven literatuurstudie —
    komen de resultaten overeen met wat de literatuur suggereert, of wijken ze af, en
    waarom zou dat kunnen zijn? Als er GEEN literatuurstudie beschikbaar is, vermeld
@@ -303,6 +315,7 @@ def write_discussion_chapter(materials: dict, model: str = MODEL) -> str:
 
 RESULTAAT-INTERPRETATIE:
 Antwoord op de onderzoeksvraag: {interp['answer_to_research_question']}
+Hypothese-oordeel: {interp.get('hypothesis_verdict', {'verdict': 'n.v.t.', 'explanation': 'geen hypothese vooraf geformuleerd'})}
 Kernbevindingen: {interp['key_findings']}
 Trouw aan specificatie: {interp['fidelity_to_specification']}
 Beperkingen: {interp['limitations']}
@@ -323,6 +336,7 @@ Schrijf het Discussion-hoofdstuk volgens de instructies uit de systeemprompt."""
 # ---------------------------------------------------------
 
 def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
+    start_time = time.time()  # zie research_design/design_experiment.py: tijd als evaluatiemetriek
     print(f"Bronmateriaal inladen voor onderwerp: {topic}")
     materials = load_source_materials(topic)
 
@@ -335,6 +349,8 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
     results = write_results_chapter(materials, model=model)
     discussion = write_discussion_chapter(materials, model=model)
 
+    print(f"\nSchrijffase duurde {round(time.time() - start_time, 2)}s voor alle 3 hoofdstukken.")
+
     return {
         "topic": topic,
         "method": method,
@@ -346,6 +362,7 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
             "literature_chapter": materials["literature_path"],
         },
         "generated_at": datetime.now().isoformat(),
+        "duration_seconds": round(time.time() - start_time, 2),
     }
 
 

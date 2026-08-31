@@ -35,10 +35,20 @@ DATA_FILE_EXTENSIONS = (".json", ".jsonl", ".csv", ".parquet", ".txt")
 
 def needs_external_dataset(spec: dict, model: str = MODEL) -> bool:
     """
-    Snelle, goedkope check (zelfde stijl als is_relevant() in literature_study.py):
-    heeft dit experiment een ECHTE, externe dataset nodig, of kan het net zo goed
-    met synthetische/zelfgegenereerde data?
+    Sinds de hypothese/methodologie-herstructurering (zie research_design/
+    design_experiment.py) is dit al een BEWUSTE, gevalideerde keuze uit de
+    ontwerpstap zelf ("requires_external_dataset" + onderbouwde
+    "dataset_justification") — die wordt hier gewoon overgenomen, in plaats van
+    het nog eens (goedkoop maar overbodig, en potentieel inconsistent met wat de
+    methodologie zelf al besliste) apart aan het model te vragen.
+
+    Voor oudere specificaties (van vóór deze velden bestonden) valt dit terug op
+    de originele losse LLM-check, zodat bestaande opgeslagen ontwerpen bruikbaar
+    blijven.
     """
+    if "requires_external_dataset" in spec:
+        return bool(spec["requires_external_dataset"])
+
     prompt = f"""Onderzoeksvraag: {spec['research_question']}
 Rationale: {spec['rationale']}
 Geplande stappen: {spec['steps']}

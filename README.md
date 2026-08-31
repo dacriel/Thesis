@@ -36,9 +36,10 @@ aparte hallucinatiecheck op die samenvatting.
 | Script | Doet wat |
 |---|---|
 | `literature_study.py` | Kernmodule: arXiv doorzoeken, PDF's ophalen, per paper een gestructureerde extractie maken, en die extractie controleren op verzonnen claims (`check_hallucination`). Ook los draaibaar voor één smal onderwerp. |
-| `literature_chapter.py` | Hulpfuncties (referenties opmaken, hoofdstuk opslaan) die door `generate_chapter.py` hergebruikt worden. Ook los draaibaar voor één smal onderwerp. |
+| `literature_chapter.py` | Hulpfuncties (referenties opmaken, hoofdstuk opslaan) die door `generate_chapter.py` hergebruikt worden — inclusief de publicatiestatus (peer reviewed of nog preprint) per paper, zowel in de brontekst voor het model als in de referentielijst. Het hoofdstuk zelf wordt geïnstrueerd hier transparant over te zijn bij kernclaims. Ook los draaibaar voor één smal onderwerp. |
 | `generate_outline.py` | **Stap 1**: breed onderwerp → 4-6 subonderwerpen met arXiv-zoektermen, in logische leesvolgorde. |
-| `run_chapter_pipeline.py` | **Stap 2**: doorloopt elk subonderwerp met de kernpipeline uit `literature_study.py`, met een gedeelde cache zodat eenzelfde paper in meerdere subsecties niet dubbel verwerkt wordt. |
+| `check_publication_status.py` | Bevraagt **Semantic Scholar** (een tweede, onafhankelijke databron naast arXiv) om per paper te bepalen of het ondertussen peer reviewed gepubliceerd is — arXiv-preprints zijn dat op zich niet. Feitelijke, API-gebaseerde check; het taalmodel bevestigt enkel of een gevonden kandidaat echt hetzelfde paper is. Faalt nooit hard (bv. bij de agressieve rate-limit zonder API-key) — valt dan terug op "onbekend" i.p.v. de pipeline te laten crashen. |
+| `run_chapter_pipeline.py` | **Stap 2**: doorloopt elk subonderwerp met de kernpipeline uit `literature_study.py` + `check_publication_status.py`, met een gedeelde cache zodat eenzelfde paper in meerdere subsecties niet dubbel verwerkt wordt. |
 | `generate_chapter.py` | **Stap 3**: schrijft eerst elke subsectie apart (eigen tokenbudget → meer diepgang), en voegt dan pas titel/inleiding/synthese toe — met expliciete hints voor het model wanneer de hallucinatiecheck van stap 2 al iets verdachts vond. |
 
 Draaien (vanuit de Thesis-rootmap):
@@ -59,24 +60,42 @@ daadwerkelijk uitgevoerd, kwantitatief experiment mét bespreking — generiek g
 voor eender welk CS-subdomein (ML, algoritmes, security, systemen, ...), niet enkel
 taken die zich lenen tot "een model op een dataset benchmarken".
 
-### Stap 1 — Ontwerp + validatie (`research_design/design_experiment.py`)
+### Stap 0 — Hypothese (`research_design/formulate_hypothesis.py`)
 
-- `design_experiment(topic)`: bedenkt een concreet, haalbaar experiment (JSON-
-  specificatie met o.a. `research_question`, `steps`, `required_tools_or_libraries`,
-  `expected_output`). Harde regels: geen menselijke tussenkomst, haalbaar op een
-  gewone laptop (geen grootschalige training/gespecialiseerde hardware), geen
+De EERSTE stap van het wetenschappelijk proces, bewust vóór er over methodologie
+wordt nagedacht — een expliciete vraag van de promotoren (meeting 31 augustus 2026).
+
+- `formulate_hypothesis(topic)`: laadt, indien beschikbaar, de bestaande
+  literatuurstudie voor dit onderwerp (`data/chapters/`) en formuleert een concrete,
+  toetsbare hypothese die expliciet gebaseerd is op een specifieke bevinding uit die
+  literatuur (met "Citeer als"-verwijzing). Zonder literatuurstudie valt dit terug op
+  een hypothese gebaseerd op algemene domeinkennis — expliciet gemarkeerd via
+  `based_on_literature: false`, niet verstopt. Dit is meteen het punt waar de twee
+  pipelines (literatuurstudie + experiment) elkaar rechtstreeks voeden.
+
+### Stap 1 — Methodologie + validatie (`research_design/design_experiment.py`)
+
+- `design_experiment(topic, hypothesis)`: ontwerpt een concrete, haalbare
+  METHODOLOGIE om specifiek de gegeven hypothese te toetsen (JSON-specificatie met
+  o.a. `research_question`, `steps`, `required_tools_or_libraries`,
+  `requires_external_dataset` + `dataset_justification`, `expected_output`). Of een
+  echte externe dataset nodig is, is hier een BEWUSTE, onderbouwde methodologische
+  keuze — geen impliciete beslissing die pas tijdens de implementatie (stap 3) valt.
+  Harde regels: geen menselijke tussenkomst, haalbaar op een gewone laptop, geen
   verzonnen datasets/tools.
-- `validate_experiment_design(spec)`: een **aparte**, strenge check op 6 criteria
+- `validate_experiment_design(spec)`: een **aparte**, strenge check op 7 criteria
   (zelfde principe als `check_hallucination()` los van de extractie zelf — apart
   controleren werkt beter dan alles in 1 prompt proppen). De criteria zijn verdeeld
-  in **kerncriteria** (geen mens, haalbaarheid, tool-doel-match — nooit onderhandelbaar)
-  en **kwaliteitscriteria** (externe-afhankelijkheden-verificatie, generatie/detectie-
-  scheiding, concreetheid — best effort, blokkeert de goedkeuring niet als er maar
-  1 van de 3 niet perfect is).
+  in **kerncriteria** (geen mens, haalbaarheid, tool-doel-match, **hypothese-
+  alignment** — nooit onderhandelbaar) en **kwaliteitscriteria** (dataset-keuze
+  onderbouwd + geverifieerd, generatie/detectie-scheiding, concreetheid — best
+  effort, blokkeert de goedkeuring niet als er maar 1 van de 3 niet perfect is).
 - `revise_experiment_design(...)` + `design_and_validate_experiment(topic,
-  max_revision_rounds)`: herzien-en-hervalideren-lus die tot `max_revision_rounds`
-  keer probeert een `APPROVED`-verdict te krijgen, en het volledige proces
-  (elke poging + elk validatieresultaat) logt.
+  max_revision_rounds)`: roept eerst `formulate_hypothesis()` aan, dan de
+  herzien-en-hervalideren-lus die tot `max_revision_rounds` keer probeert een
+  `APPROVED`-verdict te krijgen. Logt het volledige proces (hypothese + elke
+  poging + elk validatieresultaat + `duration_seconds` — tijd en aantal
+  revisierondes zijn zelf bruikbaar als evaluatiemetriek).
 
 Output: `research_design/output/`.
 
@@ -95,15 +114,18 @@ risico voor de rest van het systeem.
 - `read_output_file(run_dir)`: leest het resultaatbestand (`output.json`) terug dat
   de uitgevoerde code zelf moet wegschrijven.
 - `dockerfile`: bouwt de `research-sandbox`-image (Python 3.11-slim + networkx, numpy,
-  pandas, scikit-learn, scipy, matplotlib).
+  pandas, scikit-learn, scipy, matplotlib, pyarrow — nodig om `.parquet`-bestanden
+  te lezen, het formaat van veel Hugging Face-datasets).
 - `network_setup.py`: zet de netwerk-infrastructuur op voor `allow_network=True` — een
   interne Docker-netwerk zonder eigen internetroute, en een proxy-container
   (`proxy/dockerfile` + `proxy/squid.conf`, Squid) die als enige doorgang naar buiten
-  dient en de domein-allowlist afdwingt. Wordt automatisch aangeroepen, hoeft niet
-  apart uitgevoerd te worden.
+  dient en de domein-allowlist afdwingt (`huggingface.co`/`hf.co`,
+  `github.com`/`githubusercontent.com`, `zenodo.org`, `openml.org`). Wordt automatisch
+  aangeroepen, hoeft niet apart uitgevoerd te worden.
 - `NETWORK_ACCESS_PROPOSAL.md`: het ontwerpdocument achter deze aanpak — welke opties
-  overwogen zijn, wat al werkt, en wat nog een bewuste vervolgstap is (o.a. koppeling
-  aan de automatische pipeline, en welke HTTP-clientlibraries toe te voegen).
+  overwogen zijn, wat al werkt, en wat nog een bewuste vervolgstap is (o.a. een
+  zoek-/verificatiestap voor Zenodo/OpenML zoals die al bestaat voor Hugging Face, en
+  een aparte, strengere beslissing over pip-install-tijdens-uitvoering).
 
 Image (her)bouwen indien nodig:
 ```bash
@@ -126,7 +148,14 @@ code, en herstelt zichzelf bij fouten.
 - `run_experiment_with_retries(spec, max_attempts=4)`: genereert → voert uit → bij
   falen: genereert opnieuw met de vorige code + exacte foutmelding erbij, zodat het
   model gericht *dat specifieke probleem* oplost in plaats van alles te herschrijven.
-  Logt elke poging (code, stdout, stderr, resultaat) in het eindverslag.
+  Logt elke poging (code, stdout, stderr, resultaat) + `duration_seconds` in het
+  eindverslag.
+- `resolve_dataset.py`: leest `spec["requires_external_dataset"]` (de beslissing uit
+  stap 1) over — geen aparte, mogelijk inconsistente LLM-check meer. Zoekt en
+  verifieert dan een ECHT, bestaand databestand op de Hugging Face Hub API vóór er
+  ooit code geschreven wordt (Zenodo/OpenML zijn al wel netwerktoegankelijk voor de
+  sandbox, maar hebben nog geen eigen zoek-/verificatiestap — zie
+  `sandbox/NETWORK_ACCESS_PROPOSAL.md`).
 
 Output: `execution/output/`.
 
@@ -135,17 +164,19 @@ Output: `execution/output/`.
 Bespreekt en duidt het uitvoeringsverslag achteraf — grondig, niet enkel een
 samenvatting.
 
-- `interpret_results(report)`: krijgt zowel de **originele specificatie** (geplande
-  `steps`, `research_question`, `expected_output`) als de **effectief uitgevoerde
-  code + stdout + resultaat** te zien, en:
+- `interpret_results(report)`: krijgt zowel de **originele specificatie**
+  (`hypothesis`, geplande `steps`, `research_question`, `expected_output`) als de
+  **effectief uitgevoerde code + stdout + resultaat** te zien, en:
   1. beantwoordt de onderzoeksvraag met de concrete cijfers uit `output.json`;
-  2. beoordeelt de **trouw aan de specificatie** — werd alles geïmplementeerd, of
+  2. velt een **hypothese-oordeel**: bevestigd, verworpen, gedeeltelijk, of niet
+     conclusief — strikt op basis van de cijfers, niet van wat "verwacht" was;
+  3. beoordeelt de **trouw aan de specificatie** — werd alles geïmplementeerd, of
      moest er iets vereenvoudigd/weggelaten worden (bv. door een ontbrekende
      library)? Dit door de geplande stappen expliciet te vergelijken met wat de
      code écht deed;
-  3. lijst beperkingen op (vooraf ingeschat + nieuw ontstaan door de vereenvoudiging);
-  4. geeft een eerlijk voorbehoud over hoeveel gewicht de resultaten mogen krijgen;
-  5. stelt concrete vervolgstappen voor.
+  4. lijst beperkingen op (vooraf ingeschat + nieuw ontstaan door de vereenvoudiging);
+  5. geeft een eerlijk voorbehoud over hoeveel gewicht de resultaten mogen krijgen;
+  6. stelt concrete vervolgstappen voor.
 - Bij een **mislukt** experiment (geen `output.json` na alle pogingen): geen
   resultaten verzinnen — bespreekt in plaats daarvan wat er misging.
 

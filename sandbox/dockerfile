@@ -2,7 +2,11 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Basis packages die experimenten vaak nodig hebben
-RUN pip install --no-cache-dir networkx numpy pandas scikit-learn scipy matplotlib
+# Basis packages die experimenten vaak nodig hebben. pyarrow is nodig om .parquet-
+# bestanden te lezen met pandas -- veel Hugging Face-datasets worden precies in dat
+# formaat aangeboden, en zonder pyarrow faalt het inlezen ervan (gezien tijdens een
+# echte run: een correct gevonden en geverifieerd dataset-bestand kon niet gelezen
+# worden, waardoor de code alsnog op synthetische data terugviel).
+RUN pip install --no-cache-dir networkx numpy pandas scikit-learn scipy matplotlib pyarrow
 
 # Geen COPY van code hier -- die geven we straks per run mee

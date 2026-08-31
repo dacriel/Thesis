@@ -11,23 +11,34 @@ from openai import OpenAI
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+from formulate_hypothesis import formulate_hypothesis
+
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
 # ---------------------------------------------------------
-# STAP 1: Ontwerp-agent — bedenkt een concreet, haalbaar experiment
+# STAP 1: Ontwerp-agent — ontwerpt een concrete, haalbare METHODOLOGIE om een
+# gegeven hypothese te toetsen
 # ---------------------------------------------------------
-# Dit is enkel de ONTWERP-stap: de agent schrijft geen code en voert niets uit.
-# De output is een gestructureerd plan dat een latere uitvoerings-agent zal omzetten
-# in effectief uit te voeren code.
+# Dit is de TWEEDE stap van het wetenschappelijk proces: de hypothese zelf komt
+# uit formulate_hypothesis.py (STAP 0, hierboven geïmporteerd). Dit is enkel de
+# METHODOLOGIE-stap: de agent schrijft geen code en voert niets uit. De output
+# is een gestructureerd plan dat een latere uitvoerings-agent zal omzetten in
+# effectief uit te voeren code.
 
-DESIGN_SYSTEM_PROMPT = """Je bent een ervaren onderzoeksmethodoloog die, gegeven een
-CS-onderzoeksonderwerp, een concreet en HAALBAAR experiment ontwerpt om er kwalitatief
-onderzoek naar te doen. Je ontwerp wordt in een latere fase (door een aparte
-uitvoerings-agent) omgezet in effectief uit te voeren code — jij hoeft dus GEEN code
-te schrijven, enkel een concreet, uitvoerbaar PLAN.
+DESIGN_SYSTEM_PROMPT = """Je bent een ervaren onderzoeksmethodoloog. Je krijgt een
+CS-onderzoeksonderwerp EN een reeds geformuleerde HYPOTHESE (opgesteld door een
+eerdere, aparte stap). Jouw taak is NIET om een eigen hypothese te bedenken — dat is
+al gebeurd — maar om een concrete en HAALBARE METHODOLOGIE te ontwerpen die
+SPECIFIEK deze hypothese toetst. Je ontwerp wordt in een latere fase (door een
+aparte uitvoerings-agent) omgezet in effectief uit te voeren code — jij hoeft dus
+GEEN code te schrijven, enkel een concreet, uitvoerbaar PLAN.
+
+Elke keuze die je maakt (experiment-type, stappen, metrieken) moet rechtstreeks
+dienen om de gegeven hypothese te bevestigen of te weerleggen — dit is geen vrije
+onderzoeksopdracht rond het onderwerp in het algemeen.
 
 Het onderwerp kan uit eender welk deelgebied van computerwetenschappen komen: machine
 learning/NLP, algoritmes, systemen, security, databases, netwerken, enz. Niet elk
@@ -79,13 +90,22 @@ BELANGRIJKE REGELS:
   verzinnen.
 - Als je twijfelt of een stap menselijke tussenkomst vereist, ga er dan van uit van
   wel, en herwerk de stap tot een volledig automatisch alternatief voor je antwoordt.
-  - Als je experiment steunt op een EXTERNE dataset, tool, of library waarvan je niet
-  volledig zeker bent dat die bestaat, publiek toegankelijk is, en geschikt is voor
-  het doel dat je beschrijft: voeg dan als EERSTE stap in "steps" een expliciete
-  verificatiestap toe (bv. "1. Verifieer dat een dataset met [kenmerken] bestaat op
-  [type bron, bv. Hugging Face/Papers With Code]; indien niet gevonden, val terug op
-  [concreet automatisch alternatief]"). Neem het bestaan of de geschiktheid van een
-  externe bron NOOIT zomaar aan zonder dit expliciet als stap te benoemen.
+- DATASET IS EEN BEWUSTE METHODOLOGISCHE KEUZE, geen implementatiedetail dat je aan
+  een latere stap overlaat. Neem daarom EXPLICIET stelling: heeft deze hypothese
+  ECHTE, externe data nodig om zinvol getoetst te worden (bv. omdat de hypothese
+  over een eigenschap van echte netwerken/tekst/code gaat die synthetische data niet
+  kan nabootsen), of kan de hypothese net zo goed of beter getoetst worden met
+  gecontroleerde, synthetische/zelfgegenereerde data (bv. omdat je net specifieke,
+  gecontroleerde eigenschappen wil variëren)? Beargumenteer deze keuze expliciet in
+  "dataset_justification" — "een dataset gebruiken is beter" is geen argument,
+  "omdat de hypothese een claim doet over [specifieke eigenschap] die alleen in
+  echte [type data] voorkomt" wel.
+  - Als je "requires_external_dataset" op true zet: voeg dan als EERSTE stap in
+    "steps" een expliciete verificatiestap toe (bv. "1. Verifieer dat een dataset
+    met [kenmerken] bestaat op [type bron, bv. Hugging Face]; indien niet gevonden,
+    val terug op [concreet automatisch alternatief]"). Neem het bestaan of de
+    geschiktheid van een externe bron NOOIT zomaar aan zonder dit expliciet als
+    stap te benoemen.
 - Controleer of elke tool die je noemt ook echt het beoogde doel dient. Een tool
   bedoeld om een kwetsbaarheid actief te misbruiken/aan te vallen (bv. een
   penetratietesttool) is NIET hetzelfde als een tool om iets te detecteren of te
@@ -104,8 +124,10 @@ exacte formaat:
 {
   "topic": "...",
   "experiment_type": "...",
-  "research_question": "...",
+  "research_question": "... (moet rechtstreeks afleidbaar zijn uit de gegeven hypothese)",
   "rationale": "...",
+  "requires_external_dataset": true/false,
+  "dataset_justification": "... (waarom wel/geen echte externe data nodig is voor DEZE hypothese)",
   "required_tools_or_libraries": ["...", "..."],
   "steps": ["1. ...", "2. ...", "..."],
   "expected_output": "...",
@@ -116,16 +138,19 @@ exacte formaat:
 
 REQUIRED_KEYS = [
     "topic", "experiment_type", "research_question", "rationale",
+    "requires_external_dataset", "dataset_justification",
     "required_tools_or_libraries", "steps", "expected_output",
     "estimated_feasibility", "potential_risks_or_limitations",
 ]
 
 
-def design_experiment(topic: str, model: str = "gpt-4o", max_retries: int = 2) -> dict:
+def design_experiment(topic: str, hypothesis: str, model: str = "gpt-4o", max_retries: int = 2) -> dict:
     user_prompt = f"""Onderzoeksonderwerp: {topic}
 
-Ontwerp een concreet, haalbaar experiment voor dit onderwerp volgens de instructies
-uit de systeemprompt."""
+Hypothese om te toetsen: {hypothesis}
+
+Ontwerp een concrete, haalbare methodologie om SPECIFIEK deze hypothese te toetsen,
+volgens de instructies uit de systeemprompt."""
 
     for attempt in range(max_retries + 1):
         try:
@@ -145,6 +170,7 @@ uit de systeemprompt."""
                 raise ValueError(f"Ontbrekende velden in output: {missing}")
 
             spec["topic"] = topic  # zeker het originele onderwerp, geen parafrase van het model
+            spec["hypothesis"] = hypothesis  # letterlijk doorgegeven, niet laten herformuleren
             return spec
         except Exception as e:
             if attempt < max_retries:
@@ -172,10 +198,12 @@ CRITERIA:
 2. HAALBAARHEID: vereist het experiment grootschalige training, gespecialiseerde
    hardware (meerdere GPU's/TPU's/clusters), of significant meer dan enkele uren
    compute op een gewone laptop/losse cloud-omgeving?
-3. EXTERNE AFHANKELIJKHEDEN GEVERIFIEERD: als het experiment steunt op een
-   externe dataset/tool/library, bevat de eerste stap een expliciete verificatie
-   of die bestaat/geschikt is, met een concreet automatisch terugvalplan indien
-   niet?
+3. DATASET-KEUZE ONDERBOUWD EN CONSISTENT: is "dataset_justification" een
+   inhoudelijk argument (niet enkel "een dataset is beter") dat past bij
+   "requires_external_dataset"? En als "requires_external_dataset" true is:
+   bevat de eerste stap een expliciete verificatie of de externe dataset/tool/
+   library bestaat/geschikt is, met een concreet automatisch terugvalplan
+   indien niet?
 4. TOOL-DOEL-MATCH: dient elke genoemde tool ook echt het beoogde doel (bv. geen
    aanvalstool ingezet als detectietool)?
 5. GENERATIE VS. DETECTIE GESCHEIDEN: als het experiment zowel iets moet
@@ -183,13 +211,19 @@ CRITERIA:
    gescheiden stappen met elk een eigen concreet middel?
 6. CONCREETHEID: is elke stap specifiek genoeg om direct om te zetten in uit te
    voeren code, zonder verdere interpretatie nodig?
+7. HYPOTHESE-ALIGNMENT: toetst de "research_question" en de "steps" ECHT de
+   gegeven "hypothesis"? Een methodologie die een ander (al is het verwant)
+   verband meet dan wat de hypothese beweert, voldoet hier NIET — de
+   "expected_output" moet bovendien voldoende zijn om de hypothese effectief te
+   kunnen bevestigen of weerleggen.
 
 Beoordeel elk criterium individueel en eerlijk (twijfel bij een criterium betekent
 dat het niet voldoet: zet "passes" op false), maar bepaal "overall_verdict" volgens
 onderstaande PRIORITEIT — niet alle criteria wegen even zwaar:
 - KERNCRITERIA (harde eis, NOOIT laten falen): criterion_1_no_human,
-  criterion_2_feasibility, criterion_4_tool_purpose_match. Faalt hier één van?
-  Dan is "overall_verdict" ALTIJD "NEEDS_REVISION".
+  criterion_2_feasibility, criterion_4_tool_purpose_match,
+  criterion_7_hypothesis_alignment. Faalt hier één van? Dan is "overall_verdict"
+  ALTIJD "NEEDS_REVISION".
 - KWALITEITSCRITERIA (best effort, geen blokkade): criterion_3_external_deps_verified,
   criterion_5_generation_detection_separated, criterion_6_concreteness. Als alle
   kerncriteria slagen, en van deze drie faalt er hooguit ÉÉN, zet "overall_verdict"
@@ -205,6 +239,7 @@ Antwoord in dit exacte JSON-formaat:
   "criterion_4_tool_purpose_match": {"passes": true/false, "explanation": "..."},
   "criterion_5_generation_detection_separated": {"passes": true/false, "explanation": "..."},
   "criterion_6_concreteness": {"passes": true/false, "explanation": "..."},
+  "criterion_7_hypothesis_alignment": {"passes": true/false, "explanation": "..."},
   "overall_verdict": "APPROVED" of "NEEDS_REVISION",
   "revision_suggestions": "Als NEEDS_REVISION: concrete suggesties om de
     specificatie te verbeteren. Als APPROVED: 'n.v.t.'"
@@ -214,7 +249,8 @@ Antwoord in dit exacte JSON-formaat:
 VALIDATION_REQUIRED_KEYS = [
     "criterion_1_no_human", "criterion_2_feasibility", "criterion_3_external_deps_verified",
     "criterion_4_tool_purpose_match", "criterion_5_generation_detection_separated",
-    "criterion_6_concreteness", "overall_verdict", "revision_suggestions",
+    "criterion_6_concreteness", "criterion_7_hypothesis_alignment",
+    "overall_verdict", "revision_suggestions",
 ]
 
 
@@ -267,17 +303,21 @@ nodig is.
 PRIORITEIT (niet alle problemen wegen even zwaar):
 - KERNCRITERIA — ALTIJD volledig oplossen, geen compromis: geen menselijke
   tussenkomst, haalbaar op een gewone laptop (geen grootschalige training/
-  gespecialiseerde hardware), en tool-doel-match.
+  gespecialiseerde hardware), tool-doel-match, EN dat de methodologie
+  daadwerkelijk de gegeven hypothese toetst (pas "research_question" en/of
+  "steps" aan als die afdwalen van wat de hypothese beweert).
 - KWALITEITSCRITERIA — best effort, mag niet ten koste gaan van de kerncriteria:
   externe afhankelijkheden verifiëren met terugvalplan, generatie/detectie
   scheiden, concrete stappen. Als een suggestie over zo'n kwaliteitscriterium
   gaat, los ze redelijk op maar riskeer er geen kernregel mee.
 
 TWEE VEELVOORKOMENDE VALKUILEN:
-1. Bij het oplossen van een externe-afhankelijkheid-opmerking: scan de VOLLEDIGE
-   specificatie op ALLE genoemde datasets/tools/libraries (ook nieuwe die je in
-   deze of een vorige ronde zelf toevoegde), en zorg dat ze STAP 1 verificatie +
-   terugvalplan hebben — niet enkel de ene uit de suggestie.
+1. Bij het oplossen van een dataset-/externe-afhankelijkheid-opmerking: scan de
+   VOLLEDIGE specificatie op ALLE genoemde datasets/tools/libraries (ook nieuwe
+   die je in deze of een vorige ronde zelf toevoegde), zorg dat
+   "dataset_justification" een inhoudelijk argument geeft dat consistent is met
+   "requires_external_dataset", en dat bij true ook STAP 1 verificatie +
+   terugvalplan bevat — niet enkel de ene uit de suggestie.
 2. Controleer na je wijziging dat je geen kerncriterium hebt laten regresseren.
 
 Antwoord UITSLUITEND met geldige JSON in exact hetzelfde formaat als de originele
@@ -287,6 +327,8 @@ specificatie, zonder extra tekst of markdown-codeblok:
   "experiment_type": "...",
   "research_question": "...",
   "rationale": "...",
+  "requires_external_dataset": true/false,
+  "dataset_justification": "...",
   "required_tools_or_libraries": ["...", "..."],
   "steps": ["1. ...", "2. ...", "..."],
   "expected_output": "...",
@@ -326,6 +368,7 @@ Herwerk de specificatie specifiek op basis van "revision_suggestions" hierboven.
                 raise ValueError(f"Ontbrekende velden in herziene specificatie: {missing}")
 
             revised["topic"] = topic
+            revised["hypothesis"] = spec.get("hypothesis", revised.get("hypothesis", ""))  # nooit laten wijzigen tijdens revisie
             return revised
         except Exception as e:
             if attempt < max_retries:
@@ -342,13 +385,29 @@ Herwerk de specificatie specifiek op basis van "revision_suggestions" hierboven.
 
 def design_and_validate_experiment(topic: str, max_revision_rounds: int = 2) -> dict:
     """
-    Roept design_experiment() aan voor een eerste versie, valideert die, en herziet
-    indien nodig tot max_revision_rounds keer. Houdt het VOLLEDIGE proces bij (elke
-    poging + elk validatieresultaat) — waardevol om achteraf te zien hoeveel
-    correctierondes het systeem nodig had.
+    Volgt de volledige wetenschappelijke-methode-volgorde die door de proffen is
+    aangegeven: eerst een HYPOTHESE formuleren (formulate_hypothesis.py, gebruikt
+    de literatuurstudie indien beschikbaar), dan pas een METHODOLOGIE ontwerpen
+    (design_experiment()) om die specifieke hypothese te toetsen, valideert die,
+    en herziet indien nodig tot max_revision_rounds keer. Houdt het VOLLEDIGE
+    proces bij (hypothese + elke ontwerp-poging + elk validatieresultaat) —
+    waardevol om achteraf te zien hoeveel correctierondes het systeem nodig had.
     """
-    print(f"Eerste ontwerp genereren voor: {topic}")
-    spec = design_experiment(topic)
+    # Tijd + aantal rondes zijn zelf een evaluatiemetriek (punt van de proffen:
+    # "time for development could be evaluation method") — hoelang en hoeveel
+    # correctierondes had het systeem nodig om zelfstandig tot een goedgekeurde
+    # methodologie te komen? Wall-clock tijd is ruiserig (API-latency), dus
+    # "rounds_needed" ernaast is de robuustere metriek voor hoeveel WERK het
+    # systeem nodig had, los van hoe snel de API die dag toevallig antwoordde.
+    start_time = time.time()
+
+    print(f"Hypothese formuleren voor: {topic}")
+    hypothesis_result = formulate_hypothesis(topic)
+    print(f"  -> Hypothese: {hypothesis_result['hypothesis']}")
+    print(f"  -> Gebaseerd op literatuur: {'ja' if hypothesis_result['based_on_literature'] else 'nee'}")
+
+    print(f"\nEerste methodologie ontwerpen om deze hypothese te toetsen...")
+    spec = design_experiment(topic, hypothesis_result["hypothesis"])
 
     process_log = []
     round_num = 0
@@ -360,13 +419,17 @@ def design_and_validate_experiment(topic: str, max_revision_rounds: int = 2) -> 
         print(f"  -> overall_verdict: {validation['overall_verdict']}")
 
         if validation["overall_verdict"] == "APPROVED":
+            duration = round(time.time() - start_time, 2)
+            print(f"  Ontwerpfase duurde {duration}s over {round_num} revisieronde(s).")
             return {
                 "topic": topic,
+                "hypothesis": hypothesis_result,
                 "final_spec": spec,
                 "final_validation": validation,
                 "rounds_needed": round_num,
                 "fully_approved": True,
                 "process_log": process_log,
+                "duration_seconds": duration,
             }
 
         if round_num >= max_revision_rounds:
@@ -374,13 +437,16 @@ def design_and_validate_experiment(topic: str, max_revision_rounds: int = 2) -> 
                   f"zonder APPROVED-verdict. De laatste versie wordt teruggegeven, maar "
                   f"is NIET volledig goedgekeurd — bekijk 'revision_suggestions' in het "
                   f"laatste validatieresultaat.")
+            duration = round(time.time() - start_time, 2)
             return {
                 "topic": topic,
+                "hypothesis": hypothesis_result,
                 "final_spec": spec,
                 "final_validation": validation,
                 "rounds_needed": round_num,
                 "fully_approved": False,
                 "process_log": process_log,
+                "duration_seconds": duration,
             }
 
         print(f"  Suggesties: {validation['revision_suggestions']}")
@@ -409,9 +475,12 @@ def save_design(spec: dict, folder: str = "research_design/output") -> str:
 
 def print_design_summary(spec: dict):
     print(f"Onderwerp: {spec['topic']}")
+    print(f"Hypothese: {spec.get('hypothesis', '(geen)')}")
     print(f"Experiment-type: {spec['experiment_type']}")
     print(f"Onderzoeksvraag: {spec['research_question']}")
     print(f"Rationale: {spec['rationale']}")
+    print(f"Externe dataset nodig: {spec.get('requires_external_dataset', '(onbekend)')}")
+    print(f"  Onderbouwing: {spec.get('dataset_justification', '(geen)')}")
     print(f"Benodigde tools/libraries: {', '.join(spec['required_tools_or_libraries'])}")
     print("Stappen:")
     for step in spec["steps"]:

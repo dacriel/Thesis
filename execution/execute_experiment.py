@@ -27,8 +27,11 @@ load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib"]  # zie sandbox/dockerfile
-ALLOWED_NETWORK_DOMAINS = ["huggingface.co", "hf.co", "github.com", "githubusercontent.com"]  # zie sandbox/proxy/squid.conf
+AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow"]  # zie sandbox/dockerfile
+ALLOWED_NETWORK_DOMAINS = [
+    "huggingface.co", "hf.co", "github.com", "githubusercontent.com",
+    "zenodo.org", "openml.org",
+]  # zie sandbox/proxy/squid.conf
 
 
 # ---------------------------------------------------------
@@ -264,6 +267,12 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
     bij elkaar: als je hier False zet, moet je ook weten dat de gegenereerde code
     ten onrechte kan proberen een dataset op te halen die dan geweigerd wordt.
     """
+    # Tijd + aantal pogingen zijn zelf een evaluatiemetriek (zie research_design/
+    # design_experiment.py voor dezelfde redenering: wall-clock tijd is ruiserig,
+    # "attempts_made" ernaast is de robuustere metriek voor hoeveel zelfherstel
+    # er echt nodig was).
+    start_time = time.time()
+
     print(f"Experiment-uitvoering starten voor: {spec['topic']}")
 
     # Resource-verificatie: EENMALIG, vóór de eerste poging — niet per poging
@@ -338,6 +347,8 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
         print(f"Poging {attempt_num}/{max_attempts}: MISLUKT ({error_type})")
         error_message = result["stderr"] or "(geen stderr beschikbaar)"
 
+    duration = round(time.time() - start_time, 2)
+
     report = {
         "topic": spec["topic"],
         "spec": spec,
@@ -349,10 +360,13 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
         "final_output": final_result["output"] if success else None,
         "final_error": None if success else error_message,
         "generated_at": datetime.now().isoformat(),
+        "duration_seconds": duration,
     }
 
+    print(f"\nUitvoeringsfase duurde {duration}s over {len(attempts_log)}/{max_attempts} poging(en).")
+
     if not success:
-        print(f"\nWAARSCHUWING: het experiment is mislukt na {len(attempts_log)}/{max_attempts} pogingen.")
+        print(f"WAARSCHUWING: het experiment is mislukt na {len(attempts_log)}/{max_attempts} pogingen.")
         print(f"Laatste foutmelding:\n{error_message}")
 
     return report

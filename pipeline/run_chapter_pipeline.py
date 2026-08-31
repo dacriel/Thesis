@@ -16,6 +16,7 @@ from literature_study import (
     save_results,
 )
 from generate_outline import find_latest_outline, load_outline
+from check_publication_status import check_publication_status
 
 # ---------------------------------------------------------
 # Kleine retry-wrapper rond model-calls
@@ -43,7 +44,7 @@ def call_with_retry(fn, *args, max_retries: int = 2, **kwargs):
 # ---------------------------------------------------------
 
 def build_paper_result(paper, relevant: bool, full_text_extracted: bool = False,
-                        summary=None, hallucination_check=None) -> dict:
+                        summary=None, hallucination_check=None, publication_check=None) -> dict:
     return {
         "title": paper.title,
         "arxiv_id": paper.entry_id,
@@ -55,6 +56,7 @@ def build_paper_result(paper, relevant: bool, full_text_extracted: bool = False,
         "full_text_extracted": full_text_extracted,
         "summary": summary,
         "hallucination_check": hallucination_check,
+        "publication_check": publication_check,
     }
 
 
@@ -76,6 +78,23 @@ def process_paper(paper, cache: dict) -> dict:
     print(f"  Volledige tekst ophalen voor: {paper.title}")
     full_text = get_full_text(paper)
 
+    print("  Publicatiestatus controleren via Semantic Scholar...")
+    # Mag de pipeline nooit laten crashen (zie check_publication_status.py) --
+    # dit is een verrijking van de literatuurstudie, geen harde vereiste. Zelfs
+    # als de retries in check_publication_status() zelf uitgeput raken (bv. een
+    # herhaaldelijk falende LLM-titelmatch-call), moet de rest van dit paper
+    # (samenvatting, hallucinatiecheck) toch gewoon doorgaan.
+    try:
+        publication_check = call_with_retry(check_publication_status, paper.title)
+    except Exception as e:
+        print(f"    Publicatiestatus-check definitief mislukt ({e}), blijft onbekend.")
+        publication_check = {
+            "status": "fout", "venue": None, "publication_types": None,
+            "is_likely_peer_reviewed": None, "semantic_scholar_id": None,
+        }
+    print(f"    -> {publication_check['status']}"
+          + (f", venue: {publication_check['venue']}" if publication_check.get("venue") else ""))
+
     if full_text is None:
         print("  Val terug op extractie op basis van abstract...")
         summary = call_with_retry(
@@ -84,12 +103,14 @@ def process_paper(paper, cache: dict) -> dict:
         )
         check = call_with_retry(check_hallucination, paper.summary, summary)
         result = build_paper_result(paper, relevant=True, full_text_extracted=False,
-                                     summary=summary, hallucination_check=check)
+                                     summary=summary, hallucination_check=check,
+                                     publication_check=publication_check)
     else:
         summary = call_with_retry(extract_deep_summary, paper.title, full_text)
         check = call_with_retry(check_hallucination, full_text, summary)
         result = build_paper_result(paper, relevant=True, full_text_extracted=True,
-                                     summary=summary, hallucination_check=check)
+                                     summary=summary, hallucination_check=check,
+                                     publication_check=publication_check)
 
     cache[arxiv_id] = result
     return result

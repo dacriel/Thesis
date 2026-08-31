@@ -1,25 +1,35 @@
 # Voorstel: netwerktoegang voor de sandbox
 
-Status: **eerste werkende versie gebouwd en getest** (optie 2 hieronder, de
-aanbevolen aanpak). De allowlist zelf (welke domeinen precies, en of er nog
-libraries als `requests`/`huggingface_hub` bijkomen) blijft ter bespreking voor
-de promotor-meeting van maandag — de infrastructuur is bewust zo opgezet dat
-enkel `sandbox/proxy/squid.conf` moet aangepast worden om dat bij te sturen,
-zonder de rest te herbouwen.
+Status: **gebouwd, gekoppeld aan de automatische pipeline, en uitgebreid na
+akkoord van de promotoren** (meeting 31 augustus 2026 — "give access to
+internet to sandbox environment" was één van hun expliciete punten). Optie 2
+hieronder (domein-allowlist) is de gekozen en geïmplementeerde aanpak.
 
 **Wat al bewezen werkt** (zie `sandbox/network_setup.py` + de aangepaste
 `run_in_sandbox(..., allow_network=True)` in `sandbox_runner.py`):
-- Een toegestaan domein (`huggingface.co`) is bereikbaar.
-- Een niet-toegestaan domein (`example.com`) wordt op netwerkniveau geweigerd
+- `execution/execute_experiment.py` vraagt automatisch netwerktoegang aan zodra
+  `research_design/design_experiment.py` besliste dat een hypothese echte,
+  externe data nodig heeft (`requires_external_dataset`), en `resolve_dataset.py`
+  zoekt/verifieert dan een concreet, bestaand databestand VOOR er code
+  geschreven wordt (zie dat bestand voor waarom dit een aparte stap is).
+- De huidige allowlist (`sandbox/proxy/squid.conf`): `huggingface.co`/`hf.co`,
+  `github.com`/`githubusercontent.com`, en sinds vandaag ook `zenodo.org` en
+  `openml.org` — twee veelgebruikte open-datasetplatformen in CS-onderzoek.
+- Een niet-toegestaan domein (bv. `example.com`) wordt op netwerkniveau geweigerd
   (`403 Forbidden` van de proxy) — geen crash, gewoon een controleerbare weigering.
 - Het standaardgedrag (`allow_network` niet meegegeven) blijft **exact** het oude,
-  volledig afgesloten gedrag — bestaande experimenten zijn dus niet geraakt.
+  volledig afgesloten gedrag.
 
-**Bewust nog niet gedaan**: dit is nog niet gekoppeld aan de automatische
-pipeline — `execution/execute_experiment.py` vraagt nog geen netwerktoegang aan.
-Ook zijn er nog geen HTTP-clientlibraries (`requests`, `huggingface_hub`, ...)
-aan de sandbox-image toegevoegd. Beide zijn bewuste vervolgstappen na de
-domeinlijst-beslissing van maandag.
+**Bewust nog niet gedaan**: `resolve_dataset.py` zoekt/verifieert momenteel
+ENKEL via de Hugging Face Hub API — Zenodo/OpenML zijn al wel netwerktoegankelijk
+voor gegenereerde code, maar er is nog geen zoek-/verificatiestap die daar
+concrete, bestaande bestanden voor vindt. Zonder zo'n verificatiestap valt de
+code-generatie terecht terug op synthetische data (dezelfde bescherming tegen
+verzonnen URL's als voorheen) in plaats van te gokken op die domeinen. Een
+zoekfunctie voor Zenodo/OpenML toevoegen (zelfde patroon als de HF-versie) is
+een logische vervolgstap. Ook **algemene pip-install tijdens de uitvoering**
+is bewust nog niet toegevoegd (zie spanningspunt hieronder) — dat is een aparte
+beslissing die apart een go/no-go verdient.
 
 ## Probleem
 

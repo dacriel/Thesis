@@ -69,20 +69,25 @@ Je taak, in deze volgorde:
 1. BEANTWOORD DE ONDERZOEKSVRAAG op basis van de CONCRETE cijfers/resultaten in de
    output — enkel als het experiment geslaagd is. Wees specifiek (gebruik de
    werkelijke getallen), niet vaag.
-2. BEOORDEEL DE TROUW AAN DE SPECIFICATIE: vergelijk de geplande "steps" met wat de
+2. BEOORDEEL DE OORSPRONKELIJKE HYPOTHESE (indien meegegeven): bevestigen de
+   resultaten de hypothese, weerleggen ze die, is het resultaat gemengd/gedeeltelijk,
+   of is het niet conclusief (bv. omdat het verschil te klein is, of de uitvoering te
+   sterk vereenvoudigd werd om hierover uitspraak te doen)? Baseer dit STRIKT op de
+   concrete cijfers, niet op wat "verwacht" was.
+3. BEOORDEEL DE TROUW AAN DE SPECIFICATIE: vergelijk de geplande "steps" met wat de
    uitgevoerde code ECHT deed. Werd alles geïmplementeerd, of werd er iets
    weggelaten/vereenvoudigd (bv. door een ontbrekende library, een timeout, of een
    bewuste keuze van de code-generator)? Baseer dit op de code zelf en de
    stdout-waarschuwingen, niet op aannames.
-3. LIJST BEPERKINGEN OP: combineer de expliciete beperkingen uit de oorspronkelijke
+4. LIJST BEPERKINGEN OP: combineer de expliciete beperkingen uit de oorspronkelijke
    specificatie MET eventuele NIEUWE beperkingen die ontstonden doordat de
    uitvoering vereenvoudigd moest worden (bv. "slechts 1 van de geplande N
    methodes werd effectief vergeleken").
-4. GEEF EEN EERLIJKE INSCHATTING van hoeveel gewicht deze resultaten mogen krijgen
+5. GEEF EEN EERLIJKE INSCHATTING van hoeveel gewicht deze resultaten mogen krijgen
    (bv. "geldig als proof-of-concept dat de pipeline werkt, maar de inhoudelijke
    conclusie over [...] is niet generaliseerbaar omdat maar 1 van de geplande
    methodes werd getest").
-5. STEL CONCRETE VERVOLGSTAPPEN voor om dit tot een vollediger experiment uit te
+6. STEL CONCRETE VERVOLGSTAPPEN voor om dit tot een vollediger experiment uit te
    bouwen (bv. welke library toevoegen, welke stap alsnog implementeren).
 
 BELANGRIJKE REGELS:
@@ -91,7 +96,11 @@ BELANGRIJKE REGELS:
   je dat niet kan aflezen uit wat je gekregen hebt.
 - Als het experiment MISLUKT is (geen output.json): beantwoord de onderzoeksvraag
   dan NIET en verzin geen resultaten. Bespreek in plaats daarvan expliciet wat er
-  misging (op basis van de laatste foutmelding) en wat dat betekent.
+  misging (op basis van de laatste foutmelding) en wat dat betekent. Zet
+  "hypothesis_verdict.verdict" in dat geval op "niet_conclusief".
+- Als er GEEN hypothese werd meegegeven (oudere specificatie, van vóór deze stap
+  bestond), zet "hypothesis_verdict.verdict" dan op "n.v.t." met als uitleg dat er
+  geen hypothese vooraf geformuleerd was.
 - Als iets niet met zekerheid af te leiden is, schrijf dat dan expliciet
   ("niet met zekerheid af te leiden uit de beschikbare code/output") in plaats van
   te gokken.
@@ -101,6 +110,10 @@ dit exacte formaat:
 {
   "experiment_succeeded": true/false,
   "answer_to_research_question": "... (of 'n.v.t. — experiment mislukt' bij falen)",
+  "hypothesis_verdict": {
+    "verdict": "bevestigd" of "verworpen" of "gedeeltelijk_bevestigd" of "niet_conclusief" of "n.v.t.",
+    "explanation": "..."
+  },
   "key_findings": ["...", "..."],
   "fidelity_to_specification": {
     "assessment": "volledig" of "gedeeltelijk" of "sterk_vereenvoudigd" of "n.v.t._mislukt",
@@ -113,13 +126,16 @@ dit exacte formaat:
 """
 
 INTERPRETATION_REQUIRED_KEYS = [
-    "experiment_succeeded", "answer_to_research_question", "key_findings",
-    "fidelity_to_specification", "limitations", "confidence_caveat",
+    "experiment_succeeded", "answer_to_research_question", "hypothesis_verdict",
+    "key_findings", "fidelity_to_specification", "limitations", "confidence_caveat",
     "suggested_next_steps",
 ]
 
+VALID_HYPOTHESIS_VERDICTS = ("bevestigd", "verworpen", "gedeeltelijk_bevestigd", "niet_conclusief", "n.v.t.")
+
 
 def interpret_results(report: dict, model: str = "gpt-4o", max_retries: int = 2) -> dict:
+    start_time = time.time()  # zie research_design/design_experiment.py: tijd als evaluatiemetriek
     spec = report["spec"]
     last_attempt = get_last_attempt(report)
 
@@ -129,6 +145,7 @@ def interpret_results(report: dict, model: str = "gpt-4o", max_retries: int = 2)
     user_prompt = f"""ONDERWERP: {report['topic']}
 
 SPECIFICATIE:
+Hypothese: {spec.get('hypothesis', '(geen hypothese vooraf geformuleerd — ouder ontwerp)')}
 Onderzoeksvraag: {spec['research_question']}
 Rationale: {spec['rationale']}
 Geplande stappen:
@@ -172,7 +189,13 @@ Stdout van de uitvoering:
                     f"Onverwachte fidelity-waarde: "
                     f"{interpretation['fidelity_to_specification'].get('assessment')!r}"
                 )
+            if interpretation["hypothesis_verdict"].get("verdict") not in VALID_HYPOTHESIS_VERDICTS:
+                raise ValueError(
+                    f"Onverwachte hypothesis_verdict-waarde: "
+                    f"{interpretation['hypothesis_verdict'].get('verdict')!r}"
+                )
 
+            interpretation["duration_seconds"] = round(time.time() - start_time, 2)
             return interpretation
         except Exception as e:
             if attempt < max_retries:
@@ -214,6 +237,9 @@ def save_interpretation(topic: str, report: dict, interpretation: dict,
 def print_interpretation_summary(interpretation: dict):
     print(f"Experiment geslaagd: {'ja' if interpretation['experiment_succeeded'] else 'nee'}")
     print(f"\nAntwoord op de onderzoeksvraag:\n  {interpretation['answer_to_research_question']}")
+    verdict = interpretation["hypothesis_verdict"]
+    print(f"\nHypothese-oordeel: {verdict['verdict']}")
+    print(f"  {verdict['explanation']}")
     print("\nKernbevindingen:")
     for finding in interpretation["key_findings"]:
         print(f"  - {finding}")
@@ -227,6 +253,8 @@ def print_interpretation_summary(interpretation: dict):
     print("\nVoorgestelde vervolgstappen:")
     for step in interpretation["suggested_next_steps"]:
         print(f"  - {step}")
+    if "duration_seconds" in interpretation:
+        print(f"\nInterpretatiefase duurde {interpretation['duration_seconds']}s.")
 
 
 # ---------------------------------------------------------

@@ -62,6 +62,16 @@ def format_authoryear(authors: list[str], year) -> str:
     return f"({last_name} et al., {year})"
 
 
+def format_publication_status(paper: dict) -> str:
+    check = paper.get("publication_check")
+    if not check or check.get("status") != "gevonden":
+        return "arXiv-preprint (geen peer-reviewed publicatie gevonden via Semantic Scholar)"
+    if check.get("is_likely_peer_reviewed"):
+        venue = check.get("venue") or "een tijdschrift/conferentie"
+        return f"peer reviewed gepubliceerd bij {venue}"
+    return "arXiv-preprint (gevonden op Semantic Scholar, maar geen peer-reviewed venue)"
+
+
 def format_paper_block(index: int, paper: dict) -> str:
     authoryear = format_authoryear(paper.get("authors", []), paper.get("published_year"))
     return f"""PAPER {index}
@@ -69,6 +79,7 @@ Titel: {paper['title']}
 Auteurs: {', '.join(paper.get('authors', []))}
 Jaar: {paper.get('published_year')}
 Citeer als: {authoryear}
+Publicatiestatus: {format_publication_status(paper)}
 
 {paper['summary']}
 """
@@ -79,7 +90,8 @@ def format_references(papers: list[dict]) -> str:
     for paper in papers:
         authors = ", ".join(paper.get("authors", [])) or "Onbekend"
         lines.append(
-            f"- {authors} ({paper.get('published_year')}). *{paper['title']}*. {paper.get('arxiv_id')}"
+            f"- {authors} ({paper.get('published_year')}). *{paper['title']}*. "
+            f"{paper.get('arxiv_id')} — {format_publication_status(paper)}."
         )
     return "\n".join(lines)
 
@@ -126,6 +138,12 @@ aspecten van het onderwerp behandelen.
 BELANGRIJKE REGELS:
 - Gebruik UITSLUITEND informatie uit de gegeven extracties. Verzin geen cijfers,
   resultaten of claims die niet expliciet vermeld worden.
+- Elke extractie vermeldt een "Publicatiestatus" (peer reviewed gepubliceerd, of
+  nog een arXiv-preprint). Wees hier TRANSPARANT over: als een belangrijke,
+  stellige claim of cijfer STEUNT op een paper dat nog geen peer-reviewed
+  publicatie is (enkel een preprint), benoem dat expliciet (bv. "hoewel dit
+  vooralsnog enkel als preprint gepubliceerd is..."). Je hoeft dit niet bij elke
+  zin te herhalen, maar verzwijg het niet bij kernclaims van het hoofdstuk.
 - Verwijs naar een paper met de gegeven "Citeer als"-notatie, bv. (Sun et al., 2023).
 - Citeer spaarzaam en enkel de letterlijke citaten die je hebt gekregen, tussen
   aanhalingstekens, met bronvermelding.
