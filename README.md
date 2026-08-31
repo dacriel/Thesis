@@ -7,23 +7,53 @@ laat een AI-systeem zelfstandig zowel een **literatuurstudie** als een eigen
 
 Er zijn drie subsystemen: de literatuurstudie-pipeline, de experiment-pipeline (vier
 opeenvolgende stappen), en een laatste module die van beide samen thesishoofdstukken
-schrijft.
+schrijft. `run_pipeline.py` (in de rootmap) verbindt alle drie tot één commando.
 
 ## Mappenstructuur
 
 ```
 Thesis/
+├── run_pipeline.py             ORCHESTRATOR: topic -> volledige thesishoofdstukken
 ├── pipeline/                   LITERATUURSTUDIE — scripts, draai vanuit de rootmap
 ├── data/                       output van de literatuurstudie-pipeline
 ├── research_design/            EXPERIMENT stap 1: ontwerp + validatie
 ├── sandbox/                    EXPERIMENT stap 2: veilige uitvoeringsomgeving (Docker)
 ├── execution/                  EXPERIMENT stap 3: code genereren + draaien + herstellen
 ├── interpretation/             EXPERIMENT stap 4: resultaten bespreken/duiden
-├── thesis_writing/             Method/Results/Discussion-hoofdstukken schrijven
+├── thesis_writing/             Introduction/Method/Results/Discussion/Conclusion-hoofdstukken schrijven
+├── pipeline_runs/              geconsolideerde verslagen van run_pipeline.py
 ├── archive/                    oude/overbodige code, bewaard als documentatie
 ├── .env                        bevat OPENAI_API_KEY
 └── venv/                       Python virtual environment
 ```
+
+## 0. De volledige pipeline in één commando (`run_pipeline.py`)
+
+```bash
+python run_pipeline.py "graph coloring algorithm optimization"
+```
+
+Doorloopt, in volgorde: outline → papers zoeken/verifiëren → literatuurhoofdstuk →
+hypothese → methodologie + validatie → dataset-resolutie + code + sandbox (met
+herstel) → interpretatie → Introduction/Method/Results/Discussion/Conclusion. Elke stage wordt apart getimed
+en apart opgevangen bij falen (`_stage()` in `run_pipeline.py`) — de belangrijkste
+ontwerpregels:
+- De **literatuurstudie is nooit blokkerend**: faalt ze (of levert ze geen bruikbare
+  papers op), dan gaat het experiment gewoon door — `formulate_hypothesis()` valt dan
+  vanzelf terug op algemene domeinkennis, zoals voorheen.
+- Het **experiment-ontwerp is wel blokkerend**: zonder goedgekeurde specificatie is er
+  niets om uit te voeren, en de pipeline stopt daar bewust met een duidelijke
+  eindstatus (`mislukt`).
+- Een **mislukt experiment stopt de pipeline NIET** — `interpret_results()` bespreekt
+  ook een mislukking eerlijk, dus `write_thesis_chapters()` kan daar nog steeds
+  volwaardige hoofdstukken over schrijven.
+
+Slaat een geconsolideerd verslag op in `pipeline_runs/` (per stage: status, duur,
+paden, kernfeiten zoals `hypothesis`/`hypothesis_verdict`/`attempts_made`) — de
+gedetailleerde output van elke stage zelf blijft ook gewoon op zijn eigen plek staan
+(`data/`, `research_design/output/`, enz.). `final_status` is één van: `compleet`,
+`compleet_zonder_literatuur`, `gedeeltelijk_geen_uitvoering`,
+`gedeeltelijk_geen_thesishoofdstukken`, `mislukt`.
 
 ---
 
@@ -198,14 +228,21 @@ onderwerp aan onderaan `execute_experiment.py` (`if __name__ == "__main__":`).
 ## 3. Thesishoofdstukken schrijven (`thesis_writing/write_thesis_chapters.py`)
 
 Brengt de literatuurstudie-pipeline en de experiment-pipeline samen tot Engelstalige
-tekst: een Method-, Results-, en Discussion-hoofdstuk, voor eender welk onderwerp
-waarvoor beide pipelines al gedraaid zijn.
+tekst: **Introduction, Method, Results, Discussion, Conclusion**, voor eender welk
+onderwerp waarvoor beide pipelines al gedraaid zijn. Dit is de "gegenereerde thesis"
+— het autonome eindproduct van het systeem over een gegeven onderwerp, niet de eigen
+masterproef van de student over dit systeem zelf (zie ook `run_pipeline.py`, dat deze
+stap als laatste aanroept).
 
 - `load_source_materials(topic)`: laadt de 3 benodigde bronnen (elk optioneel — een
   ontbrekende bron wordt expliciet vermeld, niet verzwegen): het laatste
-  uitvoeringsverslag (`execution/output/`, nodig voor Method), het laatste
-  interpretatieverslag (`interpretation/output/`, nodig voor Results en Discussion),
-  en het laatste literatuurstudie-hoofdstuk (`data/chapters/`, nodig voor Discussion).
+  uitvoeringsverslag (`execution/output/`, nodig voor Method/Introduction/Conclusion),
+  het laatste interpretatieverslag (`interpretation/output/`, nodig voor Results/
+  Discussion/Conclusion), en het laatste literatuurstudie-hoofdstuk (`data/chapters/`,
+  nodig voor Discussion, gebruikt indien aanwezig voor Introduction).
+- `write_introduction_chapter()`: kadert het onderwerp (op basis van de literatuurstudie
+  indien aanwezig), vermeldt kort (1-2 zinnen, niet uitgebreid) dat het volledige
+  onderzoek autonoom gebeurde, en vermeldt de onderzoeksvraag + hypothese expliciet.
 - `write_method_chapter()`: beschrijft het onderzoeksdesign, de gebruikte data (of
   waarom er geen externe dataset was), de experimentele opzet op basis van de
   effectief uitgevoerde code, én een paragraaf over de autonome uitvoering zelf (AI-
@@ -216,7 +253,11 @@ waarvoor beide pipelines al gedraaid zijn.
 - `write_discussion_chapter()`: verbindt de resultaten expliciet met specifieke
   bevindingen/auteurs uit de literatuurstudie (niet enkel een vage verwijzing naar
   "de literatuur"), bespreekt beperkingen eerlijk, en formuleert vervolgstappen.
-- Alle 3 systeemprompts bevatten expliciete streefaantallen woorden — zonder die
+- `write_conclusion_chapter()`: BEKNOPTE synthese van onderzoeksvraag/hypothese-oordeel,
+  belangrijkste bijdrage, beperkingen, en vervolgstappen — introduceert bewust GEEN
+  nieuwe claims (zelfde regel als "Results mag niet interpreteren": een conclusie
+  onderzoekt niet opnieuw, ze sluit af).
+- Alle 5 systeemprompts bevatten expliciete streefaantallen woorden — zonder die
   instructie perst het model rijke brongegevens vaak samen tot een paar zinnen
   (hetzelfde patroon dat we eerder al bij `generate_chapter.py` tegenkwamen).
 

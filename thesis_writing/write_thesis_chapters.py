@@ -102,6 +102,73 @@ def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MO
 
 
 # ---------------------------------------------------------
+# STAP 0: INTRODUCTION
+# ---------------------------------------------------------
+# Komt VOOR de andere hoofdstukken. Geschreven na Method/Results/Discussion in de
+# code (die geven context: onderzoeksvraag, hypothese, literatuur), maar leest als
+# het EERSTE hoofdstuk van het document.
+
+INTRODUCTION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel INTRODUCTION-
+hoofdstuk — het EERSTE hoofdstuk van een kort, autonoom gegenereerd onderzoeksdocument
+over één specifiek CS-onderwerp (in de stijl van een masterproef-hoofdstuk). De lezer
+heeft op dit punt nog niets anders gelezen: dit hoofdstuk moet op zichzelf kunnen staan
+als introductie tot alles wat volgt.
+
+Je krijgt: het onderwerp, de hypothese, de onderzoeksvraag, de rationale voor het
+gekozen experiment-type, en (indien beschikbaar) de literatuurstudie-tekst.
+
+Het hoofdstuk moet behandelen:
+1. Kadering van het onderwerp: waarom is dit een relevant onderzoeksgebied? Gebruik de
+   gegeven literatuurstudie als basis indien aanwezig; is die er niet, kader dan op
+   basis van wat er in de rationale/onderzoeksvraag zelf al aan context zit, zonder
+   zelf nieuwe feiten over het vakgebied te verzinnen.
+2. ÉÉN tot twee zinnen (niet meer) die vermelden dat dit volledige onderzoek — van
+   hypothese tot experiment tot interpretatie — autonoom werd uitgevoerd door een
+   AI-onderzoekssysteem, zonder menselijke tussenkomst tijdens de uitvoering. De
+   volledige uitleg daarover staat in het Method-hoofdstuk — herhaal die hier niet.
+3. De onderzoeksvraag EN de hypothese expliciet en letterlijk vermelden.
+4. Een korte schets van de opbouw van de rest van het document (literatuurstudie,
+   methode, resultaten, discussie, conclusie) — generiek geformuleerd (bv. "the
+   remainder of this document proceeds as follows"), zonder specifieke
+   hoofdstuknummers te verzinnen.
+
+DIEPGANG EN LENGTE:
+- Streefomvang: ongeveer 300-450 woorden.
+
+BELANGRIJKE REGELS:
+- Baseer je UITSLUITEND op de gegeven informatie. Verzin GEEN feiten over het
+  vakgebied die niet in de gegeven literatuurstudie of rationale staan.
+- Schrijf in formeel, academisch Engels.
+- Output in Markdown, met als titel "# Introduction"."""
+
+
+def write_introduction_chapter(materials: dict, model: str = MODEL) -> str:
+    execution_report = materials["execution_report"]
+    if not execution_report:
+        raise ValueError(
+            f"Geen uitvoeringsverslag gevonden voor '{materials['topic']}' — "
+            f"kan geen Introduction-hoofdstuk schrijven. Draai eerst execution/execute_experiment.py."
+        )
+
+    spec = execution_report["spec"]
+    literature_text = materials["literature_text"]
+
+    user_prompt = f"""Topic: {materials['topic']}
+
+Hypothese: {spec.get('hypothesis', '(geen hypothese vooraf geformuleerd — ouder ontwerp)')}
+Onderzoeksvraag: {spec['research_question']}
+Rationale voor het gekozen experiment-type: {spec['rationale']}
+
+LITERATUURSTUDIE (voor context/kadering):
+{literature_text if literature_text else '(GEEN literatuurstudie beschikbaar voor dit onderwerp.)'}
+
+Schrijf het Introduction-hoofdstuk volgens de instructies uit de systeemprompt."""
+
+    print("  Introduction-hoofdstuk schrijven...")
+    return _generate_chapter_text(INTRODUCTION_SYSTEM_PROMPT, user_prompt, model=model)
+
+
+# ---------------------------------------------------------
 # STAP 1: METHOD
 # ---------------------------------------------------------
 
@@ -332,6 +399,72 @@ Schrijf het Discussion-hoofdstuk volgens de instructies uit de systeemprompt."""
 
 
 # ---------------------------------------------------------
+# STAP 4: CONCLUSION
+# ---------------------------------------------------------
+# Sluit het document af, NA Discussion. Bewust een SYNTHESE, geen nieuwe inhoud —
+# vergelijkbaar met hoe Results geen interpretatie mag bevatten (dat hoort in
+# Discussion), mag Conclusion geen NIEUWE claims/argumenten introduceren die niet
+# al ergens anders in het document staan.
+
+CONCLUSION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel CONCLUSION-
+hoofdstuk — het LAATSTE hoofdstuk van een kort, autonoom gegenereerd
+onderzoeksdocument, dat na Introduction, Method, Results en Discussion komt.
+
+Je krijgt: de onderzoeksvraag, de hypothese, het hypothese-oordeel, de kernbevindingen,
+de beperkingen, en de voorgestelde vervolgstappen uit de interpretatie.
+
+Het hoofdstuk moet behandelen:
+1. Een BEKNOPTE herhaling van de onderzoeksvraag/hypothese en een synthese van het
+   antwoord/hypothese-oordeel — dit werd al in detail besproken in Discussion, hier
+   enkel kort samenvatten, niet opnieuw uitleggen.
+2. De belangrijkste bijdrage/het belangrijkste inzicht van dit onderzoek, in 1-2
+   zinnen.
+3. Een korte herhaling van de belangrijkste beperking(en) — kort, niet volledig
+   heruitgewerkt.
+4. Concrete aanbevelingen voor vervolgonderzoek, gebaseerd op de gegeven
+   vervolgstappen — mag bondiger en meer afsluitend geformuleerd zijn dan in
+   Discussion, maar introduceer geen vervolgstap die daar nog niet genoemd werd.
+
+DIEPGANG EN LENGTE:
+- Streefomvang: ongeveer 200-350 woorden. Dit is een synthese/afsluiting, geen
+  plek om nieuwe diepgang toe te voegen — bondig is hier net gepast.
+
+BELANGRIJKE REGELS:
+- Introduceer GEEN nieuwe claims, cijfers, of argumenten die niet al elders in het
+  document (impliciet via de gegeven interpretatie) aan bod kwamen. Dit hoofdstuk
+  vat samen en sluit af, het onderzoekt niet opnieuw.
+- Schrijf in formeel, academisch Engels.
+- Output in Markdown, met als titel "# Conclusion"."""
+
+
+def write_conclusion_chapter(materials: dict, model: str = MODEL) -> str:
+    execution_report = materials["execution_report"]
+    interpretation_report = materials["interpretation_report"]
+    if not execution_report or not interpretation_report:
+        raise ValueError(
+            f"Geen volledig uitvoerings-/interpretatieverslag gevonden voor "
+            f"'{materials['topic']}' — kan geen Conclusion-hoofdstuk schrijven."
+        )
+
+    spec = execution_report["spec"]
+    interp = interpretation_report["interpretation"]
+
+    user_prompt = f"""Topic: {materials['topic']}
+
+Onderzoeksvraag: {spec['research_question']}
+Hypothese: {spec.get('hypothesis', '(geen hypothese vooraf geformuleerd — ouder ontwerp)')}
+Hypothese-oordeel: {interp.get('hypothesis_verdict', {'verdict': 'n.v.t.', 'explanation': 'geen hypothese vooraf geformuleerd'})}
+Kernbevindingen: {interp['key_findings']}
+Beperkingen: {interp['limitations']}
+Voorgestelde vervolgstappen: {interp['suggested_next_steps']}
+
+Schrijf het Conclusion-hoofdstuk volgens de instructies uit de systeemprompt."""
+
+    print("  Conclusion-hoofdstuk schrijven...")
+    return _generate_chapter_text(CONCLUSION_SYSTEM_PROMPT, user_prompt, model=model)
+
+
+# ---------------------------------------------------------
 # STAP 4: Alles samen + opslaan
 # ---------------------------------------------------------
 
@@ -345,17 +478,21 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
     print(f"  Literatuurstudie: {'gevonden' if materials['literature_text'] else 'NIET gevonden'}")
     print()
 
+    introduction = write_introduction_chapter(materials, model=model)
     method = write_method_chapter(materials, model=model)
     results = write_results_chapter(materials, model=model)
     discussion = write_discussion_chapter(materials, model=model)
+    conclusion = write_conclusion_chapter(materials, model=model)
 
-    print(f"\nSchrijffase duurde {round(time.time() - start_time, 2)}s voor alle 3 hoofdstukken.")
+    print(f"\nSchrijffase duurde {round(time.time() - start_time, 2)}s voor alle 5 hoofdstukken.")
 
     return {
         "topic": topic,
+        "introduction": introduction,
         "method": method,
         "results": results,
         "discussion": discussion,
+        "conclusion": conclusion,
         "sources": {
             "execution_report": materials["execution_path"],
             "interpretation_report": materials["interpretation_path"],
@@ -372,7 +509,10 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
     safe_topic = _safe_topic(chapters["topic"])
 
     md_filename = f"{folder}/{safe_topic}_{timestamp}.md"
-    full_text = f"{chapters['method']}\n\n{chapters['results']}\n\n{chapters['discussion']}\n"
+    full_text = (
+        f"{chapters['introduction']}\n\n{chapters['method']}\n\n{chapters['results']}\n\n"
+        f"{chapters['discussion']}\n\n{chapters['conclusion']}\n"
+    )
     with open(md_filename, "w", encoding="utf-8") as f:
         f.write(full_text)
 
@@ -395,10 +535,14 @@ if __name__ == "__main__":
     chapters = write_thesis_chapters(topic)
 
     print("\n" + "=" * 80)
+    print(chapters["introduction"])
+    print("\n" + "=" * 80)
     print(chapters["method"])
     print("\n" + "=" * 80)
     print(chapters["results"])
     print("\n" + "=" * 80)
     print(chapters["discussion"])
+    print("\n" + "=" * 80)
+    print(chapters["conclusion"])
 
     save_thesis_chapters(chapters)

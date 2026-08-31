@@ -1,0 +1,103 @@
+[
+  {
+    "title": "Amortized Rotation Cost in AVL Trees",
+    "arxiv_id": "http://arxiv.org/abs/1506.03528v1",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Mahdi Amani",
+      "Kevin A. Lai",
+      "Robert E. Tarjan"
+    ],
+    "abstract": "An AVL tree is the original type of balanced binary search tree. An insertion in an $n$-node AVL tree takes at most two rotations, but a deletion in an $n$-node AVL tree can take $Θ(\\log n)$. A natural question is whether deletions can take many rotations not only in the worst case but in the amortized case as well. A sequence of $n$ successive deletions in an $n$-node tree takes $O(n)$ rotations, but what happens when insertions are intermixed with deletions? Heaupler, Sen, and Tarjan conjectured that alternating insertions and deletions in an $n$-node AVL tree can cause each deletion to do $Ω(\\log n)$ rotations, but they provided no construction to justify their claim. We provide such a construction: we show that, for infinitely many $n$, there is a set $E$ of {\\it expensive} $n$-node AVL trees with the property that, given any tree in $E$, deleting a certain leaf and then reinserting it produces a tree in $E$, with the deletion having done $Θ(\\log n)$ rotations. One can do an arbitrary number of such expensive deletion-insertion pairs. The difficulty in obtaining such a construction is that in general the tree produced by an expensive deletion-insertion pair is not the original tree. Indeed, if the trees in $E$ have even height $k$, $2^{k/2}$ deletion-insertion pairs are required to reproduce the original tree.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper onderzoekt in hoeverre deleties in AVL-bomen kunnen resulteren in een aanzienlijke hoeveelheid rotaties, niet alleen in het slechtste geval, maar ook in het geval van geamortiseerde kosten. De specifieke vraag is of afwisselend invoeren en verwijderen van elementen in een n-knooppunt AVL-boom elke verwijdering Ω(log n) rotaties kan laten uitvoeren. Dit is relevant omdat het inzicht biedt in de efficiëntie van AVL-bomen bij intermitterende bewerkingen, met consequenties voor de performantie van datastructuren in computerwetenschap.\n\nMETHODOLOGIE: De auteurs introduceren een constructie van 'dure' AVL-bomen en demonstreren dat het verwijderen van een bepaald blad, gevolgd door herinvoeging, een boom produceert in dezelfde kostbare verzameling van AVL-bomen. Ze gebruikten deze constructie om aan te tonen dat, voor oneindig veel n, er een set dure n-knooppunt AVL-bomen is waarbij een speciale reeks van bewerkingsparen (verwijdering gevolgd door herinvoeging) telkens Θ(log n) rotaties veroorzaakt. Het werk bouwt voort op de rangbalansmethodologie van Haeupler, Sen en Tarjan.\n\nRESULTATEN: De auteurs demonstreren dat er AVL-bomen zijn die, wanneer onderworpen aan specifieke sequenties van deleties en herinvoegingen, in totaal Θ(n log n) rotaties ondergaan. Ze hebben mathematisch bewezen dat deletie van het ‘ondiepe blad’ in de AVL-bomen set E zorgt voor k/2 rotaties, waar k de rang is van de AVL-boom. Door de boom the restaureren via herinvoeging worden k promoties uitgevoerd, waardoor er een boom ontstaat die opnieuw in set E ligt.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"A natural question is whether deletions can take many rotations not only in the worst case but in the amortized case as well.\"\n- \"If T is a tree in E, its shallow leaf is the leaf z such that all nodes on the path from z to the root, except the root itself, are 2-children.\"\n- \"For inﬁnitely many n, there is a sequence of 3n intermixed insertions and deletions on an initially empty AVL tree that takes Θ(n log n) rotations.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het citaat \"A natural question is whether deletions can take many rotations not only in the worst case but in the amortized case as well.\" komt exact voor in de brontekst.\n- Het citaat \"If T is a tree in E, its shallow leaf is the leaf z such that all nodes on the path from z to the root, except the root itself, are 2-children.\" komt exact voor in de brontekst.\n- Het citaat \"For inﬁnitely many n, there is a sequence of 3n intermixed insertions and deletions on an initially empty AVL tree that takes Θ(n log n) rotations.\" komt exact voor in de brontekst.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Efficient top-down updates in AVL trees",
+    "arxiv_id": "http://arxiv.org/abs/2411.09531v1",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Vincent Jugé"
+    ],
+    "abstract": "Since AVL trees were invented in 1962, two major open questions about rebalancing operations, which found positive answers in other balanced binary search trees, were left open: can these operations be performed top-down (with a fixed look-ahead), and can they use an amortised constant number of write operations per update? We propose an algorithm that answers both questions positively.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper behandelt twee lang bestaande open vragen over het balanceren van AVL-bomen: kunnen deze operaties top-down worden uitgevoerd met een vaste vooruitziende blik, en kunnen ze een geamortiseerd constant aantal schrijfoperaties per update gebruiken? Dit is relevant omdat AVL-bomen, ondanks hun efficiënte worst-case hoogte, minder efficiënte update-algoritmen hebben vergeleken met andere gebalanceerde binaire zoekbomen (zoals rode-zwarte bomen of gewicht-gebaseerde bomen). Het verbeteren van update-efficiëntie kan AVL-bomen concurrerender maken.\n\nMETHODOLOGIE: De auteurs stellen een methode voor die gebruik maakt van top-down algoritmes, gecombineerd met bepaalde rebalanceringsoperaties. Het paper bespreekt klassieke en verbeterde bottom-up algoritmen om te beginnen, en presenteert vervolgens een mix van deze methoden om een top-down algoritme te ontwikkelen dat O(1) schrijfoperaties per update in geamortiseerde termen vereist. Dit omvat het gebruik van 'cut rebalancing' en 'full elimination' technieken specifiek ontworpen voor AVL-bomen.\n\nRESULTATEN: Het voorgestelde algoritme beantwoordt beide vragen positief: het voert top-down inserties en verwijderingen efficiënt uit met een vaste vooruitziende blik, gebruikmakend van een geamortiseerde constant aantal schrijven per update, in tegenstelling tot bestaande methoden die Θ(log(n)) schrijven vereisen. Het paper toont aan dat de voorgestelde methode structurele inefficiënties in traditionele AVL-bomen aanzienlijk vermindert.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose an algorithm that answers both questions positively.\"\n- \"Requiring only Θ(1) write operations per update instead of Θ(log(n)), even in an amortised fashion, would clearly improve the eﬃciency of AVL trees.\"\n- \"Top-down updates for AVL trees are feasible and can be achieved with a fixed look-ahead.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: In de extractie wordt een claim gemaakt dat het algoritme \"een geamortiseerde constant aantal schrijven per update vereist,\" maar de brontekst bespreekt dat het algoritme \"Θ(1) write operations per update\" vereist, zonder specifiek te zijn of dit geamortiseerd is. Ook wordt in de beperkingensectie opgemerkt dat er geen beperkingen expliciet worden vermeld door de auteurs, terwijl de brontekst niet expliciet op beperkingen wijst, maar impliceert dat deze er zijn door complexe beschrijvingen van algoritmen die bepaalde inefficiënties pogen aan te pakken. \n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: De citaten onder \"CITATEN\" komen niet exact overeen met de brontekst. Bijvoorbeeld, de zinsnede \"We propose an algorithm that answers both questions positively.\" is correct, maar \"Requiring only Θ(1) write operations per update instead of Θ(log(n)), even in an amortised fashion, would clearly improve the eﬃciency of AVL trees.\" is niet exact terug te vinden in de oorspronkelijke formulering. Het laatste citaat \"Top-down updates for AVL trees are feasible and can be achieved with a fixed look-ahead.\" is een parafrase en kan niet direct worden teruggevonden als letterlijk citaat.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "HART: A Hybrid Addressing Scheme for Self-Balancing Binary Search Trees in Phase Change Memory (PCM)",
+    "arxiv_id": "http://arxiv.org/abs/2511.03994v1",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Mahek Desai",
+      "Apoorva Rumale",
+      "Marjan Asadinia"
+    ],
+    "abstract": "As DRAM and other transistor-based memory technologies approach their scalability limits, alternative storage solutions like Phase-Change Memory (PCM) are gaining attention for their scalability, fast access times, and zero leakage power. However, current memory-intensive algorithms, especially those used in big data systems, often overlook PCM's endurance limitations (10^6 to 10^8 writes before degradation) and write asymmetry. Self-balancing binary search trees (BSTs), which are widely used for large-scale data management, were developed without considering PCM's unique properties, leading to potential performance degradation. This paper introduces HART, a novel hybrid addressing scheme for self-balancing BSTs, designed to optimize PCM's characteristics. By combining DFATGray code addressing for deeper nodes with linear addressing for shallower nodes, HART balances reduced bit flips during frequent rotations at deeper levels with computational simplicity at shallow levels. Experimental results on PCM-aware AVL trees demonstrate significant improvements in performance, with a reduction in bit flips leading to enhanced endurance, increased lifetime, and lower write energy and latency. Notably, these benefits are achieved without imposing substantial computational overhead, making HART an efficient solution for big data applications.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: De paper richt zich op het optimaliseren van zelf-balancerende binaire zoekbomen (BSTs), specifiek AVL-bomen, voor gebruik in Phase Change Memory (PCM). Het probleem is dat traditionele implementaties van deze structuren niet afgestemd zijn op de unieke eigenschappen van PCM, zoals beperkte duurzaamheid en schrijfasymmetrie, wat leidt tot prestatieverslechtering. Het ontwerp van HART is gemotiveerd door de behoefte om bitflips tijdens rotaties te minimaliseren, waardoor de energie-efficiëntie verbetert en de levensduur van PCM-cellen toeneemt, terwijl de praktische bruikbaarheid voor big data-applicaties behouden blijft.\n\nMETHODOLOGIE: De auteurs introduceren een hybrideschema genaamd HART, dat DFAT-Gray code-adressering gebruikt voor diepere knopen in de BST om bitflips te minimaliseren, terwijl lineaire adressering wordt toegepast op ondiepere knopen om de rekensimpliciteit te behouden. Het systeem gebruikt een drempel, berekend als een verhouding van de boomhoogte, om te bepalen welke adresseringstechniek voor elke knoop wordt gebruikt. Experimentele analyses werden uitgevoerd op AVL-bomen met verschillende pointerlengtes en knoopconfiguraties om de impact op bitflips en rekencapaciteit vast te stellen.\n\nRESULTATEN: De HART-methode toont een aanzienlijke reductie in bitflips met een gemiddelde afname van 84.7% ten opzichte van willekeurige adressering, 73.2% in vergelijking met grijscoderingsadressering en 76.5% t.o.v. lineaire adressering. Tegelijkertijd verlaagt HART de rekencost met 65% in vergelijking met DFAT-Gray zonder substantiële toename in bitflips (ongeveer 20% meer bij een drempel van 0.5H).\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"HART outperforms existing addressing schemes in reducing bit flips and computational cost.\"\n- \"Our results show that HART reduces computational cost by up to 65%, while only slightly increasing bit flips by approximately 20%.\"\n- \"HART significantly enhances PCM’s endurance and operational efficiency.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De beperkingen zijn vermeld als \"niet expliciet vermeld door de auteurs,\" terwijl een nadere inspectie van de tekst mogelijke implicaties en context zou kunnen aanwijzen. Er kan bijvoorbeeld overwogen worden dat HART alleen wordt getest op specifieke AVL-boomconfiguraties, wat een beperking in de breedte van applicatie zou kunnen zijn.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Geen van de citaten komt exact overeen met de uitspraken in de brontekst. Bijvoorbeeld: \"HART outperforms existing addressing schemes in reducing bit flips and computational cost\" komt niet letterlijk overeen met een zin in de brontekst, ook al is de betekenis correct. Hetzelfde geldt voor de andere citaten. Ze lijken parafrasen te zijn in plaats van exacte weergaven.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4414054982"
+    }
+  },
+  {
+    "title": "Concurrent Splay-Based Tree",
+    "arxiv_id": "http://arxiv.org/abs/2606.28889v1",
+    "categories": [
+      "cs.DC",
+      "cs.DS"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Vitaly Aksenov",
+      "Rene van Bevern",
+      "Artem Shilkin"
+    ],
+    "abstract": "Most work on efficient concurrent ordered indices, such as concurrent binary search trees, B-trees, skip lists, etc., has focused on data structures that provide good \\emph{worst-case} guarantees. In real workloads, objects are often accessed at different rates, since access distributions may be non-uniform. Many efficient distribution-adaptive data structures exist in the sequential case; however, they are often complicated to make efficient in the concurrent case.\n  The most prominent distribution-adaptive data structure is Splay Tree. Its most important advantage is that it does not store any balancing information and provides a reasonable performance improvement on extremely skewed workloads, such as Zipfian workloads. This paper proposes a splay-like rotation design for concurrent binary search trees. Instead of moving an accessed node to the root, rotations use two depth thresholds that are based on the static-optimality complexity computed from the number of accesses to the node: a node is rotated only when it is substantially deeper than the upper threshold, and rotations of the node stop before reaching the lower threshold. This design aims to preserve the main practical benefit of splaying on skewed workloads while reducing contention near the root.\n  We present two variants of the rotation design: one using an exact 64-bit access counter per node and one using a 6-bit approximate counter. We prove static optimality for the corresponding sequential read-only tree and evaluate both rotation designs by implementing them on top of the concurrent AVL tree of Bronson et al. Our experiments show that the approach can improve throughput on several skewed workloads.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper behandelt het probleem van het ontwerpen van adaptieve, concurrerende datastructuren zoals de Splay Tree die effectief kunnen omgaan met scheve werkbelastingen zonder daarbij de efficiëntie te verliezen. De vraag is hoe een concurrent Splay-based boom kan worden geoptimaliseerd om de voordelen van splaying te behouden en tegelijkertijd de nadelen van verhoogde contentie bij de wortel te vermijden.\n\nMETHODOLOGIE: De auteurs stellen een nieuwe rotatietechniek voor in concurrerende binaire zoekbomen die gebruik maakt van twee diepte-drempels op basis van de statische optimaliteit-complexiteit om te bepalen wanneer een knoop moet worden verplaatst. Ze stellen twee varianten voor: één met een exacte 64-bit toegangsteller per knoop en één met een 6-bit benaderde teller. Beide varianten zijn geïmplementeerd op de concurrent AVL-boom van Bronson et al. De evaluatie omvat experimenten op verschillende scheve werkbelastingen.\n\nRESULTATEN: Uit de experimenten blijkt dat de voorgestelde rotatietechnieken de doorvoer kunnen verbeteren bij scheve werkbelastingen. In specifieke gevallen, zoals in sterk scheve werkbelastingen van het type 95/5 en 99/1, presteren de voorgestelde structuren gelijkwaardig of beter dan de originele AVL-boom. De benaderde tellerversie presteert in sommige scenarios iets beter dan de exacte tellerversie.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs. Het paper bespreekt niet specifiek de beperkingen of zwaktes van de voorgestelde methode, zoals de mogelijke invloed van tellervariaties of de impact van de gekozen parameters op verschillende soorten van werkbelastingen.\n\nCITATEN:\n- \"Instead of moving an accessed node to the root, rotations use two depth thresholds.\"\n- \"We prove static optimality for the corresponding sequential read-only tree.\"\n- \"Our experiments show that the approach can improve throughput on several skewed workloads.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie claimt dat de \"benaderde tellerversie in sommige scenarios iets beter presteert dan de exacte tellerversie\", wat niet expliciet in de brontekst is vermeld. De paper zegt alleen dat beide versies zijn geëvalueerd, maar bespreekt geen specifieke vergelijking in prestaties tussen de twee versies.  \n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n- \"Instead of moving an accessed node to the root, rotations use two depth thresholds.\" komt niet exact zo voor in de brontekst.\n- \"We prove static optimality for the corresponding sequential read-only tree.\" komt niet exact zo voor in de brontekst.\n- \"Our experiments show that the approach can improve throughput on several skewed workloads.\" komt niet exact zo voor in de brontekst.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  }
+]

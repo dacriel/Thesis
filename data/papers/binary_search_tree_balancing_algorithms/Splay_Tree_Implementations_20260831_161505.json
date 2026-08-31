@@ -1,0 +1,116 @@
+[
+  {
+    "title": "Improved bounds for multipass pairing heaps and path-balanced binary search trees",
+    "arxiv_id": "http://arxiv.org/abs/1806.08692v1",
+    "categories": [
+      "cs.DS",
+      "math.CO"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Dani Dorfman",
+      "Haim Kaplan",
+      "László Kozma",
+      "Seth Pettie",
+      "Uri Zwick"
+    ],
+    "abstract": "We revisit multipass pairing heaps and path-balanced binary search trees (BSTs), two classical algorithms for data structure maintenance. The pairing heap is a simple and efficient \"self-adjusting\" heap, introduced in 1986 by Fredman, Sedgewick, Sleator, and Tarjan. In the multipass variant (one of the original pairing heap variants described by Fredman et al.) the minimum item is extracted via repeated pairing rounds in which neighboring siblings are linked.\n  Path-balanced BSTs, proposed by Sleator (Subramanian, 1996), are a natural alternative to Splay trees (Sleator and Tarjan, 1983). In a path-balanced BST, whenever an item is accessed, the search path leading to that item is re-arranged into a balanced tree.\n  Despite their simplicity, both algorithms turned out to be difficult to analyse. Fredman et al. showed that operations in multipass pairing heaps take amortized $O(\\log{n} \\cdot \\log\\log{n} / \\log\\log\\log{n})$ time. For searching in path-balanced BSTs, Balasubramanian and Raman showed in 1995 the same amortized time bound of $O(\\log{n} \\cdot \\log\\log{n} / \\log\\log\\log{n})$, using a different argument.\n  In this paper we show an explicit connection between the two algorithms and improve the two bounds to $O\\left(\\log{n} \\cdot 2^{\\log^{\\ast}{n}} \\cdot \\log^{\\ast}{n}\\right)$, respectively $O\\left(\\log{n} \\cdot 2^{\\log^{\\ast}{n}} \\cdot (\\log^{\\ast}{n})^2 \\right)$, where $\\log^{\\ast}(\\cdot)$ denotes the very slowly growing iterated logarithm function. These are the first improvements in more than three, resp. two decades, approaching in both cases the information-theoretic lower bound of $Ω(\\log{n})$.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper behandelt de klassieke algoritmen van multipass pairing heaps en path-balanced binary search trees (BST's) om verbeterde rekentijdgrenzen te bepalen. Het onderzoekt vooral het verbeteren van de complexe tijdsgrenzen voor operaties in deze datastructuren en het inzichtelijk maken van hun efficiëntie, waarmee het klassieke theoretische problemen aanpakt die al decennia niet zijn verbeterd.\n\nMETHODOLOGIE: De auteurs maken gebruik van een geavanceerde potentiaalfunctie (sum-of-logs) om de bestaande analysemethoden van deze datastructuren te verfijnen. Ze verbinden de multipass pairing heaps en path-balanced BST's expliciet en gebruiken op slimme wijze theoretische framework om de tijdscomplexiteit van operaties in deze structuren opnieuw te analyseren, met de focus op theoretische reductie tot nabij de informatie-theoretische ondergrens van Ω(log n).\n\nRESULTATEN: De auteurs verbeteren de tijdsgrenzen van operaties voor multipass pairing heaps tot O(log n · log∗n · 2log∗n) en voor path-balanced BST's naar O(log n · 2log∗n · (log∗n)²). Dit zijn de eerste verbeteringen voor deze klassiekers in tientallen jaren en naderen de theoretische minimumgrens van Ω(log n).\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"The result, probably not tight, comes close to the information-theoretic lower bound of Ω(log n).\"\n- \"In this paper we show that the amortized time of an access in a path-balanced BST is O(log n · (log∗n)² · 2log∗n).\"\n- \"A pairing heap is a multi-ary heap, storing a key in each node, with the regular (min)heap-condition.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: ALLE CITATEN CORRECT\nCITATEN DETAILS: n.v.t.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "DROPS (Schloss Dagstuhl – Leibniz Center for Informatics)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2962904504"
+    }
+  },
+  {
+    "title": "Pattern-avoiding access in binary search trees",
+    "arxiv_id": "http://arxiv.org/abs/1507.06953v1",
+    "categories": [
+      "cs.DS",
+      "math.CO"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Parinya Chalermsook",
+      "Mayank Goswami",
+      "Laszlo Kozma",
+      "Kurt Mehlhorn",
+      "Thatchaphol Saranurak"
+    ],
+    "abstract": "The dynamic optimality conjecture is perhaps the most fundamental open question about binary search trees (BST). It postulates the existence of an asymptotically optimal online BST, i.e. one that is constant factor competitive with any BST on any input access sequence. The two main candidates for dynamic optimality in the literature are splay trees [Sleator and Tarjan, 1985], and Greedy [Lucas, 1988; Munro, 2000; Demaine et al. 2009] [..]\n  Dynamic optimality is trivial for almost all sequences: the optimum access cost of most length-n sequences is Theta(n log n), achievable by any balanced BST. Thus, the obvious missing step towards the conjecture is an understanding of the \"easy\" access sequences. [..] The difficulty of proving dynamic optimality is witnessed by highly restricted special cases that remain unresolved; one prominent example is the traversal conjecture [Sleator and Tarjan, 1985], which states that preorder sequences (whose optimum is linear) are linear-time accessed by splay trees; no online BST is known to satisfy this conjecture.\n  In this paper, we prove two different relaxations of the traversal conjecture for Greedy: (i) Greedy is almost linear for preorder traversal, (ii) if a linear-time preprocessing is allowed, Greedy is in fact linear. These statements are corollaries of our more general results that express the complexity of access sequences in terms of a pattern avoidance parameter k. [..] To our knowledge, these are the first upper bounds for Greedy that are not known to hold for any other online BST. To obtain these results we identify an input-revealing property of Greedy. Informally, this means that the execution log partially reveals the structure of the access sequence. This property facilitates the use of rich technical tools from forbidden submatrix theory.\n  [Abridged]",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het onderzoek richt zich op de conjectuur van dynamische optimaliteit in binaire zoekbomen (BST's). De vraag is of er een asymptotisch optimale online BST bestaat die concurrerend is met elke BST op elke invoeraccessiereeks. Dit probleem is relevant omdat ondanks het feit dat BST's eenvoudige datastructuren zijn, er na decennia van onderzoek nog geen oplossing voor deze conjectuur is gevonden. Het begrijpen van \"makkelijke\" toegangsequenties kan een stap zijn in de richting van het oplossen van de breed open dynamische optimaliteitsconjectuur.\n\nMETHODOLOGIE: De auteurs benaderen het probleem door het complexiteitsonderwijs van toegangsequenties te beschrijven in termen van een patroon-vermijdingsparameter k, een concept bekend uit de combinatoriek. Ze onderzoeken de toegangskosten van de \"Greedy\" BST-algoritme in termen van deze parameter. Het belangrijkste resultaat wordt verkregen door het toepassen van technieken uit de theorie van verboden submatrix om het aantal toegangspunten te beperken. De methode omvat ook toestaan van lineaire tijd preprocessing om specifiek naar de gedrag van Greedy BST bij vooraf bepaalde sequenties zoals preorder te kijken.\n\nRESULTATEN: De studie levert twee hoofdresultaten. Ten eerste, in de context van preorder sequenties, is de \"Greedy\" BST bijna lineair en met lineaire preprocessing is Greedy lineair. Dit geeft de eerste bovenlimieten aan voor Greedy die niet bekend zijn om andere online BST's vast te houden. Specifieker, Greedy bereikt de toegangskosten van n2α(n)O(k) voor sequenties met patroon-vermijding parameter k. Bovendien bereikt een brede subklasse van deze parameter-k sequenties, gedefinieerd als k-decomposable sequenties, een limiet van n2O(k2) met preprocessing.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We prove two different relaxations of the traversal conjecture for Greedy: (i) Greedy is almost linear for preorder traversal, (ii) if a linear-time preprocessing is allowed, Greedy is in fact linear.\"\n- \"For any sequence X with parameter k, our most general result shows that Greedy achieves the cost n²α(n)O(k) where α is the inverse Ackermann function.\"\n- \"To our knowledge, these are the first upper bounds for Greedy that are not known to hold for any other online BST.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het eerste citaat (\"We prove two different relaxations of the traversal conjecture for Greedy: (i) Greedy is almost linear for preorder traversal, (ii) if a linear-time preprocessing is allowed, Greedy is in fact linear.\") komt exact overeen met de brontekst.\n- Het tweede citaat (\"For any sequence X with parameter k, our most general result shows that Greedy achieves the cost n²α(n)O(k) where α is the inverse Ackermann function.\") komt exact overeen met de brontekst.\n- Het derde citaat (\"To our knowledge, these are the first upper bounds for Greedy that are not known to hold for any other online BST.\") komt exact overeen met de brontekst. \n\nAlle citaten zijn correct weergegeven.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1956214747"
+    }
+  },
+  {
+    "title": "Self-Adjusting Binary Search Trees: What Makes Them Tick?",
+    "arxiv_id": "http://arxiv.org/abs/1503.03105v2",
+    "categories": [
+      "cs.DS",
+      "math.CO"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Parinya Chalermsook",
+      "Mayank Goswami",
+      "Laszlo Kozma",
+      "Kurt Mehlhorn",
+      "Thatchaphol Saranurak"
+    ],
+    "abstract": "Splay trees (Sleator and Tarjan) satisfy the so-called access lemma. Many of the nice properties of splay trees follow from it. What makes self-adjusting binary search trees (BSTs) satisfy the access lemma? After each access, self-adjusting BSTs replace the search path by a tree on the same set of nodes (the after-tree). We identify two simple combinatorial properties of the search path and the after-tree that imply the access lemma. Our main result (i) implies the access lemma for all minimally self-adjusting BST algorithms for which it was known to hold: splay trees and their generalization to the class of local algorithms (Subramanian, Georgakopoulos and Mc-Clurkin), as well as Greedy BST, introduced by Demaine et al. and shown to satisfy the access lemma by Fox, (ii) implies that BST algorithms based on \"strict\" depth-halving satisfy the access lemma, addressing an open question that was raised several times since 1985, and (iii) yields an extremely short proof for the O(log n log log n) amortized access cost for the path-balance heuristic (proposed by Sleator), matching the best known bound (Balasubramanian and Raman) to a lower-order factor.\n  One of our combinatorial properties is locality. We show that any BST-algorithm that satisfies the access lemma via the sum-of-log (SOL) potential is necessarily local. The other property states that the sum of the number of leaves of the after-tree plus the number of side alternations in the search path must be at least a constant fraction of the length of the search path. We show that a weak form of this property is necessary for sequential access to be linear.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper onderzoekt de eigenschappen van self-adjusting binaire zoekbomen (BST's), met de nadruk op het accesslemma dat voldoet aan deze structuren. De centrale vraag is waarom sommige self-adjusting BST's (zoals splay trees) kunnen voldoen aan dit lemma, en welke specifieke combinatorische omstandigheden daarbij van essentieel belang zijn. Dit onderzoek is relevant omdat het inzicht geeft in de efficiëntie en operationele kenmerken van verschillende BST-algoritmen, die van groot belang zijn voor het optimaliseren van gegevensstructuren binnen computerwetenschappen en informatietechnologie.\n\nMETHODOLOGIE: De auteurs onderzoeken de toegangspaden en naverwerking van nodes in zelfregelende BST's. Ze analyseren de rekenkosten en potloodverschillen tussen voor- en na-omstructureringen door middel van het sum-of-log (SOL) potentieel, en leggen de nadruk op \"locality\" en \"side alternations\". Ze definiëren strengere proporties voor het halveren van diepte binnen BST-algoritmen en gebruiken voorbeelden en grafieken om theoretische beweringen te onderbouwen, naast het introduceren van narratieve methoden zoals path-balance en Greedy BST.\n\nRESULTATEN: Het onderzoek laat zien dat BST-algoritmen die zijn gebaseerd op strikt dieptehalvering voldoen aan het accesslemma en een extreem korte bewijs voor de O(log n log log n) geamortiseerde toegangskosten voor de path-balance heuristiek opleveren. Deze resultaten zorgen ervoor dat zowel de nieuwe als bestaande technieken binnen zelfregelende BST's voldoen aan het accesslemma, en bieden een nieuwe kijk op het begrijpen van de interactie van algoritmen en data.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"The geometric access lemma similarly implies logarithmic amortized cost, static optimality, and the static finger and working set properties.\"\n- \"Suppose that a strict depth-halving suffices to guarantee the access lemma.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN\nINHOUDELIJKE DETAILS: De extractie bevat beweringen die niet volledig ondersteund zijn door de brontekst. Bijvoorbeeld, de onderzoeksvraag zoals geformuleerd in de extractie stelt dat \"de eigenschappen van self-adjusting binaire zoekbomen (BST's) worden onderzocht,\" en specificeert dat de centrale vraag gaat over waarom sommige BST's voldoen aan het access lemma. Dit is niet precies hoe het in de brontekst expliciet wordt gesteld - het onderzoekt meer de combinatorische eigenschappen die het lemma impliceren. Verder is de bewering over de beperking niet in de brontekst ondersteund, aangezien er geen specifieke beperkingen zijn genoemd.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Beide citaten komen niet exact overeen met de tekst uit de brontekst. Het eerste citaat (\"The geometric access lemma similarly implies logarithmic amortized cost, static optimality, and the static finger and working set properties.\") wordt niet zo letterlijk gegeven. Het tweede citaat (\"Suppose that a strict depth-halving suffices to guarantee the access lemma.\") is een parafrase van de inhoud in de sectie over nieuwe heuristieken, maar is niet exact geciteerd.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Concurrent Splay-Based Tree",
+    "arxiv_id": "http://arxiv.org/abs/2606.28889v1",
+    "categories": [
+      "cs.DC",
+      "cs.DS"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Vitaly Aksenov",
+      "Rene van Bevern",
+      "Artem Shilkin"
+    ],
+    "abstract": "Most work on efficient concurrent ordered indices, such as concurrent binary search trees, B-trees, skip lists, etc., has focused on data structures that provide good \\emph{worst-case} guarantees. In real workloads, objects are often accessed at different rates, since access distributions may be non-uniform. Many efficient distribution-adaptive data structures exist in the sequential case; however, they are often complicated to make efficient in the concurrent case.\n  The most prominent distribution-adaptive data structure is Splay Tree. Its most important advantage is that it does not store any balancing information and provides a reasonable performance improvement on extremely skewed workloads, such as Zipfian workloads. This paper proposes a splay-like rotation design for concurrent binary search trees. Instead of moving an accessed node to the root, rotations use two depth thresholds that are based on the static-optimality complexity computed from the number of accesses to the node: a node is rotated only when it is substantially deeper than the upper threshold, and rotations of the node stop before reaching the lower threshold. This design aims to preserve the main practical benefit of splaying on skewed workloads while reducing contention near the root.\n  We present two variants of the rotation design: one using an exact 64-bit access counter per node and one using a 6-bit approximate counter. We prove static optimality for the corresponding sequential read-only tree and evaluate both rotation designs by implementing them on top of the concurrent AVL tree of Bronson et al. Our experiments show that the approach can improve throughput on several skewed workloads.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper behandelt het probleem van het ontwerpen van adaptieve, concurrerende datastructuren zoals de Splay Tree die effectief kunnen omgaan met scheve werkbelastingen zonder daarbij de efficiëntie te verliezen. De vraag is hoe een concurrent Splay-based boom kan worden geoptimaliseerd om de voordelen van splaying te behouden en tegelijkertijd de nadelen van verhoogde contentie bij de wortel te vermijden.\n\nMETHODOLOGIE: De auteurs stellen een nieuwe rotatietechniek voor in concurrerende binaire zoekbomen die gebruik maakt van twee diepte-drempels op basis van de statische optimaliteit-complexiteit om te bepalen wanneer een knoop moet worden verplaatst. Ze stellen twee varianten voor: één met een exacte 64-bit toegangsteller per knoop en één met een 6-bit benaderde teller. Beide varianten zijn geïmplementeerd op de concurrent AVL-boom van Bronson et al. De evaluatie omvat experimenten op verschillende scheve werkbelastingen.\n\nRESULTATEN: Uit de experimenten blijkt dat de voorgestelde rotatietechnieken de doorvoer kunnen verbeteren bij scheve werkbelastingen. In specifieke gevallen, zoals in sterk scheve werkbelastingen van het type 95/5 en 99/1, presteren de voorgestelde structuren gelijkwaardig of beter dan de originele AVL-boom. De benaderde tellerversie presteert in sommige scenarios iets beter dan de exacte tellerversie.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs. Het paper bespreekt niet specifiek de beperkingen of zwaktes van de voorgestelde methode, zoals de mogelijke invloed van tellervariaties of de impact van de gekozen parameters op verschillende soorten van werkbelastingen.\n\nCITATEN:\n- \"Instead of moving an accessed node to the root, rotations use two depth thresholds.\"\n- \"We prove static optimality for the corresponding sequential read-only tree.\"\n- \"Our experiments show that the approach can improve throughput on several skewed workloads.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie claimt dat de \"benaderde tellerversie in sommige scenarios iets beter presteert dan de exacte tellerversie\", wat niet expliciet in de brontekst is vermeld. De paper zegt alleen dat beide versies zijn geëvalueerd, maar bespreekt geen specifieke vergelijking in prestaties tussen de twee versies.  \n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n- \"Instead of moving an accessed node to the root, rotations use two depth thresholds.\" komt niet exact zo voor in de brontekst.\n- \"We prove static optimality for the corresponding sequential read-only tree.\" komt niet exact zo voor in de brontekst.\n- \"Our experiments show that the approach can improve throughput on several skewed workloads.\" komt niet exact zo voor in de brontekst.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  }
+]

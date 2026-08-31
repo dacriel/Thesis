@@ -1,0 +1,101 @@
+[
+  {
+    "title": "A fast algorithm for constructing balanced binary search trees",
+    "arxiv_id": "http://arxiv.org/abs/1902.02499v4",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Pavel S. Ruzankin"
+    ],
+    "abstract": "We suggest a new non-recursive algorithm for constructing a binary search tree given an array of numbers. The algorithm has $O(N)$ time and $O(1)$ memory complexity if the given array of $N$ numbers is sorted. The resulting tree is of minimal height and can be transformed to a complete binary search tree (retaining minimal height) with $O(\\log N)$ time and $O(1)$ memory.\n  The algorithm allows simple and effective parallelization.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper adresseert het probleem van het construeren van een gebalanceerde binaire zoekboom (BST) met minimaal mogelijke hoogte, gegeven een gesorteerde array van getallen. Het huidige onderzoek heeft als doel een nieuwe, niet-recursieve en efficiënte algoritme te ontwikkelen dat dit probleem oplost met een tijdcomplexiteit van O(N) en een geheugengebruik van O(1). Dit is relevant omdat BST's fundamentele datastructuren zijn die veelvuldig worden toegepast in diverse computerwetenschappentoepassingen.\n\nMETHODOLOGIE: De auteurs stellen een nieuw niet-recursief algoritme voor dat een BST bouwt vanuit een gegeven gesorteerde array. Het algoritme gebruikt een array-gebaseerde representatie van de BST en vergt slechts O(1) extra geheugen buiten de array die de boom opslaat. Voor een array die al is gesorteerd, behaalt het algoritme een tijdcomplexiteit van O(N). Dit is mogelijk omdat het algoritme in feite de niveaus van de BST berekent aan de hand van de binaire representatie van de indexen van de array. Tevens biedt hun aanpak de mogelijkheid om de BST in O(log N) tijd om te zetten in een complete BST zonder de minimale hoogte te verliezen.\n\nRESULTATEN: De voorgestelde methode resulteert in een BST met minimale hoogte, hoewel het mogelijk niet gebalanceerd is in de zin van AVL-bomen. Door gebruik te maken van het zogenaamde \"rotations\" algoritme uit de literatuur, kan het echter verder worden verfijnd tot een complete BST met behoud van minimale hoogte binnen de tijdcomplexiteit van O(log N). Daarnaast wordt aangegeven dat het algoritme eenvoudig kan worden geparalleliseerd voor efficienciewinst.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"The algorithm has O(N) time and O(1) memory complexity if the given array of N numbers is sorted.\"\n- \"The resulting BST has the minimal height, though may not be balanced in the sense of AVL trees.\"\n- \"Algorithm 2 allows simple and eﬀective parallelization.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: ALLE CITATEN CORRECT\nCITATEN DETAILS: n.v.t.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Bottom-up Rebalancing Binary Search Trees by Flipping a Coin",
+    "arxiv_id": "http://arxiv.org/abs/2404.08287v1",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Gerth Stølting Brodal"
+    ],
+    "abstract": "Rebalancing schemes for dynamic binary search trees are numerous in the literature, where the goal is to maintain trees of low height, either in the worst-case or expected sense. In this paper we study randomized rebalancing schemes for sequences of $n$ insertions into an initially empty binary search tree, under the assumption that a tree only stores the elements and the tree structure without any additional balance information. Seidel~(2009) presented a top-down randomized insertion algorithm, where insertions take expected $O\\big(\\lg^2 n\\big)$ time, and the resulting trees have the same distribution as inserting a uniform random permutation into a binary search tree without rebalancing. Seidel states as an open problem if a similar result can be achieved with bottom-up insertions. In this paper we fail to answer this question.\n  We consider two simple canonical randomized bottom-up insertion algorithms on binary search trees, assuming that an insertion is given the position where to insert the next element. The subsequent rebalancing is performed bottom-up in expected $O(1)$ time, uses expected $O(1)$ random bits, performs at most two rotations, and the rotations appear with geometrically decreasing probability in the distance from the leaf. For some insertion sequences the expected depth of each node is proved to be $O(\\lg n)$. On the negative side, we prove for both algorithms that there exist simple insertion sequences where the expected depth is $Ω(n)$, i.e., the studied rebalancing schemes are \\emph{not} competitive with (most) other rebalancing schemes in the literature.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper onderzoekt of het mogelijk is om een gelijkaardige (logaritmische) boomhoogte te bereiken met bottom-up insertiealgoritmen voor binaire zoekbomen, vergelijkbaar met de resultaten van top-down methodes die door Seidel zijn genoemd, maar zonder balanceerinformatie op te slaan. Dit is relevant omdat veel boomherbalanceertechnieken extra gegevens vereisen en complex zijn in hun implementatie, en een eenvoudige oplossing zou aanzienlijke voordelen bieden in termen van ruimtecomplexiteit en eenvoud.\n\nMETHODOLOGIE: De auteurs onderzoeken twee eenvoudige canonieke randomized bottom-up insertiealgoritmen voor binaire zoekbomen die geen balansinformatie opslaan. Voor elke insertie wordt een positie gegeven. Herbalancering wordt bottom-up uitgevoerd met een verwachte tijd van O(1), waarbij met een kans gebaseerd systeem beslissingen worden genomen over het al dan niet uitvoeren van rotaties (meestal op basis van een muntenworp). De algoritmen RebalanceZig en RebalanceZigZag maken gebruik van maximaal twee rotaties, waarbij de kans op rotaties exponentieel afneemt met de afstand van het blad.\n\nRESULTATEN: Voor bepaalde insertievolgordes bereikt het algoritme een verwachte diepte van O(lg n) per knoop. Echter, voor andere eenvoudige volgordes kan de verwachte diepte een lineaire orde Ω(n) bereiken, wat betekent dat deze benaderingen in die gevallen niet concurrerend zijn met bestaande herbalanceerstrategieën. Dit toont aan dat ze in sommige scenario's effectief zijn, maar over het algemeen beperkt.\n\nBEPERKINGEN: De auteurs geven aan dat hun herbalanceeralgoritmen niet competitief zijn met de meeste andere herbalanceringsmethodes in de literatuur. Ze wijzen ook op specifieke eenvoudige volgordes waarbij de algoritmen falen, resulterend in bomen met een suboptimale (lineaire) diepte.\n\nCITATEN:\n- \"For some insertion sequences the expected depth of each node is proved to be O(lg n).\"\n- \"We prove for both algorithms that there exist simple insertion sequences where the expected depth is Ω(n).\"\n- \"The constraints we consider are the following: The search tree should not store any balancing information, only the tree and the elements should be stored.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het eerste en derde citaat komen niet exact overeen met de brontekst. \n1. Het eerste citaat \"For some insertion sequences the expected depth of each node is proved to be O(lg n).\" is niet exact. In de oorspronkelijke tekst staat \"For some insertion sequences the expected depth of each node can be expected to be O(lg n),\" waarbij \"can be expected\" iets voorzichtiger klinkt dan \"is proved to be.\"\n2. Het derde citaat \"The constraints we consider are the following: The search tree should not store any balancing information, only the tree and the elements should be stored.\" bevat elementen uit de brontekst, maar is niet letterlijk exact.\n\nHet tweede citaat is echter correct en woord voor woord in overeenstemming met de brontekst.\n",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4394838873"
+    }
+  },
+  {
+    "title": "Simple Balanced Binary Search Trees",
+    "arxiv_id": "http://arxiv.org/abs/1412.4882v1",
+    "categories": [
+      "cs.PL",
+      "cs.DS"
+    ],
+    "published_year": 2014,
+    "authors": [
+      "Prabhakar Ragde"
+    ],
+    "abstract": "Efficient implementations of sets and maps (dictionaries) are important in computer science, and balanced binary search trees are the basis of the best practical implementations. Pedagogically, however, they are often quite complicated, especially with respect to deletion. I present complete code (with justification and analysis not previously available in the literature) for a purely-functional implementation based on AA trees, which is the simplest treatment of the subject of which I am aware.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper behandelt het probleem van de complexiteit die geassocieerd is met gebalanceerde binaire zoekbomen, met name met betrekking tot het verwijderen van elementen. Het doel is om een zuiver functionele implementatie van AA-bomen te presenteren die eenvoudiger is dan bestaande methoden, waarbij pedagogische bruikbaarheid voorop staat. Dit is relevant omdat efficiënte implementaties van verzamelingen en mappen cruciaal zijn in de informatica en gemeenschappelijke methoden vaak te ingewikkeld zijn voor educatieve doeleinden.\n\nMETHODOLOGIE: De auteur biedt een gedetailleerde en complete zuiver functionele implementatie van AA-bomen, een variant van gebalanceerde binaire zoekbomen. Dit wordt gedaan in de context van functionele programmeertalen, specifiek Haskell, waarbij gebruik wordt gemaakt van recursieve datastructuren en functies zoals skew en split om de balans van de boom te behouden na operaties zoals invoegen en verwijderen.\n\nRESULTATEN: De auteur introduceert een complete functionele aanpak voor AA-bomen met volledige rechtvaardiging en analyse, wat simpeler te begrijpen is dan andere methoden voor gebalanceerde bomen. Er is geen specifieke kwantitatieve verbetering genoemd in termen van prestaties of efficiëntie in vergelijking met oudere methoden, maar de eenvoud en begrijpelijkheid worden als voordeel aangemerkt.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs. Wel wordt gesteld dat, ondanks de verbeterde eenvoud van verwijdering in AA-bomen ten opzichte van andere methoden, de auteur het niet aanraadt om het in een eerste cursus voor alle informaticastudenten op te nemen.\n\nCITATEN:\n- \"Efficient implementations of sets and maps (dictionaries) are important in computer science...\"\n- \"An AA tree is a binary search tree, and so the code for searching is unchanged from the naive implementation...\"\n- \"The code is still shorter and clearer than deletion for any other balanced binary search tree implementation.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie vermeldt dat de auteur geen specifieke kwantitatieve verbetering noemt in termen van prestaties of efficiëntie, maar de eenvoud en begrijpelijkheid als voordeel aanmerkt. Hoewel eenvoud inderdaad als voordeel wordt genoemd, concludeert de auteur niet specifiek dat er geen kwantitatieve verbetering is; dit is eerder een interpretatie dan een expliciete bewering in de brontekst.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n- \"Efficient implementations of sets and maps (dictionaries) are important in computer science...\" komt niet exact zo voor in de brontekst; het citaat is iets aangepast.\n- \"An AA tree is a binary search tree, and so the code for searching is unchanged from the naive implementation...\" is een exacte match.\n- \"The code is still shorter and clearer than deletion for any other balanced binary search tree implementation.\" komt ook niet precies zo voor in de brontekst; het is een parafrase van een idee dat in het document wordt besproken.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Four-splitting based coarse-grained multicomputer parallel algorithm for the optimal binary search tree problem",
+    "arxiv_id": "http://arxiv.org/abs/2207.06083v2",
+    "categories": [
+      "cs.DC"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Jerry Lacmou Zeutouo",
+      "Vianney Kengne Tchendji",
+      "Jean Frederic Myoupo"
+    ],
+    "abstract": "This paper presents a parallel solution based on the coarse-grained multicomputer (CGM) model using the four-splitting technique to solve the optimal binary search tree problem. The well-known sequential algorithm of Knuth solves this problem in $\\mathcal{O}\\left(n^2\\right)$ time and space, where $n$ is the number of keys used to build the optimal binary search tree. To parallelize this algorithm on the CGM model, the irregular partitioning technique, consisting in subdividing the dependency graph into subgraphs (or blocks) of variable size, has been proposed to tackle the trade-off of minimizing the number of communication rounds and balancing the load of processors. This technique however induces a high latency time of processors (which accounts for most of the global communication time) because varying the blocks' sizes does not enable them to start evaluating some blocks as soon as the data they need are available. The four-splitting technique proposed in this paper solves this shortcoming by evaluating a block as a sequence of computation and communication steps of four subblocks. This CGM-based parallel solution requires $\\mathcal{O}\\left(n^2/\\sqrt{p} \\right)$ execution time with $\\mathcal{O}\\left( k \\sqrt{p}\\right)$ communication rounds, where $p$ is the number of processors and $k$ is the number of times the size of blocks is subdivided. An experimental study conducted to evaluate the performance of this CGM-based parallel solution showed that compared to the solution based on the irregular partitioning technique where the speedup factor is up to $\\times$10.39 on one hundred and twenty-eight processors with 40960 keys when $k = 2$, the speedup factor of this solution is up to $\\times$13.12 and rises up to $\\times$14.93 when $k = 5$.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper onderzoekt een parallel algoritme dat gebruikmaakt van het coarse-grained multicomputer (CGM) model, met name de vier-splitting techniek, om het optimal binary search tree (OBST) probleem op te lossen. Dit probleem is relevant vanwege de vele toepassingen in het efficiënt zoeken in gesorteerde sets, zoals woorden in een woordenboek, waarbij de zoekfrequentie voor elke sleutel bekend is. De behoefte aan parallelle oplossingen komt voort uit de wens om rekenprestaties te verbeteren en de uitvoeringstijd aanzienlijk te verkorten in vergelijking met sequentiële algoritmen zoals het algoritme van Knuth.\n\nMETHODOLOGIE: De auteurs introduceren een vier-splitting techniek binnen een CGM-gebaseerde parallelle aanpak. In dit model worden grote blokken verder gesplitst in vier kleinere subblokken om de latentie tijd tussen processors te verminderen, waardoor ze eerder kunnen beginnen met het evalueren van de subblokken. Het algoritme gebruikt Knuth’s sequentiële algoritme in de berekeningsrondes voor het evalueren van blokken en is ontworpen om op een niet-progressieve manier subblokken te evalueren, wat communicatie-overhead minimaliseert. Ze voeren experimenten uit op verschillende setup platforms zoals het MatriCS-platform en een Raspberry Pi-cluster en variëren in data size, aantal processors en het aantal blokfragmentaties.\n\nRESULTATEN: De vier-splitting parallelle aanpak verbeterde de snelheid met een factor tussen 5.27 en 7.78 op 32 processen bij een grote dataset, afhankelijk van de configuratie. Deze aanpak leidde ook tot een vermindering van de globale communicatietijd en verbeterde de belastingsbalans van de processors. De totale uitvoeringstijd nam aanzienlijk af naarmate het aantal fragmentaties toenam, en liet een betere snelheid en efficiëntie zien in vergelijking met de oplossing die alleen gebruikmaakt van de onregelmatige partitioneringstechniek.\n\nBEPERKINGEN: De auteurs geven aan dat de ideale hoeveelheid fragmentaties deels afhankelijk is van de gebruikte hardwarearchitectuur en de grootte van de invoerdata. Ook kan het toevoegen van fragmentaties uiteindelijk tot een verminderde prestatie leiden in bepaalde setup's zoals op minder geavanceerde netwerken als de Raspberry Pi-cluster. \n\nCITATEN:\n- \"The four-splitting technique proposed in this paper solves this shortcoming by evaluating a block as a sequence of computation and communication steps of four subblocks.\"\n- \"Experimental results showed that the irregular partitioning technique significantly reduced the global communication time compared to the regular partitioning technique.\"\n- \"It would be interesting to undertake the challenge to determine this number [of fragmentations] before starting or during computations.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: Er zijn enkele probleemgebieden in de extractie die niet direct of duidelijk afgeleid kunnen worden uit de brontekst:\n\n1. De extractie stelt dat de vier-splitting techniek leidde tot een snelheidverbetering met een factor tussen 5.27 en 7.78. Hoewel dergelijke resultaten kunnen worden gevonden in de tabellen in het artikel, is dit specifiek bereik niet expliciet genoemd of direct afgeleid in de tekst van de paper.\n   \n2. De claim dat het ideale aantal fragmentaties deels afhankelijk is van de hardwarearchitectuur en de grootte van de invoerdata, terwijl het logisch is uit het experimentgedeelte, wordt niet expliciet gemaakt in termen van \"ideaal aantal\". De paper beschrijft hoe de prestatie varieert met verschillende fragmentaties en setup, maar verklaart niet expliciet een specifieke \"ideale\" hoeveelheid fragmentatie.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n\n1. Het citaat \"The four-splitting technique proposed in this paper solves this shortcoming by evaluating a block as a sequence of computation and communication steps of four subblocks.\" komt niet woord voor woord in de brontekst voor. Het is mogelijk dat dit een parafrase is van de intenties van de auteurs, maar het exacte citaat kan niet worden gevonden.\n\n2. Het citaat \"Experimental results showed that the irregular partitioning technique significantly reduced the global communication time compared to the regular partitioning technique.\" is inderdaad een parafrase van de concepten binnen de brontekst, maar komt niet exact overeen met een zin of een sectie.\n\n3. Het citaat \"It would be interesting to undertake the challenge to determine this number [of fragmentations] before starting or during computations.\" is ook een parafrase die",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4285483729"
+    }
+  }
+]
