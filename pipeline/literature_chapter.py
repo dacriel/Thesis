@@ -65,11 +65,11 @@ def format_authoryear(authors: list[str], year) -> str:
 def format_publication_status(paper: dict) -> str:
     check = paper.get("publication_check")
     if not check or check.get("status") != "gevonden":
-        return "arXiv-preprint (geen peer-reviewed publicatie gevonden via Semantic Scholar)"
+        return "arXiv-preprint (geen peer-reviewed publicatie gevonden via OpenAlex)"
     if check.get("is_likely_peer_reviewed"):
         venue = check.get("venue") or "een tijdschrift/conferentie"
         return f"peer reviewed gepubliceerd bij {venue}"
-    return "arXiv-preprint (gevonden op Semantic Scholar, maar geen peer-reviewed venue)"
+    return "arXiv-preprint (gevonden op OpenAlex, maar geen peer-reviewed venue)"
 
 
 def format_paper_block(index: int, paper: dict) -> str:

@@ -18,13 +18,14 @@ def run_in_sandbox(code: str, timeout: int = TIMEOUT_SECONDS, allow_network: boo
     """
     Voert een stuk Python-code uit in de gesandboxte Docker-container.
 
-    allow_network: standaard False, exact het oude gedrag (--network none, dus
-    volledig afgesloten). Op True wordt de container in plaats daarvan verbonden
-    met een interne Docker-netwerk zonder eigen internetroute — de enige weg naar
-    buiten is een proxy-container die een harde domein-allowlist afdwingt (zie
-    network_setup.py, proxy/squid.conf en NETWORK_ACCESS_PROPOSAL.md). Zelfs als
-    de gegenereerde code iets buiten die allowlist probeert te bereiken, lukt dat
-    niet — dit is een netwerkniveau-garantie, geen prompt-instructie.
+    allow_network: standaard False (--network none, volledig afgesloten). Op True
+    krijgt de container **onbeperkte** internettoegang (Docker's standaard
+    bridge-netwerk, met NAT) — dit werkte eerder via een domein-allowlist
+    (proxy-container + squid.conf), maar dat is bewust losgelaten: zie
+    `archive/sandbox_network_allowlist/` voor die aanpak en
+    `NETWORK_ACCESS_PROPOSAL.md` voor waarom. Er is dus geen technische grens meer
+    op WAT de gegenereerde code mag bereiken zodra allow_network=True — enkel de
+    resource-limieten hieronder (memory/cpu/pids/timeout) blijven gelden.
 
     Geeft een dict terug met:
     - success (bool)
@@ -49,17 +50,7 @@ def run_in_sandbox(code: str, timeout: int = TIMEOUT_SECONDS, allow_network: boo
         "--pids-limit", PIDS_LIMIT,
     ]
 
-    if allow_network:
-        from network_setup import ensure_network_infrastructure, INTERNAL_NETWORK, PROXY_CONTAINER, PROXY_PORT
-        ensure_network_infrastructure()
-        docker_command += [
-            "--network", INTERNAL_NETWORK,
-            "-e", f"HTTP_PROXY=http://{PROXY_CONTAINER}:{PROXY_PORT}",
-            "-e", f"HTTPS_PROXY=http://{PROXY_CONTAINER}:{PROXY_PORT}",
-            "-e", "NO_PROXY=localhost,127.0.0.1",
-        ]
-    else:
-        docker_command += ["--network", "none"]
+    docker_command += ["--network", "bridge" if allow_network else "none"]
 
     docker_command += [
         DOCKER_IMAGE,

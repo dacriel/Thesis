@@ -28,10 +28,6 @@ load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow"]  # zie sandbox/dockerfile
-ALLOWED_NETWORK_DOMAINS = [
-    "huggingface.co", "hf.co", "github.com", "githubusercontent.com",
-    "zenodo.org", "openml.org",
-]  # zie sandbox/proxy/squid.conf
 
 
 # ---------------------------------------------------------
@@ -62,12 +58,12 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    ("WAARSCHUWING: [package] is niet beschikbaar in deze omgeving, val terug op
    [alternatieve aanpak]") en implementeer een haalbaar alternatief met de wel
    beschikbare libraries — crash NOOIT op een ontbrekende import.
-4. BEPERKTE NETWERKTOEGANG: de uitvoeringsomgeving mag verbinding maken met een
-   vaste lijst domeinen: {", ".join(ALLOWED_NETWORK_DOMAINS)} (en hun subdomeinen)
-   — verzoeken naar elk ander domein worden op netwerkniveau geweigerd, dus
-   probeer dat niet. Gebruik UITSLUITEND `urllib.request`/`http.client` (standaard
-   Python-library) om verzoeken te doen — `requests`, `huggingface_hub`, en
-   `datasets` zijn NIET geïnstalleerd.
+4. ONBEPERKTE NETWERKTOEGANG, MAAR GEEN VERZONNEN URL'S: de uitvoeringsomgeving
+   heeft volledige internettoegang (geen domeinrestrictie meer) — dat lost dus
+   NIET het risico op dat een verzonnen URL gewoon niet bestaat. Gebruik
+   UITSLUITEND `urllib.request`/`http.client` (standaard Python-library) om
+   verzoeken te doen — `requests`, `huggingface_hub`, en `datasets` zijn NIET
+   geïnstalleerd.
    - Als hieronder een "GEVERIFIEERDE DATA-RESOURCE" met een concrete URL wordt
      meegegeven: gebruik EXACT die URL om het bestand op te halen. Verzin ZELF
      GEEN URL — die is al bevestigd te bestaan, jij hoeft ze enkel te gebruiken.
@@ -190,11 +186,10 @@ def execute_and_collect(code: str, timeout: int = 60, allow_network: bool = True
     ook als mislukking behandeld — dat is een harde eis aan de gegenereerde code,
     dus de herstel-lus moet dit net als een echte fout kunnen oppikken.
 
-    allow_network: standaard True — geeft de sandbox toegang tot de domein-
-    allowlist (zie ALLOWED_NETWORK_DOMAINS / sandbox/proxy/squid.conf), niet tot
-    het volledige internet. Kan expliciet op False gezet worden om een run
-    volledig af te sluiten, bv. voor een experiment waarvan je weet dat het geen
-    externe data nodig heeft.
+    allow_network: standaard True — geeft de sandbox **onbeperkte** internettoegang
+    (geen domeinrestrictie meer, zie sandbox/sandbox_runner.py). Kan expliciet op
+    False gezet worden om een run volledig af te sluiten, bv. voor een experiment
+    waarvan je weet dat het geen externe data nodig heeft.
     """
     sandbox_result = run_in_sandbox(code, timeout=timeout, allow_network=allow_network)
 
@@ -262,10 +257,9 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
     nul). Stopt bij succes of bij max_attempts, en geeft altijd een volledig
     verslag van elke poging terug.
 
-    allow_network: standaard True — zie execute_and_collect(). De code-generatie-
-    prompt wordt hier al over geïnformeerd (ALLOWED_NETWORK_DOMAINS), dus dit hoort
-    bij elkaar: als je hier False zet, moet je ook weten dat de gegenereerde code
-    ten onrechte kan proberen een dataset op te halen die dan geweigerd wordt.
+    allow_network: standaard True — zie execute_and_collect(). Als je hier False
+    zet, moet je ook weten dat de gegenereerde code ten onrechte kan proberen een
+    dataset op te halen die dan (door --network none) geweigerd wordt.
     """
     # Tijd + aantal pogingen zijn zelf een evaluatiemetriek (zie research_design/
     # design_experiment.py voor dezelfde redenering: wall-clock tijd is ruiserig,

@@ -78,19 +78,22 @@ def process_paper(paper, cache: dict) -> dict:
     print(f"  Volledige tekst ophalen voor: {paper.title}")
     full_text = get_full_text(paper)
 
-    print("  Publicatiestatus controleren via Semantic Scholar...")
+    print("  Publicatiestatus controleren via OpenAlex...")
     # Mag de pipeline nooit laten crashen (zie check_publication_status.py) --
     # dit is een verrijking van de literatuurstudie, geen harde vereiste. Zelfs
     # als de retries in check_publication_status() zelf uitgeput raken (bv. een
     # herhaaldelijk falende LLM-titelmatch-call), moet de rest van dit paper
     # (samenvatting, hallucinatiecheck) toch gewoon doorgaan.
     try:
-        publication_check = call_with_retry(check_publication_status, paper.title)
+        publication_check = call_with_retry(
+            check_publication_status, paper.title,
+            authors=[a.name for a in paper.authors], year=paper.published.year,
+        )
     except Exception as e:
         print(f"    Publicatiestatus-check definitief mislukt ({e}), blijft onbekend.")
         publication_check = {
             "status": "fout", "venue": None, "publication_types": None,
-            "is_likely_peer_reviewed": None, "semantic_scholar_id": None,
+            "is_likely_peer_reviewed": None, "openalex_id": None,
         }
     print(f"    -> {publication_check['status']}"
           + (f", venue: {publication_check['venue']}" if publication_check.get("venue") else ""))

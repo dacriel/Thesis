@@ -1,35 +1,49 @@
 # Voorstel: netwerktoegang voor de sandbox
 
-Status: **gebouwd, gekoppeld aan de automatische pipeline, en uitgebreid na
-akkoord van de promotoren** (meeting 31 augustus 2026 — "give access to
-internet to sandbox environment" was één van hun expliciete punten). Optie 2
-hieronder (domein-allowlist) is de gekozen en geïmplementeerde aanpak.
+Status: **onbeperkte internettoegang, geen allowlist meer.** De aanpak is
+geëvolueerd in drie stappen:
 
-**Wat al bewezen werkt** (zie `sandbox/network_setup.py` + de aangepaste
-`run_in_sandbox(..., allow_network=True)` in `sandbox_runner.py`):
+1. Eerst domein-allowlist afgedwongen via een proxy-container (optie 2
+   hieronder) — gebouwd en gekoppeld aan de pipeline na de meeting van
+   31 augustus 2026.
+2. Diezelfde dag nog uitgebreid met `zenodo.org`/`openml.org` na akkoord van de
+   promotoren.
+3. **31 augustus 2026 — bewuste keuze om de allowlist volledig los te laten**:
+   `run_in_sandbox(..., allow_network=True)` gebruikt nu gewoon Docker's
+   standaard bridge-netwerk (volledige internettoegang), zonder domeinfilter.
+   De proxy-/allowlist-infrastructuur (`network_setup.py`, `proxy/`) is
+   gearchiveerd in `archive/sandbox_network_allowlist/` — niet verwijderd, ter
+   documentatie van de eerdere, voorzichtigere aanpak (optie 1 vs. 2 hieronder
+   blijft relevant als afweging voor de thesistekst, ook al is optie 1
+   uiteindelijk gekozen).
+
+**Gevolg voor de risico-afweging verderop in dit document**: de technische
+grens die optie 2 bood (een gegenereerde run kan onmogelijk buiten de
+allowlist geraken, ongeacht wat het model probeert) bestaat niet meer. Wat wél
+overeind blijft, ongeacht de netwerkpolicy: de regel dat de code-generator
+**nooit een niet-geverifieerde URL mag verzinnen** (zie
+`execution/execute_experiment.py` en `execution/resolve_dataset.py`) — dat
+beschermt tegen een ander probleem (hallucinatie) dan de allowlist deed
+(scope-beperking), en blijft dus hoe dan ook nodig.
+
+**Wat al bewezen werkt** (zie `sandbox/sandbox_runner.py`):
 - `execution/execute_experiment.py` vraagt automatisch netwerktoegang aan zodra
   `research_design/design_experiment.py` besliste dat een hypothese echte,
   externe data nodig heeft (`requires_external_dataset`), en `resolve_dataset.py`
   zoekt/verifieert dan een concreet, bestaand databestand VOOR er code
   geschreven wordt (zie dat bestand voor waarom dit een aparte stap is).
-- De huidige allowlist (`sandbox/proxy/squid.conf`): `huggingface.co`/`hf.co`,
-  `github.com`/`githubusercontent.com`, en sinds vandaag ook `zenodo.org` en
-  `openml.org` — twee veelgebruikte open-datasetplatformen in CS-onderzoek.
-- Een niet-toegestaan domein (bv. `example.com`) wordt op netwerkniveau geweigerd
-  (`403 Forbidden` van de proxy) — geen crash, gewoon een controleerbare weigering.
 - Het standaardgedrag (`allow_network` niet meegegeven) blijft **exact** het oude,
-  volledig afgesloten gedrag.
+  volledig afgesloten gedrag (`--network none`).
 
 **Bewust nog niet gedaan**: `resolve_dataset.py` zoekt/verifieert momenteel
-ENKEL via de Hugging Face Hub API — Zenodo/OpenML zijn al wel netwerktoegankelijk
-voor gegenereerde code, maar er is nog geen zoek-/verificatiestap die daar
-concrete, bestaande bestanden voor vindt. Zonder zo'n verificatiestap valt de
-code-generatie terecht terug op synthetische data (dezelfde bescherming tegen
-verzonnen URL's als voorheen) in plaats van te gokken op die domeinen. Een
-zoekfunctie voor Zenodo/OpenML toevoegen (zelfde patroon als de HF-versie) is
-een logische vervolgstap. Ook **algemene pip-install tijdens de uitvoering**
-is bewust nog niet toegevoegd (zie spanningspunt hieronder) — dat is een aparte
-beslissing die apart een go/no-go verdient.
+ENKEL via de Hugging Face Hub API. Zenodo/OpenML (en nu, in principe, elke
+andere bron) zijn netwerktoegankelijk voor gegenereerde code, maar er is nog
+geen zoek-/verificatiestap die daar concrete, bestaande bestanden voor vindt.
+Zonder zo'n verificatiestap valt de code-generatie terecht terug op
+synthetische data in plaats van te gokken op een domein. Ook **algemene
+pip-install tijdens de uitvoering** is bewust nog niet toegevoegd (zie
+spanningspunt hieronder) — dat is een aparte beslissing die apart een go/no-go
+verdient.
 
 ## Probleem
 
@@ -57,11 +71,15 @@ genereren én uitvoeren. Onbeperkte netwerktoegang voor die code is een reëel r
 
 ## Opties
 
-### Optie 1 — Volledig open netwerk
+### Optie 1 — Volledig open netwerk (uiteindelijk gekozen, 31 augustus 2026)
 - ✅ Maximale flexibiliteit: kan in principe elke bron gebruiken die een experiment
   nodig heeft.
 - ❌ Geen enkele technische garantie tegen misbruik.
-- **Niet aanbevolen** voor een systeem dat autonoom code genereert én uitvoert.
+- Oorspronkelijk **niet aanbevolen** voor een systeem dat autonoom code genereert
+  én uitvoert (zie de risico's hierboven) — toch gekozen na een bewuste,
+  latere beslissing die verkoos de eenvoud/flexibiliteit van geen allowlist
+  boven de technische garantie van optie 2. De risico's hierboven blijven
+  geldig en zijn dus een bewust aanvaard restrisico, geen weerlegd risico.
 
 ### Optie 2 — Domein-allowlist, hard afgedwongen (aanbevolen)
 - Enkel toegang tot een vooraf goedgekeurde, beperkte lijst servers.
@@ -89,27 +107,28 @@ strenger te behandelen dan de dataset/model-toegang — bv. een vaste, vooraf
 goedgekeurde lijst van toegestane package-namen in plaats van vrije toegang tot heel
 PyPI.
 
-## Mijn aanbeveling
+## Mijn oorspronkelijke aanbeveling (achterhaald sinds 31 augustus 2026)
 
-**Optie 2**, beperkt tot:
-- `huggingface.co` (+ bijhorende CDN-domeinen voor datasets/modellen)
-- `raw.githubusercontent.com`
+Dit was mijn advies toen dit voorstel geschreven werd: **optie 2**, beperkt tot
+`huggingface.co` (+ CDN), `raw.githubusercontent.com`, later uitgebreid met
+`zenodo.org`/`openml.org`. De redenering (technisch afdwingbare grens i.p.v.
+vertrouwen op promptregels) staat nog steeds — de student koos er nadien
+bewust voor die grens los te laten voor eenvoud/flexibiliteit (optie 1, zie
+hierboven). Ik laat deze sectie ongewijzigd staan als documentatie van het
+oorspronkelijke advies, niet omdat ze nog het huidige beleid beschrijft.
 
-Zonder vrije pip-install-toegang tijdens de uitvoering — packages die vaak nodig zijn
-blijven we vooraf in de image installeren (optie 3, al deels gedaan).
+Nog steeds geldig, ongeacht de netwerkkeuze: zonder vrije pip-install-toegang
+tijdens de uitvoering — packages die vaak nodig zijn blijven we vooraf in de
+image installeren (optie 3, al deels gedaan).
 
-Dit dekt het gros van realistische ML/NLP-experimenten, met een **technisch
-afdwingbare grens** in plaats van vertrouwen dat de gegenereerde code zich aan de
-regels houdt.
+## Bouwgeschiedenis
 
-## Wat nodig is om dit te bouwen
-
-1. Akkoord over de aanpak (allowlist vs. opener netwerk) — vandaar dat dit een
-   bewuste vraag voor je promotor is: het raakt aan hoeveel autonomie je een
-   code-genererend systeem geeft.
-2. Bevestiging van de exacte domeinlijst.
-3. Keuze van het handhavingsmechanisme (bv. een `squid`-proxy-container met een
-   allowlist-configuratie, gekoppeld via Docker networking aan de sandbox-container).
-
-Zodra dat vastligt, is de implementatie zelf relatief beperkt — het gaat vooral om
-een bewuste, onderbouwde keuze vooraf.
+1. Akkoord over de aanpak (allowlist vs. opener netwerk) met de promotor —
+   geregeld op de meeting van 31 augustus 2026 (allowlist), en diezelfde dag
+   nog bijgesteld naar volledig open netwerk (zie boven).
+2. De allowlist-implementatie (`squid`-proxy + Docker-netwerken) staat, werkt,
+   en is gearchiveerd in `archive/sandbox_network_allowlist/` in plaats van
+   verwijderd — herbruikbaar als de keuze ooit terugdraait.
+3. De huidige implementatie (`sandbox/sandbox_runner.py`) is minimaal: gewoon
+   Docker's standaard bridge-netwerk op `allow_network=True`, `--network none`
+   op `False`.

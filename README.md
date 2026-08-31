@@ -38,7 +38,7 @@ aparte hallucinatiecheck op die samenvatting.
 | `literature_study.py` | Kernmodule: arXiv doorzoeken, PDF's ophalen, per paper een gestructureerde extractie maken, en die extractie controleren op verzonnen claims (`check_hallucination`). Ook los draaibaar voor één smal onderwerp. |
 | `literature_chapter.py` | Hulpfuncties (referenties opmaken, hoofdstuk opslaan) die door `generate_chapter.py` hergebruikt worden — inclusief de publicatiestatus (peer reviewed of nog preprint) per paper, zowel in de brontekst voor het model als in de referentielijst. Het hoofdstuk zelf wordt geïnstrueerd hier transparant over te zijn bij kernclaims. Ook los draaibaar voor één smal onderwerp. |
 | `generate_outline.py` | **Stap 1**: breed onderwerp → 4-6 subonderwerpen met arXiv-zoektermen, in logische leesvolgorde. |
-| `check_publication_status.py` | Bevraagt **Semantic Scholar** (een tweede, onafhankelijke databron naast arXiv) om per paper te bepalen of het ondertussen peer reviewed gepubliceerd is — arXiv-preprints zijn dat op zich niet. Feitelijke, API-gebaseerde check; het taalmodel bevestigt enkel of een gevonden kandidaat echt hetzelfde paper is. Faalt nooit hard (bv. bij de agressieve rate-limit zonder API-key) — valt dan terug op "onbekend" i.p.v. de pipeline te laten crashen. |
+| `check_publication_status.py` | Bevraagt **OpenAlex** (een tweede, onafhankelijke, volledig open databron naast arXiv — geen API-key nodig, in tegenstelling tot Semantic Scholar, waarvoor een aangevraagde key nooit bevestigd raakte) om per paper te bepalen of het ondertussen peer reviewed gepubliceerd is — arXiv-preprints zijn dat op zich niet. Feitelijke, API-gebaseerde check; het taalmodel bevestigt enkel of een gevonden kandidaat echt hetzelfde paper is. Claimt bewust GEEN peer review bij onduidelijke data (OpenAlex' venue-koppeling is niet altijd volledig) — dat is de veilige kant om op te vergissen. Faalt nooit hard — valt bij een API-fout terug op "onbekend" i.p.v. de pipeline te laten crashen. |
 | `run_chapter_pipeline.py` | **Stap 2**: doorloopt elk subonderwerp met de kernpipeline uit `literature_study.py` + `check_publication_status.py`, met een gedeelde cache zodat eenzelfde paper in meerdere subsecties niet dubbel verwerkt wordt. |
 | `generate_chapter.py` | **Stap 3**: schrijft eerst elke subsectie apart (eigen tokenbudget → meer diepgang), en voegt dan pas titel/inleiding/synthese toe — met expliciete hints voor het model wanneer de hallucinatiecheck van stap 2 al iets verdachts vond. |
 
@@ -107,25 +107,22 @@ risico voor de rest van het systeem.
 - `sandbox_runner.py` → `run_in_sandbox(code, timeout, allow_network=False)`: schrijft
   een string met Python-code weg en voert ze uit in de `research-sandbox`-container:
   memory/cpu/pids-limieten, harde timeout. Standaard **geen netwerktoegang**
-  (`allow_network=False`, ongewijzigd bestaand gedrag). Op `allow_network=True` krijgt
-  de container toegang tot een harde, op netwerkniveau afgedwongen **domein-allowlist**
-  (zie `NETWORK_ACCESS_PROPOSAL.md`) i.p.v. het volledige internet. Geeft `success`,
-  `stdout`, `stderr`, `return_code`, `run_dir` terug.
+  (`allow_network=False`, `--network none`, ongewijzigd bestaand gedrag). Op
+  `allow_network=True` krijgt de container **onbeperkte** internettoegang (Docker's
+  standaard bridge-netwerk) — sinds 31 augustus 2026 bewust zonder domeinrestrictie
+  meer (zie `NETWORK_ACCESS_PROPOSAL.md` voor de eerdere allowlist-aanpak en waarom
+  die losgelaten is). Geeft `success`, `stdout`, `stderr`, `return_code`, `run_dir`
+  terug.
 - `read_output_file(run_dir)`: leest het resultaatbestand (`output.json`) terug dat
   de uitgevoerde code zelf moet wegschrijven.
 - `dockerfile`: bouwt de `research-sandbox`-image (Python 3.11-slim + networkx, numpy,
   pandas, scikit-learn, scipy, matplotlib, pyarrow — nodig om `.parquet`-bestanden
   te lezen, het formaat van veel Hugging Face-datasets).
-- `network_setup.py`: zet de netwerk-infrastructuur op voor `allow_network=True` — een
-  interne Docker-netwerk zonder eigen internetroute, en een proxy-container
-  (`proxy/dockerfile` + `proxy/squid.conf`, Squid) die als enige doorgang naar buiten
-  dient en de domein-allowlist afdwingt (`huggingface.co`/`hf.co`,
-  `github.com`/`githubusercontent.com`, `zenodo.org`, `openml.org`). Wordt automatisch
-  aangeroepen, hoeft niet apart uitgevoerd te worden.
 - `NETWORK_ACCESS_PROPOSAL.md`: het ontwerpdocument achter deze aanpak — welke opties
-  overwogen zijn, wat al werkt, en wat nog een bewuste vervolgstap is (o.a. een
-  zoek-/verificatiestap voor Zenodo/OpenML zoals die al bestaat voor Hugging Face, en
-  een aparte, strengere beslissing over pip-install-tijdens-uitvoering).
+  overwogen zijn, wat uiteindelijk gekozen is (onbeperkt, optie 1), en wat nog een
+  bewuste vervolgstap is (o.a. een aparte, strengere beslissing over
+  pip-install-tijdens-uitvoering). De eerder gebouwde domein-allowlist (Squid-proxy +
+  Docker-netwerken) staat, gearchiveerd, in `archive/sandbox_network_allowlist/`.
 
 Image (her)bouwen indien nodig:
 ```bash
@@ -153,9 +150,11 @@ code, en herstelt zichzelf bij fouten.
 - `resolve_dataset.py`: leest `spec["requires_external_dataset"]` (de beslissing uit
   stap 1) over — geen aparte, mogelijk inconsistente LLM-check meer. Zoekt en
   verifieert dan een ECHT, bestaand databestand op de Hugging Face Hub API vóór er
-  ooit code geschreven wordt (Zenodo/OpenML zijn al wel netwerktoegankelijk voor de
-  sandbox, maar hebben nog geen eigen zoek-/verificatiestap — zie
-  `sandbox/NETWORK_ACCESS_PROPOSAL.md`).
+  ooit code geschreven wordt. Sinds de sandbox onbeperkte internettoegang heeft (zie
+  `sandbox/NETWORK_ACCESS_PROPOSAL.md`) is de sandbox zelf niet meer de beperkende
+  factor voor andere bronnen (Zenodo, OpenML, ...) — enkel deze module heeft nog
+  geen eigen zoek-/verificatiestap voor die bronnen (blijft nodig, ongeacht de
+  netwerkpolicy, om verzonnen URL's te vermijden).
 
 Output: `execution/output/`.
 
@@ -242,6 +241,12 @@ bronvermelding).
     Hugging Face-dataset én -model. Werkte, maar enkel voor taken die zich lenen tot
     "dataset + model benchmarken" — vandaar de pivot naar de huidige, domein-
     onafhankelijke aanpak.
+- `sandbox_network_allowlist/`: de eerder gebouwde en werkende domein-allowlist
+  voor sandbox-netwerktoegang (`network_setup.py` + `proxy/dockerfile` +
+  `proxy/squid.conf`, Squid-proxy op een afgesloten Docker-netwerk). Losgelaten
+  op 31 augustus 2026 ten voordele van onbeperkte internettoegang (zie
+  `sandbox/NETWORK_ACCESS_PROPOSAL.md`) — bewaard als documentatie van de
+  eerdere, voorzichtigere aanpak, niet omdat hij nog gebruikt wordt.
 
 Niets hierin wordt nog door de actieve pipeline aangeroepen; het blijft staan als
 onderbouwing van de gemaakte ontwerpkeuzes (waarom van aanpak veranderd is).
