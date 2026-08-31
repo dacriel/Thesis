@@ -112,14 +112,20 @@ wordt nagedacht — een expliciete vraag van de promotoren (meeting 31 augustus 
   echte externe dataset nodig is, is hier een BEWUSTE, onderbouwde methodologische
   keuze — geen impliciete beslissing die pas tijdens de implementatie (stap 3) valt.
   Harde regels: geen menselijke tussenkomst, haalbaar op een gewone laptop, geen
-  verzonnen datasets/tools.
-- `validate_experiment_design(spec)`: een **aparte**, strenge check op 7 criteria
+  verzonnen datasets/tools. **Sinds 31 augustus 2026 ook verplicht "rijk"**: geen
+  kale eenmalige A/B-vergelijking meer, maar standaard meerdere condities/
+  schaalgroottes/parameterwaarden EN voldoende herhaalde metingen voor een
+  spreiding (gemiddelde ± standaardafwijking) — dit was het grootste knelpunt
+  voor een volwaardige gegenereerde thesis: te weinig gemeten data om een rijk
+  Results/Discussion-hoofdstuk over te schrijven.
+- `validate_experiment_design(spec)`: een **aparte**, strenge check op 8 criteria
   (zelfde principe als `check_hallucination()` los van de extractie zelf — apart
   controleren werkt beter dan alles in 1 prompt proppen). De criteria zijn verdeeld
   in **kerncriteria** (geen mens, haalbaarheid, tool-doel-match, **hypothese-
   alignment** — nooit onderhandelbaar) en **kwaliteitscriteria** (dataset-keuze
-  onderbouwd + geverifieerd, generatie/detectie-scheiding, concreetheid — best
-  effort, blokkeert de goedkeuring niet als er maar 1 van de 3 niet perfect is).
+  onderbouwd + geverifieerd, generatie/detectie-scheiding, concreetheid,
+  **rijkdom** — best effort, blokkeert de goedkeuring niet als er maar 1 van de 4
+  niet perfect is).
 - `revise_experiment_design(...)` + `design_and_validate_experiment(topic,
   max_revision_rounds)`: roept eerst `formulate_hypothesis()` aan, dan de
   herzien-en-hervalideren-lus die tot `max_revision_rounds` keer probeert een
@@ -169,9 +175,14 @@ code, en herstelt zichzelf bij fouten.
   Harde eisen: geen `input()`/interactie, schrijft altijd concrete resultaten naar
   `/app/output.json`, gebruikt uitsluitend standaardlibrary + networkx/numpy/pandas
   (bij een ontbrekende package: waarschuwen en een haalbaar alternatief gebruiken,
-  nooit crashen op een import).
-- `execute_and_collect(code)`: voert de code uit via `run_in_sandbox()` en leest het
-  resultaat; een run zonder crash maar zonder `output.json` telt ook als mislukking.
+  nooit crashen op een import). Genereert daarnaast standaard ook een visualisatie
+  van de kernresultaten naar `/app/plot.png` (matplotlib) — optioneel, geen harde
+  eis zoals `output.json`, maar wel de standaardverwachting, zodat de uiteindelijke
+  thesistekst een figuur heeft in plaats van enkel proza.
+- `find_plot_file(run_dir)` + `execute_and_collect(code)`: voert de code uit via
+  `run_in_sandbox()`, leest het resultaat, en zoekt de eventuele `plot.png`; een run
+  zonder crash maar zonder `output.json` telt nog steeds als mislukking (een
+  ontbrekende plot niet).
 - `run_experiment_with_retries(spec, max_attempts=4)`: genereert → voert uit → bij
   falen: genereert opnieuw met de vorige code + exacte foutmelding erbij, zodat het
   model gericht *dat specifieke probleem* oplost in plaats van alles te herschrijven.
@@ -270,9 +281,17 @@ stap als laatste aanroept).
 - Alle 5 systeemprompts bevatten expliciete streefaantallen woorden — zonder die
   instructie perst het model rijke brongegevens vaak samen tot een paar zinnen
   (hetzelfde patroon dat we eerder al bij `generate_chapter.py` tegenkwamen).
+- `_copy_plot_next_to_output()` + `_build_appendices()`: puur Python, GEEN LLM-stap.
+  Kopieert de door de experiment-code gegenereerde visualisatie (`/app/plot.png`,
+  zie `execute_experiment.py`) naast het thesisdocument en voegt ze als figuur in
+  na Results, en voegt de effectief uitgevoerde code + de ruwe `output.json` als
+  Appendix A/B toe na Conclusion. Dit is bewust GEEN LLM-herschrijving — het is
+  al feitelijk en volledig, een LLM-stap zou hier enkel risico toevoegen zonder
+  waarde. Ontbreekt de plot (niet elk experiment produceert er één), dan wordt
+  die stap gewoon overgeslagen.
 
 Output: `thesis_writing/output/` (leesbare `.md` + volledige `.json` met
-bronvermelding).
+bronvermelding, en de gekopieerde `_plot.png` indien aanwezig).
 
 ---
 

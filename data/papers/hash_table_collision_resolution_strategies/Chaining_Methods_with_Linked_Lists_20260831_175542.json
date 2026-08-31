@@ -1,0 +1,27 @@
+[
+  {
+    "title": "When to Treeify Hash Table Buckets: A Reproducible C Study of List, Hybrid, and Red-Black Tree Chaining",
+    "arxiv_id": "http://arxiv.org/abs/2607.26530v1",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Georgii Kashintsev"
+    ],
+    "abstract": "Practitioner summary. Do not copy Java's threshold of eight alone: when bins grow long, hybrid-batch (convert after load) still walks lists during insert, while hybrid-incremental (convert as soon as a bin hits k) matches always-tree. Prefer hybrid-incremental or always-tree for overloaded bins; reserve hybrid-batch for pure bulk load then query when chains stay short after resize. Hybrid-incremental approximates Java conversion timing, not a HashMap port. Lead metrics below are strcmp counts and heap - more stable than long-list wall-clock. When individual hash buckets grow long, linked-list separate chaining incurs linear per-bucket cost. We show that when conversion runs (hybrid-batch finalize vs. hybrid-incremental) dwarfs the choice of threshold k for C implementers. Using one C separate-chaining API, we compare policies under uniform-hash FNV (including a fixed-m probe at alpha ~ 122), forced-bucket chaining stress, and a moderate-load same-API scale run (alpha = 16). Under stress, list lookup averages ~31,250 comparisons vs ~15 once treeified; mid-load probes need ~37M comparisons under hybrid-batch vs ~46k under hybrid-incremental; final post-load comparisons converge (~15). Tree buckets use about 1.7x more heap than lists. Stress wall-clock for long lists is illustrative and run-noisy; we therefore headline comparisons and memory. Replaying real trigram posting-list lengths through the same policies yields the same ranking. At alpha ~ 122 without resize, some tree wins are really deferred rehash - resize first when m is simply too small.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het onderzoek richt zich op de vraag wanneer het gebruik van Red-Black Tree (RB-tree) chaining in hash tabellen nuttig is voor C ontwikkelaars die de structuur van de bucket beheren zonder een Java Virtual Machine runtime. Specifiek wordt onderzocht of de timing van conversie (hybrid-batch versus hybrid-incremental) net zo belangrijk is als de k drempelwaarde.\n\nMETHODOLOGIE: De auteurs gebruiken één C separate-chaining API en voeren vergelijkingsexperimenten uit onder verschillende belastingfactoren met behulp van FNV-uniforme hashes. Ze testen verschillende beleidsopties voor chaining: lijst, hybride met batchconversie, hybride met incrementele conversie en altijd-boom configuraties. Ze meten de prestaties onder gedwongen-bucket chaining stress en overwegen ook reële lange lijsten zoals trigram posting-lijstlengten.\n\nRESULTATEN: De studie toont dat hybride-incrementele treeificatie resulteert in een aanzienlijk lagere vergelijking (∼46k versus ∼37M bij hybrid-batch tijdens inserts) onder gedwongen-bucket stress. Het resultaat van post-load lookup convergeren op ~15 vergelijkingen ongeacht het beleid. Bomen gebruiken echter ongeveer 1.7× meer heap geheugen dan lijsten.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"When bins grow long, hybrid-batch [...] still walks lists during insert, while hybrid-incremental [...] matches always-tree.\"\n- \"Hybrid-batch does not reproduce Java’s policy and can make post-load lookup look excellent while understating online insert/mid-load care.\"\n- \"Table 11 is the empirical length CDF of those posting lists—the real n-gram artefact whose long tails motivate treeify.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie vermeldt dat \"bomen gebruiken echter ongeveer 1.7× meer heap geheugen dan lijsten.\" Dit cijfer kan worden teruggevonden in de brontekst, maar de manier waarop het gepresenteerd wordt, geeft de indruk dat dit resultaat algemeen geldt, terwijl het specifiek is voor de stressscenario's zoals in de experimenten. Daarnaast ontbreekt in de extractie het feit dat de aanbevelingen niet alleen gebaseerd zijn op het aantal vergelijkingen, maar ook op het praktische gebruik en de aanpassing aan specifieke werkbelastingen zoals beschreven in de discussie en conclusiesecties van de brontekst.  \n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: De citaten komen niet exact overeen met de tekst in de brontekst. Het eerste citaat lijkt een verkorte en enigszins aangepaste versie van de tekst uit de brontekst. Het tweede citaat is ook niet exact zoals het in de tekst voorkomt en lijkt een combinatie van zinnen uit verschillende delen van de brontekst. Het derde citaat verwijst naar inhoud uit de tekst, maar is ook niet exact overgenomen.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7172068379"
+    }
+  }
+]

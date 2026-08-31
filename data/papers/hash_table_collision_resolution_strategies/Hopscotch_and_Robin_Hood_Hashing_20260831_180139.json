@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Lock-Free Hopscotch Hashing",
+    "arxiv_id": "http://arxiv.org/abs/1911.03028v1",
+    "categories": [
+      "cs.DC",
+      "cs.DS"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Robert Kelly",
+      "Barak A. Pearlmutter",
+      "Phil Maguire"
+    ],
+    "abstract": "In this paper we present a lock-free version of Hopscotch Hashing. Hopscotch Hashing is an open addressing algorithm originally proposed by Herlihy, Shavit, and Tzafrir, which is known for fast performance and excellent cache locality. The algorithm allows users of the table to skip or jump over irrelevant entries, allowing quick search, insertion, and removal of entries. Unlike traditional linear probing, Hopscotch Hashing is capable of operating under a high load factor, as probe counts remain small. Our lock-free version improves on both speed, cache locality, and progress guarantees of the original, being a chimera of two concurrent hash tables. We compare our data structure to various other lock-free and blocking hashing algorithms and show that its performance is in many cases superior to existing strategies. The proposed lock-free version overcomes some of the drawbacks associated with the original blocking version, leading to a substantial boost in scalability while maintaining attractive features like physical deletion or probe-chain compression.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het artikel behandelt de ontwikkeling van een lock-free variant van het Hopscotch Hashing algoritme. De behoefte aan een dergelijke versie is voortgekomen uit de trend naar multi-core verwerking, waardoor het noodzakelijk wordt voor algoritmen om efficiënt te opereren in een gelijktijdige omgeving zonder de nadelen van traditionele locking-mechanismen, zoals deadlock en prestatieverlies bij zware belasting.\n\nMETHODOLOGIE: De auteurs combineren de Purcell-Harris non-blocking algoritmen met Hopscotch's bit-masks om een fix-bound probe range te creëren, waardoor bepaalde complexiteiten van conditionele verplaatsingen en overschotproblemen worden vermeden. Ze maken gebruik van K-CAS (multi-word compare-and-swap) om atomaire swaps te garanderen. Voor experimenten werden verschillende thread-configuraties uitgevoerd op een grote set hardware, met verschillende load factors en update rates, om de doorvoersnelheid te beoordelen.\n\nRESULTATEN: Uit de experimenten blijkt dat de voorgestelde lock-free versie op veel gebieden beter presteert dan bestaande lock-based en andere non-blocking varianten, vooral in scenario's met een hoge update rate en complexere concurrenciesettings. De meest significante prestatieverbeteringen ten opzichte van gelockte versies treden op bij hogere thread-telling, waar de lock-free variant zijn schaalvoordelen laat zien.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"The proposed lock-free version overcomes some of the drawbacks associated with the original blocking version.\"\n- \"Lock-free algorithms have the following beneﬁts: freedom from deadlock, priority inversion, and convoying.\"\n- \"To the best of our knowledge, this is the ﬁrst presentation of such an algorithm in the literature.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het eerste citaat, \"The proposed lock-free version overcomes some of the drawbacks associated with the original blocking version,\" en het tweede citaat, \"Lock-free algorithms have the following beneﬁts: freedom from deadlock, priority inversion, and convoying,\" komen exact voor in de brontekst. Echter, het derde citaat, \"To the best of our knowledge, this is the ﬁrst presentation of such an algorithm in the literature,\" komt niet exact voor in de brontekst. Dit citaat lijkt een parafrasering te zijn van de intentie van de auteurs maar kan niet letterlijk worden teruggevonden.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Society for Industrial and Applied Mathematics eBooks",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2987163754"
+    }
+  }
+]

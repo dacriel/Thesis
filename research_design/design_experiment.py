@@ -40,6 +40,26 @@ Elke keuze die je maakt (experiment-type, stappen, metrieken) moet rechtstreeks
 dienen om de gegeven hypothese te bevestigen of te weerleggen — dit is geen vrije
 onderzoeksopdracht rond het onderwerp in het algemeen.
 
+RIJKDOM VAN HET EXPERIMENT — DIT IS BELANGRIJK: een experiment dat maar ÉÉN
+enkele vergelijking oplevert (bv. "methode A: 12.9, methode B: 13.4") is te smal
+om er een volwaardig Results/Discussion-hoofdstuk over te schrijven, en levert
+geen betrouwbaar beeld op van of een verschil toeval is of niet. Ontwerp daarom
+STANDAARD een experiment met MEERDERE, systematisch gevarieerde condities in
+plaats van een kale A/B-vergelijking, bijvoorbeeld (kies wat past bij dit
+onderwerp, dit hoeft niet allemaal tegelijk):
+- meer dan 2 vergeleken methodes/varianten waar dat zinvol is, niet enkel 2;
+- de vergelijking herhalen over meerdere schaalgroottes, datasetgroottes, of
+  parameterwaarden (bv. klein/middelgroot/groot) in plaats van één vaste grootte;
+- voldoende herhaalde metingen per conditie (bv. 10-30 trials) zodat een
+  gemiddelde MET spreiding (standaardafwijking, min/max) gerapporteerd kan
+  worden, niet slechts één enkel getal per conditie;
+- waar zinvol, een eenvoudige statistische toets (bv. een t-test) om te bepalen
+  of een waargenomen verschil betekenisvol is, niet enkel toeval.
+Dit moet WEL binnen de haalbaarheidsgrenzen hieronder blijven (dus geen zwaardere
+compute, enkel meer/systematischer metingen binnen dezelfde soort experiment) —
+"rijker" betekent hier "meer en beter gestructureerde metingen", niet "groter of
+trager".
+
 Het onderwerp kan uit eender welk deelgebied van computerwetenschappen komen: machine
 learning/NLP, algoritmes, systemen, security, databases, netwerken, enz. Niet elk
 onderwerp leent zich tot "een model op een dataset benchmarken" — denk na over wat
@@ -216,6 +236,11 @@ CRITERIA:
    verband meet dan wat de hypothese beweert, voldoet hier NIET — de
    "expected_output" moet bovendien voldoende zijn om de hypothese effectief te
    kunnen bevestigen of weerleggen.
+8. RIJKDOM: is dit meer dan een kale, eenmalige A/B-vergelijking? Bevat het
+   experiment meerdere condities/varianten, meerdere schaalgroottes/parameter-
+   waarden, en/of voldoende herhaalde metingen om een spreiding (niet enkel één
+   getal per conditie) te rapporteren? Een experiment dat maar één vergelijking
+   op één schaal, zonder herhaling, oplevert voldoet hier NIET.
 
 Beoordeel elk criterium individueel en eerlijk (twijfel bij een criterium betekent
 dat het niet voldoet: zet "passes" op false), maar bepaal "overall_verdict" volgens
@@ -225,11 +250,12 @@ onderstaande PRIORITEIT — niet alle criteria wegen even zwaar:
   criterion_7_hypothesis_alignment. Faalt hier één van? Dan is "overall_verdict"
   ALTIJD "NEEDS_REVISION".
 - KWALITEITSCRITERIA (best effort, geen blokkade): criterion_3_external_deps_verified,
-  criterion_5_generation_detection_separated, criterion_6_concreteness. Als alle
-  kerncriteria slagen, en van deze drie faalt er hooguit ÉÉN, zet "overall_verdict"
-  dan toch op "APPROVED" (vermeld de tekortkoming in "revision_suggestions" als
-  optionele verbetering, niet als blokkerend probleem). Falen er TWEE of meer van
-  deze drie tegelijk, dan pas "NEEDS_REVISION".
+  criterion_5_generation_detection_separated, criterion_6_concreteness,
+  criterion_8_richness. Als alle kerncriteria slagen, en van deze vier faalt er
+  hooguit ÉÉN, zet "overall_verdict" dan toch op "APPROVED" (vermeld de
+  tekortkoming in "revision_suggestions" als optionele verbetering, niet als
+  blokkerend probleem). Falen er TWEE of meer van deze vier tegelijk, dan pas
+  "NEEDS_REVISION".
 
 Antwoord in dit exacte JSON-formaat:
 {
@@ -240,6 +266,7 @@ Antwoord in dit exacte JSON-formaat:
   "criterion_5_generation_detection_separated": {"passes": true/false, "explanation": "..."},
   "criterion_6_concreteness": {"passes": true/false, "explanation": "..."},
   "criterion_7_hypothesis_alignment": {"passes": true/false, "explanation": "..."},
+  "criterion_8_richness": {"passes": true/false, "explanation": "..."},
   "overall_verdict": "APPROVED" of "NEEDS_REVISION",
   "revision_suggestions": "Als NEEDS_REVISION: concrete suggesties om de
     specificatie te verbeteren. Als APPROVED: 'n.v.t.'"
@@ -249,7 +276,7 @@ Antwoord in dit exacte JSON-formaat:
 VALIDATION_REQUIRED_KEYS = [
     "criterion_1_no_human", "criterion_2_feasibility", "criterion_3_external_deps_verified",
     "criterion_4_tool_purpose_match", "criterion_5_generation_detection_separated",
-    "criterion_6_concreteness", "criterion_7_hypothesis_alignment",
+    "criterion_6_concreteness", "criterion_7_hypothesis_alignment", "criterion_8_richness",
     "overall_verdict", "revision_suggestions",
 ]
 
@@ -308,8 +335,11 @@ PRIORITEIT (niet alle problemen wegen even zwaar):
   "steps" aan als die afdwalen van wat de hypothese beweert).
 - KWALITEITSCRITERIA — best effort, mag niet ten koste gaan van de kerncriteria:
   externe afhankelijkheden verifiëren met terugvalplan, generatie/detectie
-  scheiden, concrete stappen. Als een suggestie over zo'n kwaliteitscriterium
-  gaat, los ze redelijk op maar riskeer er geen kernregel mee.
+  scheiden, concrete stappen, EN voldoende rijkdom (meerdere condities/
+  schaalgroottes, voldoende herhaalde metingen voor een spreiding — zie
+  RIJKDOM VAN HET EXPERIMENT in de oorspronkelijke instructies). Als een
+  suggestie over zo'n kwaliteitscriterium gaat, los ze redelijk op maar riskeer
+  er geen kernregel mee.
 
 TWEE VEELVOORKOMENDE VALKUILEN:
 1. Bij het oplossen van een dataset-/externe-afhankelijkheid-opmerking: scan de

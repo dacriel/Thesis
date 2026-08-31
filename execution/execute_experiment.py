@@ -72,9 +72,22 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
      synthetische/gesimuleerde data en vermeld dat expliciet met een print-
      waarschuwing, in plaats van een placeholder-URL te schrijven die toch nooit
      gaat werken.
-5. VOORTGANG ZICHTBAAR MAKEN: voeg voldoende print-statements toe die de voortgang
+5. VISUALISATIE: genereer ALTIJD, naast "/app/output.json", ook minstens één
+   grafische weergave van de kernresultaten met matplotlib, en sla die op als
+   EXACT "/app/plot.png" (bv. een staafdiagram bij een vergelijking tussen
+   condities/methodes, een lijngrafiek bij een trend over een variabele als
+   grootte/schaal, of een boxplot bij een spreiding over herhaalde metingen —
+   kies wat het beste past bij de vorm van de data). Dit wordt gebruikt als
+   figuur in de uiteindelijke thesistekst. Als er om een of andere reden echt
+   geen zinvolle visualisatie te maken is (zeldzaam), print dan een duidelijke
+   waarschuwing waarom, maar probeer dit niet zomaar over te slaan — een
+   experiment met minstens 2 vergeleken waarden kan bijna altijd gevisualiseerd
+   worden. Een mislukte/ontbrekende plot mag de rest van de uitvoering nooit
+   laten crashen (geen harde vereiste zoals output.json, wel de standaard
+   verwachting).
+6. VOORTGANG ZICHTBAAR MAKEN: voeg voldoende print-statements toe die de voortgang
    van elke stap tonen (nuttig voor foutopsporing als er iets misgaat).
-6. Als je een eerdere versie van de code en een foutmelding krijgt: los SPECIFIEK
+7. Als je een eerdere versie van de code en een foutmelding krijgt: los SPECIFIEK
    dat probleem op. Herschrijf de code NIET volledig van nul — behoud wat al werkte.
 
 Antwoord UITSLUITEND met de volledige Python-code, zonder uitleg errond en zonder
@@ -202,6 +215,7 @@ def execute_and_collect(code: str, timeout: int = 60, allow_network: bool = True
         "timed_out": sandbox_result["timed_out"],
         "run_dir": sandbox_result["run_dir"],
         "output": None,
+        "plot_path": None,
     }
 
     if sandbox_result["success"]:
@@ -215,8 +229,20 @@ def execute_and_collect(code: str, timeout: int = 60, allow_network: bool = True
             )
         else:
             result["output"] = output
+            result["plot_path"] = find_plot_file(sandbox_result["run_dir"])
 
     return result
+
+
+def find_plot_file(run_dir: str, filename: str = "plot.png") -> str | None:
+    """
+    Zoekt de visualisatie die de gegenereerde code zou moeten wegschrijven (zie
+    CODE_GENERATION_SYSTEM_PROMPT, regel 5) naar /app/plot.png. Optioneel -- een
+    ontbrekende plot is GEEN fout (in tegenstelling tot een ontbrekende
+    output.json), dus dit geeft gewoon None terug in plaats van iets te forceren.
+    """
+    candidate = os.path.join(run_dir, filename)
+    return candidate if os.path.isfile(candidate) else None
 
 
 # ---------------------------------------------------------
@@ -352,6 +378,7 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
         "data_resource": data_resource,
         "attempts_log": attempts_log,
         "final_output": final_result["output"] if success else None,
+        "plot_path": final_result.get("plot_path") if success else None,
         "final_error": None if success else error_message,
         "generated_at": datetime.now().isoformat(),
         "duration_seconds": duration,

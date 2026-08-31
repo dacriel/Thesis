@@ -3,6 +3,7 @@ import sys
 import json
 import time
 import glob
+import shutil
 from datetime import datetime
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -282,8 +283,12 @@ DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
   vergelijkingen tussen de resultaten (bv. "Model 0 scored X points higher on F1
   than Model 2") — dat is nog steeds rapporteren, geen interpretatie.
 - Gebruik gerust een tabel of lijst in Markdown als dat de cijfers overzichtelijker
-  maakt, aanvullend op de doorlopende tekst.
-- Streefomvang: ongeveer 300-500 woorden, afhankelijk van hoeveel resultaten er
+  maakt, aanvullend op de doorlopende tekst — bij meerdere condities/schaalgroottes
+  is een tabel met één rij per conditie vaak duidelijker dan doorlopend proza.
+- Als de data een spreiding bevat (standaardafwijking, min/max, meerdere trials),
+  rapporteer die dan expliciet naast het gemiddelde — "12.9 ± 1.3" zegt meer dan
+  enkel "12.9".
+- Streefomvang: ongeveer 400-700 woorden, afhankelijk van hoeveel resultaten er
   gegeven zijn. Verzin geen extra resultaten om aan een lengte te komen.
 
 BELANGRIJKE REGELS:
@@ -352,7 +357,7 @@ DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
   literatuur) verdient meerdere concrete, specifiek benoemde vergelijkingen met
   individuele bevindingen/auteurs uit de literatuurstudie, niet één vage algemene
   verwijzing naar "de literatuur".
-- Streefomvang: ongeveer 700-1000 woorden voor het volledige hoofdstuk. Is er
+- Streefomvang: ongeveer 800-1200 woorden voor het volledige hoofdstuk. Is er
   onvoldoende gegeven informatie (bv. geen literatuurstudie beschikbaar) om dat te
   halen zonder te verzinnen, ga dan zo diep mogelijk op wat er wél is.
 
@@ -486,6 +491,18 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
 
     print(f"\nSchrijffase duurde {round(time.time() - start_time, 2)}s voor alle 5 hoofdstukken.")
 
+    # Voor de appendices/figuur (zie save_thesis_chapters): letterlijk hergebruikt
+    # materiaal uit het uitvoeringsverslag, NIET opnieuw door een LLM laten
+    # genereren -- de effectief uitgevoerde code en de ruwe resultaten zijn al
+    # feitelijk en volledig, een LLM-stap zou hier enkel risico op parafrase/
+    # verzinning toevoegen zonder toegevoegde waarde.
+    execution_report = materials["execution_report"]
+    successful_attempt = None
+    if execution_report:
+        successful_attempt = next(
+            (a for a in execution_report["attempts_log"] if a["success"]), None
+        )
+
     return {
         "topic": topic,
         "introduction": introduction,
@@ -497,6 +514,9 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
         "results": results,
         "discussion": discussion,
         "conclusion": conclusion,
+        "plot_path": execution_report.get("plot_path") if execution_report else None,
+        "appendix_code": successful_attempt["code"] if successful_attempt else None,
+        "appendix_data": execution_report.get("final_output") if execution_report else None,
         "sources": {
             "execution_report": materials["execution_path"],
             "interpretation_report": materials["interpretation_path"],
@@ -505,6 +525,43 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
         "generated_at": datetime.now().isoformat(),
         "duration_seconds": round(time.time() - start_time, 2),
     }
+
+
+def _copy_plot_next_to_output(plot_path: str | None, folder: str, safe_topic: str, timestamp: str) -> str | None:
+    """Kopieert de door de sandbox-code gegenereerde plot (zie execute_experiment.py,
+    find_plot_file()) naast het thesisdocument, zodat het .md-bestand zelfstandig
+    verplaatsbaar/deelbaar is i.p.v. te verwijzen naar een pad diep in sandbox/runs/.
+    Geeft de BESTANDSNAAM (niet het volledige pad) terug, geschikt voor een relatieve
+    Markdown-afbeeldingsverwijzing -- of None als er geen plot was."""
+    if not plot_path or not os.path.isfile(plot_path):
+        return None
+    plot_filename = f"{safe_topic}_{timestamp}_plot.png"
+    shutil.copyfile(plot_path, os.path.join(folder, plot_filename))
+    return plot_filename
+
+
+def _build_appendices(chapters: dict, plot_filename: str | None) -> str:
+    """Bouwt de appendices met LETTERLIJK, ongewijzigd hergebruikt materiaal (de
+    effectief uitgevoerde code + de ruwe resultaten) -- puur Python-samenstelling,
+    geen LLM-stap, dus geen risico op parafrase of verzinning van wat hier staat."""
+    parts = []
+
+    if chapters.get("appendix_code"):
+        parts.append(
+            "# Appendix A: Experiment Code\n\n"
+            "The following code was autonomously generated and executed (in an "
+            "isolated sandbox) to run this experiment.\n\n"
+            f"```python\n{chapters['appendix_code']}\n```"
+        )
+
+    if chapters.get("appendix_data") is not None:
+        parts.append(
+            "# Appendix B: Raw Results Data\n\n"
+            "The raw contents of `output.json` as written by the experiment code above.\n\n"
+            f"```json\n{json.dumps(chapters['appendix_data'], indent=2, ensure_ascii=False)}\n```"
+        )
+
+    return "\n\n".join(parts)
 
 
 def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") -> tuple[str, str]:
@@ -520,10 +577,28 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
         "# Literature Review\n\n*(No literature review was available for this topic "
         "at the time these chapters were generated.)*"
     )
-    full_text = (
-        f"{chapters['introduction']}\n\n{literature_section}\n\n{chapters['method']}\n\n"
-        f"{chapters['results']}\n\n{chapters['discussion']}\n\n{chapters['conclusion']}\n"
-    )
+
+    # Figuur: NA Results ingevoegd (niet door het model zelf geschreven -- het kent
+    # het bestandspad niet -- maar hier programmatisch toegevoegd als het bestaat).
+    plot_filename = _copy_plot_next_to_output(chapters.get("plot_path"), folder, safe_topic, timestamp)
+    results_section = chapters["results"]
+    if plot_filename:
+        results_section += (
+            f"\n\n![Autonomously generated visualization of the experiment results]"
+            f"({plot_filename})\n\n*Figure 1: visualization generated by the "
+            f"experiment code itself (see Appendix A) as part of its output.*"
+        )
+
+    appendices = _build_appendices(chapters, plot_filename)
+
+    sections = [
+        chapters["introduction"], literature_section, chapters["method"],
+        results_section, chapters["discussion"], chapters["conclusion"],
+    ]
+    if appendices:
+        sections.append(appendices)
+    full_text = "\n\n".join(sections) + "\n"
+
     with open(md_filename, "w", encoding="utf-8") as f:
         f.write(full_text)
 
