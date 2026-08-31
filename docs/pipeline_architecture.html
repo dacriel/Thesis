@@ -172,11 +172,11 @@
 
 <div class="page">
   <header>
-    <span class="eyebrow">Master's thesis — system architecture</span>
+    <span class="eyebrow">Master's thesis system architecture</span>
     <h1>From topic to thesis chapter, with no human in the loop</h1>
     <p class="lede">
-      One topic string enters two independent, mutually-feeding tracks —
-      <strong>literature study</strong> and <strong>experiment</strong> — each of which checks
+      One topic string enters two independent, mutually-feeding tracks -
+      <strong>literature study</strong> and <strong>experiment</strong> - each of which checks
       and corrects itself, before both converge into the final thesis text.
       Green-marked steps were added in response to supervisor feedback; the purple dot
       marks where an LLM agent actually reasons, judges, or generates something.
@@ -198,7 +198,7 @@
 
         <!-- Autonomy boundary -->
         <rect x="196" y="18" width="1146" height="545" rx="18" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 7"/>
-        <text x="222" y="42" font-family="var(--font-mono)" font-size="12" letter-spacing="0.06em" fill="var(--muted)">AUTONOMOUS — NO HUMAN DURING EXECUTION</text>
+        <text x="222" y="42" font-family="var(--font-mono)" font-size="12" letter-spacing="0.06em" fill="var(--muted)">AUTONOMOUS - NO HUMAN DURING EXECUTION</text>
 
         <!-- Section tags -->
         <text x="222" y="86" font-family="var(--font-mono)" font-size="11" fill="var(--muted)" letter-spacing="0.05em">LITERATURE STUDY</text>
@@ -215,12 +215,12 @@
         <rect x="232" y="92" width="150" height="56" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
         <circle cx="368" cy="102" r="4.5" fill="var(--agent)"/>
         <text x="307" y="115" text-anchor="middle" font-family="var(--font-body)" font-weight="600" font-size="13" fill="var(--ink)">Outline</text>
-        <text x="307" y="132" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">4–6 subtopics</text>
+        <text x="307" y="132" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">4-6 subtopics</text>
 
         <rect x="422" y="92" width="240" height="56" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
         <circle cx="648" cy="102" r="4.5" fill="var(--agent)"/>
         <text x="542" y="112" text-anchor="middle" font-family="var(--font-body)" font-weight="600" font-size="13" fill="var(--ink)">Search &amp; verify papers</text>
-        <text x="542" y="130" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">arXiv w/ fallback · relevance</text>
+        <text x="542" y="130" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">arXiv with fallback -> relevance</text>
 
         <rect x="702" y="92" width="240" height="56" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
         <text x="822" y="112" text-anchor="middle" font-family="var(--font-body)" font-weight="600" font-size="13" fill="var(--accent-ink)">+ OpenAlex</text>
@@ -267,7 +267,7 @@
 
         <!-- Design revision loop -->
         <path d="M857,288 C857,325 622,325 622,288" fill="none" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrowWarn)"/>
-        <text x="739" y="337" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">NEEDS_REVISION · max 2 rounds</text>
+        <text x="739" y="337" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">NEEDS_REVISION, max 2 rounds</text>
 
         <!-- Literature -> Hypothesis -->
         <path d="M1072,148 L1072,200 L382,200 L382,228" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)"/>
@@ -301,7 +301,7 @@
 
         <!-- Retry loop -->
         <path d="M857,418 C857,455 622,455 622,418" fill="none" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrowWarn)"/>
-        <text x="739" y="472" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">error → code + stderr fed back · max 4 attempts</text>
+        <text x="739" y="472" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">error -> code + stderr fed back, max 4 attempts</text>
 
         <!-- Row 4: Synthesis -->
         <rect x="432" y="482" width="480" height="72" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
@@ -320,23 +320,23 @@
 
         <!-- Exit arrow -->
         <line x1="672" y1="554" x2="672" y2="600" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)"/>
-        <text x="672" y="620" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">→ presented to the supervisors</text>
+        <text x="672" y="620" text-anchor="middle" font-family="var(--font-body)" font-size="12.5" fill="var(--muted)">Finished product</text>
 
       </svg>
       <figcaption>
         One topic runs through two self-checking tracks (literature study, experiment) that feed
-        each other — the literature study grounds the hypothesis, and both tracks converge in the
+        each other - the literature study grounds the hypothesis, and both tracks converge in the
         synthesis step. Two built-in correction loops (validation and sandbox error recovery) are
         the only place the system adjusts itself; there is no point where a human must intervene
         during execution. The purple dot marks every step where an LLM agent does the actual
-        reasoning, judging, or writing — as opposed to plain API calls or infrastructure (arXiv/
+        reasoning, judging, or writing - as opposed to plain API calls or infrastructure (arXiv/
         OpenAlex/Hugging Face lookups, Docker execution, the approved spec itself).
       </figcaption>
     </figure>
   </div>
 
   <div class="legend">
-    <div class="legend-item"><span class="swatch"></span> added in response to today's feedback</div>
+    <div class="legend-item"><span class="swatch"></span> added in response to last meeting</div>
     <div class="legend-item"><span class="swatch loop"></span> self-correcting loop</div>
     <div class="legend-item"><span class="swatch agent"></span> LLM agent call (reasoning / judgment / writing)</div>
   </div>
@@ -345,8 +345,8 @@
     <div class="today-card">
       <span class="num">01</span>
       <h3>Hypothesis before methodology</h3>
-      <p>A separate step first formulates a testable hypothesis — grounded in the literature study
-      where available — before methodology is even considered.</p>
+      <p>A separate step first formulates a testable hypothesis - grounded in the literature study
+      where available - before methodology is even considered.</p>
     </div>
     <div class="today-card">
       <span class="num">02</span>
@@ -365,9 +365,8 @@
       <span class="num">04</span>
       <h3>Publication status per paper</h3>
       <p>Every paper found is checked against OpenAlex (no API key required) to see whether it has
-      since been peer reviewed — arXiv alone doesn't establish that.</p>
+      since been peer reviewed - arXiv alone doesn't establish that.</p>
     </div>
   </div>
 
-  <footer>Generated from the current codebase (pipeline/, research_design/, sandbox/, execution/, interpretation/, thesis_writing/) — 31 August 2026.</footer>
 </div>
