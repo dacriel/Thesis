@@ -1,0 +1,127 @@
+[
+  {
+    "title": "DBIA: Data-free Backdoor Injection Attack against Transformer Networks",
+    "arxiv_id": "http://arxiv.org/abs/2111.11870v1",
+    "categories": [
+      "cs.CV",
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Peizhuo Lv",
+      "Hualong Ma",
+      "Jiachen Zhou",
+      "Ruigang Liang",
+      "Kai Chen",
+      "Shengzhi Zhang",
+      "Yunfei Yang"
+    ],
+    "abstract": "Recently, transformer architecture has demonstrated its significance in both Natural Language Processing (NLP) and Computer Vision (CV) tasks. Though other network models are known to be vulnerable to the backdoor attack, which embeds triggers in the model and controls the model behavior when the triggers are presented, little is known whether such an attack is still valid on the transformer models and if so, whether it can be done in a more cost-efficient manner. In this paper, we propose DBIA, a novel data-free backdoor attack against the CV-oriented transformer networks, leveraging the inherent attention mechanism of transformers to generate triggers and injecting the backdoor using the poisoned surrogate dataset. We conducted extensive experiments based on three benchmark transformers, i.e., ViT, DeiT and Swin Transformer, on two mainstream image classification tasks, i.e., CIFAR10 and ImageNet. The evaluation results demonstrate that, consuming fewer resources, our approach can embed backdoors with a high success rate and a low impact on the performance of the victim transformers. Our code is available at https://anonymous.4open.science/r/DBIA-825D.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper onderzoekt of transformer netwerken vatbaar zijn voor backdoor aanvallen en of het mogelijk is om dergelijke backdoors kostenefficiënt in deze modellen te integreren zonder toegang tot originele trainingsdatasets. Dit is relevant omdat transformatoren steeds vaker in computer vision (CV) toepassingen worden gebruikt, maar tot op heden is er weinig bekend over hun kwetsbaarheid voor backdoor aanvallen.\n\nMETHODOLOGIE: De auteurs introduceren DBIA, een data-vrije backdoor injectieaanval gericht op CV-georiënteerde transformer netwerken. Ze gebruiken een surrogaat dataset en genereren aandacht-maximum triggers die de transformer aandacht maximaliseren om backdoor samples te maken. Daarna worden enkele neuronen van het model fijngesteld met Projected Gradient Descent om de trigger aan een doel label te koppelen. Ze testen hun aanpak op ViT, DeiT en Swin Transformer modellen met datasets zoals CIFAR-10 en ImageNet.\n\nRESULTATEN: Het onderzoek toont aan dat de DBIA methode backdoors kan injecteren met een gemiddelde succesrate van 91.61% op ImageNet en 91.07% op de CIFAR-10 taak, terwijl de prestatie van de oorspronkelijke taak slechts met 1.52% respectievelijk 2.43% afneemt. Bovendien kan de aanval snel worden uitgevoerd, binnen acht minuten op een Nvidia GeForce RTX 3090 GPU.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose DBIA, a novel data-free backdoor attack against the CV-oriented transformer networks.\"\n- \"Our approach can embed backdoors with a high success rate and a low impact on the performance of the victim transformers.\"\n- \"We show that our proposed attack can inject a backdoor into these transformers with a high attack success rate.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De beperking is niet expliciet vermeld door de auteurs volgens de extractie, wat wel in de sectie \"Limitation\" van het artikel genoemd is in de brontekst, waardoor er sprake is van een probleem in de extractie.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Het eerste citaat \"We propose DBIA, a novel data-free backdoor attack against the CV-oriented transformer networks\" komt exact overeen met de tekst in de abstractie. Het tweede citaat \"Our approach can embed backdoors with a high success rate and a low impact on the performance of the victim transformers\" komt niet exact overeen omdat het parafrase is van \"consuming fewer resources, our approach can embed backdoors with a high success rate and a low impact on the performance of the victim transformers.\" Het derde citaat \"We show that our proposed attack can inject a backdoor into these transformers with a high attack success rate\" is een samenvoeging van verschillende uitspraken in de paper en komt niet exact overeen met een specifieke zin in de tekst.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3217539178"
+    }
+  },
+  {
+    "title": "Deja-vu: Double Feature Presentation and Iterated Loss in Deep Transformer Networks",
+    "arxiv_id": "http://arxiv.org/abs/1910.10324v2",
+    "categories": [
+      "cs.CL",
+      "cs.LG",
+      "cs.SD",
+      "eess.AS"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Andros Tjandra",
+      "Chunxi Liu",
+      "Frank Zhang",
+      "Xiaohui Zhang",
+      "Yongqiang Wang",
+      "Gabriel Synnaeve",
+      "Satoshi Nakamura",
+      "Geoffrey Zweig"
+    ],
+    "abstract": "Deep acoustic models typically receive features in the first layer of the network, and process increasingly abstract representations in the subsequent layers. Here, we propose to feed the input features at multiple depths in the acoustic model. As our motivation is to allow acoustic models to re-examine their input features in light of partial hypotheses we introduce intermediate model heads and loss function. We study this architecture in the context of deep Transformer networks, and we use an attention mechanism over both the previous layer activations and the input features. To train this model's intermediate output hypothesis, we apply the objective function at each layer right before feature re-use. We find that the use of such iterated loss significantly improves performance by itself, as well as enabling input feature re-use. We present results on both Librispeech, and a large scale video dataset, with relative improvements of 10 - 20% for Librispeech and 3.2 - 13% for videos.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper adresseert het probleem van hoe deep acoustic models beter kunnen presteren door input features op meerdere niveaus in het netwerk te verwerken, in plaats van alleen in de inputlaag. De motivatie is om modellen in staat te stellen de inputfeatures opnieuw te evalueren in het licht van partiële hypothesen en om de invloed van ruis te verminderen. Dit is relevant omdat het leidt tot verbeteringen in de nauwkeurigheid van spraakherkenning, vooral bij gebruik van Transformer-netwerken, die beter presteren dan traditionele recurrente neurale netwerken omdat ze informatie efficiënter kunnen verzamelen.\n\nMETHODOLOGIE: De auteurs gebruiken een Deep Transformer Network waarin input features worden hergebruikt bij meerdere niveaus binnen het netwerk met behulp van een zelf-attentiemechanisme over zowel voorgaande laagactiveringen als de inputfeatures. Ze stellen de iterated loss voor, waarbij de verliesfunctie wordt toegepast op alle lagen die feature re-use mogelijk maken, juist voordat deze hergebruikt worden. Dit systeem werd getest op Librispeech en een grote dataset van video's, waarin ze verbetering boekten door het model op zowel tussenliggende als eindlagen te trainen.\n\nRESULTATEN: De bevindingen laten zien dat het gebruik van iterated loss en feature re-presentation in een transformer netwerk significante prestatieverbeteringen oplevert. Concreet worden verbeteringen gemeld van 10-20% voor de Librispeech dataset en 3.2-11% voor de video dataset. Tevens is er een boost in prestaties wanneer de features worden hergeëvalueerd via multiple feature presentation, met o.a. een verbetering van 20% bij de Librispeech 'test-clean' set.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose to feed the input features at multiple depths in the acoustic model.\"\n- \"We find that the use of such iterated loss significantly improves performance by itself...\"\n- \"We observe consistent relative improvements of 10 - 20% for Librispeech and 3.2 - 13% for videos.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN  \nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: De citaten komen niet exact overeen met de tekst uit de brontekst. Hieronder de verschillen:\n\n- \"We propose to feed the input features at multiple depths in the acoustic model.\" komt niet exact overeen: \n  De zin onder het kopje \"ABSTRACT\" luidt: \"Here, we propose to feed the input features at multiple depths in the acoustic model.\" waarbij \"Here,\" op het begin ontbreekt in het citaat.\n\n- \"We find that the use of such iterated loss significantly improves performance by itself...\" komt niet exact overeen:\n  De originele zin bevat het woord \"interestingly,\" dat weggelaten is in het citaat: \"Interestingly, we find that the iterated use of an auxiliary loss in the intermediate layers significantly improves performance by itself,...\"\n\n- \"We observe consistent relative improvements of 10 - 20% for Librispeech and 3.2 - 13% for videos.\" komt niet exact overeen:\n  In de originele tekst wordt er gesproken over \"consistent relative improvements of 10 - 20% for Librispeech and 3.2 - 11% for videos\" waarbij in het citaat \"11%\" veranderd is in \"13%\".",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3005575620"
+    }
+  },
+  {
+    "title": "A BFF-Based Attention Mechanism for Trajectory Estimation in mmWave MIMO Communications",
+    "arxiv_id": "http://arxiv.org/abs/2401.13059v1",
+    "categories": [
+      "eess.SP"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Mohammad Shamsesalehi",
+      "Mahmoud Ahmadian Attari",
+      "Mohammad Amin Maleki Sadr",
+      "Benoit Champagne",
+      "Marwa Qaraqe"
+    ],
+    "abstract": "This paper explores a novel Neural Network (NN) architecture suitable for Beamformed Fingerprint (BFF) localization in a millimeter-wave (mmWave) multiple-input multiple-output (MIMO) outdoor system. The mmWave frequency bands have attracted significant attention due to their precise timing measurements, making them appealing for applications demanding accurate device localization and trajectory estimation. The proposed NN architecture captures BFF sequences originating from various user paths, and through the application of learning mechanisms, subsequently estimates these trajectories. Specifically, we propose a method for trajectory estimation, employing a transformer network (TN) that relies on attention mechanisms. This TN-based approach estimates wireless device trajectories using BFF sequences recorded within a mmWave MIMO outdoor system. To validate the efficacy of our proposed approach, numerical experiments are conducted using a comprehensive dataset of radio measurements in an outdoor setting, complemented with ray tracing to simulate wireless signal propagation at 28 GHz. The results illustrate that the TN-based trajectory estimator outperforms other methods from the existing literature and possesses the ability to generalize effectively to new trajectories outside the training dataset.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper onderzoekt hoe een nieuw ontworpen neurale netwerkarchitectuur, gebaseerd op een Beamformed Fingerprint (BFF) mechanism, kan worden gebruikt voor trajectoriestimatie in een millimetergolf (mmWave) multiple-input multiple-output (MIMO) systeem. Het richt zich specifiek op de toepassing van transformer-netwerken met aandachtmechanismen om de trajecten van draadloze apparaten effectief te voorspellen. Dit onderzoek is relevant omdat de precisie van apparaatlokalisatie en trajectoriestimatie cruciaal is voor de prestaties van toekomstige Beyond 5G-netwerken en kan bijdragen aan verbeteringen in doorvoer, latentie, en betrouwbaarheid.\n\nMETHODOLOGIE: De auteurs stellen een transformer-gebaseerde aanpak voor die gebruik maakt van BFF-volgordes voor trajectoriestimatie binnen een mmWave MIMO buitensysteem. Ze maken gebruik van een aanzienlijke dataset van radiometingen gecombineerd met ray tracing om draadloze signaalpropagatie bij 28 GHz te simuleren. In hun experimentele opzet passen ze het transformer-netwerk toe, dat uitblinkt in het verwerken van sequentiële gegevens, met een encoder-decoder structuur en een aandachtmechanisme om subtiele veranderingen in gebruikersrichtingen te detecteren. De prestaties van dit model worden gevalideerd door numerieke experimenten.\n\nRESULTATEN: Uit de experimenten blijkt dat de voorgestelde transformer-gebaseerde aanpak superieur is aan bestaande methoden in de literatuur; het systeem behaalde een nauwkeurigheid van bijna één meter voor bewegende voertuigen en minder dan één meter voor voetgangers. De transformer-architectuur bood merkbaar lagere fouten, zelfs voor langere trajecten, in vergelijking met state-of-the-art methoden zoals LSTM en TCN, met gemiddelde fouten gerapporteerd van 1.4104 meter voor voertuigen en 0.89 meter voor voetgangers, onder zware ruisomstandigheden.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"The TN-based trajectory estimator outperforms other methods from the existing literature.\"\n- \"Our proposed method can achieve accuracy levels of nearly one meter for moving vehicles.\"\n- \"Utilizes an encoder-decoder structure along with attention mechanism.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het eerste en derde citaat zijn wel exact overgenomen uit de brontekst. Het tweede citaat, echter, \"Our proposed method can achieve accuracy levels of nearly one meter for moving vehicles,\" komt niet exact overeen met de brontekst. De brontekst stelt: \"We show that our proposed method can achieve accuracy levels of nearly one meter for moving vehicles,\" wat net iets anders geformuleerd is.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4400276648"
+    }
+  },
+  {
+    "title": "Video Action Transformer Network",
+    "arxiv_id": "http://arxiv.org/abs/1812.02707v2",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Rohit Girdhar",
+      "João Carreira",
+      "Carl Doersch",
+      "Andrew Zisserman"
+    ],
+    "abstract": "We introduce the Action Transformer model for recognizing and localizing human actions in video clips. We repurpose a Transformer-style architecture to aggregate features from the spatiotemporal context around the person whose actions we are trying to classify. We show that by using high-resolution, person-specific, class-agnostic queries, the model spontaneously learns to track individual people and to pick up on semantic context from the actions of others. Additionally its attention mechanism learns to emphasize hands and faces, which are often crucial to discriminate an action - all without explicit supervision other than boxes and class labels. We train and test our Action Transformer network on the Atomic Visual Actions (AVA) dataset, outperforming the state-of-the-art by a significant margin using only raw RGB frames as input.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper onderzoekt de mogelijkheid om menselijke acties in video’s te lokaliseren en te herkennen, waarbij rekening wordt gehouden met de contextuele elementen zoals andere mensen en objecten die in de scène aanwezig zijn. Dit is relevant omdat het begrijpen van de context vaak cruciaal is om menselijke acties accuraat te kunnen herkennen, een probleem dat niet volledig kan worden opgelost door alleen naar de persoon van belang te kijken.\n\nMETHODOLOGIE: De auteurs introduceren het 'Video Action Transformer Network', dat een gemodificeerde transformer-architectuur gebruikt als hoofd voor de classificatie van acties. Het systeem combineert (i) een spatio-temporeel model met inflaties van 3D convoluties (I3D) en (ii) een Region Proposal Network (RPN) om de gebieden van interesse te definiëren. Vervolgens wordt een Transformer-stijl architectuur toegepast om de contextuele informatie uit andere delen van de video te verzamelen en te integreren met de acties van de persoon van interesse. Voor de evaluaties maakt het gebruik van het AVA-dataset.\n\nRESULTATEN: De nieuwe benadering verbetert eerdere state-of-the-art resultaten significant op de AVA dataset, van een Mean Average Precision (mAP) van 17.4% naar 25.0%. Dit is bereikt met gebruik van alleen ruwe RGB frames, zonder extra informatie zoals optische stroming of audio. Bovendien kon de transformerhoofddheid de modellen eenvoudige person-detectie en -classificatie taken uitvoeren met een robuuste context fading.\n\nBEPERKINGEN: De auteurs vermelden dat hoewel hun model een aanzienlijke verbetering laat zien, de 25% mAP suggereert dat er nog ruimte is voor verbetering. Met verschillende gevallen waar grote datasets nog moeilijk te herkennen zijn, markeert dit mogelijkheden voor vervolgonderzoek. Bovendien zou toevoeging van bijvoorbeeld bewegingsstromen aan de inputs waarschijnlijk verdere prestatieverbeteringen kunnen opleveren.\n\nCITATEN:\n- \"We introduce the Action Transformer model for recognizing and localizing human actions in video clips.\"\n- \"Our model consists of a distinct base and head networks, similar to the Faster R-CNN object detection framework.\"\n- \"At the time of submission, ours was the top performing approach on the ActivityNet leaderboard.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie claimt dat het model een \"robuste context fading\" biedt, wat niet expliciet of impliciet wordt genoemd in de brontekst. Bovendien impliceert de beperkingensectie dat de toevoeging van bewegingsstromen waarschijnlijk verdere prestatieverbeteringen zou opleveren, terwijl de brontekst slechts zijdelings suggereert dat dit een mogelijke onderzoekslijn is en geen expliciete verbetergarantie geeft.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Het derde citaat, \"At the time of submission, ours was the top performing approach on the ActivityNet leaderboard,\" komt niet woord voor woord overeen met de passages uit de brontekst. De brontekst vermeldt: \"At the time of submission, ours was the top performing approach on the ActivityNet leaderboard [6].,\" dus hoewel het nauw aan de strekking vasthoudt, bevat het citaat niet de bronverwijzing ([6]).",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "other"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2963563276"
+    }
+  }
+]

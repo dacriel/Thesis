@@ -5,15 +5,17 @@ detection in large language models"* of *"graph coloring algorithm optimization"
 laat een AI-systeem zelfstandig zowel een **literatuurstudie** als een eigen
 **experiment** uitvoeren — zonder menselijke tussenkomst tijdens de uitvoering.
 
-Er zijn drie subsystemen: de literatuurstudie-pipeline, de experiment-pipeline (vier
-opeenvolgende stappen), en een laatste module die van beide samen thesishoofdstukken
-schrijft. `run_pipeline.py` (in de rootmap) verbindt alle drie tot één commando.
+Er zijn vier subsystemen: de literatuurstudie-pipeline, de experiment-pipeline (nu met
+een kwaliteitslus i.p.v. lineair), de module die van beide samen thesishoofdstukken
+schrijft, en tot slot een beoordelingsagent die het resultaat tegen de officiële
+UGent-rubric beoordeelt. `run_pipeline.py` (in de rootmap) verbindt alle vier tot één
+commando.
 
 ## Mappenstructuur
 
 ```
 Thesis/
-├── run_pipeline.py             ORCHESTRATOR: topic -> volledige thesishoofdstukken
+├── run_pipeline.py             ORCHESTRATOR: topic -> volledige, beoordeelde thesis
 ├── pipeline/                   LITERATUURSTUDIE — scripts, draai vanuit de rootmap
 ├── data/                       output van de literatuurstudie-pipeline
 ├── research_design/            EXPERIMENT stap 1: ontwerp + validatie
@@ -21,6 +23,7 @@ Thesis/
 ├── execution/                  EXPERIMENT stap 3: code genereren + draaien + herstellen
 ├── interpretation/             EXPERIMENT stap 4: resultaten bespreken/duiden
 ├── thesis_writing/             Introduction/Method/Results/Discussion/Conclusion-hoofdstukken schrijven
+├── grading/                    LAATSTE agent: beoordeling tegen de officiële rubric
 ├── pipeline_runs/              geconsolideerde verslagen van run_pipeline.py
 ├── archive/                    oude/overbodige code, bewaard als documentatie
 ├── .env                        bevat OPENAI_API_KEY
@@ -34,10 +37,11 @@ python run_pipeline.py "graph coloring algorithm optimization"
 ```
 
 Doorloopt, in volgorde: outline → papers zoeken/verifiëren → literatuurhoofdstuk →
-hypothese → methodologie + validatie → dataset-resolutie + code + sandbox (met
-herstel) → interpretatie → Introduction/Method/Results/Discussion/Conclusion. Elke stage wordt apart getimed
-en apart opgevangen bij falen (`_stage()` in `run_pipeline.py`) — de belangrijkste
-ontwerpregels:
+hypothese → methodologie + validatie → **kwaliteitslus** (dataset-resolutie + code +
+sandbox met herstel → interpretatie, herhaald indien nodig) →
+Introduction/Method/Results/Discussion/Conclusion → **beoordeling tegen de officiële
+rubric**. Elke stage wordt apart getimed en apart opgevangen bij falen (`_stage()` in
+`run_pipeline.py`) — de belangrijkste ontwerpregels:
 - De **literatuurstudie is nooit blokkerend**: faalt ze (of levert ze geen bruikbare
   papers op), dan gaat het experiment gewoon door — `formulate_hypothesis()` valt dan
   vanzelf terug op algemene domeinkennis, zoals voorheen.
@@ -47,13 +51,23 @@ ontwerpregels:
 - Een **mislukt experiment stopt de pipeline NIET** — `interpret_results()` bespreekt
   ook een mislukking eerlijk, dus `write_thesis_chapters()` kan daar nog steeds
   volwaardige hoofdstukken over schrijven.
+- **Kwaliteitslus (sinds 8 september 2026)**: uitvoering + interpretatie draaien niet
+  meer lineair, maar herhalen — met de reden van de vorige mislukking als feedback —
+  zolang `fidelity_to_specification != "volledig"` of het hypothese-oordeel
+  `"niet_conclusief"` is (`_quality_gate_passed()`, `max_quality_rounds`, standaard 2
+  extra pogingen). **Bewust NOOIT** omdat de hypothese verworpen werd — dat is een
+  geldig resultaat, opnieuw proberen tot een gewenst antwoord zou p-hacking zijn. Zie
+  de uitgebreide toelichting bovenaan `run_pipeline.py`.
+- **Beoordeling (sinds 8 september 2026)**: de laatste stage van de architectuur —
+  zie punt 5 hieronder.
 
 Slaat een geconsolideerd verslag op in `pipeline_runs/` (per stage: status, duur,
-paden, kernfeiten zoals `hypothesis`/`hypothesis_verdict`/`attempts_made`) — de
-gedetailleerde output van elke stage zelf blijft ook gewoon op zijn eigen plek staan
-(`data/`, `research_design/output/`, enz.). `final_status` is één van: `compleet`,
-`compleet_zonder_literatuur`, `gedeeltelijk_geen_uitvoering`,
-`gedeeltelijk_geen_thesishoofdstukken`, `mislukt`.
+paden, kernfeiten zoals `hypothesis`/`hypothesis_verdict`/`attempts_made`, plus
+`quality_loop`/`quality_rounds_needed`) — de gedetailleerde output van elke stage zelf
+blijft ook gewoon op zijn eigen plek staan (`data/`, `research_design/output/`, enz.).
+`final_status` is één van: `compleet`, `compleet_zonder_literatuur`,
+`compleet_zonder_beoordeling`, `compleet_zonder_literatuur_en_beoordeling`,
+`gedeeltelijk_geen_uitvoering`, `gedeeltelijk_geen_thesishoofdstukken`, `mislukt`.
 
 ---
 
@@ -164,6 +178,14 @@ Image (her)bouwen indien nodig:
 ```bash
 docker build -t research-sandbox -f sandbox/dockerfile sandbox/
 ```
+
+`sandbox/runs/<run-id>/` (het script + output + evt. plot per poging) staat sinds
+8 september 2026 in `.gitignore` en wordt niet meer bijgehouden — puur scratch, de
+code+stdout+stderr+output van elke poging zit al volledig in
+`execution/output/*.json` (`attempts_log`), en een eventuele plot wordt al
+gekopieerd naar het definitieve thesisdocument (`thesis_writing/output/`, en van
+daaruit naar `final_output/`, zie punt 5). Niets in `sandbox/runs/` is dus de
+enige kopie van iets waardevols.
 
 ### Stap 3 — Uitvoering met zelfherstel (`execution/execute_experiment.py`)
 
@@ -295,7 +317,66 @@ bronvermelding, en de gekopieerde `_plot.png` indien aanwezig).
 
 ---
 
-## 4. `archive/` — overbodig geworden code, bewaard als documentatie
+## 4. Beoordeling — de laatste agent van de architectuur (`grading/grade_thesis.py`)
+
+Beoordeelt het volledige, samengevoegde thesisdocument tegen de **officiële UGent-
+rubric** voor de masterproef ingenieurswetenschappen (`grading/rubric.py`, letterlijk
+overgenomen uit het door de promotoren aangeleverde beoordelingsdocument — geen
+parafrase, zelfde grondingsprincipe als de literatuurextracties).
+
+- `rubric.py`: 20 criteria, elk met de 4 officiële niveaus (Excellent / Good or Very
+  Good / Sufficient / Insufficient or Weak). **16 zijn toepasbaar** op een gegenereerd
+  document (onderzoek, methodologie, implementatie, kritische analyse, wetenschappelijke
+  integriteit, ...). **4 zijn expliciet gemarkeerd als NIET toepasbaar**: Organisation
+  and time management, Attitude, Handling feedback, en Critical view of one's own
+  performance — deze beoordelen het gedrag van een MENSELIJKE student over de duur van
+  een project (deadlines, motivatie, hoe die op promotor-feedback reageert), wat een
+  AI onmogelijk zinvol kan afleiden uit één gegenereerd document zonder mens/tijdlijn
+  om te observeren. De agent mag dit NIET overschrijven met een verzonnen score.
+- `grade_thesis(topic, thesis_text)`: beoordeelt elk toepasbaar criterium individueel,
+  met een verplichte, concreet onderbouwde `justification` per niveau — geen vage
+  algemene uitspraken. Ontbreekt een door de rubric verwacht onderdeel volledig (bv.
+  het "Reflection"-criterium over duurzaamheid/ethiek/internationale context, dat de
+  huidige pipeline nog niet genereert), dan wordt dat expliciet als `notable_gaps`
+  vermeld en eerlijk laag beoordeeld — niet verzwegen.
+- **Bewust GEEN numeriek eindcijfer/percentage**: de officiële rubric zelf definieert
+  geen formule om de 16 niveaus te combineren tot één cijfer (dat is een
+  examinatorbeslissing) — een verzonnen totaalscore zou precisie claimen die het
+  brondocument niet geeft. Enkel een kwalitatieve `overall_summary`.
+- Getest op de bestaande "hash table collision resolution strategies"-thesis: de
+  agent herkende zelfstandig hetzelfde implementatieprobleem (SST niet echt
+  geïmplementeerd) dat `interpret_results()` eerder al vond, en beoordeelde
+  Methodologie/Implementatie/Kritische analyse daardoor terecht als "Sufficient" i.p.v.
+  automatisch hoog te scoren.
+
+Output: `grading/output/` (JSON met per-criterium niveau + onderbouwing, de 4
+niet-toepasbare criteria met reden, `notable_gaps`, en `overall_summary`).
+`render_grading_markdown()` zet dit om in een leesbare `.md` (zie punt 5 hieronder).
+
+---
+
+## 5. Eindpakket per run (`final_output/`)
+
+De laatste stap van `run_pipeline.py`: bundelt de twee **eindresultaten** van een run
+(het thesisdocument + het beoordelingsrapport) samen in één map, zodat je niet doorheen
+6 losse output-mappen moet zoeken om te vinden wat je eigenlijk wil laten zien.
+
+```
+final_output/<onderwerp>_<timestamp>/
+├── thesis.md                          leesbare, volledige gegenereerde thesis
+├── thesis_full_data.json              + bronvermelding
+├── <...>_plot.png                     de figuur (indien de code er één maakte)
+├── grading_report.md                  leesbare beoordeling
+└── grading_report_full_data.json      + volledige onderbouwing
+```
+
+Dit is een **kopie/bundel, geen verplaatsing** — de gedetailleerde output van elke
+afzonderlijke stage (`data/`, `execution/output/`, `interpretation/output/`, enz.)
+blijft ook gewoon op zijn eigen plek staan; dat blijft het volledige audit-spoor.
+
+---
+
+## 6. `archive/` — overbodig geworden code, bewaard als documentatie
 
 
 - `summarize_paper.py`: vroege voorloper van `literature_study.py`.

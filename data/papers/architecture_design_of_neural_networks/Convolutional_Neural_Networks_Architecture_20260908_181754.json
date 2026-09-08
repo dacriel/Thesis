@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Analysis of Convolutional Neural Networks for Document Image Classification",
+    "arxiv_id": "http://arxiv.org/abs/1708.03273v1",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Chris Tensmeyer",
+      "Tony Martinez"
+    ],
+    "abstract": "Convolutional Neural Networks (CNNs) are state-of-the-art models for document image classification tasks. However, many of these approaches rely on parameters and architectures designed for classifying natural images, which differ from document images. We question whether this is appropriate and conduct a large empirical study to find what aspects of CNNs most affect performance on document images. Among other results, we exceed the state-of-the-art on the RVL-CDIP dataset by using shear transform data augmentation and an architecture designed for a larger input image. Additionally, we analyze the learned features and find evidence that CNNs trained on RVL-CDIP learn region-specific layout features.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper onderzoekt of de gangbare architecturen en technieken van Convolutional Neural Networks (CNNs), die oorspronkelijk ontworpen zijn voor het classificeren van natuurlijke beelden, optimaal zijn voor documentbeelden. De motivatie is de grote domeinverschillen tussen natuurlijke beelden en documentbeelden en de vraag of deze architecturen en technieken effectief zijn voor documentbeelden, wat relevant is omdat CNNs de standaard zijn geworden voor beeldclassificatietaken.\n\nMETHODOLOGIE: De auteurs hebben een uitgebreide empirische studie uitgevoerd met twee grote datasets voor documentbeeldclassificatie. Ze maken gebruik van CNNs die willekeurig zijn geïnitieerd en niet voorgetraind op natuurlijke afbeeldingen. Verschillende factoren worden onderzocht, zoals gegevensvoorbewerking (e.g. binair, RGB, HSV) en netwerkarchitectuur (e.g. diepte, breedte, invoerformaat). Data-augmentatietechnieken zoals afschuiven en verschillende netwerkarchitecturen worden getest. Ze gebruiken de datasets RVL-CDIP en ANDOC voor hun experimenten en verschillende architecturale variaties worden onderzocht.\n\nRESULTATEN: Het onderzoek toont aan dat het toepassen van shear-transform tijdens het trainen en het gebruik van grotere invoerafbeeldingen de prestaties aanzienlijk verbetert en zelfs de huidige state-of-the-art overschrijdt op de RVL-CDIP dataset met een nauwkeurigheid van 90.8%. Multi-scale training en testing verbetert de prestaties verder, vooral voor kleinere trainingssets, met een maximale nauwkeurigheid van 91.03%. Bovendien blijkt dat Batch Normalization in datasets met grote visuele variëteit een nuttig alternatief voor Dropout is.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We exceed the state-of-the-art on the RVL-CDIP dataset by using shear transform data augmentation and an architecture designed for a larger input image.\"\n- \"We find evidence that CNNs learn a wide variety of region-specific layout features.\"\n- \"Shear transforms perform best for single-view testing and are comparable to the best multiple-view transforms.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n\n1. Het eerste citaat \"We exceed the state-of-the-art on the RVL-CDIP dataset by using shear transform data augmentation and an architecture designed for a larger input image.\" is niet exact te vinden als een zin in de brontekst. Wel zijn de onderdelen apart genoemd: \"we exceed the state-of-the-art on the RVL-CDIP dataset by using shear transform data augmentation and an architecture designed for a larger input image,\" maar niet als een complete zin.\n\n2. Het tweede citaat \"We find evidence that CNNs learn a wide variety of region-specific layout features.\" is exact terug te vinden in de tekst.\n\n3. Het derde citaat \"Shear transforms perform best for single-view testing and are comparable to the best multiple-view transforms.\" is niet exact in de tekst te vinden. De tekst \"Shear transforms perform best for single-view testing and are comparable to the best multiple-view transforms\" komt overeen met een passage in de brontekst, maar de context van \"comparable to the best multiple-view transforms\" is niet grammaticaal correct weergegeven in het papier zoals het is geschreven in de extractie.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Mitigate Parasitic Resistance in Resistive Crossbar-based Convolutional Neural Networks",
+    "arxiv_id": "http://arxiv.org/abs/1912.08716v1",
+    "categories": [
+      "cs.ET",
+      "cs.NE"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Fan Zhang",
+      "Miao Hu"
+    ],
+    "abstract": "Traditional computing hardware often encounters on-chip memory bottleneck on large scale Convolution Neural Networks (CNN) applications. With its unique in-memory computing feature, resistive crossbar-based computing attracts researchers' attention as a promising solution to the memory bottleneck issue in von Neumann architectures. However, the parasitic resistances in the crossbar deviate its behavior from the ideal weighted summation operation. In large-scale implementations, the impact of parasitic resistances must be carefully considered and mitigated to ensure circuits' functionality. In this work, we implemented and simulated CNNs on resistive crossbar circuits with consideration of parasitic resistances. Moreover, we carried out a new mapping scheme for high utilization of crossbar arrays on convolution, and a mitigation algorithm to mitigate parasitic resistances in CNN applications. The mitigation algorithm considers parasitic resistances as well as data/kernel patterns of each layer to minimize the computing error in crossbar-based convolutions of CNNs. We demonstrated the proposed methods with implementations of a 4-layer CNN on MNIST and ResNet(20, 32, and 56) on CIFAR-10. Simulation results show the proposed methods well mitigate the parasitic resistances in crossbars. With our methods, modern CNNs on crossbars can preserve ideal(software) level classification accuracy with 6-bit ADCs and DACs implementation.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper richt zich op het probleem van parasitaire weerstanden in resistieve crossbar-circuits bij het implementeren van grootschalige convolutionele neurale netwerken (CNNs). Deze parasitaire weerstanden veroorzaken een afwijking van de ideale gewogen som die crossbars moeten uitvoeren, wat de berekeningsnauwkeurigheid kan beïnvloeden. Het is essentieel om deze impact te minimaliseren om de functionaliteit en nauwkeurigheid van crossbar-gebaseerde CNNs te waarborgen. Dit is vooral nodig omdat traditionele hardware tegen beperkingen aanloopt bij on-chip geheugen in grootschalige CNN-toepassingen.\n\nMETHODOLOGIE: De auteurs hebben een nieuwe mapping-methode ontwikkeld om hoge-dimensie 4-D kernels effectief naar 2-D crossbar arrays te mappen, waarbij ze gebruik maken van een dichtheidsmapping die ervoor zorgt dat elke device in de crossbar effectief wordt gebruikt zonder extra hardware overhead. De voorgestelde mitigatie-algoritme compenseert voor parasitaire weerstanden en houdt rekening met parasitaire weerstanden, evenals data- en kernelpatronen van elke laag om de rekenfout in crossbar-gebaseerde convoluties te minimaliseren. De methodologie omvat simulaties waarbij CNN-modellen (inclusief een 4-laags CNN op MNIST en ResNet op CIFAR-10) werden uitgevoerd met de voorgestelde mapping- en mitigatiebenaderingen.\n\nRESULTATEN: De simulationele onderzoeken tonen aan dat met de voorgestelde methoden de parasitaire weerstanden in crossbar-gebaseerde CNNs effectief kunnen worden verminderd. Met deze techniek kunnen moderne CNNs op crossbars de software-niveau classificatienauwkeurigheid behouden, zelfs met een 6-bit ADC/DAC implementatie. De auteurs rapporteerden een verbetering in accuratesse met behoud van de gemiddelde relatieve fout van ~0,25% en de slechtste relatieve fout van ~1,2% in grote 576x64 crossbar arrays, wat de praktische toepasbaarheid van hun methode in het behouden van nauwkeurigheid in diepe CNNs ondersteunt.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"Resistive crossbar-based computing attracts researchers’ attention as a promising solution to the memory bottleneck.\"\n- \"Our result shows that, with the proposed implementation and mitigation methods, 8-bit ADC/DAC resolution may be good enough to preserve the software-level classification accuracy.\"\n- \"Simulation result also shows that our method is independent of input data sparsity and kernel type.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: Hoewel de extractie grotendeels de inhoud van de brontekst correct weergeeft, is er een klein probleem met de weergave van de resultaten. De extractie vermeldt een \"gemiddelde relatieve fout van ~0,25% en de slechtste relatieve fout van ~1,2% in grote 576x64 crossbar arrays,\" wat te specifiek lijkt zonder duidelijke context in de brontekst. Deze specifieke details werden niet letterlijk weergegeven in de resultaten sectie van de brontekst die ik heb ontvangen.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: De volgende citaten komen niet exact woord voor woord voor in de brontekst:\n\n- \"Resistive crossbar-based computing attracts researchers’ attention as a promising solution to the memory bottleneck.\" - Hoewel de bron een soortgelijke strekking heeft, komt dit niet als een exact citaat voor.\n  \n- \"Our result shows that, with the proposed implementation and mitigation methods, 8-bit ADC/DAC resolution may be good enough to preserve the software-level classification accuracy.\" - Deze zin kan worden afgeleid uit de bron, maar het exacte citaat komt niet letterlijk overeen.\n\n- \"Simulation result also shows that our method is independent of input data sparsity and kernel type.\" - Dit lijkt een samenvatting te zijn van de resultaten in de brontekst, maar het komt niet exact woord voor woord voor.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Journal on Emerging Technologies in Computing Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3030670306"
+    }
+  },
+  {
+    "title": "An Efficient Quantitative Approach for Optimizing Convolutional Neural Networks",
+    "arxiv_id": "http://arxiv.org/abs/2009.05236v4",
+    "categories": [
+      "cs.CV",
+      "cs.LG",
+      "eess.IV"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Yuke Wang",
+      "Boyuan Feng",
+      "Xueqiao Peng",
+      "Yufei Ding"
+    ],
+    "abstract": "With the increasing popularity of deep learning, Convolutional Neural Networks (CNNs) have been widely applied in various domains, such as image classification and object detection, and achieve stunning success in terms of their high accuracy over the traditional statistical methods. To exploit the potential of CNN models, a huge amount of research and industry efforts have been devoted to optimizing CNNs. Among these endeavors, CNN architecture design has attracted tremendous attention because of its great potential of improving model accuracy or reducing model complexity. However, existing work either introduces repeated training overhead in the search process or lacks an interpretable metric to guide the design. To clear these hurdles, we propose 3D-Receptive Field (3DRF), an explainable and easy-to-compute metric, to estimate the quality of a CNN architecture and guide the search process of designs. To validate the effectiveness of 3DRF, we build a static optimizer to improve the CNN architectures at both the stage level and the kernel level. Our optimizer not only provides a clear and reproducible procedure but also mitigates unnecessary training efforts in the architecture search process. Extensive experiments and studies show that the models generated by our optimizer can achieve up to 5.47% accuracy improvement and up to 65.38% parameters deduction, compared with state-of-the-art CNN structures like MobileNet and ResNet.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op optimalisatie van Convolutional Neural Networks (CNNs) door het introduceren van een nieuw metric genaamd 3D-Receptive Field (3DRF). Het onderzoekt twee uitdagingen in CNN-architectuurontwerp: het ontbreken van een verklaarbare richtlijn voor ontwerp en de substantieel nodig trainingsinspanning tijdens het zoekproces. Door 3DRF in te voeren, willen de auteurs efficiënte CNN-ontwerpen mogelijk maken die zowel de nauwkeurigheid verbeteren als de complexiteit verminderen zonder de aanzienlijke herhaaldelijke trainingskosten.\n\nMETHODOLOGIE: De auteurs introduceren de 3D-Receptive Field (3DRF) als een verklarende maatstaf om de kwaliteit van een CNN-architectuur te schatten en het ontwerpproces te begeleiden. Het optimalisatieproces omvat een statische optimizer die de architecturen op zowel het statium- als kernniveau kan verbeteren. Ze besluiten het aantal convultionele kernels per stadium en kiezen het type kernel op kernniveau. De optimizer begeeft zich erin redundante convolutionele lagen te verwijderen of te verplaatsen naar andere stadia om meer leermogelijkheden te benutten zonder herhaaldelijke training.\n\nRESULTATEN: De experimentele resultaten tonen aan dat de met behulp van de optimizer gegenereerde modellen tot 5.47% verbetering in nauwkeurigheid en tot 65.38% vermindering van parameters hebben in vergelijking met bestaande CNN structuren zoals MobileNet en ResNet. Op specifieke datasets, zoals CIFAR-10 en ImageNet, zijn aanzienlijke verbeteringen waargenomen in zowel nauwkeurigheid en efficiëntie, met MobileNet-opt die bijvoorbeeld 3.7% hoger scoort in nauwkeurigheid met 74% minder parameters.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose 3D-Receptive Field (3DRF), an explainable and easy-to-compute metric, to estimate the quality of a CNN architecture.\"\n- \"Our optimizer not only provides a clear and reproducible procedure but also mitigates unnecessary training efforts in the architecture search process.\"\n- \"The models generated by our optimizer achieve up to 5.47% accuracy improvement and up to 65.38% parameters deduction.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het eerste citaat \"We propose 3D-Receptive Field (3DRF), an explainable and easy-to-compute metric, to estimate the quality of a CNN architecture.\" en het tweede citaat \"Our optimizer not only provides a clear and reproducible procedure but also mitigates unnecessary training efforts in the architecture search process.\" komen niet exact woord voor woord voor in de brontekst. Ze zijn enigszins parafraserend weergegeven. Het derde citaat \"The models generated by our optimizer achieve up to 5.47% accuracy improvement and up to 65.38% parameters deduction.\" komt wel exact voor in de brontekst.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Towards Sustainable Architecture: 3D Convolutional Neural Networks for Computational Fluid Dynamics Simulation and Reverse DesignWorkflow",
+    "arxiv_id": "http://arxiv.org/abs/1912.02125v1",
+    "categories": [
+      "cs.GR",
+      "eess.IV"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Josef Musil",
+      "Jakub Knir",
+      "Athanasios Vitsas",
+      "Irene Gallou"
+    ],
+    "abstract": "We present a general and flexible approximation model for near real-time prediction of steady turbulent flow in a 3D domain based on residual Convolutional Neural Networks (CNNs). This approach can provide immediate feedback for real-time iterations at the early stage of architectural design. This work-flow is then reversed and offers a designer a tool that generates building volumes based on target wind flow.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper behandelt de vraag hoe een data-driven benadering met behulp van Convolutional Neural Networks (CNNs) kan bijdragen aan de real-time voorspelling van turbulent flow in 3D domeinen voor architectonisch ontwerp. Het doel is om een systeem te ontwikkelen dat niet alleen snel en accuraat flow fields kan simuleren, maar ook op basis daarvan ontwerpvoorstellen kan genereren, wat vooral relevant is voor duurzaamheid in architectuur.\n\nMETHODOLOGIE: De auteurs gebruiken een restvormig CNN-model om steady state turbulente stromingen in 3D te simuleren, en om lay-outs van stedelijke gebieden te genereren via 'omgekeerde training'. Ze hebben een verscheidenheid aan stedelijke geometrieën gegenereerd met een CAD-software, welke werden verwerkt tot een 3D mesh van resolutie 1m in een volume van 256x128x64m. Het model is getraind met een dataset van 3500 voorbeelden, waarvan 3325 (95%) voor training en 175 (5%) voor testen zijn gebruikt. De netwerktopologie bestaat uit een U-net structuur met encoder en decoder lagen, en een 3D convolutionele filtratie.\n\nRESULTATEN: Volgens de auteurs levert het CNN-model voorspellingen van windveld drie ordes van grootte sneller dan een CFD-solver. De mean squared error bleef verbeteren tijdens de testfase van 1000 epochs, wat de generalisatiecapaciteiten van het model onderstreept. De modulaire netwerkarchitectuur liet ook toe grotere geometrieën te verwerken dan de getrainde voorbeelden.\n\nBEPERKINGEN: In dit onderzoek wordt slechts één windrichting overwogen, wat alleen toepasbaar is in gebieden met een dominante windrichting. Voor vollediger modelgebruik zouden meerdere (bijvoorbeeld 36) richtingen overwogen moeten worden. De auteurs plannen ook om de kostenfunctie te verfijnen en hebben beperkingen in pre-processing vermeld, die met snellere externe bibliotheken kunnen worden aangepakt.\n\nCITATEN:\n- \"We present a general and flexible approximation model for near real-time prediction of steady turbulent flow in a 3D domain...\"\n- \"Our network architecture has a U-net shape with eight encoder and seven decoder layers.\"\n- \"The test mean squared error loss kept improving throughout 1000 epochs for both directions and proved generalisation ability.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN\nINHOUDELIJKE DETAILS: In de extractie wordt beweerd dat de \"mean squared error bleef verbeteren tijdens de testfase van 1000 epochs\", terwijl de brontekst aangeeft dat de verbetering gedurende 1000 epochs is waargenomen zonder specificatie van de verbetering uitsluitend in de testfase. Ook wordt het getrainde model in de extractie beschreven als 'restvormig', terwijl de tekst verwijst naar een CNN met een \"U-net shape\". Er is een mogelijke betekenisverschuiving waar de gestelde beperkingen van het onderzoek zijn gegeneraliseerd zonder de specifieke context van de beperkingen volledig weer te geven zoals in de brontekst.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het eerste citaat \"We present a general and flexible approximation model for near real-time prediction of steady turbulent flow in a 3D domain...\" en het tweede citaat komen exact overeen met de oorspronkelijke tekst. Echter, het derde citaat \"The test mean squared error loss kept improving throughout 1000 epochs for both directions and proved generalisation ability.\" komt niet exact overeen. Het deel \"throughout 1000 epochs for both directions\" biedt een preciesere context dan in de extractie gegeven is. De tekst sluit niet volledig aan bij de origineel beschreven bredere context.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2993128548"
+    }
+  }
+]

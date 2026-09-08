@@ -133,8 +133,17 @@ def _truncate(text: str, max_chars: int, keep: str = "end") -> str:
 
 def generate_experiment_code(spec: dict, previous_code: str | None = None,
                               error_message: str | None = None,
+                              fidelity_feedback: str | None = None,
                               data_resource: dict | None = None,
                               model: str = "gpt-4o", max_retries: int = 2) -> str:
+    """
+    fidelity_feedback: apart van error_message (een CRASH van de vorige poging) --
+    dit is feedback dat de vorige poging wél zonder crash afliep, maar door de
+    interpretatie-agent als NIET (volledig) trouw aan de specificatie beoordeeld
+    werd (bv. een placeholder i.p.v. een echte implementatie van één van de
+    "steps"). Zie run_pipeline.py, de kwaliteitslus rond uitvoering+interpretatie.
+    Kan samen met previous_code gegeven worden (gericht bijsturen) of alleen.
+    """
     resource_block = ""
     if data_resource:
         resource_block = f"""
@@ -144,24 +153,48 @@ GEVERIFIEERDE DATA-RESOURCE (bevestigd bestaand en ophaalbaar, gebruik EXACT dez
 - Bestand: {data_resource['filename']}
 - URL: {data_resource['url']}"""
 
+    fidelity_block = ""
+    if fidelity_feedback:
+        fidelity_block = f"""
+
+LET OP — KWALITEITSFEEDBACK OP EEN VORIGE POGING VOOR DIT EXPERIMENT:
+{fidelity_feedback}
+
+Zorg dat DEZE poging dit probleem niet herhaalt: implementeer ECHT elke stap uit
+de specificatie, ook (vooral) het onderdeel dat hierboven als onvoldoende
+beoordeeld werd. Gebruik geen placeholder/vereenvoudigde stand-in voor iets dat
+net het onderwerp van de hypothese is."""
+
     if previous_code and error_message:
-        previous_code = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
+        previous_code_trunc = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
         error_message = _truncate(error_message, MAX_ERROR_MESSAGE_CHARS, keep="end")
 
         user_prompt = f"""Experiment-specificatie:
-{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}
+{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}{fidelity_block}
 
 Dit is een HERSTELPOGING. Hier is de vorige versie van de code:
 
-{previous_code}
+{previous_code_trunc}
 
 Deze code faalde met de volgende foutmelding (stderr uit de sandbox):
 {error_message}
 
 Los dit SPECIFIEKE probleem op. Behoud de rest van de code zoals die was."""
+    elif previous_code and fidelity_feedback:
+        previous_code_trunc = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
+
+        user_prompt = f"""Experiment-specificatie:
+{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}{fidelity_block}
+
+Dit is een NIEUWE poging voor hetzelfde experiment, nadat een vorige poging
+succesvol uitvoerde maar kwalitatief onvoldoende bleek (zie hierboven). Hier is
+de vorige versie van de code, ter referentie (welk deel moet je dit keer ECHT
+implementeren?):
+
+{previous_code_trunc}"""
     else:
         user_prompt = f"""Experiment-specificatie:
-{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}
+{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}{fidelity_block}
 
 Genereer de Python-code die de "steps" hierboven implementeert."""
 
@@ -275,7 +308,8 @@ def classify_error(stderr: str | None, timed_out: bool) -> str:
 
 
 def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int = 60,
-                                 allow_network: bool = True) -> dict:
+                                 allow_network: bool = True, fidelity_feedback: str | None = None,
+                                 previous_code: str | None = None) -> dict:
     """
     Genereert en voert de experiment-code uit, met automatisch foutherstel: bij
     falen wordt de vorige code + exacte foutmelding teruggegeven aan de
@@ -286,6 +320,12 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
     allow_network: standaard True — zie execute_and_collect(). Als je hier False
     zet, moet je ook weten dat de gegenereerde code ten onrechte kan proberen een
     dataset op te halen die dan (door --network none) geweigerd wordt.
+
+    fidelity_feedback/previous_code: optioneel, gebruikt door de KWALITEITSLUS in
+    run_pipeline.py (niet door deze functie zelf) -- als een vorige uitvoerings-
+    ronde succesvol afliep maar door interpret_results() als onvoldoende trouw aan
+    de specificatie beoordeeld werd, geeft dit de reden + de vorige code mee aan de
+    EERSTE codegeneratie-poging van deze nieuwe ronde (zie generate_experiment_code()).
     """
     # Tijd + aantal pogingen zijn zelf een evaluatiemetriek (zie research_design/
     # design_experiment.py voor dezelfde redenering: wall-clock tijd is ruiserig,
@@ -313,18 +353,26 @@ def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int 
             print("Nee, dit experiment lijkt geen externe dataset nodig te hebben.")
 
     attempts_log = []
-    code = None
+    code = previous_code  # None, tenzij dit een kwaliteitsronde-herstart is (zie docstring)
     error_message = None
     success = False
     final_result = None
 
     for attempt_num in range(1, max_attempts + 1):
         print(f"\n--- Poging {attempt_num}/{max_attempts} ---")
-        print("Code genereren..." if code is None else "Code herstellen op basis van vorige fout...")
+        if code is None:
+            print("Code genereren...")
+        elif error_message:
+            print("Code herstellen op basis van vorige fout...")
+        else:
+            print("Code herschrijven op basis van kwaliteitsfeedback van een vorige ronde...")
 
         try:
-            code = generate_experiment_code(spec, previous_code=code, error_message=error_message,
-                                             data_resource=data_resource)
+            code = generate_experiment_code(
+                spec, previous_code=code, error_message=error_message,
+                fidelity_feedback=fidelity_feedback if attempt_num == 1 else None,
+                data_resource=data_resource,
+            )
         except Exception as e:
             # Code-generatie zelf kan mislukken (bv. een niet-tijdelijke rate-limit-
             # fout die de eigen retry-logica van generate_experiment_code() al
