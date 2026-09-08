@@ -3,13 +3,15 @@
 Het doel van dit project: gegeven enkel een onderzoeksonderwerp (bv. *"hallucination
 detection in large language models"* of *"graph coloring algorithm optimization"*),
 laat een AI-systeem zelfstandig zowel een **literatuurstudie** als een eigen
-**experiment** uitvoeren — zonder menselijke tussenkomst tijdens de uitvoering.
+**onderzoeksprogramma** van één of meerdere experimenten uitvoeren — zonder menselijke
+tussenkomst tijdens de uitvoering.
 
-Er zijn vier subsystemen: de literatuurstudie-pipeline, de experiment-pipeline (nu met
-een kwaliteitslus i.p.v. lineair), de module die van beide samen thesishoofdstukken
-schrijft, en tot slot een beoordelingsagent die het resultaat tegen de officiële
-UGent-rubric beoordeelt. `run_pipeline.py` (in de rootmap) verbindt alle vier tot één
-commando.
+Er zijn vier subsystemen: de literatuurstudie-pipeline, de experiment-pipeline (een
+**onderzoeksprogramma** van 1 tot N samenhangende deelexperimenten, elk met een
+kwaliteitslus i.p.v. lineair — zie punt 2), de module die dit alles samenbrengt tot
+thesishoofdstukken, en tot slot een beoordelingsagent die het resultaat tegen de
+officiële UGent-rubric beoordeelt. `run_pipeline.py` (in de rootmap) verbindt alle
+vier tot één commando.
 
 ## Mappenstructuur
 
@@ -37,37 +39,48 @@ python run_pipeline.py "graph coloring algorithm optimization"
 ```
 
 Doorloopt, in volgorde: outline → papers zoeken/verifiëren → literatuurhoofdstuk →
-hypothese → methodologie + validatie → **kwaliteitslus** (dataset-resolutie + code +
-sandbox met herstel → interpretatie, herhaald indien nodig) →
-Introduction/Method/Results/Discussion/Conclusion → **beoordeling tegen de officiële
-rubric**. Elke stage wordt apart getimed en apart opgevangen bij falen (`_stage()` in
-`run_pipeline.py`) — de belangrijkste ontwerpregels:
+**onderzoeksprogramma** (1 tot N samenhangende deelhypotheses) → per deelhypothese:
+methodologie + validatie → **kwaliteitslus** (dataset-resolutie + code + sandbox met
+herstel → interpretatie, herhaald indien nodig) →
+Introduction/Method/Results/Discussion/Conclusion (één samenhangend document over
+ALLE deelexperimenten heen) → **beoordeling tegen de officiële rubric**. Elke stage
+wordt apart getimed en apart opgevangen bij falen (`_stage()` in `run_pipeline.py`) —
+de belangrijkste ontwerpregels:
 - De **literatuurstudie is nooit blokkerend**: faalt ze (of levert ze geen bruikbare
-  papers op), dan gaat het experiment gewoon door — `formulate_hypothesis()` valt dan
-  vanzelf terug op algemene domeinkennis, zoals voorheen.
-- Het **experiment-ontwerp is wel blokkerend**: zonder goedgekeurde specificatie is er
-  niets om uit te voeren, en de pipeline stopt daar bewust met een duidelijke
-  eindstatus (`mislukt`).
-- Een **mislukt experiment stopt de pipeline NIET** — `interpret_results()` bespreekt
-  ook een mislukking eerlijk, dus `write_thesis_chapters()` kan daar nog steeds
-  volwaardige hoofdstukken over schrijven.
-- **Kwaliteitslus (sinds 8 september 2026)**: uitvoering + interpretatie draaien niet
-  meer lineair, maar herhalen — met de reden van de vorige mislukking als feedback —
-  zolang `fidelity_to_specification != "volledig"` of het hypothese-oordeel
-  `"niet_conclusief"` is (`_quality_gate_passed()`, `max_quality_rounds`, standaard 2
-  extra pogingen). **Bewust NOOIT** omdat de hypothese verworpen werd — dat is een
-  geldig resultaat, opnieuw proberen tot een gewenst antwoord zou p-hacking zijn. Zie
-  de uitgebreide toelichting bovenaan `run_pipeline.py`.
+  papers op), dan gaat het onderzoeksprogramma gewoon door — `formulate_research_
+  programme()` valt dan vanzelf terug op algemene domeinkennis, zoals voorheen.
+- Het **onderzoeksprogramma is wel blokkerend**: zonder minstens 1 geformuleerde
+  deelhypothese is er niets om uit te voeren, en de pipeline stopt daar bewust met een
+  duidelijke eindstatus (`mislukt`).
+- **Eén mislukt deelexperiment stopt de andere NIET** — zelfde "geen single point of
+  failure"-filosofie doorgetrokken naar het programma-niveau: elk deelexperiment
+  wordt apart ontworpen/uitgevoerd/geïnterpreteerd, en enkel als ALLE deelexperimenten
+  mislukken stopt de pipeline. Een individueel **mislukt** experiment stopt zelfs dàt
+  deelexperiment niet — `interpret_results()` bespreekt een mislukking eerlijk, dus
+  `write_thesis_chapters()` kan daar nog steeds volwaardige hoofdstukken over
+  schrijven.
+- **Kwaliteitslus (sinds 8 september 2026)**: per deelexperiment draaien uitvoering +
+  interpretatie niet meer lineair, maar herhalen — met de reden van de vorige
+  mislukking als feedback — zolang `fidelity_to_specification != "volledig"` of het
+  hypothese-oordeel `"niet_conclusief"` is (`_quality_gate_passed()`,
+  `max_quality_rounds`, standaard 2 extra pogingen). **Bewust NOOIT** omdat de
+  hypothese verworpen werd — dat is een geldig resultaat, opnieuw proberen tot een
+  gewenst antwoord zou p-hacking zijn. Zie de uitgebreide toelichting bovenaan
+  `run_pipeline.py`.
 - **Beoordeling (sinds 8 september 2026)**: de laatste stage van de architectuur —
   zie punt 5 hieronder.
 
-Slaat een geconsolideerd verslag op in `pipeline_runs/` (per stage: status, duur,
-paden, kernfeiten zoals `hypothesis`/`hypothesis_verdict`/`attempts_made`, plus
-`quality_loop`/`quality_rounds_needed`) — de gedetailleerde output van elke stage zelf
-blijft ook gewoon op zijn eigen plek staan (`data/`, `research_design/output/`, enz.).
-`final_status` is één van: `compleet`, `compleet_zonder_literatuur`,
-`compleet_zonder_beoordeling`, `compleet_zonder_literatuur_en_beoordeling`,
-`gedeeltelijk_geen_uitvoering`, `gedeeltelijk_geen_thesishoofdstukken`, `mislukt`.
+Slaat een geconsolideerd verslag op in `pipeline_runs/` (per deelexperiment een eigen
+voorvoegsel — `experiment_<i>_design`, `experiment_<i>_execution`,
+`experiment_<i>_interpretation`, `experiment_<i>_quality_loop` — zodat ze elkaar niet
+overschrijven; plus `experiments_succeeded`/`experiments_planned` op het topniveau) —
+de gedetailleerde output van elke stage zelf blijft ook gewoon op zijn eigen plek staan
+(`data/`, `research_design/output/`, enz.). `final_status` is één van: `compleet`,
+`compleet_zonder_literatuur`, `compleet_zonder_beoordeling`,
+`compleet_zonder_literatuur_en_beoordeling` (elk optioneel met een
+`_gedeeltelijke_experimenten`-toevoeging als niet elk gepland deelexperiment slaagde),
+`gedeeltelijk_geen_thesishoofdstukken`,
+`gedeeltelijk_geen_enkel_experiment_geslaagd`, `mislukt`.
 
 ---
 
@@ -99,23 +112,49 @@ Output landt in `data/outlines/`, `data/papers/`, `data/pdfs/`, `data/chapters/`
 
 ## 2. Experiment-pipeline (`research_design/` → `sandbox/` → `execution/` → `interpretation/`)
 
-Vier opeenvolgende stappen die samen een onderzoeksonderwerp omzetten in een
-daadwerkelijk uitgevoerd, kwantitatief experiment mét bespreking — generiek genoeg
-voor eender welk CS-subdomein (ML, algoritmes, security, systemen, ...), niet enkel
-taken die zich lenen tot "een model op een dataset benchmarken".
+Vijf opeenvolgende stappen die samen een onderzoeksonderwerp omzetten in een
+daadwerkelijk uitgevoerd, kwantitatief onderzoeksprogramma mét bespreking — generiek
+genoeg voor eender welk CS-subdomein (ML, algoritmes, security, systemen, ...), niet
+enkel taken die zich lenen tot "een model op een dataset benchmarken".
 
-### Stap 0 — Hypothese (`research_design/formulate_hypothesis.py`)
+### Stap 0 — Onderzoeksprogramma (`research_design/formulate_research_programme.py`)
 
 De EERSTE stap van het wetenschappelijk proces, bewust vóór er over methodologie
 wordt nagedacht — een expliciete vraag van de promotoren (meeting 31 augustus 2026).
+Sinds 8 september 2026 vervangt dit de vroegere "1 hypothese"-stap: i.p.v. één
+losstaande hypothese formuleert het systeem een KLEIN onderzoeksprogramma — één
+overkoepelende onderzoeksvraag, uitgewerkt in 1 tot `max_hypotheses` (standaard 3)
+deelhypotheses.
 
-- `formulate_hypothesis(topic)`: laadt, indien beschikbaar, de bestaande
-  literatuurstudie voor dit onderwerp (`data/chapters/`) en formuleert een concrete,
-  toetsbare hypothese die expliciet gebaseerd is op een specifieke bevinding uit die
-  literatuur (met "Citeer als"-verwijzing). Zonder literatuurstudie valt dit terug op
-  een hypothese gebaseerd op algemene domeinkennis — expliciet gemarkeerd via
-  `based_on_literature: false`, niet verstopt. Dit is meteen het punt waar de twee
-  pipelines (literatuurstudie + experiment) elkaar rechtstreeks voeden.
+- `formulate_research_programme(topic, max_hypotheses=3)`: laadt, indien beschikbaar,
+  de bestaande literatuurstudie voor dit onderwerp (`data/chapters/`, via dezelfde
+  `load_literature_text()` als voorheen) en formuleert in ÉÉN LLM-aanroep de
+  overkoepelende vraag + alle deelhypotheses samen — bewust niet N losse aanroepen,
+  zodat het model ze doelbewust op elkaar kan afstemmen (zie
+  `PROGRAMME_SYSTEM_PROMPT`). Elke deelhypothese krijgt een verplicht
+  `relation_to_other_hypotheses`-veld dat later letterlijk hergebruikt wordt in
+  Introduction/Discussion om de samenhang te bewaken.
+- **Vrijheid in vorm (expliciete studentfeedback, 8 september 2026): "het hoeven niet
+  per se aparte experimenten te zijn, het kan ook één groter experiment zijn — anders
+  gaat alles dezelfde vorm aannemen".** `max_hypotheses` is een BOVENGRENS, geen
+  verplicht aantal: het model kiest zelf 1 tot `max_hypotheses` deelhypotheses,
+  naargelang wat het onderwerp echt vraagt. Eén enkele, rijkere hypothese — getoetst
+  via één groter experiment met meerdere condities/schaalgroottes/trials (zie de
+  "RIJKDOM"-eis in `design_experiment.py`, punt 1 hieronder) — is een even geldige
+  uitkomst als meerdere kleinere, samenhangende deelexperimenten. Dit voorkomt dat
+  elke gegenereerde thesis er kunstmatig hetzelfde uitziet ongeacht onderwerp/
+  hypothese; `write_thesis_chapters.py` (punt 3) schrijft dan ook merkbaar anders af
+  naargelang 1 dan wel meerdere deelexperimenten geslaagd zijn (geen geforceerde
+  sub-secties bij 1 experiment).
+  Zonder literatuurstudie valt dit terug op deelhypotheses gebaseerd op algemene
+  domeinkennis — expliciet gemarkeerd via `based_on_literature: false` per
+  deelhypothese, niet verstopt. Dit is meteen het punt waar de twee pipelines
+  (literatuurstudie + experiment) elkaar rechtstreeks voeden.
+- `formulate_hypothesis.py` (de oorspronkelijke, enkelvoudige versie van deze stap)
+  bestaat nog en wordt hergebruikt (`load_literature_text()`), en blijft de directe
+  ingang voor `design_and_validate_experiment()` — het pad dat `execution/
+  execute_experiment.py` los (zonder `run_pipeline.py`) gebruikt, zie "De volledige
+  experiment-pipeline draaien" hieronder.
 
 ### Stap 1 — Methodologie + validatie (`research_design/design_experiment.py`)
 
@@ -145,7 +184,12 @@ wordt nagedacht — een expliciete vraag van de promotoren (meeting 31 augustus 
   herzien-en-hervalideren-lus die tot `max_revision_rounds` keer probeert een
   `APPROVED`-verdict te krijgen. Logt het volledige proces (hypothese + elke
   poging + elk validatieresultaat + `duration_seconds` — tijd en aantal
-  revisierondes zijn zelf bruikbaar als evaluatiemetriek).
+  revisierondes zijn zelf bruikbaar als evaluatiemetriek). Binnen `run_pipeline.py`
+  gebruikt elk deelexperiment i.p.v. deze functie `_design_and_validate_from_
+  hypothesis(topic, hypothesis, max_revision_rounds)` — exact dezelfde ontwerp-
+  en-hervalideer-lus, maar vertrekkend van de AL GEGEVEN deelhypothese uit het
+  onderzoeksprogramma (punt 0) in plaats van zelf een nieuwe, mogelijk
+  ongerelateerde hypothese te formuleren.
 
 Output: `research_design/output/`.
 
@@ -267,53 +311,62 @@ is het autonome eindproduct van het systeem over een gegeven onderwerp, niet de 
 masterproef van de student over dit systeem zelf (zie ook `run_pipeline.py`, dat deze
 stap als laatste aanroept).
 
-- `load_source_materials(topic)`: laadt de 3 benodigde bronnen (elk optioneel — een
-  ontbrekende bron wordt expliciet vermeld, niet verzwegen): het laatste
-  uitvoeringsverslag (`execution/output/`, nodig voor Method/Introduction/Conclusion),
-  het laatste interpretatieverslag (`interpretation/output/`, nodig voor Results/
-  Discussion/Conclusion), en het laatste literatuurstudie-hoofdstuk (`data/chapters/`,
-  nodig voor Discussion, gebruikt indien aanwezig voor Introduction, en LETTERLIJK
-  (niet herschreven) opgenomen tussen Introduction en Method in het samengevoegde
-  document — zie `save_thesis_chapters()`).
-- De literatuurstudie (`pipeline/generate_chapter.py` + `literature_chapter.py`) wordt
-  sinds 31 augustus 2026 ook in het Engels geschreven, net als de andere hoofdstukken —
-  het samengevoegde document is dus doorheen consistent Engelstalig. De onderliggende,
-  per-paper diepte-extractie (`literature_study.py`, `DEEP_EXTRACTION_SYSTEM_PROMPT`)
-  gebruikt nog Nederlandstalige veldlabels als interne context — dat beïnvloedt de
-  taal van het EINDRESULTAAT niet (het model synthetiseert er gewoon Engelse tekst
-  uit), maar is wel de reden waarom die tussenstap zelf nog Nederlands oogt als je in
-  `data/papers/` kijkt.
-- `write_introduction_chapter()`: kadert het onderwerp (op basis van de literatuurstudie
-  indien aanwezig), vermeldt kort (1-2 zinnen, niet uitgebreid) dat het volledige
-  onderzoek autonoom gebeurde, en vermeldt de onderzoeksvraag + hypothese expliciet.
-- `write_method_chapter()`: beschrijft het onderzoeksdesign, de gebruikte data (of
-  waarom er geen externe dataset was), de experimentele opzet op basis van de
-  effectief uitgevoerde code, én een paragraaf over de autonome uitvoering zelf (AI-
-  gegenereerde code, sandbox, aantal herstelpogingen) — dat laatste is zelf een
-  kernonderdeel van de thesis en wordt dus expliciet vermeld, niet verstopt.
+**Onderzoeksprogramma i.p.v. 1 experiment (sinds 8 september 2026)**: `write_thesis_
+chapters(topic, programme=None, experiments=None)` krijgt van `run_pipeline.py` het
+volledige onderzoeksprogramma (punt 0/2) + de in-memory lijst van geslaagde
+deelexperimenten (elk met `spec`, `exec_report`, `interpretation`) rechtstreeks
+doorgegeven — geen bestand-discovery meer nodig zoals voorheen. Zonder deze
+argumenten (los draaien, of een oudere/enkelvoudige run) valt de functie terug op
+`load_source_materials(topic)`, dat het nieuwste losse uitvoerings-/
+interpretatieverslag opzoekt en verpakt als een "programma van 1" — dezelfde
+schrijffuncties werken dus ongeacht of er 1 dan wel N deelexperimenten zijn.
+**De expliciete ontwerpeis (studentfeedback, 8 september 2026): "zorg dat een
+overzicht bewaard blijft... en dat het niet zo loshangende stukken worden"** — de
+hoofdstukken mogen bij meerdere deelexperimenten NOOIT lezen als N na elkaar geplakte
+mini-rapporten:
+- `write_introduction_chapter()`: kadert het onderwerp (op basis van de
+  literatuurstudie indien aanwezig), vermeldt kort dat het onderzoek autonoom gebeurde,
+  en vermeldt de OVERKOEPELENDE onderzoeksvraag expliciet — bij meerdere
+  deelhypotheses worden ze opgesomd MET uitleg hoe ze samen die vraag aanpakken
+  (gebaseerd op `programme_rationale`), niet als losse lijst.
+- `write_method_chapter()`: één gedeelde inleidende alinea over het algemene
+  onderzoeksdesign, gevolgd door — enkel bij MEERDERE experimenten — een eigen
+  sub-sectie per deelexperiment (bij 1 experiment: gewoon doorlopend, geen kunstmatige
+  sub-sectie). Elke sectie beschrijft hypothese, data, experimentele opzet
+  (effectief uitgevoerde code) en aantal benodigde uitvoeringspogingen; sluit af met
+  één gedeelde paragraaf over de autonome uitvoering zelf (AI-gegenereerde code,
+  sandbox, zelfherstel) — dat is zelf een kernonderdeel van de thesis.
 - `write_results_chapter()`: rapporteert enkel de concrete cijfers, zonder
-  interpretatie (dat komt in Discussion).
-- `write_discussion_chapter()`: verbindt de resultaten expliciet met specifieke
-  bevindingen/auteurs uit de literatuurstudie (niet enkel een vage verwijzing naar
-  "de literatuur"), bespreekt beperkingen eerlijk, en formuleert vervolgstappen.
-- `write_conclusion_chapter()`: BEKNOPTE synthese van onderzoeksvraag/hypothese-oordeel,
-  belangrijkste bijdrage, beperkingen, en vervolgstappen — introduceert bewust GEEN
-  nieuwe claims (zelfde regel als "Results mag niet interpreteren": een conclusie
-  onderzoekt niet opnieuw, ze sluit af).
-- Alle 5 systeemprompts bevatten expliciete streefaantallen woorden — zonder die
-  instructie perst het model rijke brongegevens vaak samen tot een paar zinnen
-  (hetzelfde patroon dat we eerder al bij `generate_chapter.py` tegenkwamen).
-- `_copy_plot_next_to_output()` + `_build_appendices()`: puur Python, GEEN LLM-stap.
-  Kopieert de door de experiment-code gegenereerde visualisatie (`/app/plot.png`,
-  zie `execute_experiment.py`) naast het thesisdocument en voegt ze als figuur in
-  na Results, en voegt de effectief uitgevoerde code + de ruwe `output.json` als
-  Appendix A/B toe na Conclusion. Dit is bewust GEEN LLM-herschrijving — het is
-  al feitelijk en volledig, een LLM-stap zou hier enkel risico toevoegen zonder
-  waarde. Ontbreekt de plot (niet elk experiment produceert er één), dan wordt
-  die stap gewoon overgeslagen.
+  interpretatie (dat komt in Discussion); bij meerdere experimenten ook een korte,
+  puur feitelijke paragraaf met directe numerieke vergelijkingen tussen de
+  deelexperimenten waar de metrieken dat toelaten.
+- `write_discussion_chapter()` — **het hoofdstuk waar de samenhang effectief bewaakt
+  wordt**: ÉÉN doorlopende synthese die de hypothese-oordelen van ALLE deelexperimenten
+  SAMEN weegt om de overkoepelende vraag te beantwoorden (nooit experiment per
+  experiment apart een conclusie trekken), verbindt de resultaten expliciet met
+  specifieke bevindingen/auteurs uit de literatuurstudie én bespreekt waar de
+  deelexperimenten elkaar onderling bevestigen/nuanceren/tegenspreken, bespreekt
+  beperkingen eerlijk, en formuleert vervolgstappen op basis van het GEHEEL.
+- `write_conclusion_chapter()`: BEKNOPTE synthese van de overkoepelende
+  onderzoeksvraag/het GECOMBINEERDE hypothese-oordeel, belangrijkste bijdrage,
+  beperkingen, en vervolgstappen — introduceert bewust GEEN nieuwe claims, en schrijft
+  uitdrukkelijk GEEN los lijstje "Conclusion of Experiment 1/2/3".
+- Alle 5 systeemprompts bevatten expliciete streefaantallen woorden die meeschalen met
+  het aantal deelexperimenten — zonder die instructie perst het model rijke
+  brongegevens vaak samen tot een paar zinnen (hetzelfde patroon dat we eerder al bij
+  `generate_chapter.py` tegenkwamen).
+- `_build_appendices_and_figures()` (vervangt de oudere `_copy_plot_next_to_output()` +
+  `_build_appendices()`): puur Python, GEEN LLM-stap. Kopieert per experiment de door
+  de experiment-code gegenereerde visualisatie (`/app/plot.png`, zie
+  `execute_experiment.py`) naast het thesisdocument en voegt ze als figuur in na
+  Results, en voegt de effectief uitgevoerde code + de ruwe `output.json` per
+  experiment toe als Appendix A.*/B.* na Conclusion (bij 1 experiment gewoon Appendix
+  A/B, zonder nummering). Dit is bewust GEEN LLM-herschrijving — het is al feitelijk
+  en volledig. Ontbreekt een plot (niet elk experiment produceert er één), dan wordt
+  die stap voor dat experiment gewoon overgeslagen.
 
 Output: `thesis_writing/output/` (leesbare `.md` + volledige `.json` met
-bronvermelding, en de gekopieerde `_plot.png` indien aanwezig).
+bronvermelding, en per experiment een gekopieerde `_plot(_expN).png` indien aanwezig).
 
 ---
 
@@ -333,12 +386,35 @@ parafrase, zelfde grondingsprincipe als de literatuurextracties).
   een project (deadlines, motivatie, hoe die op promotor-feedback reageert), wat een
   AI onmogelijk zinvol kan afleiden uit één gegenereerd document zonder mens/tijdlijn
   om te observeren. De agent mag dit NIET overschrijven met een verzonnen score.
-- `grade_thesis(topic, thesis_text)`: beoordeelt elk toepasbaar criterium individueel,
-  met een verplichte, concreet onderbouwde `justification` per niveau — geen vage
-  algemene uitspraken. Ontbreekt een door de rubric verwacht onderdeel volledig (bv.
-  het "Reflection"-criterium over duurzaamheid/ethiek/internationale context, dat de
-  huidige pipeline nog niet genereert), dan wordt dat expliciet als `notable_gaps`
-  vermeld en eerlijk laag beoordeeld — niet verzwegen.
+- `grade_thesis(topic, thesis_text)`: **twee passen** (zelfde grondprincipe als de
+  tweepas-aanpak elders in dit project, bv. `check_hallucination()`,
+  `design_experiment.py`'s validatiestap): pas 1 (`_generate_initial_grading()`)
+  beoordeelt elk toepasbaar criterium individueel, met een verplichte, concreet
+  onderbouwde `justification` per niveau — geen vage algemene uitspraken. Ontbreekt een
+  door de rubric verwacht onderdeel volledig (bv. het "Reflection"-criterium over
+  duurzaamheid/ethiek/internationale context, dat de huidige pipeline nog niet
+  genereert), dan wordt dat expliciet als `notable_gaps` vermeld en eerlijk laag
+  beoordeeld — niet verzwegen. Pas 2 (`_critique_and_revise_grading()`,
+  `CRITIQUE_SYSTEM_PROMPT`) is een aparte, strenge "tweede lezer"-stap die specifiek
+  controleert op (a) **inconsistentie** — hetzelfde onderliggende feit (bv. "viel terug
+  op synthetische data") dat bij het ene criterium een zwak punt is maar bij een ander
+  herkaderd wordt als een sterk punt — en (b) **ongegronde mildheid**, en verlaagt waar
+  nodig (`revision_notes` legt uit wat en waarom). Deze tweepas-aanpak + expliciete
+  **kalibratie-instructies** in `GRADING_SYSTEM_PROMPT` ("Excellent" moet zeldzaam
+  zijn, meer kwaliteitsrondes is GEEN teken van efficiëntie) zijn een directe fix voor
+  een echt gevonden probleem: een eerste versie van deze agent scoorde diezelfde
+  fallback-naar-synthetische-data bij het ene criterium laag en bij een ander
+  ("dealing with uncertainty") juist hoog — empirisch bevestigd en gecorrigeerd door
+  dezelfde thesis voor en na de fix te laten herbeoordelen.
+- `_load_process_context(topic)`: leest procesmetadata (ontwerp-/kwaliteitsrondes) uit
+  het nieuwste `pipeline_runs/`-verslag, als bewijsmateriaal voor "Organizational
+  skills" en "Implementation" — met expliciete, in Python vooraf geïnterpreteerde
+  annotaties (bv. "LET OP: dit betekent GEEN teken van efficiëntie") i.p.v. de ruwe
+  cijfers ambigu aan het beoordelingsmodel over te laten. Leest sinds het
+  onderzoeksprogramma (punt 0/2) de per-deelexperiment stages
+  (`experiment_<i>_design`/`..._quality_loop`) uit, één blok per deelexperiment, met
+  een fallback naar de oudere vlakke structuur voor pipeline-verslagen van vóór die
+  verandering.
 - **Bewust GEEN numeriek eindcijfer/percentage**: de officiële rubric zelf definieert
   geen formule om de 16 niveaus te combineren tot één cijfer (dat is een
   examinatorbeslissing) — een verzonnen totaalscore zou precisie claimen die het
@@ -365,7 +441,7 @@ De laatste stap van `run_pipeline.py`: bundelt de twee **eindresultaten** van ee
 final_output/<onderwerp>_<timestamp>/
 ├── thesis.md                          leesbare, volledige gegenereerde thesis
 ├── thesis_full_data.json              + bronvermelding
-├── <...>_plot.png                     de figuur (indien de code er één maakte)
+├── <...>_plot(_expN).png              de figu(u)r(en) (indien de code er één maakte, per experiment)
 ├── grading_report.md                  leesbare beoordeling
 └── grading_report_full_data.json      + volledige onderbouwing
 ```

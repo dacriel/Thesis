@@ -1,0 +1,36 @@
+{
+  "topic": "hash table collision resolution strategies",
+  "overarching_question": "How do different collision resolution strategies compare in terms of efficiency and resource utilization under varied conditions?",
+  "programme_rationale": "The proposed research program aims to explore the benefits and limitations of various hash table collision resolution strategies, focusing on efficiency and resource utilization. By comparing open addressing techniques, chaining methods with linked lists, and cuckoo hashing approaches, we can establish a nuanced understanding of how these methods perform under different scenarios and what trade-offs they present.",
+  "hypotheses": [
+    {
+      "hypothesis": "Open addressing with Robin Hood hashing maintains a lower search cost variance compared to traditional double hashing, even at high load factors.",
+      "rationale_for_hypothesis": "Robin Hood hashing has shown theoretical improvements in maintaining constant expected search costs and variance, especially in fully saturated tables, unlike traditional double hashing techniques.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "Patricio V. Poblete, Alfredo Viola (2016)",
+        "Karl Strobl (1996)"
+      ],
+      "relation_to_other_hypotheses": "This hypothesis tests open addressing methods' efficiency, contrasting with hypothesis 2, which focuses on efficiency through chaining methods under stress."
+    },
+    {
+      "hypothesis": "Hybrid-incremental chaining with red-black trees improves insert and lookup performance under forced-bucket stress compared to list-based chaining methods.",
+      "rationale_for_hypothesis": "The incremental approach in treeification of hash table buckets reduces comparisons significantly under high-stress conditions with forced-bucket scenarios.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "Georgii Kashintsev (2026)"
+      ],
+      "relation_to_other_hypotheses": "Tests a different collision strategy focusing on chaining efficiency under load stress, compared to hypotheses 1 and 3 focusing on open addressing and cuckoo hashing efficiency."
+    },
+    {
+      "hypothesis": "A cuckoo hashing approach with multiple hash functions achieves lower page-access overhead compared to a single-page storage strategy within the same load factor range.",
+      "rationale_for_hypothesis": "Multi-hashing in cuckoo hashing reduces overhead by optimizing hashing parameters and minimizing the use of backup pages, managing memory efficiently.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "Martin Dietzfelbinger, Michael Mitzenmacher, Michael Rink (2011)"
+      ],
+      "relation_to_other_hypotheses": "Explores memory efficiency and robustness in cuckoo hashing, contrasting with hypotheses 1 and 2 that focus on search cost variance and insert efficiency in open addressing and chaining."
+    }
+  ],
+  "literature_source_path": "data/chapters\\hash_table_collision_resolution_strategies_20260831_180227.md"
+}

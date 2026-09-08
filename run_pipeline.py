@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import time
+import glob
 from pathlib import Path
 from datetime import datetime
 
@@ -59,7 +60,10 @@ from generate_outline import generate_outline, save_outline                     
 from run_chapter_pipeline import run_pipeline_for_outline                            # noqa: E402
 from generate_chapter import load_chapter_data, build_paper_registry, write_full_chapter  # noqa: E402
 from literature_chapter import format_references, save_chapter                       # noqa: E402
-from design_experiment import design_and_validate_experiment                         # noqa: E402
+from formulate_research_programme import (                                           # noqa: E402
+    formulate_research_programme, save_research_programme,
+)
+from design_experiment import design_experiment, validate_experiment_design, revise_experiment_design  # noqa: E402
 from execute_experiment import run_experiment_with_retries, save_execution_report    # noqa: E402
 from interpret_results import interpret_results, save_interpretation                 # noqa: E402
 from write_thesis_chapters import write_thesis_chapters, save_thesis_chapters        # noqa: E402
@@ -126,16 +130,19 @@ def _build_final_package(topic: str, thesis_md_path: str, grading: dict,
     package_dir = os.path.join(folder, f"{safe_topic}_{timestamp}")
     os.makedirs(package_dir, exist_ok=True)
 
-    # Thesisdocument + eventuele bijhorende figuur (zelfde bestandsnaam als het
-    # origineel, anders breekt de relatieve Markdown-afbeeldingsverwijzing).
+    # Thesisdocument + eventuele bijhorende figu(u)r(en) (zelfde bestandsnaam als
+    # het origineel, anders breekt de relatieve Markdown-afbeeldingsverwijzing).
     thesis_dir = os.path.dirname(thesis_md_path)
     thesis_basename = os.path.splitext(os.path.basename(thesis_md_path))[0]
     shutil.copyfile(thesis_md_path, os.path.join(package_dir, "thesis.md"))
     thesis_json_path = os.path.join(thesis_dir, f"{thesis_basename}.json")
     if os.path.isfile(thesis_json_path):
         shutil.copyfile(thesis_json_path, os.path.join(package_dir, "thesis_full_data.json"))
-    plot_candidate = os.path.join(thesis_dir, f"{thesis_basename}_plot.png")
-    if os.path.isfile(plot_candidate):
+    # Bij 1 experiment: "<basename>_plot.png". Bij meerdere: "<basename>_plot_exp1.png",
+    # "..._plot_exp2.png", enz. (zie write_thesis_chapters.py, _build_appendices_
+    # and_figures()) -- glob dus ALLE varianten i.p.v. te veronderstellen dat er
+    # maar 1 bestaat.
+    for plot_candidate in glob.glob(os.path.join(thesis_dir, f"{thesis_basename}_plot*.png")):
         # In thesis.md wordt de figuur nog naar de OUDE bestandsnaam verwezen --
         # kopieer dus onder dezelfde naam zodat de afbeelding ook hier zichtbaar blijft.
         shutil.copyfile(plot_candidate, os.path.join(package_dir, os.path.basename(plot_candidate)))
@@ -150,6 +157,35 @@ def _build_final_package(topic: str, thesis_md_path: str, grading: dict,
 
     print(f"\nEindpakket (thesis + beoordeling) samengesteld in: {package_dir}")
     return package_dir
+
+
+def _design_and_validate_from_hypothesis(topic: str, hypothesis: str, max_revision_rounds: int) -> dict:
+    """
+    Zelfde ontwerp-en-hervalideer-lus als design_and_validate_experiment() in
+    design_experiment.py, maar vertrekkend van een AL GEGEVEN hypothese i.p.v.
+    er zelf één te formuleren via formulate_hypothesis() -- bij een
+    onderzoeksprogramma (zie formulate_research_programme.py) is de hypothese
+    al bepaald, als onderdeel van een SAMENHANGEND setje deelhypotheses; die
+    mag hier niet vervangen worden door een nieuwe, ongerelateerde hypothese.
+    """
+    spec = design_experiment(topic, hypothesis)
+    process_log = []
+    round_num = 0
+
+    while True:
+        validation = validate_experiment_design(spec)
+        process_log.append({"round": round_num, "spec": spec, "validation": validation})
+        print(f"  Ronde {round_num}: overall_verdict {validation['overall_verdict']}")
+
+        if validation["overall_verdict"] == "APPROVED":
+            return {"final_spec": spec, "final_validation": validation,
+                    "rounds_needed": round_num, "fully_approved": True, "process_log": process_log}
+        if round_num >= max_revision_rounds:
+            return {"final_spec": spec, "final_validation": validation,
+                    "rounds_needed": round_num, "fully_approved": False, "process_log": process_log}
+
+        spec = revise_experiment_design(topic, spec, validation)
+        round_num += 1
 
 
 # ---------------------------------------------------------
@@ -183,26 +219,63 @@ def _build_fidelity_feedback(interpretation: dict) -> str:
     )
 
 
+_FIDELITY_RANK = {"volledig": 3, "gedeeltelijk": 2, "sterk_vereenvoudigd": 1, "n.v.t._mislukt": 0}
+
+
+def _quality_rank(exec_report: dict, interpretation: dict) -> tuple:
+    """
+    Rangschikt één kwaliteitsronde -- gebruikt om, ALS geen enkele ronde de
+    kwaliteitspoort haalt, alsnog de BESTE ronde te kiezen i.p.v. blindelings de
+    LAATSTE (bug gevonden via een echte testrun 8 september 2026: ronde 1 had een
+    geslaagde uitvoering met een gedeeltelijk trouw, verworpen resultaat; ronde 2
+    liep volledig vast op timeouts, zonder enige output -- en de oude code gebruikte
+    dan toch die volledig mislukte ronde 2 voor de thesis, gewoon omdat ze het
+    laatst kwam). Een volledig mislukte uitvoering (geen output.json) is ALTIJD
+    slechter dan elke geslaagde uitvoering, ongeacht hoe onvolledig die was.
+    """
+    if not exec_report["success"]:
+        return (0, 0, 0)
+    fidelity = interpretation["fidelity_to_specification"]["assessment"]
+    verdict_conclusive = interpretation["hypothesis_verdict"]["verdict"] != "niet_conclusief"
+    return (1, _FIDELITY_RANK.get(fidelity, 0), int(verdict_conclusive))
+
+
 def _run_execution_and_interpretation_with_quality_loop(
     report: dict, topic: str, spec: dict, max_attempts: int, timeout: int,
-    allow_network: bool, max_quality_rounds: int,
-) -> tuple[dict | None, dict | None]:
+    allow_network: bool, max_quality_rounds: int, stage_prefix: str = "experiment_",
+) -> tuple[dict | None, dict | None, list]:
     """
     Draait uitvoering + interpretatie samen, en herhaalt (met feedback) zolang
     _quality_gate_passed() niet gehaald wordt, tot max_quality_rounds extra
     pogingen. Slaat ELKE ronde gewoon op zoals voorheen (save_execution_report/
-    save_interpretation) -- omdat write_thesis_chapters() altijd het NIEUWSTE
-    bestand per onderwerp gebruikt, hoeft er verder niets aangepast te worden
-    om automatisch de laatste ronde te gebruiken.
+    save_interpretation).
+
+    Haalt GEEN ENKELE ronde de kwaliteitspoort, dan wordt niet zomaar de LAATSTE
+    ronde gebruikt -- die kan, door de aard van "opnieuw proberen", net SLECHTER
+    zijn dan een eerdere ronde (bv. een eerdere geslaagde-maar-onvolledige poging
+    gevolgd door een latere ronde die volledig vastloopt op timeouts). In plaats
+    daarvan wordt de BESTE ronde tot nu toe bijgehouden (zie _quality_rank()) en
+    die teruggegeven als geen enkele ronde slaagde.
+
+    stage_prefix: voorvoegsel voor de stage-namen in 'report' -- bij een
+    onderzoeksprogramma met meerdere deelexperimenten (zie run_full_pipeline())
+    moet elk deelexperiment zijn EIGEN stage-namen krijgen (bv. "experiment_1_"),
+    anders overschrijven ze elkaar in 'report["stages"]'.
+
+    Geeft (exec_report, interpretation, quality_log) terug -- de aanroeper
+    beslist zelf hoe/waar dat bijgehouden wordt (relevant bij meerdere
+    deelexperimenten, die elk hun eigen quality_log nodig hebben i.p.v. één
+    gedeeld report["quality_loop"]).
     """
     exec_report, interpretation = None, None
     fidelity_feedback, previous_code = None, None
     quality_log = []
+    best_exec_report, best_interpretation, best_rank = None, None, None
 
     for quality_round in range(max_quality_rounds + 1):
         suffix = "" if quality_round == 0 else f"_kwaliteitsronde{quality_round}"
-        exec_name = f"experiment_execution{suffix}"
-        interp_name = f"experiment_interpretation{suffix}"
+        exec_name = f"{stage_prefix}execution{suffix}"
+        interp_name = f"{stage_prefix}interpretation{suffix}"
 
         if quality_round > 0:
             print(f"\n>>> Kwaliteitsronde {quality_round}/{max_quality_rounds}: "
@@ -212,7 +285,7 @@ def _run_execution_and_interpretation_with_quality_loop(
                               max_attempts=max_attempts, timeout=timeout, allow_network=allow_network,
                               fidelity_feedback=fidelity_feedback, previous_code=previous_code)
         if exec_report is None:
-            return None, None
+            return None, None, quality_log
 
         exec_path = save_execution_report(exec_report)
         report["stages"][exec_name]["path"] = exec_path
@@ -221,7 +294,7 @@ def _run_execution_and_interpretation_with_quality_loop(
 
         interpretation = _stage(report, interp_name, interpret_results, exec_report)
         if interpretation is None:
-            return exec_report, None
+            return exec_report, None, quality_log
 
         interp_path = save_interpretation(topic, exec_report, interpretation)
         report["stages"][interp_name]["path"] = interp_path
@@ -234,14 +307,31 @@ def _run_execution_and_interpretation_with_quality_loop(
             "hypothesis_verdict": interpretation["hypothesis_verdict"]["verdict"],
         })
 
+        rank = _quality_rank(exec_report, interpretation)
+        if best_rank is None or rank > best_rank:
+            best_exec_report, best_interpretation, best_rank = exec_report, interpretation, rank
+
         if _quality_gate_passed(interpretation):
             print(f"\nKwaliteitspoort gehaald (ronde {quality_round}): trouw aan specificatie "
                   f"'volledig', hypothese-oordeel conclusief.")
             break
 
         if quality_round == max_quality_rounds:
-            print(f"\nWAARSCHUWING: kwaliteitspoort niet gehaald na {max_quality_rounds + 1} "
-                  f"ronde(s) -- de laatste poging wordt toch gebruikt voor de thesishoofdstukken.")
+            if best_exec_report is not exec_report:
+                print(f"\nWAARSCHUWING: kwaliteitspoort niet gehaald na {max_quality_rounds + 1} "
+                      f"ronde(s) -- de LAATSTE poging was slechter dan een eerdere ronde (bv. volledig "
+                      f"vastgelopen na een eerdere gedeeltelijk geslaagde poging), dus wordt de BESTE "
+                      f"ronde tot nu toe gebruikt voor de thesishoofdstukken i.p.v. de laatste.")
+                # Annotatie op de LAATSTE quality_log-entry (niet een nieuwe losse
+                # entry -- die zou "round" missen en quality_log[-1]["round"]
+                # verderop laten crashen).
+                quality_log[-1]["note"] = ("laatste ronde was slechter dan een eerdere ronde; "
+                                            "de beste ronde tot nu toe werd alsnog gebruikt")
+                exec_report, interpretation = best_exec_report, best_interpretation
+            else:
+                print(f"\nWAARSCHUWING: kwaliteitspoort niet gehaald na {max_quality_rounds + 1} "
+                      f"ronde(s) -- de beste (tevens laatste) poging wordt toch gebruikt voor de "
+                      f"thesishoofdstukken.")
             break
 
         print(f"\nKwaliteitspoort NIET gehaald (trouw: "
@@ -251,9 +341,7 @@ def _run_execution_and_interpretation_with_quality_loop(
         successful_attempt = next((a for a in exec_report["attempts_log"] if a["success"]), None)
         previous_code = successful_attempt["code"] if successful_attempt else None
 
-    report["quality_loop"] = quality_log
-    report["quality_rounds_needed"] = quality_log[-1]["round"] if quality_log else 0
-    return exec_report, interpretation
+    return exec_report, interpretation, quality_log
 
 
 # ---------------------------------------------------------
@@ -263,7 +351,7 @@ def _run_execution_and_interpretation_with_quality_loop(
 def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = None,
                        max_revision_rounds: int = 2, max_attempts: int = 4,
                        timeout: int = 60, allow_network: bool = True,
-                       max_quality_rounds: int = 2) -> dict:
+                       max_quality_rounds: int = 2, max_experiments: int = 3) -> dict:
     pipeline_start = time.time()
     report = {
         "topic": topic,
@@ -290,46 +378,94 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
         print("\nLiteratuurstudie overgeslagen wegens mislukte outline — het experiment "
               "kan hier zonder literatuurgrond verder (zie formulate_hypothesis.py).")
 
-    # --- Deel 2: experiment-ontwerp (WEL blokkerend: zonder spec kan er niets uitgevoerd worden) ---
-    design_result = _stage(report, "experiment_design", design_and_validate_experiment,
-                            topic, max_revision_rounds=max_revision_rounds)
+    # --- Deel 2: onderzoeksprogramma (WEL blokkerend: zonder programma is er
+    # niets om uit te voeren). Vervangt de vroegere "1 hypothese"-stap door een
+    # onderzoeksprogramma van 1 tot max_experiments SAMENHANGENDE
+    # deelhypotheses, in één keer geformuleerd (zie formulate_research_
+    # programme.py). max_experiments is een BOVENGRENS, geen verplicht aantal
+    # — het model kiest zelf of dit onderwerp beter past bij één (rijker)
+    # experiment of bij meerdere kleinere, samenhangende deelexperimenten,
+    # zodat niet elke thesis kunstmatig dezelfde vorm krijgt. ---
+    programme = _stage(report, "research_programme", formulate_research_programme,
+                        topic, max_hypotheses=max_experiments)
 
-    if design_result is None:
+    if programme is None:
         return _finish(report, pipeline_start,
-                        note="Geen experiment-specificatie kunnen genereren — pipeline stopt hier.")
+                        note="Geen onderzoeksprogramma kunnen genereren — pipeline stopt hier.")
 
-    report["stages"]["experiment_design"]["rounds_needed"] = design_result["rounds_needed"]
-    report["stages"]["experiment_design"]["fully_approved"] = design_result["fully_approved"]
-    report["stages"]["experiment_design"]["hypothesis"] = design_result["hypothesis"]["hypothesis"]
-    spec = design_result["final_spec"]
+    programme_path = save_research_programme(programme)
+    report["stages"]["research_programme"]["path"] = programme_path
+    report["stages"]["research_programme"]["overarching_question"] = programme["overarching_question"]
 
-    if not design_result["fully_approved"]:
-        print("\nWAARSCHUWING: specificatie niet volledig goedgekeurd door de validatiestap, "
-              "wordt toch uitgevoerd — zie 'final_validation' in research_design/output/.")
+    # --- Deel 3+4: per deelhypothese, ontwerp + kwaliteitslus (uitvoering +
+    # interpretatie). Eén mislukt deelexperiment stopt de andere NIET -- zelfde
+    # "geen enkel single point of failure"-filosofie als de rest van deze
+    # pipeline. Pas als ALLE deelexperimenten mislukken, stopt de pipeline. ---
+    experiments = []
+    for i, h_entry in enumerate(programme["hypotheses"], start=1):
+        prefix = f"experiment_{i}_"
+        print(f"\n{'#' * 80}\nDEELEXPERIMENT {i}/{len(programme['hypotheses'])}: {h_entry['hypothesis']}\n{'#' * 80}")
 
-    # --- Deel 3+4: uitvoering + interpretatie, samen in een kwaliteitslus (een
-    # MISLUKT experiment na alle pogingen is nog steeds geen reden om te stoppen --
-    # zie _run_execution_and_interpretation_with_quality_loop()) ---
-    exec_report, interpretation = _run_execution_and_interpretation_with_quality_loop(
-        report, topic, spec, max_attempts=max_attempts, timeout=timeout,
-        allow_network=allow_network, max_quality_rounds=max_quality_rounds,
-    )
+        design_result = _stage(report, f"{prefix}design", _design_and_validate_from_hypothesis,
+                                topic, h_entry["hypothesis"], max_revision_rounds)
+        if design_result is None:
+            print(f"Deelexperiment {i} overgeslagen: geen specificatie kunnen genereren.")
+            continue
 
-    # --- Deel 5: synthese naar thesishoofdstukken ---
-    md_path = None
-    if exec_report is not None and interpretation is not None:
-        chapters = _stage(report, "thesis_chapters", write_thesis_chapters, topic)
-        if chapters is not None:
-            md_path, json_path = save_thesis_chapters(chapters)
-            report["stages"]["thesis_chapters"]["md_path"] = md_path
-            report["stages"]["thesis_chapters"]["json_path"] = json_path
-    else:
-        print("\nThesishoofdstukken overgeslagen: geen volledig uitvoerings- en "
-              "interpretatieverslag beschikbaar om op te baseren.")
-        report["stages"]["thesis_chapters"] = {
-            "status": "overgeslagen",
-            "reason": "geen uitvoerings-/interpretatieverslag beschikbaar",
+        report["stages"][f"{prefix}design"]["rounds_needed"] = design_result["rounds_needed"]
+        report["stages"][f"{prefix}design"]["fully_approved"] = design_result["fully_approved"]
+        spec = design_result["final_spec"]
+
+        if not design_result["fully_approved"]:
+            print(f"WAARSCHUWING: specificatie voor deelexperiment {i} niet volledig goedgekeurd, "
+                  f"wordt toch uitgevoerd.")
+
+        exec_report, interpretation, quality_log = _run_execution_and_interpretation_with_quality_loop(
+            report, topic, spec, max_attempts=max_attempts, timeout=timeout,
+            allow_network=allow_network, max_quality_rounds=max_quality_rounds, stage_prefix=prefix,
+        )
+        if exec_report is None or interpretation is None:
+            print(f"Deelexperiment {i} overgeslagen: geen bruikbaar uitvoerings-/interpretatieverslag.")
+            continue
+
+        # Aparte, ééndelige samenvattings-stage per deelexperiment (naast de
+        # per-kwaliteitsronde "{prefix}execution"/"{prefix}interpretation"-stages
+        # die _run_execution_and_interpretation_with_quality_loop() al zet) --
+        # zodat grade_thesis.py's _load_process_context() niet zelf door alle
+        # rondes hoeft te zoeken om "hoeveel rondes waren er nodig" te weten.
+        report["stages"][f"{prefix}quality_loop"] = {
+            "status": "ok",
+            "rounds_needed": quality_log[-1]["round"] if quality_log else 0,
+            "quality_log": quality_log,
         }
+
+        experiments.append({
+            "index": i,
+            "hypothesis_entry": h_entry,
+            "spec": spec,
+            "exec_report": exec_report,
+            "interpretation": interpretation,
+            "quality_rounds_needed": quality_log[-1]["round"] if quality_log else 0,
+        })
+
+    report["experiments_succeeded"] = len(experiments)
+    report["experiments_planned"] = len(programme["hypotheses"])
+
+    if not experiments:
+        return _finish(report, pipeline_start,
+                        note="Geen enkel deelexperiment kon uitgevoerd en geïnterpreteerd worden "
+                             "— pipeline stopt hier.")
+
+    # --- Deel 5: synthese naar thesishoofdstukken, over ALLE geslaagde
+    # deelexperimenten heen (zie write_thesis_chapters(): dit schrijft één
+    # samenhangend document, geen los-van-elkaar-staande stukken) ---
+    md_path = None
+    chapters = _stage(report, "thesis_chapters", write_thesis_chapters, topic,
+                       programme=programme, experiments=experiments)
+    if chapters is not None:
+        md_path, json_path = save_thesis_chapters(chapters)
+        report["stages"]["thesis_chapters"]["md_path"] = md_path
+        report["stages"]["thesis_chapters"]["json_path"] = json_path
 
     # --- Deel 6: beoordeling — de LAATSTE agent van de architectuur (promotor-
     # feedback 8 september 2026), beoordeelt het gegenereerde document tegen de
@@ -364,17 +500,19 @@ def _determine_final_status(report: dict) -> str:
     if stages.get("thesis_chapters", {}).get("status") == "ok":
         graded = stages.get("thesis_grading", {}).get("status") == "ok"
         has_literature = stages.get("literature_chapter", {}).get("status") == "ok"
+        partial = report.get("experiments_succeeded", 0) < report.get("experiments_planned", 0)
+        suffix = "_gedeeltelijke_experimenten" if partial else ""
         if graded and has_literature:
-            return "compleet"
+            return "compleet" + suffix
         if graded:
-            return "compleet_zonder_literatuur"
+            return "compleet_zonder_literatuur" + suffix
         if has_literature:
-            return "compleet_zonder_beoordeling"
-        return "compleet_zonder_literatuur_en_beoordeling"
-    if stages.get("experiment_execution", {}).get("status") == "ok":
+            return "compleet_zonder_beoordeling" + suffix
+        return "compleet_zonder_literatuur_en_beoordeling" + suffix
+    if report.get("experiments_succeeded", 0) > 0:
         return "gedeeltelijk_geen_thesishoofdstukken"
-    if stages.get("experiment_design", {}).get("status") == "ok":
-        return "gedeeltelijk_geen_uitvoering"
+    if stages.get("research_programme", {}).get("status") == "ok":
+        return "gedeeltelijk_geen_enkel_experiment_geslaagd"
     return "mislukt"
 
 
@@ -409,8 +547,8 @@ def print_pipeline_summary(report: dict):
     print(f"\n{'#' * 80}\nPIPELINE AFGEROND VOOR: {report['topic']}\n{'#' * 80}")
     print(f"Eindstatus: {report['final_status']}")
     print(f"Totale duur: {report['total_duration_seconds']}s")
-    if "quality_rounds_needed" in report:
-        print(f"Kwaliteitsrondes nodig (uitvoering+interpretatie): {report['quality_rounds_needed']}")
+    if "experiments_planned" in report:
+        print(f"Deelexperimenten geslaagd: {report['experiments_succeeded']}/{report['experiments_planned']}")
     print("\nPer stage:")
     for name, info in report["stages"].items():
         status = info.get("status", "?")

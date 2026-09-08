@@ -1,0 +1,57 @@
+{
+  "topic": "hash table collision resolution strategies",
+  "generated_at": "2026-09-08T20:02:23.855971",
+  "spec": {
+    "topic": "hash table collision resolution strategies",
+    "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+    "research_question": "Can open addressing strategies, particularly Robin Hood hashing, maintain constant expected search times with a capped variance even as the hash table becomes nearly full?",
+    "rationale": "De hypothese beweert dat Robin Hood hashing een constante verwachte zoektijd kan behouden, zelfs in bijna volle hash-tabellen, waarbij de variantie beperkt is. Dit vereist een gestructureerde aanpak waarbij de prestaties van Robin Hood hashing worden gemeten onder verschillende belastingfactoren en vervolgens vergeleken worden met andere open addressing strategieën.",
+    "requires_external_dataset": false,
+    "dataset_justification": "De hypothese betreft een eigenschap van hash tables en vereist geen echte data. Synthetische testcases waarbij hash tables met gevarieerde belastingfactoren worden gevuld, zijn voldoende om deze mechanismen te onderzoeken en te testen.",
+    "required_tools_or_libraries": [
+      "NumPy",
+      "Matplotlib"
+    ],
+    "steps": [
+      "1. Initialise a hash table using the Robin Hood hashing strategy with a fixed size.",
+      "2. Populate the hash table incrementally, from 50% to 90% of its capacity, in steps of 5%.",
+      "3. For each fill level, record the time taken to search for existing keys in the table.",
+      "4. Calculate the average search time and variance of search times for each fill level using simulation with 10-30 trials to ensure statistical reliability.",
+      "5. Repeat steps 1-4 using other common open addressing strategies such as linear probing and quadratic probing for comparison.",
+      "6. Plot the average search time and variance against the fill level for each strategy.",
+      "7. Use statistical analysis (e.g., t-test) to evaluate whether Robin Hood hashing maintains constant search times with a capped variance as compared to other strategies."
+    ],
+    "expected_output": "Plots showing average search times and variance across different fill levels for Robin Hood hashing and other strategies, alongside statistical analysis results indicating whether the variance is indeed capped for Robin Hood hashing as hypothesized.",
+    "estimated_feasibility": "The experiment is computationally feasible within a few hours on a standard laptop, as it leverages efficient simulation and data collection methods for moderate-sized hash tables.",
+    "potential_risks_or_limitations": "The accuracy of synthetic benchmark results may not fully capture hardware-specific quirks or real-world conditions. The definition of 'nearly full' should be precise and consistent across experiments.",
+    "hypothesis": "Open addressing strategies, such as Robin Hood hashing, can maintain constant expected search times even in nearly full hash tables, with variance capped by a constant value."
+  },
+  "execution_success": true,
+  "attempts_made": 2,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Robin Hood hashing does not maintain constant expected search times with a capped variance as the hash table becomes nearly full. The average search times increase slightly, and the variance fluctuates without a clear cap.",
+    "hypothesis_verdict": {
+      "verdict": "verworpen",
+      "explanation": "The hypothesis is rejected because the results show that the variance for Robin Hood hashing is not consistently capped and the average search times vary slightly across different fill levels."
+    },
+    "key_findings": [
+      "Robin Hood hashing had average search times ranging from 4.0631e-07 to 4.4172e-07 seconds and variances from 3.0561e-15 to 1.4320e-14.",
+      "There was no significant statistical difference in average search times between Robin Hood hashing and linear probing or quadratic probing as indicated by the t-test p-values being greater than 0.05."
+    ],
+    "fidelity_to_specification": {
+      "assessment": "gedeeltelijk",
+      "explanation": "While the experiment implemented the comparison between three strategies and collected average search times and variances, it did not execute a full range of statistical analyses beyond simple t-tests. In addition, the variance was not effectively capped as expected."
+    },
+    "limitations": [
+      "The experiment only compared three open addressing strategies.",
+      "The definition of 'nearly full' could be further formalized and consistently used across more diverse experiments."
+    ],
+    "confidence_caveat": "The results are limited in scope as they are based on the simulation of a few strategies and the variance cap was not conclusively established.",
+    "suggested_next_steps": [
+      "Incorporate additional open addressing strategies for a more comprehensive analysis.",
+      "Explore alternative statistical analyses that might better reveal variances across strategies and fill levels."
+    ],
+    "duration_seconds": 10.18
+  }
+}

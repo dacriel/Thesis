@@ -19,16 +19,27 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 MODEL = "gpt-4o"
 
+# ---------------------------------------------------------
+# ONDERZOEKSPROGRAMMA (sinds 8 september 2026): dit hoofdstuk-schrijfmodule
+# behandelt niet langer 1 experiment, maar N SAMENHANGENDE deelexperimenten
+# (zie research_design/formulate_research_programme.py). De belangrijkste
+# ontwerpeis, letterlijk van de student: "zorg dat een overzicht bewaard
+# blijft... en dat het niet zo loshangende stukken worden". Concreet betekent
+# dat hier:
+# - Introduction kadert de OVERKOEPELENDE vraag en hoe de deelhypotheses
+#   daarbinnen passen (niet N losse hypotheses).
+# - Method/Results krijgen een gedeelde inleidende alinea + per-experiment
+#   subsecties (wél apart genoeg voor detail, MET een gemeenschappelijk kader).
+# - Discussion is de kern van de samenhang: ÉÉN doorlopende synthese die de
+#   deelexperimenten expliciet met elkaar verbindt, GEEN N na elkaar geplakte
+#   mini-discussies (zie de expliciete instructie in DISCUSSION_SYSTEM_PROMPT).
+# - Conclusion sluit het hele programma af, niet elk experiment apart.
+#
+# Achterwaarts compatibel: write_thesis_chapters(topic) zonder experiments/
+# programme valt terug op de oude, enkelvoudige bestand-discovery
+# (load_source_materials) en verpakt dat als een "programma van 1" -- dezelfde
+# schrijffuncties werken dus voor zowel 1 als N experimenten.
 
-# ---------------------------------------------------------
-# STAP 0: Bronmateriaal inladen (per onderwerp)
-# ---------------------------------------------------------
-# Drie bronnen, elk optioneel — als er iets ontbreekt, wordt dat expliciet
-# vermeld i.p.v. te doen alsof de bron er is:
-#   - execution/output/*.json       -> nodig voor Method (wat werd ontworpen/
-#                                       uitgevoerd, met welke tools/data)
-#   - interpretation/output/*.json  -> nodig voor Results en Discussion
-#   - data/chapters/*.md            -> nodig voor Discussion (literatuurcontext)
 
 def _safe_topic(topic: str) -> str:
     return topic.replace(" ", "_").replace("/", "_")
@@ -43,6 +54,13 @@ def find_latest_file(folder: str, topic: str, extension: str) -> str | None:
 
 
 def load_source_materials(topic: str) -> dict:
+    """
+    Achterwaartse-compatibiliteitspad: laadt het NIEUWSTE uitvoerings-/
+    interpretatieverslag voor dit onderwerp (zoals vóór het onderzoeksprogramma
+    bestond) en verpakt dat als één experiment in een "programma van 1", zodat
+    write_thesis_chapters() dezelfde code kan gebruiken ongeacht of het via
+    run_pipeline.py (met een echt programma) of los (dit pad) aangeroepen wordt.
+    """
     execution_path = find_latest_file("execution/output", topic, ".json")
     interpretation_path = find_latest_file("interpretation/output", topic, ".json")
     literature_path = find_latest_file("data/chapters", topic, ".md")
@@ -52,29 +70,39 @@ def load_source_materials(topic: str) -> dict:
         with open(execution_path, encoding="utf-8") as f:
             execution_report = json.load(f)
 
-    interpretation_report = None
+    interp = None
     if interpretation_path:
         with open(interpretation_path, encoding="utf-8") as f:
-            interpretation_report = json.load(f)
+            interp = json.load(f)["interpretation"]
 
     literature_text = None
     if literature_path:
         with open(literature_path, encoding="utf-8") as f:
             literature_text = f.read()
 
+    experiments = []
+    if execution_report and interp:
+        experiments = [{
+            "index": 1,
+            "hypothesis_entry": None,
+            "spec": execution_report["spec"],
+            "exec_report": execution_report,
+            "interp": interp,
+            "execution_path": execution_path,
+            "interpretation_path": interpretation_path,
+        }]
+
     return {
         "topic": topic,
-        "execution_report": execution_report,
-        "execution_path": execution_path,
-        "interpretation_report": interpretation_report,
-        "interpretation_path": interpretation_path,
         "literature_text": literature_text,
         "literature_path": literature_path,
+        "programme": None,
+        "experiments": experiments,
     }
 
 
 # ---------------------------------------------------------
-# Gedeelde retry-wrapper voor de 3 hoofdstuk-generatoren
+# Gedeelde retry-wrapper voor de hoofdstuk-generatoren
 # ---------------------------------------------------------
 
 def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MODEL,
@@ -103,11 +131,62 @@ def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MO
 
 
 # ---------------------------------------------------------
+# Gedeelde helper: één experiment naar een leesbaar tekstblok voor de prompts
+# ---------------------------------------------------------
+
+def _experiment_context_block(exp: dict, total: int) -> str:
+    spec = exp["spec"]
+    exec_report = exp["exec_report"]
+    interp = exp["interp"]
+    data_resource = exec_report.get("data_resource")
+    successful_attempt = next((a for a in exec_report["attempts_log"] if a["success"]), None)
+    relation = (exp.get("hypothesis_entry") or {}).get("relation_to_other_hypotheses")
+
+    # hypothesis_verdict/fidelity_to_specification zijn zelf dicts ({"verdict"/
+    # "assessment": ..., "explanation": ...}, zie interpretation/interpret_
+    # results.py) -- expliciet uitpakken i.p.v. de rauwe dict-repr in de prompt
+    # te laten belanden.
+    verdict = interp["hypothesis_verdict"]
+    fidelity = interp["fidelity_to_specification"]
+
+    return f"""=== EXPERIMENT {exp['index']}{f'/{total}' if total > 1 else ''} ===
+Hypothese: {spec.get('hypothesis', '(onbekend)')}
+{"Verband met de andere deelexperimenten: " + relation if relation else ""}
+Type experiment: {spec['experiment_type']}
+Onderzoeksvraag: {spec['research_question']}
+Rationale: {spec['rationale']}
+Externe dataset nodig geacht (methodologische keuze): {spec.get('requires_external_dataset', '(onbekend)')}
+Onderbouwing van die dataset-keuze: {spec.get('dataset_justification', '(niet gegeven)')}
+Geplande stappen: {spec['steps']}
+DATA-RESOURCE: {json.dumps(data_resource, ensure_ascii=False) if data_resource else 'Geen externe dataset gebruikt (synthetische/gesimuleerde data).'}
+Aantal uitvoeringspogingen nodig: {exec_report['attempts_made']}/{exec_report['max_attempts']}
+Effectief uitgevoerde code (laatste, geslaagde poging):
+{successful_attempt['code'] if successful_attempt else '(geen geslaagde poging beschikbaar)'}
+
+Experiment geslaagd: {interp['experiment_succeeded']}
+Antwoord op de onderzoeksvraag: {interp['answer_to_research_question']}
+Hypothese-oordeel: {verdict['verdict']} — {verdict['explanation']}
+Kernbevindingen: {interp['key_findings']}
+Trouw aan specificatie: {fidelity['assessment']} — {fidelity['explanation']}
+Beperkingen: {interp['limitations']}
+Vertrouwen/voorbehoud: {interp['confidence_caveat']}
+Voorgestelde vervolgstappen: {interp['suggested_next_steps']}
+Ruwe output-data: {json.dumps(exec_report.get('final_output'), ensure_ascii=False) if exec_report.get('final_output') else '(niet beschikbaar)'}
+"""
+
+
+def _programme_header(materials: dict) -> str:
+    programme = materials.get("programme")
+    n = len(materials["experiments"])
+    if not programme:
+        return f"Dit onderzoek bestaat uit {n} experiment (geen apart onderzoeksprogramma, ouder/enkelvoudig ontwerp)."
+    return f"""Overkoepelende onderzoeksvraag: {programme['overarching_question']}
+Programma-rationale (waarom deze {n} deelhypotheses samen een zinvol geheel vormen): {programme['programme_rationale']}"""
+
+
+# ---------------------------------------------------------
 # STAP 0: INTRODUCTION
 # ---------------------------------------------------------
-# Komt VOOR de andere hoofdstukken. Geschreven na Method/Results/Discussion in de
-# code (die geven context: onderzoeksvraag, hypothese, literatuur), maar leest als
-# het EERSTE hoofdstuk van het document.
 
 INTRODUCTION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel INTRODUCTION-
 hoofdstuk — het EERSTE hoofdstuk van een kort, autonoom gegenereerd onderzoeksdocument
@@ -115,8 +194,9 @@ over één specifiek CS-onderwerp (in de stijl van een masterproef-hoofdstuk). D
 heeft op dit punt nog niets anders gelezen: dit hoofdstuk moet op zichzelf kunnen staan
 als introductie tot alles wat volgt.
 
-Je krijgt: het onderwerp, de hypothese, de onderzoeksvraag, de rationale voor het
-gekozen experiment-type, en (indien beschikbaar) de literatuurstudie-tekst.
+Je krijgt: het onderwerp, de overkoepelende onderzoeksvraag, de programma-rationale
+(waarom de deelhypotheses samen een zinvol geheel vormen), elke deelhypothese apart,
+en (indien beschikbaar) de literatuurstudie-tekst.
 
 Het hoofdstuk moet behandelen:
 1. Kadering van het onderwerp: waarom is dit een relevant onderzoeksgebied? Gebruik de
@@ -124,17 +204,22 @@ Het hoofdstuk moet behandelen:
    basis van wat er in de rationale/onderzoeksvraag zelf al aan context zit, zonder
    zelf nieuwe feiten over het vakgebied te verzinnen.
 2. ÉÉN tot twee zinnen (niet meer) die vermelden dat dit volledige onderzoek — van
-   hypothese tot experiment tot interpretatie — autonoom werd uitgevoerd door een
-   AI-onderzoekssysteem, zonder menselijke tussenkomst tijdens de uitvoering. De
+   hypothese(s) tot experiment(en) tot interpretatie — autonoom werd uitgevoerd door
+   een AI-onderzoekssysteem, zonder menselijke tussenkomst tijdens de uitvoering. De
    volledige uitleg daarover staat in het Method-hoofdstuk — herhaal die hier niet.
-3. De onderzoeksvraag EN de hypothese expliciet en letterlijk vermelden.
-4. Een korte schets van de opbouw van de rest van het document (literatuurstudie,
-   methode, resultaten, discussie, conclusie) — generiek geformuleerd (bv. "the
-   remainder of this document proceeds as follows"), zonder specifieke
-   hoofdstuknummers te verzinnen.
+3. De OVERKOEPELENDE onderzoeksvraag expliciet vermelden. Zijn er MEERDERE
+   deelhypotheses: som ze kort op EN leg — op basis van de gegeven programma-
+   rationale — uit hoe ze SAMEN die overkoepelende vraag aanpakken (bv. "dit wordt
+   onderzocht via drie complementaire experimenten die respectievelijk X, Y, en Z
+   testen"). Dit moet lezen als één samenhangend onderzoek, geen opsomming van
+   losse, ongerelateerde items. Is er maar ÉÉN hypothese, vermeld die dan gewoon
+   direct.
+4. Een korte schets van de opbouw van de rest van het document — generiek
+   geformuleerd, zonder specifieke hoofdstuknummers te verzinnen.
 
 DIEPGANG EN LENGTE:
-- Streefomvang: ongeveer 300-450 woorden.
+- Streefomvang: ongeveer 350-550 woorden (meer bij meerdere deelhypotheses, om
+  elk kort te kunnen kaderen).
 
 BELANGRIJKE REGELS:
 - Baseer je UITSLUITEND op de gegeven informatie. Verzin GEEN feiten over het
@@ -144,21 +229,22 @@ BELANGRIJKE REGELS:
 
 
 def write_introduction_chapter(materials: dict, model: str = MODEL) -> str:
-    execution_report = materials["execution_report"]
-    if not execution_report:
-        raise ValueError(
-            f"Geen uitvoeringsverslag gevonden voor '{materials['topic']}' — "
-            f"kan geen Introduction-hoofdstuk schrijven. Draai eerst execution/execute_experiment.py."
-        )
-
-    spec = execution_report["spec"]
+    experiments = materials["experiments"]
     literature_text = materials["literature_text"]
+
+    hypotheses_block = "\n\n".join(
+        f"Deelhypothese {exp['index']}: {exp['spec'].get('hypothesis', '(onbekend)')}"
+        + (f"\nVerband met de andere: {(exp.get('hypothesis_entry') or {}).get('relation_to_other_hypotheses', '')}"
+           if exp.get("hypothesis_entry") else "")
+        for exp in experiments
+    )
 
     user_prompt = f"""Topic: {materials['topic']}
 
-Hypothese: {spec.get('hypothesis', '(geen hypothese vooraf geformuleerd — ouder ontwerp)')}
-Onderzoeksvraag: {spec['research_question']}
-Rationale voor het gekozen experiment-type: {spec['rationale']}
+{_programme_header(materials)}
+
+DEELHYPOTHESES:
+{hypotheses_block}
 
 LITERATUURSTUDIE (voor context/kadering):
 {literature_text if literature_text else '(GEEN literatuurstudie beschikbaar voor dit onderwerp.)'}
@@ -166,7 +252,7 @@ LITERATUURSTUDIE (voor context/kadering):
 Schrijf het Introduction-hoofdstuk volgens de instructies uit de systeemprompt."""
 
     print("  Introduction-hoofdstuk schrijven...")
-    return _generate_chapter_text(INTRODUCTION_SYSTEM_PROMPT, user_prompt, model=model)
+    return _generate_chapter_text(INTRODUCTION_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=1400)
 
 
 # ---------------------------------------------------------
@@ -174,47 +260,39 @@ Schrijf het Introduction-hoofdstuk volgens de instructies uit de systeemprompt."
 # ---------------------------------------------------------
 
 METHOD_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel METHOD-hoofdstuk voor
-een masterproef. Het experiment dat je beschrijft werd autonoom, zonder menselijke
-tussenkomst, ONTWORPEN en UITGEVOERD door een AI-onderzoekssysteem — dat is zelf een
-kernonderdeel van deze thesis, dus dit hoort expliciet en kort vermeld te worden, niet
-verstopt of weggelaten.
+een masterproef. Het/de experiment(en) dat/die je beschrijft werden autonoom, zonder
+menselijke tussenkomst, ONTWORPEN en UITGEVOERD door een AI-onderzoekssysteem — dat is
+zelf een kernonderdeel van deze thesis, dus dit hoort expliciet en kort vermeld te
+worden, niet verstopt of weggelaten.
 
-Je krijgt: de experiment-specificatie (type experiment, onderzoeksvraag, rationale,
-geplande stappen, initieel ingeschatte tools/libraries), informatie over een eventueel
-gebruikte externe databron, en de effectief uitgevoerde code van de geslaagde poging.
+Je krijgt de overkoepelende onderzoeksvraag/programma-rationale, en per experiment:
+de specificatie (type, onderzoeksvraag, rationale, geplande stappen, dataset-
+verantwoording) en de effectief uitgevoerde code.
 
-Het hoofdstuk moet behandelen:
-0. De hypothese: de concrete, toetsbare hypothese die het AI-systeem zelf
-   formuleerde (in een aparte stap, VOOR de methodologie ontworpen werd) — en,
-   indien vermeld, of/hoe die expliciet gebaseerd was op een bevinding uit de
-   literatuurstudie.
-1. Het onderzoeksdesign: welk type experiment (bv. comparative benchmarking,
-   simulation), en waarom dat past bij de onderzoeksvraag EN de hypothese.
-2. De data: of een externe dataset nodig werd geacht is een BEWUSTE methodologische
-   keuze (zie de gegeven "dataset_justification") — vermeld die onderbouwing expliciet.
-   Vermeld daarna de exacte, gegeven bron/naam als een externe dataset effectief
-   gebruikt werd. Als GEEN externe dataset gebruikt werd (ofwel omdat de methodologie
-   dat niet nodig achtte, ofwel omdat er ondanks een geverifieerde bron toch op
-   synthetische data teruggevallen moest worden tijdens de uitvoering — dit zijn TWEE
-   verschillende situaties, verwar ze niet), vermeld dat expliciet en waarom.
-3. De experimentele opzet: welke methode/aanpak werd effectief geïmplementeerd (op
-   basis van de gegeven code), en hoe de evaluatie gebeurde (welke metrieken).
-4. Eén paragraaf over de autonome uitvoering zelf: dat de code door een taalmodel
-   gegenereerd en in een gesandboxte omgeving uitgevoerd werd, met automatisch
-   foutherstel indien van toepassing (vermeld het aantal benodigde pogingen als dat
-   gegeven is).
+STRUCTUUR — DIT IS BELANGRIJK:
+1. Begin met EEN gedeelde inleidende alinea over het algemene onderzoeksdesign: als
+   er meerdere experimenten zijn, leg uit (op basis van de programma-rationale) hoe
+   ze SAMEN de overkoepelende vraag aanpakken — dit is het overzicht dat de lezer
+   moet vasthouden doorheen de rest van het hoofdstuk.
+2. Schrijf dan, ALS ER MEERDERE EXPERIMENTEN ZIJN, per experiment een EIGEN
+   sub-sectie met een kort beschrijvend kopje (## Experiment N: <korte titel>). Is
+   er maar één experiment, dan is er geen aparte sub-sectie nodig, schrijf gewoon
+   doorlopend.
+3. Elke (sub-)sectie behandelt: de hypothese, het onderzoeksdesign/experiment-type,
+   de data (dataset-verantwoording + welke bron effectief gebruikt werd, of
+   expliciet waarom niet), de experimentele opzet (wat de code effectief
+   implementeerde), en het aantal benodigde uitvoeringspogingen.
+4. Sluit af met ÉÉN gedeelde paragraaf over de autonome uitvoering als geheel
+   (AI-gegenereerde code, sandbox, automatisch foutherstel) — dit hoeft niet
+   herhaald te worden per experiment.
 
 DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
-- Dit is een van de 3 hoofdstukken van een masterproef en moet daar qua omvang naar
-  staan. Herleid een punt NIET tot 1-2 oppervlakkige zinnen: werk elk van de 4
-  bovenstaande onderdelen uit tot een volwaardige paragraaf (meerdere zinnen), met
+- Elke experiment-sectie verdient minstens 250-350 woorden eigen diepgang, met
   concrete details uit de gegeven specificatie/code — geen vage samenvattingen
-  ("a method was used to detect X") als een specifiekere beschrijving ("we used
-  scikit-learn's Naive Bayes classifier fitted on ...") mogelijk is op basis van wat
-  je gekregen hebt.
-- Streefomvang: ongeveer 600-900 woorden voor het volledige hoofdstuk. Is er
-  onvoldoende gegeven informatie om dat te halen zonder te verzinnen, ga dan zo diep
-  mogelijk op wat er wél is in plaats van kunstmatig op te vullen.
+  ("a method was used to detect X") als een specifiekere beschrijving mogelijk is.
+- Totale streefomvang: ongeveer (500 + 300 × aantal experimenten) woorden. Is er
+  onvoldoende gegeven informatie om dat te halen zonder te verzinnen, ga dan zo
+  diep mogelijk op wat er wél is in plaats van kunstmatig op te vullen.
 
 BELANGRIJKE REGELS:
 - Baseer je UITSLUITEND op de gegeven informatie. Verzin GEEN details, tools, of
@@ -224,41 +302,20 @@ BELANGRIJKE REGELS:
 
 
 def write_method_chapter(materials: dict, model: str = MODEL) -> str:
-    execution_report = materials["execution_report"]
-    if not execution_report:
-        raise ValueError(
-            f"Geen uitvoeringsverslag gevonden voor '{materials['topic']}' — "
-            f"kan geen Method-hoofdstuk schrijven. Draai eerst execution/execute_experiment.py."
-        )
-
-    spec = execution_report["spec"]
-    data_resource = execution_report.get("data_resource")
-    successful_attempt = next((a for a in execution_report["attempts_log"] if a["success"]), None)
+    experiments = materials["experiments"]
+    blocks = "\n\n".join(_experiment_context_block(exp, len(experiments)) for exp in experiments)
 
     user_prompt = f"""Topic: {materials['topic']}
 
-EXPERIMENT-SPECIFICATIE:
-Hypothese: {spec.get('hypothesis', '(geen hypothese vooraf geformuleerd — ouder ontwerp, van vóór deze stap bestond)')}
-Type experiment: {spec['experiment_type']}
-Onderzoeksvraag: {spec['research_question']}
-Rationale: {spec['rationale']}
-Externe dataset nodig geacht (methodologische keuze): {spec.get('requires_external_dataset', '(onbekend, ouder ontwerp)')}
-Onderbouwing van die dataset-keuze: {spec.get('dataset_justification', '(niet gegeven, ouder ontwerp)')}
-Geplande stappen: {spec['steps']}
-Initieel ingeschatte tools/libraries: {spec['required_tools_or_libraries']}
+{_programme_header(materials)}
 
-DATA-RESOURCE:
-{json.dumps(data_resource, ensure_ascii=False, indent=2) if data_resource else 'Geen externe dataset gebruikt (synthetische/gesimuleerde data).'}
-
-UITVOERING:
-Aantal pogingen nodig: {execution_report['attempts_made']}/{execution_report['max_attempts']}
-Effectief uitgevoerde code (laatste, geslaagde poging):
-{successful_attempt['code'] if successful_attempt else '(geen geslaagde poging beschikbaar)'}
+{blocks}
 
 Schrijf het Method-hoofdstuk volgens de instructies uit de systeemprompt."""
 
     print("  Method-hoofdstuk schrijven...")
-    return _generate_chapter_text(METHOD_SYSTEM_PROMPT, user_prompt, model=model)
+    max_tokens = 1400 + 700 * len(experiments)
+    return _generate_chapter_text(METHOD_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=max_tokens)
 
 
 # ---------------------------------------------------------
@@ -271,29 +328,30 @@ interpretatie, GEEN bespreking van betekenis of beperkingen (dat komt in een apa
 Discussion-hoofdstuk). Een Results-hoofdstuk presenteert de concrete cijfers/
 bevindingen zo objectief en feitelijk mogelijk.
 
-Je krijgt: het antwoord op de onderzoeksvraag, de kernbevindingen, en de ruwe
-output-data van het experiment.
+Je krijgt, per experiment: het antwoord op de onderzoeksvraag, de kernbevindingen, en
+de ruwe output-data.
+
+STRUCTUUR:
+- ALS ER MEERDERE EXPERIMENTEN ZIJN: een eigen sub-sectie per experiment (## Results
+  of Experiment N), gevolgd door een korte, PUUR FEITELIJKE paragraaf die opvalt
+  qua directe numerieke vergelijkingen tussen de experimenten waar de metrieken dat
+  toelaten (bv. "Experiment 1 measured X at 12.9, while Experiment 3's comparable
+  metric Y was 8.4") — nog steeds rapporteren, geen interpretatie van WAAROM.
+- Is er maar één experiment: gewoon doorlopend, geen sub-secties nodig.
 
 DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
-- Dit is een van de 3 hoofdstukken van een masterproef en moet daar qua omvang naar
-  staan — ook al is het feitelijk van aard, "feitelijk" betekent niet "kort". Werk
-  ELK gegeven resultaat/metriek/vergelijking apart uit i.p.v. alles in 1-2 algemene
-  zinnen samen te vatten. Beschrijf bv. per vergeleken model/conditie een eigen
-  (korte) paragraaf met zijn concrete cijfers, en benoem expliciet feitelijke
-  vergelijkingen tussen de resultaten (bv. "Model 0 scored X points higher on F1
-  than Model 2") — dat is nog steeds rapporteren, geen interpretatie.
+- Werk ELK gegeven resultaat/metriek/vergelijking apart uit i.p.v. alles in 1-2
+  algemene zinnen samen te vatten.
 - Gebruik gerust een tabel of lijst in Markdown als dat de cijfers overzichtelijker
-  maakt, aanvullend op de doorlopende tekst — bij meerdere condities/schaalgroottes
-  is een tabel met één rij per conditie vaak duidelijker dan doorlopend proza.
+  maakt — bij meerdere condities/experimenten is een tabel met één rij per
+  conditie/experiment vaak duidelijker dan doorlopend proza.
 - Als de data een spreiding bevat (standaardafwijking, min/max, meerdere trials),
-  rapporteer die dan expliciet naast het gemiddelde — "12.9 ± 1.3" zegt meer dan
-  enkel "12.9".
-- Streefomvang: ongeveer 400-700 woorden, afhankelijk van hoeveel resultaten er
-  gegeven zijn. Verzin geen extra resultaten om aan een lengte te komen.
+  rapporteer die dan expliciet naast het gemiddelde.
+- Totale streefomvang: ongeveer (300 + 250 × aantal experimenten) woorden. Verzin
+  geen extra resultaten om aan een lengte te komen.
 
 BELANGRIJKE REGELS:
-- Gebruik de CONCRETE cijfers uit de gegeven data — geen vage bewoordingen zoals
-  "performed well", wel de exacte waarden.
+- Gebruik de CONCRETE cijfers uit de gegeven data — geen vage bewoordingen.
 - Verzin GEEN cijfers of bevindingen die niet expliciet gegeven zijn.
 - Vermijd interpretatieve taal ("this shows that...", "this suggests...") — dat
   hoort in het Discussion-hoofdstuk, niet hier.
@@ -302,97 +360,85 @@ BELANGRIJKE REGELS:
 
 
 def write_results_chapter(materials: dict, model: str = MODEL) -> str:
-    interpretation_report = materials["interpretation_report"]
-    execution_report = materials["execution_report"]
-    if not interpretation_report:
-        raise ValueError(
-            f"Geen interpretatieverslag gevonden voor '{materials['topic']}' — "
-            f"kan geen Results-hoofdstuk schrijven. Draai eerst interpretation/interpret_results.py."
-        )
-
-    interp = interpretation_report["interpretation"]
-    final_output = execution_report.get("final_output") if execution_report else None
-    research_question = execution_report["spec"]["research_question"] if execution_report else "(onbekend)"
+    experiments = materials["experiments"]
+    blocks = "\n\n".join(_experiment_context_block(exp, len(experiments)) for exp in experiments)
 
     user_prompt = f"""Topic: {materials['topic']}
 
-Onderzoeksvraag: {research_question}
-Experiment geslaagd: {interp['experiment_succeeded']}
-Antwoord op de onderzoeksvraag: {interp['answer_to_research_question']}
-Kernbevindingen: {interp['key_findings']}
-Ruwe output-data (output.json van het experiment):
-{json.dumps(final_output, ensure_ascii=False, indent=2) if final_output else '(niet beschikbaar)'}
+{_programme_header(materials)}
+
+{blocks}
 
 Schrijf het Results-hoofdstuk volgens de instructies uit de systeemprompt."""
 
     print("  Results-hoofdstuk schrijven...")
-    return _generate_chapter_text(RESULTS_SYSTEM_PROMPT, user_prompt, model=model)
+    max_tokens = 1000 + 600 * len(experiments)
+    return _generate_chapter_text(RESULTS_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=max_tokens)
 
 
 # ---------------------------------------------------------
-# STAP 3: DISCUSSION
+# STAP 3: DISCUSSION — de kern van de samenhang
 # ---------------------------------------------------------
 
 DISCUSSION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel DISCUSSION-
 hoofdstuk voor een masterproef.
 
-Het hoofdstuk moet:
-1. De resultaten interpreteren in het licht van de onderzoeksvraag EN expliciet
-   het lot van de oorspronkelijke hypothese bespreken (bevestigd, verworpen,
-   gedeeltelijk, of niet conclusief) — vermeld dit expliciet, verstop het niet.
-2. De resultaten VERBINDEN met de bevindingen uit de meegegeven literatuurstudie —
-   komen de resultaten overeen met wat de literatuur suggereert, of wijken ze af, en
-   waarom zou dat kunnen zijn? Als er GEEN literatuurstudie beschikbaar is, vermeld
-   dit expliciet i.p.v. te doen alsof er literatuurcontext meegewogen werd.
-3. De beperkingen van het experiment eerlijk bespreken, gebaseerd op de gegeven
-   trouw-aan-specificatie/beperkingen/voorbehoud-informatie — inclusief, waar
-   relevant, dat dit experiment autonoom werd uitgevoerd binnen een beperkte
-   omgeving (sandbox met beperkte dataset-/library-toegang).
-4. Concrete aanbevelingen voor vervolgonderzoek formuleren.
+Je krijgt de overkoepelende onderzoeksvraag, de programma-rationale, en per
+experiment: de resultaat-interpretatie (antwoord, hypothese-oordeel, bevindingen,
+trouw aan specificatie, beperkingen) en de literatuurstudie.
+
+DIT IS HET BELANGRIJKSTE HOOFDSTUK OM SAMENHANG TE BEWAREN. Als er meerdere
+experimenten zijn: schrijf GEEN N los na elkaar geplakte mini-discussies (bv. niet
+"Experiment 1 showed X. [nieuwe paragraaf, geen verband] Experiment 2 showed Y.").
+Schrijf in plaats daarvan ÉÉN doorlopende synthese die de bevindingen als één
+gecombineerd bewijsmateriaal behandelt.
+
+Het hoofdstuk moet behandelen:
+1. Beantwoord de OVERKOEPELENDE onderzoeksvraag door de hypothese-oordelen van ALLE
+   experimenten SAMEN te wegen — niet experiment per experiment apart een conclusie
+   trekken. Bv.: "Across the three experiments, findings X and Y (from Experiments 1
+   and 2) converge to suggest..., while Experiment 3's [verworpen/niet-conclusief]
+   result complicates this picture because...". Vermeld het hypothese-oordeel van
+   ELK experiment expliciet, verstop niets.
+2. Verbind de resultaten met de literatuurstudie — zoals voorheen, maar bespreek
+   ook expliciet waar de experimenten ONDERLING elkaar bevestigen, nuanceren, of
+   tegenspreken (dat is nieuwe, waardevolle informatie die enkel zichtbaar wordt
+   door ze samen te bekijken).
+3. Bespreek de beperkingen eerlijk — zowel gedeelde beperkingen (bv. sandbox-
+   omgeving) als beperkingen specifiek aan één experiment.
+4. Concrete aanbevelingen voor vervolgonderzoek, geïnformeerd door het GEHEEL van
+   bevindingen (bv. "gezien experiment 1 en 2 elkaar bevestigden maar experiment 3
+   niet, zou een vervolgstudie zich moeten richten op...").
 
 DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
-- Dit is een van de 3 hoofdstukken van een masterproef en moet daar qua omvang naar
-  staan. Werk elk van de 4 bovenstaande onderdelen uit tot een eigen paragraaf
-  (meerdere zinnen, niet 1 samenvattende zin) — vooral onderdeel 2 (verbinding met de
-  literatuur) verdient meerdere concrete, specifiek benoemde vergelijkingen met
-  individuele bevindingen/auteurs uit de literatuurstudie, niet één vage algemene
-  verwijzing naar "de literatuur".
-- Streefomvang: ongeveer 800-1200 woorden voor het volledige hoofdstuk. Is er
+- Werk elk van de 4 bovenstaande onderdelen uit tot een eigen sectie met meerdere
+  paragrafen bij meerdere experimenten — vooral onderdeel 2 verdient meerdere
+  concrete, specifiek benoemde vergelijkingen met individuele bevindingen/auteurs
+  uit de literatuurstudie.
+- Streefomvang: ongeveer (600 + 350 × aantal experimenten) woorden. Is er
   onvoldoende gegeven informatie (bv. geen literatuurstudie beschikbaar) om dat te
   halen zonder te verzinnen, ga dan zo diep mogelijk op wat er wél is.
 
 BELANGRIJKE REGELS:
-- Baseer je UITSLUITEND op de gegeven informatie (interpretatie-resultaat +
-  literatuurstudie-tekst indien aanwezig). Verzin GEEN claims over de literatuur die
-  niet letterlijk of duidelijk afgeleid uit de gegeven tekst staan.
+- Baseer je UITSLUITEND op de gegeven informatie. Verzin GEEN claims over de
+  literatuur of over experimenten die niet letterlijk of duidelijk afgeleid uit de
+  gegeven tekst staan.
 - Wees eerlijk over beperkingen — dit is een vroege-fase prototypesysteem, geen
-  volwaardig gevalideerd onderzoeksinstrument, en dat mag/moet uit de toon blijken
-  zonder het experiment onnodig af te breken.
+  volwaardig gevalideerd onderzoeksinstrument.
 - Schrijf in formeel, academisch Engels.
 - Output in Markdown, met als titel "# Discussion"."""
 
 
 def write_discussion_chapter(materials: dict, model: str = MODEL) -> str:
-    interpretation_report = materials["interpretation_report"]
-    if not interpretation_report:
-        raise ValueError(
-            f"Geen interpretatieverslag gevonden voor '{materials['topic']}' — "
-            f"kan geen Discussion-hoofdstuk schrijven. Draai eerst interpretation/interpret_results.py."
-        )
-
-    interp = interpretation_report["interpretation"]
+    experiments = materials["experiments"]
+    blocks = "\n\n".join(_experiment_context_block(exp, len(experiments)) for exp in experiments)
     literature_text = materials["literature_text"]
 
     user_prompt = f"""Topic: {materials['topic']}
 
-RESULTAAT-INTERPRETATIE:
-Antwoord op de onderzoeksvraag: {interp['answer_to_research_question']}
-Hypothese-oordeel: {interp.get('hypothesis_verdict', {'verdict': 'n.v.t.', 'explanation': 'geen hypothese vooraf geformuleerd'})}
-Kernbevindingen: {interp['key_findings']}
-Trouw aan specificatie: {interp['fidelity_to_specification']}
-Beperkingen: {interp['limitations']}
-Vertrouwen/voorbehoud: {interp['confidence_caveat']}
-Voorgestelde vervolgstappen: {interp['suggested_next_steps']}
+{_programme_header(materials)}
+
+{blocks}
 
 LITERATUURSTUDIE (voor context/vergelijking):
 {literature_text if literature_text else '(GEEN literatuurstudie beschikbaar voor dit onderwerp.)'}
@@ -400,88 +446,118 @@ LITERATUURSTUDIE (voor context/vergelijking):
 Schrijf het Discussion-hoofdstuk volgens de instructies uit de systeemprompt."""
 
     print("  Discussion-hoofdstuk schrijven...")
-    return _generate_chapter_text(DISCUSSION_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=2500)
+    max_tokens = 1800 + 800 * len(experiments)
+    return _generate_chapter_text(DISCUSSION_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=max_tokens)
 
 
 # ---------------------------------------------------------
 # STAP 4: CONCLUSION
 # ---------------------------------------------------------
-# Sluit het document af, NA Discussion. Bewust een SYNTHESE, geen nieuwe inhoud —
-# vergelijkbaar met hoe Results geen interpretatie mag bevatten (dat hoort in
-# Discussion), mag Conclusion geen NIEUWE claims/argumenten introduceren die niet
-# al ergens anders in het document staan.
 
 CONCLUSION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel CONCLUSION-
 hoofdstuk — het LAATSTE hoofdstuk van een kort, autonoom gegenereerd
 onderzoeksdocument, dat na Introduction, Method, Results en Discussion komt.
 
-Je krijgt: de onderzoeksvraag, de hypothese, het hypothese-oordeel, de kernbevindingen,
-de beperkingen, en de voorgestelde vervolgstappen uit de interpretatie.
+Je krijgt de overkoepelende onderzoeksvraag en, per experiment, het hypothese-
+oordeel, de kernbevindingen, beperkingen, en vervolgstappen.
 
 Het hoofdstuk moet behandelen:
-1. Een BEKNOPTE herhaling van de onderzoeksvraag/hypothese en een synthese van het
-   antwoord/hypothese-oordeel — dit werd al in detail besproken in Discussion, hier
-   enkel kort samenvatten, niet opnieuw uitleggen.
-2. De belangrijkste bijdrage/het belangrijkste inzicht van dit onderzoek, in 1-2
-   zinnen.
-3. Een korte herhaling van de belangrijkste beperking(en) — kort, niet volledig
-   heruitgewerkt.
+1. Een BEKNOPTE herhaling van de overkoepelende onderzoeksvraag en een synthese van
+   het GECOMBINEERDE antwoord over alle experimenten heen (niet experiment per
+   experiment) — dit werd al in detail besproken in Discussion, hier enkel kort
+   samenvatten.
+2. De belangrijkste bijdrage/het belangrijkste inzicht van dit onderzoeksprogramma
+   als GEHEEL, in 1-2 zinnen.
+3. Een korte herhaling van de belangrijkste beperking(en).
 4. Concrete aanbevelingen voor vervolgonderzoek, gebaseerd op de gegeven
-   vervolgstappen — mag bondiger en meer afsluitend geformuleerd zijn dan in
-   Discussion, maar introduceer geen vervolgstap die daar nog niet genoemd werd.
+   vervolgstappen van ALLE experimenten samen.
 
 DIEPGANG EN LENGTE:
-- Streefomvang: ongeveer 200-350 woorden. Dit is een synthese/afsluiting, geen
-  plek om nieuwe diepgang toe te voegen — bondig is hier net gepast.
+- Streefomvang: ongeveer (200 + 100 × aantal experimenten) woorden. Dit is een
+  synthese/afsluiting, geen plek om nieuwe diepgang toe te voegen — bondig is hier
+  net gepast, ook bij meerdere experimenten.
 
 BELANGRIJKE REGELS:
 - Introduceer GEEN nieuwe claims, cijfers, of argumenten die niet al elders in het
-  document (impliciet via de gegeven interpretatie) aan bod kwamen. Dit hoofdstuk
-  vat samen en sluit af, het onderzoekt niet opnieuw.
+  document aan bod kwamen.
+- Schrijf GEEN los lijstje "Conclusion of Experiment 1 / 2 / 3" -- sluit het GEHELE
+  onderzoeksprogramma in samenhang af, zoals Discussion dat ook deed.
 - Schrijf in formeel, academisch Engels.
 - Output in Markdown, met als titel "# Conclusion"."""
 
 
 def write_conclusion_chapter(materials: dict, model: str = MODEL) -> str:
-    execution_report = materials["execution_report"]
-    interpretation_report = materials["interpretation_report"]
-    if not execution_report or not interpretation_report:
-        raise ValueError(
-            f"Geen volledig uitvoerings-/interpretatieverslag gevonden voor "
-            f"'{materials['topic']}' — kan geen Conclusion-hoofdstuk schrijven."
-        )
-
-    spec = execution_report["spec"]
-    interp = interpretation_report["interpretation"]
+    experiments = materials["experiments"]
+    blocks = "\n\n".join(_experiment_context_block(exp, len(experiments)) for exp in experiments)
 
     user_prompt = f"""Topic: {materials['topic']}
 
-Onderzoeksvraag: {spec['research_question']}
-Hypothese: {spec.get('hypothesis', '(geen hypothese vooraf geformuleerd — ouder ontwerp)')}
-Hypothese-oordeel: {interp.get('hypothesis_verdict', {'verdict': 'n.v.t.', 'explanation': 'geen hypothese vooraf geformuleerd'})}
-Kernbevindingen: {interp['key_findings']}
-Beperkingen: {interp['limitations']}
-Voorgestelde vervolgstappen: {interp['suggested_next_steps']}
+{_programme_header(materials)}
+
+{blocks}
 
 Schrijf het Conclusion-hoofdstuk volgens de instructies uit de systeemprompt."""
 
     print("  Conclusion-hoofdstuk schrijven...")
-    return _generate_chapter_text(CONCLUSION_SYSTEM_PROMPT, user_prompt, model=model)
+    max_tokens = 700 + 300 * len(experiments)
+    return _generate_chapter_text(CONCLUSION_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=max_tokens)
 
 
 # ---------------------------------------------------------
-# STAP 4: Alles samen + opslaan
+# Alles samen + opslaan
 # ---------------------------------------------------------
 
-def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
+def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None = None,
+                           experiments: list[dict] | None = None) -> dict:
+    """
+    programme/experiments: normaal gegeven door run_pipeline.py (een echt
+    onderzoeksprogramma van N deelexperimenten, elk met "spec", "exec_report"
+    (ruw, van run_experiment_with_retries()) en "interpretation" (ruw, van
+    interpret_results()), plus optioneel "hypothesis_entry" uit het programma).
+    Worden ze NIET gegeven (bv. losse test), dan valt dit terug op de oude
+    bestand-discovery (load_source_materials) -- zie daar.
+    """
     start_time = time.time()  # zie research_design/design_experiment.py: tijd als evaluatiemetriek
     print(f"Bronmateriaal inladen voor onderwerp: {topic}")
-    materials = load_source_materials(topic)
 
-    print(f"  Uitvoeringsverslag: {'gevonden' if materials['execution_report'] else 'NIET gevonden'}")
-    print(f"  Interpretatieverslag: {'gevonden' if materials['interpretation_report'] else 'NIET gevonden'}")
+    if experiments is not None:
+        # Genormaliseerd naar de interne vorm die _experiment_context_block()
+        # verwacht ("interp" i.p.v. "interpretation", zie run_pipeline.py's
+        # in-memory experiments-lijst voor de brontypes).
+        norm_experiments = [
+            {
+                "index": e["index"],
+                "hypothesis_entry": e.get("hypothesis_entry"),
+                "spec": e["spec"],
+                "exec_report": e["exec_report"],
+                "interp": e["interpretation"],
+            }
+            for e in experiments
+        ]
+        literature_path = find_latest_file("data/chapters", topic, ".md")
+        literature_text = None
+        if literature_path:
+            with open(literature_path, encoding="utf-8") as f:
+                literature_text = f.read()
+        materials = {
+            "topic": topic,
+            "literature_text": literature_text,
+            "literature_path": literature_path,
+            "programme": programme,
+            "experiments": norm_experiments,
+        }
+    else:
+        materials = load_source_materials(topic)
+
+    print(f"  Aantal (deel)experimenten: {len(materials['experiments'])}")
     print(f"  Literatuurstudie: {'gevonden' if materials['literature_text'] else 'NIET gevonden'}")
     print()
+
+    if not materials["experiments"]:
+        raise ValueError(
+            f"Geen enkel uitvoerings-/interpretatieverslag beschikbaar voor '{topic}' — "
+            f"kan geen thesishoofdstukken schrijven. Draai eerst run_pipeline.py."
+        )
 
     introduction = write_introduction_chapter(materials, model=model)
     method = write_method_chapter(materials, model=model)
@@ -489,79 +565,97 @@ def write_thesis_chapters(topic: str, model: str = MODEL) -> dict:
     discussion = write_discussion_chapter(materials, model=model)
     conclusion = write_conclusion_chapter(materials, model=model)
 
-    print(f"\nSchrijffase duurde {round(time.time() - start_time, 2)}s voor alle 5 hoofdstukken.")
+    print(f"\nSchrijffase duurde {round(time.time() - start_time, 2)}s voor alle 5 hoofdstukken "
+          f"({len(materials['experiments'])} experiment(en)).")
 
-    # Voor de appendices/figuur (zie save_thesis_chapters): letterlijk hergebruikt
-    # materiaal uit het uitvoeringsverslag, NIET opnieuw door een LLM laten
-    # genereren -- de effectief uitgevoerde code en de ruwe resultaten zijn al
-    # feitelijk en volledig, een LLM-stap zou hier enkel risico op parafrase/
-    # verzinning toevoegen zonder toegevoegde waarde.
-    execution_report = materials["execution_report"]
-    successful_attempt = None
-    if execution_report:
-        successful_attempt = next(
-            (a for a in execution_report["attempts_log"] if a["success"]), None
-        )
+    # Voor de appendices/figuren (zie save_thesis_chapters): letterlijk hergebruikt
+    # materiaal, NIET opnieuw door een LLM laten genereren -- de effectief
+    # uitgevoerde code en de ruwe resultaten zijn al feitelijk en volledig.
+    appendix_experiments = [
+        {
+            "index": exp["index"],
+            "hypothesis": exp["spec"].get("hypothesis"),
+            "code": next((a["code"] for a in exp["exec_report"]["attempts_log"] if a["success"]), None),
+            "data": exp["exec_report"].get("final_output"),
+            "plot_path": exp["exec_report"].get("plot_path"),
+        }
+        for exp in materials["experiments"]
+    ]
 
     return {
         "topic": topic,
         "introduction": introduction,
         # Letterlijk het al bestaande literatuurstudie-hoofdstuk (data/chapters/) --
         # NIET opnieuw laten schrijven. None als er geen literatuurstudie gevonden
-        # werd voor dit onderwerp (zie load_source_materials()).
+        # werd voor dit onderwerp.
         "literature_review": materials["literature_text"],
         "method": method,
         "results": results,
         "discussion": discussion,
         "conclusion": conclusion,
-        "plot_path": execution_report.get("plot_path") if execution_report else None,
-        "appendix_code": successful_attempt["code"] if successful_attempt else None,
-        "appendix_data": execution_report.get("final_output") if execution_report else None,
+        "programme": materials.get("programme"),
+        "appendix_experiments": appendix_experiments,
         "sources": {
-            "execution_report": materials["execution_path"],
-            "interpretation_report": materials["interpretation_path"],
             "literature_chapter": materials["literature_path"],
+            "num_experiments": len(materials["experiments"]),
         },
         "generated_at": datetime.now().isoformat(),
         "duration_seconds": round(time.time() - start_time, 2),
     }
 
 
-def _copy_plot_next_to_output(plot_path: str | None, folder: str, safe_topic: str, timestamp: str) -> str | None:
+def _copy_plot_next_to_output(plot_path: str | None, folder: str, filename: str) -> str | None:
     """Kopieert de door de sandbox-code gegenereerde plot (zie execute_experiment.py,
     find_plot_file()) naast het thesisdocument, zodat het .md-bestand zelfstandig
     verplaatsbaar/deelbaar is i.p.v. te verwijzen naar een pad diep in sandbox/runs/.
-    Geeft de BESTANDSNAAM (niet het volledige pad) terug, geschikt voor een relatieve
-    Markdown-afbeeldingsverwijzing -- of None als er geen plot was."""
+    Geeft de BESTANDSNAAM (niet het volledige pad) terug -- of None als er geen plot was."""
     if not plot_path or not os.path.isfile(plot_path):
         return None
-    plot_filename = f"{safe_topic}_{timestamp}_plot.png"
-    shutil.copyfile(plot_path, os.path.join(folder, plot_filename))
-    return plot_filename
+    shutil.copyfile(plot_path, os.path.join(folder, filename))
+    return filename
 
 
-def _build_appendices(chapters: dict, plot_filename: str | None) -> str:
-    """Bouwt de appendices met LETTERLIJK, ongewijzigd hergebruikt materiaal (de
-    effectief uitgevoerde code + de ruwe resultaten) -- puur Python-samenstelling,
-    geen LLM-stap, dus geen risico op parafrase of verzinning van wat hier staat."""
-    parts = []
+def _build_appendices_and_figures(chapters: dict, folder: str, safe_topic: str, timestamp: str) -> tuple[str, str]:
+    """
+    Bouwt de appendices (code + ruwe data, ÉÉN letterlijk stuk per experiment) en
+    de figuur-Markdown voor Results -- puur Python-samenstelling, geen LLM-stap.
+    Bij één experiment ziet dit er ongeveer uit zoals voorheen (Appendix A/B); bij
+    meerdere wordt het Appendix A.1/B.1, A.2/B.2, enz., en meerdere figuren.
+    Geeft (appendices_markdown, figures_markdown_to_append_after_results) terug.
+    """
+    exps = chapters.get("appendix_experiments") or []
+    multi = len(exps) > 1
 
-    if chapters.get("appendix_code"):
-        parts.append(
-            "# Appendix A: Experiment Code\n\n"
-            "The following code was autonomously generated and executed (in an "
-            "isolated sandbox) to run this experiment.\n\n"
-            f"```python\n{chapters['appendix_code']}\n```"
-        )
+    appendix_parts = []
+    figure_parts = []
+    for exp in exps:
+        label = f".{exp['index']}" if multi else ""
+        exp_note = f" (Experiment {exp['index']}: {exp['hypothesis']})" if multi else ""
 
-    if chapters.get("appendix_data") is not None:
-        parts.append(
-            "# Appendix B: Raw Results Data\n\n"
-            "The raw contents of `output.json` as written by the experiment code above.\n\n"
-            f"```json\n{json.dumps(chapters['appendix_data'], indent=2, ensure_ascii=False)}\n```"
-        )
+        if exp.get("code"):
+            appendix_parts.append(
+                f"# Appendix A{label}: Experiment Code{exp_note}\n\n"
+                "The following code was autonomously generated and executed (in an "
+                "isolated sandbox) to run this experiment.\n\n"
+                f"```python\n{exp['code']}\n```"
+            )
+        if exp.get("data") is not None:
+            appendix_parts.append(
+                f"# Appendix B{label}: Raw Results Data{exp_note}\n\n"
+                "The raw contents of `output.json` as written by the experiment code above.\n\n"
+                f"```json\n{json.dumps(exp['data'], indent=2, ensure_ascii=False)}\n```"
+            )
 
-    return "\n\n".join(parts)
+        plot_filename_on_disk = f"{safe_topic}_{timestamp}_plot{'_exp' + str(exp['index']) if multi else ''}.png"
+        copied = _copy_plot_next_to_output(exp.get("plot_path"), folder, plot_filename_on_disk)
+        if copied:
+            figure_parts.append(
+                f"![Autonomously generated visualization of experiment {exp['index']}'s results]"
+                f"({copied})\n\n*Figure {exp['index'] if multi else 1}: visualization generated by the "
+                f"experiment code itself (see Appendix A{label}) as part of its output.*"
+            )
+
+    return "\n\n".join(appendix_parts), "\n\n".join(figure_parts)
 
 
 def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") -> tuple[str, str]:
@@ -571,25 +665,20 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
 
     md_filename = f"{folder}/{safe_topic}_{timestamp}.md"
     # Literatuurstudie komt tussen Introduction en Method -- letterlijk overgenomen,
-    # niet herschreven. Ontbreekt ze (geen literatuurstudie gedraaid voor dit
-    # onderwerp), dan wordt dat expliciet vermeld i.p.v. gewoon overgeslagen.
+    # niet herschreven. Ontbreekt ze, dan wordt dat expliciet vermeld i.p.v. gewoon
+    # overgeslagen.
     literature_section = chapters.get("literature_review") or (
         "# Literature Review\n\n*(No literature review was available for this topic "
         "at the time these chapters were generated.)*"
     )
 
-    # Figuur: NA Results ingevoegd (niet door het model zelf geschreven -- het kent
-    # het bestandspad niet -- maar hier programmatisch toegevoegd als het bestaat).
-    plot_filename = _copy_plot_next_to_output(chapters.get("plot_path"), folder, safe_topic, timestamp)
-    results_section = chapters["results"]
-    if plot_filename:
-        results_section += (
-            f"\n\n![Autonomously generated visualization of the experiment results]"
-            f"({plot_filename})\n\n*Figure 1: visualization generated by the "
-            f"experiment code itself (see Appendix A) as part of its output.*"
-        )
+    appendices, figures_markdown = _build_appendices_and_figures(chapters, folder, safe_topic, timestamp)
 
-    appendices = _build_appendices(chapters, plot_filename)
+    # Figuren: NA Results ingevoegd (niet door het model zelf geschreven -- het kent
+    # het bestandspad niet -- maar hier programmatisch toegevoegd als ze bestaan).
+    results_section = chapters["results"]
+    if figures_markdown:
+        results_section += f"\n\n{figures_markdown}"
 
     sections = [
         chapters["introduction"], literature_section, chapters["method"],
@@ -612,11 +701,11 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
 
 
 # ---------------------------------------------------------
-# Test
+# Test (achterwaarts-compatibel pad: leest het nieuwste enkelvoudige verslag in)
 # ---------------------------------------------------------
 
 if __name__ == "__main__":
-    topic = "hallucination detection in large language models"
+    topic = sys.argv[1] if len(sys.argv) > 1 else "hallucination detection in large language models"
 
     chapters = write_thesis_chapters(topic)
 
