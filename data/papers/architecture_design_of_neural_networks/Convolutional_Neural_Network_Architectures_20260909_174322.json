@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Analysis of Convolutional Neural Networks for Document Image Classification",
+    "arxiv_id": "http://arxiv.org/abs/1708.03273v1",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Chris Tensmeyer",
+      "Tony Martinez"
+    ],
+    "abstract": "Convolutional Neural Networks (CNNs) are state-of-the-art models for document image classification tasks. However, many of these approaches rely on parameters and architectures designed for classifying natural images, which differ from document images. We question whether this is appropriate and conduct a large empirical study to find what aspects of CNNs most affect performance on document images. Among other results, we exceed the state-of-the-art on the RVL-CDIP dataset by using shear transform data augmentation and an architecture designed for a larger input image. Additionally, we analyze the learned features and find evidence that CNNs trained on RVL-CDIP learn region-specific layout features.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het artikel onderzoekt of de architecturen en technieken van Convolutional Neural Networks (CNNs), die doorgaans worden gebruikt voor natuurlijke afbeeldingen, ook effectief zijn voor documentafbeeldingen. Dit is relevant omdat er significante domeinverschillen zijn tussen natuurlijke afbeeldingen en documentafbeeldingen, zoals blijkt uit de verschillen in objectpositie en dimensionale eigenschappen.\n\nMETHODOLOGIE: De auteurs hebben een empirische studie uitgevoerd met behulp van twee grote documentafbeeldingsdatasets: RVL-CDIP en ANDOC. Ze onderzochten verschillende factoren die van invloed zijn op de CNN-classificatiescore, gecategoriseerd als gegevensvoorverwerking en netwerkarchitectuur. Ze maakten gebruik van willekeurig geïnitieerde CNNs zonder voortraining op natuurlijke afbeeldingen en voerden experimenten uit met variaties in netwerkdiepte, breedte en invoergrootte en ook met verschillende input representaties zoals RGB en shear transformaties voor gegevensuitbreiding.\n\nRESULTATEN: De studie bereikte 90.8% nauwkeurigheid op de RVL-CDIP dataset zonder voortraining, door gebruik te maken van een grotere invoergrootte van 384x384 pixels, waarmee de voorgaande beste prestatie 89.8% werd overschreden. Multi-scale training en inference verhoogden dit tot 91.03% voor dezelfde dataset. Het artikel vond ook dat shear transformaties tijdens training en het gebruik van grote invoerafbeeldingen tot de grootste prestatieverbeteringen leidden.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"Shear transforms perform best for single-view testing and are comparable to the best multiple-view transforms.\"\n- \"Given that input size significantly impacts performance, we went further to evaluate multi-scale training and testing of CNNs on document images.\"\n- \"We ... found evidence that CNNs learn a wide variety of region-specific layout features.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: De citaten zoals weergegeven in de extractie komen niet exact overeen met de tekst uit de brontekst:\n- \"Shear transforms perform best for single-view testing and are comparable to the best multiple-view transforms.\" is vergelijkbaar met de inhoud van de brontekst, maar niet exact hetzelfde.\n- \"Given that input size significantly impacts performance, we went further to evaluate multi-scale training and testing of CNNs on document images.\" is herschreven en niet exact hetzelfde als in de brontekst.\n- \"We ... found evidence that CNNs learn a wide variety of region-specific layout features.\" is een parafrase en komt niet letterlijk voor in de brontekst.\n\nDeze zijn allen herschreven of parafrases, en worden daarom als problematisch beschouwd.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Towards Sustainable Architecture: 3D Convolutional Neural Networks for Computational Fluid Dynamics Simulation and Reverse DesignWorkflow",
+    "arxiv_id": "http://arxiv.org/abs/1912.02125v1",
+    "categories": [
+      "cs.GR",
+      "eess.IV"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Josef Musil",
+      "Jakub Knir",
+      "Athanasios Vitsas",
+      "Irene Gallou"
+    ],
+    "abstract": "We present a general and flexible approximation model for near real-time prediction of steady turbulent flow in a 3D domain based on residual Convolutional Neural Networks (CNNs). This approach can provide immediate feedback for real-time iterations at the early stage of architectural design. This work-flow is then reversed and offers a designer a tool that generates building volumes based on target wind flow.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op de vraag hoe 3D Convolutional Neural Networks (CNNs) kunnen worden gebruikt voor het voorspellen van stabiele turbulente stromingsvelden in een 3D-domein als een snellere en flexibelere vervanging voor traditionele Computational Fluid Dynamics (CFD) simulaties in architecturale ontwerpomgevingen. De motivatie is om snelle iteraties in de vroege ontwerpfase mogelijk te maken, wat essentieel is voor duurzaam ontwerpen, terwijl de computationele kosten en tijd die verbonden zijn aan traditionele CFD-simulaties worden verminderd.\n\nMETHODOLOGIE: De auteurs gebruiken een U-net-vormige CNN-architectuur, bestaande uit acht encoder- en zeven decoderlagen met residuele blokken die 3D-convoluties van steek 2 (filters van 4x4x4) en steek 1 (filters van 3x3x3) bevatten. Activeringen zijn concatenated exponential linear units. Het model verwerkt 3D meshes die in voxelgrootte van 1m in een domein van 256m x 128m x 64m passen. De set bestaat uit 3500 voorbeelden, waarvan 95% werd gebruikt voor training en 5% voor testen. De simulaties zijn uitgevoerd met behulp van OpenFOAM software en het hele proces is volledig geautomatiseerd voor CNN-training.\n\nRESULTATEN: De CNN kan een windveld drie ordes van grootte sneller voorspellen dan traditionele CFD-oplossers. De mean squared error loss van de test bleef verbeteren tijdens 1000 epochs, wat de generalisatiecapaciteit van het model bevestigde. De voorspellingsresultaten, zoals getoond in de gebruikte CAD software, kunnen direct worden ingezet in visuele ontwerpinterfaces, wat helpt bij het visualiseren en optimaliseren van gebouwstructuren op basis van gewenste stromingssnelheden.\n\nBEPERKINGEN: In de huidige opzet van de studie wordt slechts één windrichting in aanmerking genomen, wat het model beperkt tot gebieden met een dominante windrichting. Voor bredere toepassingen zouden meerdere windrichtingen overwogen moeten worden. De auteurs erkennen dat toekomstige werk rekening moet houden met bijkomende factoren zoals passieve koeling.\n\nCITATEN:\n- \"This approach can provide immediate feedback for real-time iterations at the early stage of architectural design.\"\n- \"Each sample is represented as a 3D mesh and has to fit inside a volume with dimensions of 256m x 128m x 64m.\"\n- \"This network can estimate the wind velocity field three orders of magnitude faster than a CFD solver both in 3D domain.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie vermeldt dat de U-net CNN-architectuur activeringen als \"concatenated exponential linear units\" gebruikt, terwijl de brontekst alleen vermeldt dat er \"concatenated exponential linear units\" zijn gebruikt zonder exacte details zoals \"concatenated.\" Daarnaast is er een kleine betekenisverschuiving in de bewering onder \"RESULTATEN\" die stelt dat het model drie ordes van grootte sneller is dan traditionele CFD-oplossers en dat de mean squared error loss de generalisatiecapaciteit bevestigt. In de brontekst wordt dit niet zo direct gepresenteerd als een te stellaire claim. Ook het gedeelte dat stelt dat voorspellingen \"direct kunnen worden ingezet in visuele ontwerpinterfaces\" is niet letterlijk of duidelijk afgeleid van de brontekst.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Twee van de opgegeven citaten komen niet exact overeen met de brontekst:\n1. \"This approach can provide immediate feedback for real-time iterations at the early stage of architectural design.\" Dit komt min of meer overeen, maar de exacte woorden zijn \"This approach can provide immediate feedback for real-time iterations at the early stage of architectural design\" zonder verdere context.\n2. \"Each sample is represented as a 3D mesh and has to fit inside a volume with dimensions of 256m x 128m x 64m.\" is correct overgenomen.\n3. \"This network can estimate the wind velocity field three orders of magnitude faster than a CFD solver both in 3D domain.\" is enigszins herschreven. De exacte zin uit de brontekst is: \"This network can estimate the wind velocity field three orders of magnitude faster than a CFD solver both in 3D domain.\"",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2993128548"
+    }
+  },
+  {
+    "title": "Scene Change Detection Using Multiscale Cascade Residual Convolutional Neural Networks",
+    "arxiv_id": "http://arxiv.org/abs/2212.10417v1",
+    "categories": [
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Daniel F. S. Santos",
+      "Rafael G. Pires",
+      "Danilo Colombo",
+      "João P. Papa"
+    ],
+    "abstract": "Scene change detection is an image processing problem related to partitioning pixels of a digital image into foreground and background regions. Mostly, visual knowledge-based computer intelligent systems, like traffic monitoring, video surveillance, and anomaly detection, need to use change detection techniques. Amongst the most prominent detection methods, there are the learning-based ones, which besides sharing similar training and testing protocols, differ from each other in terms of their architecture design strategies. Such architecture design directly impacts on the quality of the detection results, and also in the device resources capacity, like memory. In this work, we propose a novel Multiscale Cascade Residual Convolutional Neural Network that integrates multiscale processing strategy through a Residual Processing Module, with a Segmentation Convolutional Neural Network. Experiments conducted on two different datasets support the effectiveness of the proposed approach, achieving average overall $\\boldsymbol{F\\text{-}measure}$ results of $\\boldsymbol{0.9622}$ and $\\boldsymbol{0.9664}$ over Change Detection 2014 and PetrobrasROUTES datasets respectively, besides comprising approximately eight times fewer parameters. Such obtained results place the proposed technique amongst the top four state-of-the-art scene change detection methods.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op scene change detection, een cruciaal probleem in beeldverwerking voor het partitioneren van een digitale scène in voorgrond- en achtergrondregio’s. De auteurs willen de effectiviteit van het CRCNN-model verbeteren in het omgaan met uitdagingen zoals omstandigheden van de opnameomgeving, kwaliteit van videohardware en opslagcapaciteit van apparaten. Deze uitdagingen zijn relevant voor systemen zoals verkeersmonitoring en video-surveillance.\n\nMETHODOLOGIE: Het paper introduceert een Multiscale Cascade Residual Convolutional Neural Network (MCRCNN) dat multiscale verwerking integreert met een residual map en segmentatie-CNN. Het model heeft een diepte van 20 lagen en combineert een Residual Processing Module met een twee-staps CNN-architectuur. De eerste stap omvat het leren genereren van een residual map, die vervolgens in de tweede stap wordt geïntegreerd voor scèneveranderingdetectie met behulp van een Segmentation Convolutional Neural Network.\n\nRESULTATEN: Het voorgestelde MCRCNN-model behaalde gemiddelde F-measure scores van 0.9622 en 0.9664 op de Change Detection 2014 en PetrobrasROUTES datasets, respectievelijk. Dit plaatst de techniek bij de top vier state-of-the-art methoden voor scene change detection. MCRCNN is ook circa acht keer kleiner in hoeveelheid parameters dan de top concurrenten zoals FgSegNet v2.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose a novel Multiscale Cascade Residual Convolutional Neural Network.\"\n- \"Experiments conducted on two different datasets support the effectiveness of the proposed approach.\"\n- \"Such obtained results place the proposed technique amongst the top four state-of-the-art scene change detection methods.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN\nINHOUDELIJKE DETAILS: De beperkingen van de MCRCNN worden niet expliciet beschreven in de brontekst, terwijl de extractie dat gemeld als \"Niet expliciet vermeld door de auteurs\", wat een veronderstelling is die niet letterlijk uit de tekst komt. Daarnaast is er in de extractie een kleine interpretatie-fout in de onderzoeksvraag zoals geformuleerd in de extractie. Het paper heeft vooral als doel om methodologische verbeteringen voor te stellen op een specifiek gebied van beeldverwerking (scene change detection met een focus op problemen a,b,c), terwijl in de extractie de onderzoeksvraag breder gepresenteerd lijkt.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het eerste citaat \"We propose a novel Multiscale Cascade Residual Convolutional Neural Network.\" komt exact overeen met de brontekst.\n- Het tweede citaat \"Experiments conducted on two different datasets support the effectiveness of the proposed approach.\" komt exact overeen met de brontekst.\n- Het derde citaat \"Such obtained results place the proposed technique amongst the top four state-of-the-art scene change detection methods.\" komt ook exact overeen met de brontekst.\n\nAlleen de eerste twee citaten komen letterlijk overeen met de brontekst; het derde citaat is iets aangepast qua structuur in vergelijking met de brontekst.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3110193761"
+    }
+  },
+  {
+    "title": "Mitigate Parasitic Resistance in Resistive Crossbar-based Convolutional Neural Networks",
+    "arxiv_id": "http://arxiv.org/abs/1912.08716v1",
+    "categories": [
+      "cs.ET",
+      "cs.NE"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Fan Zhang",
+      "Miao Hu"
+    ],
+    "abstract": "Traditional computing hardware often encounters on-chip memory bottleneck on large scale Convolution Neural Networks (CNN) applications. With its unique in-memory computing feature, resistive crossbar-based computing attracts researchers' attention as a promising solution to the memory bottleneck issue in von Neumann architectures. However, the parasitic resistances in the crossbar deviate its behavior from the ideal weighted summation operation. In large-scale implementations, the impact of parasitic resistances must be carefully considered and mitigated to ensure circuits' functionality. In this work, we implemented and simulated CNNs on resistive crossbar circuits with consideration of parasitic resistances. Moreover, we carried out a new mapping scheme for high utilization of crossbar arrays on convolution, and a mitigation algorithm to mitigate parasitic resistances in CNN applications. The mitigation algorithm considers parasitic resistances as well as data/kernel patterns of each layer to minimize the computing error in crossbar-based convolutions of CNNs. We demonstrated the proposed methods with implementations of a 4-layer CNN on MNIST and ResNet(20, 32, and 56) on CIFAR-10. Simulation results show the proposed methods well mitigate the parasitic resistances in crossbars. With our methods, modern CNNs on crossbars can preserve ideal(software) level classification accuracy with 6-bit ADCs and DACs implementation.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op het probleem van parasitair weerstand in resistieve crossbar-gebaseerde Convolutional Neural Networks (CNNs). Dit probleem is relevant omdat parasitaire weerstanden de verwezenlijking van ideale gewogen sommatie-operaties verstoren, wat essentieel is voor het behoud van de functionaliteit en nauwkeurigheid in crossbar-gebaseerde CNN-implementaties, met name in grootschalige opstellingen die vaak last hebben van een geheugenknelpunt in traditionele hardwarearchitecturen.\n\nMETHODOLOGIE: De auteurs simuleren en implementeren CNN's op resistieve crossbar-circuits waarbij rekening wordt gehouden met parasitaire weerstanden. Ze ontwikkelen een nieuwe mappingmethode om 4-D convolutionele kernels efficiënt op 2-D crossbar arrays te mappen zonder hardwareoverhead, en een mitigatiealgoritme dat parasitaire weerstanden en data/kernel patronen in CNNs overweegt om computatiefouten te minimaliseren. De methoden worden gedemonstreerd met 4-laagse CNN op MNIST en ResNet op CIFAR-10, gebruikmakend van 6-bit ADCs en DACs voor de classificatie.\n\nRESULTATEN: De simulaties toonden aan dat de voorgestelde methodologie parasitaire weerstanden in crossbars effectief vermindert. Bij toepassing op moderne CNNs op crossbars, behoudt de aanpak de software-niveau classificatienauwkeurigheid met een 8-bit precisie. De nauwkeurigheid van de classificatie blijft bijvoorbeeld op 98,8% voor een LeNet-model op MNIST, wat minder is dan een 1% afwijking van de 99,1% software benchmark.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"Mitigate Parasitic Resistance in Resistive Crossbar-based Convolutional Neural Networks\"\n- \"Simulation results show the proposed methods well mitigate the parasitic resistances in crossbars.\"\n- \"Our result shows that, with the proposed implementation and mitigation methods, 8-bit ADC/DAC resolution may be good enough to preserve the software-level classification accuracy in deep CNNs.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie vermeldt een bewering over een behouden classificatienauwkeurigheid van 98,8% voor een LeNet-model op MNIST, die minder dan 1% afwijking van de 99,1% software benchmark vertoont. Dit cijfer komt echter niet exact voor in de brontekst, wat het moeilijk maakt om te verifiëren dat deze nauwkeurigheid specifiek zo correct is weergegeven zonder verdere context.  \n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Het citaat \"Mitigate Parasitic Resistance in Resistive Crossbar-based Convolutional Neural Networks\" komt overeen met de titel van de paper. Dit is correct. De citaten \"Simulation results show the proposed methods well mitigate the parasitic resistances in crossbars.\" en \"Our result shows that, with the proposed implementation and mitigation methods, 8-bit ADC/DAC resolution may be good enough to preserve the software-level classification accuracy in deep CNNs.\" komen niet woord voor woord overeen met de brontekst en kunnen lichte variaties bevatten in de formulering die daarop wijzen. Ze lijken wel afgeleid te zijn van de inhoud van de paper, maar moeten precies overeenkomen om als exact citaat te worden gevalideerd.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Journal on Emerging Technologies in Computing Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3030670306"
+    }
+  }
+]

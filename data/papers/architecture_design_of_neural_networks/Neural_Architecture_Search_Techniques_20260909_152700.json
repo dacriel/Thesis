@@ -1,0 +1,59 @@
+[
+  {
+    "title": "MoENAS: Mixture-of-Expert based Neural Architecture Search for jointly Accurate, Fair, and Robust Edge Deep Neural Networks",
+    "arxiv_id": "http://arxiv.org/abs/2502.07422v1",
+    "categories": [
+      "cs.LG",
+      "cs.CV"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Lotfi Abdelkrim Mecharbat",
+      "Alberto Marchisio",
+      "Muhammad Shafique",
+      "Mohammad M. Ghassemi",
+      "Tuka Alhanai"
+    ],
+    "abstract": "There has been a surge in optimizing edge Deep Neural Networks (DNNs) for accuracy and efficiency using traditional optimization techniques such as pruning, and more recently, employing automatic design methodologies. However, the focus of these design techniques has often overlooked critical metrics such as fairness, robustness, and generalization. As a result, when evaluating SOTA edge DNNs' performance in image classification using the FACET dataset, we found that they exhibit significant accuracy disparities (14.09%) across 10 different skin tones, alongside issues of non-robustness and poor generalizability. In response to these observations, we introduce Mixture-of-Experts-based Neural Architecture Search (MoENAS), an automatic design technique that navigates through a space of mixture of experts to discover accurate, fair, robust, and general edge DNNs. MoENAS improves the accuracy by 4.02% compared to SOTA edge DNNs and reduces the skin tone accuracy disparities from 14.09% to 5.60%, while enhancing robustness by 3.80% and minimizing overfitting to 0.21%, all while keeping model size close to state-of-the-art models average size (+0.4M). With these improvements, MoENAS establishes a new benchmark for edge DNN design, paving the way for the development of more inclusive and robust edge DNNs.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het onderzoek richt zich op het aanpakken van de belangrijkste uitdagingen in edge Deep Neural Networks (DNNs), namelijk het verbeteren van de nauwkeurigheid, eerlijkheid en robuustheid. Het doel is om een nieuw ontwerp voor neurale architecturen te ontwikkelen dat deze prestatiemetrics samenbrengt. Dit is relevant omdat bestaande methodes vaak één metric prioriteren, zoals nauwkeurigheid, ten koste van eerlijkheid en robuustheid, wat leidt tot modellen die mogelijk discrimineren op basis van demografische eigenschappen zoals huidskleur.\n\nMETHODOLOGIE: De auteurs introduceren MoENAS, een Mixture-of-Experts-gebaseerde Neural Architecture Search (NAS) methode. Deze methode vervangt de standaard feed-forward netwerken in neurale architecturen met een Switch FFN Layer, wat zorgt voor dynamische routing van features naar gespecialiseerde experts. Tevens gebruiken ze een Bayesiaanse optimalisatiestrategie om architecturen te vinden die niet alleen accuraat, maar ook eerlijk en robuust zijn. Om de efficiëntie te waarborgen, passen ze een expert-pruning-strategie toe om de modelgrootte te optimaliseren zonder prestatiereductie.\n\nRESULTATEN: MoENAS toont een verbetering van 4.02% in nauwkeurigheid, vermindert de eerlijkheidsdiscrepantie in huidtinten van 14.09% tot 5.60%, en verbetert de robuustheid met 3.80%. Het model behoudt een overfitting van slechts 0.21% en blijft qua modelgrootte dicht bij de state-of-the-art met een gemiddelde groei van slechts 0.4M parameters. Deze resultaten markeren een substantiële verbetering ten opzichte van bestaande state-of-the-art modellen.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"MoENAS improves the accuracy by 4.02% compared to SOTA edge DNNs and reduces the skin tone accuracy disparities from 14.09% to 5.60%.\"\n- \"Unlike traditional NAS, which prioritizes accuracy, HW-NAS employs multi-objective optimization to enhance both accuracy and efficiency.\"\n- \"Increasing model size tends to enhance test accuracy but worsens fairness disparities.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De beperkingen worden in de extractie aangeduid als \"niet expliciet vermeld door de auteurs\", terwijl de beperkingen wel worden besproken in de brontekst: \"MoENAS slightly increases the model size by 0.4M compared to the average edge DNNs’ sizes. This trade-off opens new avenues for further optimization.\" Dit is een duidelijke beperking die in de brontekst is vermeld.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n- Het citaat \"MoENAS improves the accuracy by 4.02% compared to SOTA edge DNNs and reduces the skin tone accuracy disparities from 14.09% to 5.60%.\" komt niet exact overeen met de brontekst, waar het staat: \"MoENAS improves the accuracy by 4.02% compared to SOTA edge DNNs and reduces the skin tone accuracy disparities from 14.09% to 5.60%, while enhancing robustness by 3.80% and minimizing overfitting to 0.21%, all while keeping model size close to state-of-the-art models average size (+0.4M).\"\n- Het citaat \"Unlike traditional NAS, which prioritizes accuracy, HW-NAS employs multi-objective optimization to enhance both accuracy and efficiency.\" is meer een parafrase dan een exact citaat. De brontekst bevat de passage: \"Unlike traditional NAS, which prioritizes accuracy [12], [13], HW-NAS employs multi-objective optimization to enhance both accuracy and efficiency (e.g., latency, size) [14]–[16], generating Pareto-optimal solutions [17].\"\n- Het citaat \"Increasing model size tends to enhance test accuracy but worsens fairness disparities.\" is een para",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4407424759"
+    }
+  },
+  {
+    "title": "Searching for Efficient Multi-Stage Vision Transformers",
+    "arxiv_id": "http://arxiv.org/abs/2109.00642v1",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Yi-Lun Liao",
+      "Sertac Karaman",
+      "Vivienne Sze"
+    ],
+    "abstract": "Vision Transformer (ViT) demonstrates that Transformer for natural language processing can be applied to computer vision tasks and result in comparable performance to convolutional neural networks (CNN), which have been studied and adopted in computer vision for years. This naturally raises the question of how the performance of ViT can be advanced with design techniques of CNN. To this end, we propose to incorporate two techniques and present ViT-ResNAS, an efficient multi-stage ViT architecture designed with neural architecture search (NAS). First, we propose residual spatial reduction to decrease sequence lengths for deeper layers and utilize a multi-stage architecture. When reducing lengths, we add skip connections to improve performance and stabilize training deeper networks. Second, we propose weight-sharing NAS with multi-architectural sampling. We enlarge a network and utilize its sub-networks to define a search space. A super-network covering all sub-networks is then trained for fast evaluation of their performance. To efficiently train the super-network, we propose to sample and train multiple sub-networks with one forward-backward pass. After that, evolutionary search is performed to discover high-performance network architectures. Experiments on ImageNet demonstrate that ViT-ResNAS achieves better accuracy-MACs and accuracy-throughput trade-offs than the original DeiT and other strong baselines of ViT. Code is available at https://github.com/yilunliao/vit-search.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper onderzoekt het verbeteren van Vision Transformer (ViT) modellen door technieken van Convolutional Neural Networks (CNN) te integreren, met als doel efficiëntere en beter presterende multi-stage ViT architecturen te ontwerpen. Dit onderzoek is relevant omdat ViT-modellen, hoewel veelbelovend in enkele taken, nog efficiënter en krachtiger kunnen worden gemaakt door methoden zoals ruimtelijke reductie en Neural Architecture Search (NAS), die al succesvol zijn toegepast in CNN-ontwerpen.\n\nMETHODOLOGIE: De auteurs stellen een nieuw model voor genaamd ViT-ResNAS, een efficiënte multi-stage ViT-architectuur ontworpen met behulp van NAS. Ze introduceren 'residual spatial reduction' om de sequentielengte te verkleinen en embedgroottes te verhogen in diepere lagen van het transformer model. Daarnaast gebruiken ze NAS met gewichtsdeling en multi-architectuur sampling om verschillende netwerkarchitecturen te evalueren. Het super-netwerk wordt getraind door meerdere sub-netwerken met één doorloop te trainen, waardoor efficiënte evaluatie mogelijk is. Vervolgens wordt evolutionaire zoektechniek toegepast om de beste netwerkconfiguraties te bepalen.\n\nRESULTATEN: De ViT-ResNAS modellen presteren beter dan bestaande ViT-modellen zoals DeiT op ImageNet. ViT-ResNAS-Tiny bijvoorbeeld behaalt een 8.6% hogere nauwkeurigheid dan DeiT-Ti met slechts een kleine toename in rekencapaciteit. ViT-ResNAS-Small bereikt vergelijkbare nauwkeurigheid als DeiT-B met aanzienlijk minder berekeningen. Dit toont aan dat de voorgestelde methoden significante verbeteringen kunnen realiseren in nauwkeurigheid-MACs (multiply-accumulate operations) scores en de verwerkingscapaciteit.\n\nBEPERKINGEN: Een beperking is dat het succes van de gezochtte netwerkarchitecturen afhankelijk is van de handmatig ontworpen zoekruimte. Ook kunnen de gebruikte aandachtmechanismen leiden tot hoge geheugengebruik als grotere features moeten worden verwerkt. Hoewel niet expliciet vermeld in het 'Limitations' gedeelte, kunnen deze punten worden afgeleid uit de bredere discussie in het paper.\n\nCITATEN:\n- \"We propose residual spatial reduction to decrease sequence lengths and increase embedding sizes for deeper transformer blocks.\"\n- \"ViT-ResNAS-Tiny achieves 8.6% higher accuracy than DeiT-Ti with slightly higher multiply-accumulate operations (MACs)\"\n- \"Weight-sharing NAS trains a super-network whose weights are shared across all networks in the search space.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie bevat claims over prestatieverhogingen (bijv. \"8.6% hogere nauwkeurigheid\") die duidelijk zijn afgeleid uit de resultaten in de tekst, maar de beweringen over de methodologie (met name het deel over gewichtsdeling en multi-architectuur sampling) bevatten details die niet volledig in de samengevatte vorm in de tekst voorkomen. Er worden bijvoorbeeld details toegevoegd als \"efficiënte evaluatie mogelijk is\" en de specifieke aanpak van training met meerdere sub-netwerken die slechts impliciet beschreven zijn. De beperking die in de extractie wordt genoemd (gebruik van aandachtmechanismen die leiden tot hoge geheugengebruik) is niet expliciet beschreven in dit gedeelte van de brontekst.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: De opgegeven citaten zijn niet woord voor woord uit de tekst overgenomen:\n- Het citaat \"We propose residual spatial reduction to decrease sequence lengths and increase embedding sizes for deeper transformer blocks.\" komt echter zeer dicht bij een overgenomen zin en zou kunnen worden geaccepteerd.\n- Het citaat \"ViT-ResNAS-Tiny achieves 8.6% higher accuracy than DeiT-Ti with slightly higher multiply-accumulate operations (MACs)\" is niet exact gekopieerd maar vat vergelijkbare inhoud samen.\n- Het citaat \"Weight-sharing NAS trains a super-network whose weights are shared across all networks in the search space.\" komt niet letterlijk voor maar geeft de strekking correct weer.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3198221608"
+    }
+  }
+]

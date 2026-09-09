@@ -1,0 +1,213 @@
+\chapter{Experiment 3: Code and Raw Results}
+
+\section{Hypothesis}
+Double hashing can achieve comparable load distributions to fully random hashing while maintaining O(1) worst-case lookup times, particularly in environments with balanced allocation loads.
+
+\section{Experiment Code}
+The following code was autonomously generated and executed (in an isolated sandbox) to run this experiment.
+
+\begin{verbatim}
+import numpy as np
+import matplotlib.pyplot as plt
+import time
+import json
+from scipy.stats import ttest_ind
+
+# Constants
+TABLE_SIZE = 1000
+LOAD_FACTORS = [0.5, 0.7, 0.9]
+
+# Hash table implementations
+class HashTableDoubleHashing:
+    def __init__(self, size):
+        self.size = size
+        self.table = [None] * size
+
+    def primary_hash(self, key):
+        return key % self.size
+
+    def secondary_hash(self, key):
+        return 1 + (key % (self.size - 1))
+
+    def insert(self, key):
+        index = self.primary_hash(key)
+        step_size = self.secondary_hash(key)
+        
+        while self.table[index] is not None:
+            index = (index + step_size) % self.size
+        
+        self.table[index] = key
+
+    def lookup(self, key):
+        index = self.primary_hash(key)
+        step_size = self.secondary_hash(key)
+        
+        while self.table[index] is not None and self.table[index] != key:
+            index = (index + step_size) % self.size
+        
+        return self.table[index] == key
+
+class HashTableRandomHashing:
+    def __init__(self, size):
+        self.size = size
+        self.table = [None] * size
+        self.random_hashes = np.random.permutation(size)
+
+    def hash(self, key):
+        return self.random_hashes[key % self.size]
+
+    def insert(self, key):
+        index = self.hash(key)
+        
+        while self.table[index] is not None:
+            index = (index + 1) % self.size
+        
+        self.table[index] = key
+
+    def lookup(self, key):
+        index = self.hash(key)
+        
+        while self.table[index] is not None and self.table[index] != key:
+            index = (index + 1) % self.size
+        
+        return self.table[index] == key
+
+# Synthetic data generation
+def generate_data(load_factor, size):
+    num_keys = int(load_factor * size)
+    return np.random.randint(0, 10**6, num_keys)
+
+def measure_performance_and_distribution(table_class, data, size):
+    table = table_class(size)
+    start_time = time.time()
+    
+    for key in data:
+        table.insert(key)
+    
+    insert_time = time.time() - start_time
+
+    key_distribution = sum(x is not None for x in table.table)
+    start_time = time.time()
+    
+    for key in data:
+        table.lookup(key)
+    
+    lookup_time = time.time() - start_time
+    return key_distribution, insert_time, lookup_time
+
+# Main experiment execution
+results = []
+for load_factor in LOAD_FACTORS:
+    data = generate_data(load_factor, TABLE_SIZE)
+    
+    result_double_hashing = measure_performance_and_distribution(HashTableDoubleHashing, data, TABLE_SIZE)
+    result_random_hashing = measure_performance_and_distribution(HashTableRandomHashing, data, TABLE_SIZE)
+    
+    results.append({
+        'load_factor': load_factor,
+        'double_hashing': {
+            'key_distribution': result_double_hashing[0],
+            'insert_time': result_double_hashing[1],
+            'lookup_time': result_double_hashing[2]
+        },
+        'random_hashing': {
+            'key_distribution': result_random_hashing[0],
+            'insert_time': result_random_hashing[1],
+            'lookup_time': result_random_hashing[2]
+        }
+    })
+
+# Calculate statistics and create a plot
+load_factors = [result['load_factor'] for result in results]
+double_distributions = [result['double_hashing']['key_distribution'] for result in results]
+random_distributions = [result['random_hashing']['key_distribution'] for result in results]
+
+t_stat, p_value = ttest_ind(double_distributions, random_distributions)
+print(f"t-statistic: {t_stat}, p-value: {p_value}")
+
+plt.figure(figsize=(12, 6))
+
+plt.subplot(1, 2, 1)
+plt.plot(load_factors, double_distributions, label='Double Hashing', marker='o')
+plt.plot(load_factors, random_distributions, label='Random Hashing', marker='o')
+plt.xlabel('Load Factor')
+plt.ylabel('Key Distribution')
+plt.title('Key Distribution by Load Factor')
+plt.legend()
+
+double_lookup_times = [result['double_hashing']['lookup_time'] for result in results]
+random_lookup_times = [result['random_hashing']['lookup_time'] for result in results]
+
+plt.subplot(1, 2, 2)
+plt.plot(load_factors, double_lookup_times, label='Double Hashing', marker='o')
+plt.plot(load_factors, random_lookup_times, label='Random Hashing', marker='o')
+plt.xlabel('Load Factor')
+plt.ylabel('Lookup Time (s)')
+plt.title('Lookup Time by Load Factor')
+plt.legend()
+
+plt.tight_layout()
+plt.savefig("/app/plot.png")
+
+# Save the result JSON
+output_data = {
+    "results": results,
+    "t_statistic": t_stat,
+    "p_value": p_value
+}
+with open("/app/output.json", "w") as f:
+    json.dump(output_data, f)
+
+print("Experiment complete! Results saved to /app/output.json and plot saved to /app/plot.png")
+\end{verbatim}
+
+\section{Raw Results Data}
+The raw contents of \texttt{output.json} as written by the experiment code above.
+
+\begin{verbatim}
+{
+  "results": [
+    {
+      "load_factor": 0.5,
+      "double_hashing": {
+        "key_distribution": 500,
+        "insert_time": 0.0009140968322753906,
+        "lookup_time": 0.0009684562683105469
+      },
+      "random_hashing": {
+        "key_distribution": 500,
+        "insert_time": 0.00036716461181640625,
+        "lookup_time": 0.00042724609375
+      }
+    },
+    {
+      "load_factor": 0.7,
+      "double_hashing": {
+        "key_distribution": 700,
+        "insert_time": 0.001720428466796875,
+        "lookup_time": 0.0010137557983398438
+      },
+      "random_hashing": {
+        "key_distribution": 700,
+        "insert_time": 0.0005886554718017578,
+        "lookup_time": 0.0008161067962646484
+      }
+    },
+    {
+      "load_factor": 0.9,
+      "double_hashing": {
+        "key_distribution": 900,
+        "insert_time": 0.000888824462890625,
+        "lookup_time": 0.0012125968933105469
+      },
+      "random_hashing": {
+        "key_distribution": 900,
+        "insert_time": 0.0010492801666259766,
+        "lookup_time": 0.0016050338745117188
+      }
+    }
+  ],
+  "t_statistic": 0.0,
+  "p_value": 1.0
+}
+\end{verbatim}

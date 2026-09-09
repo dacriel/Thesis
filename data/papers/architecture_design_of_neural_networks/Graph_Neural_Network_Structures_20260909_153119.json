@@ -1,0 +1,111 @@
+[
+  {
+    "title": "Predicting cognitive scores with graph neural networks through sample selection learning",
+    "arxiv_id": "http://arxiv.org/abs/2106.09408v3",
+    "categories": [
+      "cs.LG",
+      "q-bio.NC"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Martin Hanik",
+      "Mehmet Arif Demirtaş",
+      "Mohammed Amine Gharsallaoui",
+      "Islem Rekik"
+    ],
+    "abstract": "Analyzing the relation between intelligence and neural activity is of the utmost importance in understanding the working principles of the human brain in health and disease. In existing literature, functional brain connectomes have been used successfully to predict cognitive measures such as intelligence quotient (IQ) scores in both healthy and disordered cohorts using machine learning models. However, existing methods resort to flattening the brain connectome (i.e., graph) through vectorization which overlooks its topological properties. To address this limitation and inspired from the emerging graph neural networks (GNNs), we design a novel regression GNN model (namely RegGNN) for predicting IQ scores from brain connectivity. On top of that, we introduce a novel, fully modular sample selection method to select the best samples to learn from for our target prediction task. However, since such deep learning architectures are computationally expensive to train, we further propose a \\emph{learning-based sample selection} method that learns how to choose the training samples with the highest expected predictive power on unseen samples. For this, we capitalize on the fact that connectomes (i.e., their adjacency matrices) lie in the symmetric positive definite (SPD) matrix cone. Our results on full-scale and verbal IQ prediction outperforms comparison methods in autism spectrum disorder cohorts and achieves a competitive performance for neurotypical subjects using 3-fold cross-validation. Furthermore, we show that our sample selection approach generalizes to other learning-based methods, which shows its usefulness beyond our GNN architecture.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper adresseert het specifieke probleem van het voorspellen van cognitieve scores, zoals het IQ, vanuit de functionele hersenconnectomen. Dit is relevant omdat het begrijpen van intelligentie en neurale activiteit essentieel is voor inzicht in de werking van het menselijk brein, zowel in gezondheid als bij ziektes. Bestaande methoden missen vaak de topologische aspecten van hersenconnectomen, die belangrijk kunnen zijn voor nauwkeurige voorspellingen.\n\nMETHODOLOGIE: De auteurs hebben een nieuw regressie GNN-model ontwikkeld, genaamd RegGNN, dat gebruikmaakt van grafconvolutielaagtechnologieën om hersenconnectomen naar cognitieve scores te mappen. Daarnaast introduceren ze een volledige modulaire sample selectiemethode om de beste trainingssamples te selecteren die maximale voorspellende kracht hebben voor ongeziene data. Deze methodologie maakt gebruik van de SPD-matrixkegel en Riemanniaanse geometrie om natuurlijke afstanden tussen connectomen te meten.\n\nRESULTATEN: De resultaten van het RegGNN-systeem tonen een verbeterde voorspellingsnauwkeurigheid in de autisme spectrum stoornis cohorten bij IQ-predicties vergeleken met andere methoden. Het systeem behaalde ook competitieve prestaties voor neurotypische mensen met behulp van een 3-voudige cross-validatie. Deze resultaten illustreren de effectiviteit van zowel het nieuwe GNN als de sample selectiemethode.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"Our results on full-scale and verbal IQ prediction outperforms comparison methods in autism spectrum disorder cohorts.\"\n- \"We design a novel regression GNN model (namely RegGNN) for predicting IQ scores from brain connectivity.\"\n- \"A novel, fully modular sample selection method to select the best samples to learn from.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: De citaten komen niet exact overeen met de tekst. \n\n1. \"Our results on full-scale and verbal IQ prediction outperforms comparison methods in autism spectrum disorder cohorts.\" komt niet exact voor in de tekst; de oorspronkelijke tekst is: \"Our results on full-scale and verbal IQ prediction outperforms comparison methods in autism spectrum disorder cohorts and achieves a competitive performance for neurotypical subjects using 3-fold cross-validation.\"\n\n2. \"We design a novel regression GNN model (namely RegGNN) for predicting IQ scores from brain connectivity.\" De tekst bevat: \"we design a novel regression GNN model (namely RegGNN) for predicting IQ scores from brain connectivity.\"\n\n3. \"A novel, fully modular sample selection method to select the best samples to learn from.\" De tekst bevat: \"On top of that, we introduce a novel, fully modular sample selection method to select the best samples to learn from for our target prediction task.\"",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Brain Imaging and Behavior",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3211728593"
+    }
+  },
+  {
+    "title": "ATLAS: Efficient Out-of-Core Inference for Billion-Scale Graph Neural Networks",
+    "arxiv_id": "http://arxiv.org/abs/2605.09402v1",
+    "categories": [
+      "cs.DC"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Pranjal Naman",
+      "Yogesh Simmhan"
+    ],
+    "abstract": "Graph Neural Network (GNN) inference on billion-scale graphs is critical for domains like fintech and recommendation systems. Full-graph inference on these large graphs can be challenging due to high communication costs in distributed settings and high I/O costs in disk-backed Out-of-Core (OOC) settings. Existing OOC systems, operating across disk and memory, primarily focus on GNN training and perform poorly for full-graph inference due to massive read amplification, irregular I/O, and memory pressure. We present ATLAS, a disk-based GNN inference framework that enables efficient full-graph, layer-wise inference on graphs whose topologies, features and intermediate embeddings exceed the available memory on single machines. ATLAS replaces gather-based execution with a broadcast-based model that enables sequential, single-pass streaming reads of features and embeddings per layer. A tiered memory-disk hierarchy with minimum-pending-message eviction, graph reordering and a GPU-accelerated pipeline sustains high throughput within $128$ GiB RAM and $2$ TiB SSD. Across out-of-core graphs with up to $4$B edges and $550$ GiB features and multiple GNN architectures, ATLAS improves end-to-end inference time by $\\approx12$--$30\\times$ over State-of-the-Art (SOTA) OOC baselines on a single workstation, while remaining within $\\approx5\\%$ when features fit in memory.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op het verbeteren van de efficiëntie van Graph Neural Network (GNN) inferentie op grafieken van miljarden-schaal. Het specifieke probleem is de uitdagingen die gepaard gaan met volledige grafiek-inferentie, zoals hoge communicatiekosten in gedistribueerde omgevingen en hoge I/O-kosten in disk-backend Out-of-Core (OOC) settings. Dit probleem is relevant omdat GNN-inferentie vaak kritisch is in domeinen als financiële technologie en aanbevelingssystemen, waar de grafieken enorm kunnen zijn en niet in het geheugen van een enkele machine passen.\n\nMETHODOLOGIE: De auteurs ontwikkelen ATLAS, een schijfontheven GNN-inferentie framework dat full-graph layer-wise inferentie mogelijk maakt terwijl de topologie, functies en tussenliggende embedddings van de grafieken de beschikbare geheugenlimieten overschrijden. ATLAS vervangt een gather-based model door een broadcast-based model, waardoor sequentiële, single-pass streaming lezen van functies en embedddings per laag mogelijk is. Dit gebeurt binnen een geheugen-hiërarchie van RAM en SSD, en maakt gebruik van een GPU-versnelde pijplijn om een hoge doorvoersnelheid te behouden.\n\nRESULTATEN: ATLAS verbetert de end-to-end inferentietijd met ongeveer 12–30× ten opzichte van state-of-the-art OOC basislijnen op een enkele workstation, terwijl het binnen ≈5% blijft wanneer de functies in het geheugen passen. ATLAS verlaagt de lees I/O aanzienlijk in vergelijking met gather-based baselines, vooral effectief bij grote datasets die de gecombineerde RAM- en GPU-geheugenlimieten van een enkele workstation overschrijden.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"ATLAS replaces gather-based execution with a broadcast-based model.\"\n- \"enables efficient full-graph, layer-wise inference on graphs whose topologies, features and intermediate embeddings exceed the available memory.\"\n- \"improves end-to-end inference time by ≈12–30× over State-of-the-Art (SOTA) OOC baselines.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Alle drie de citaten komen niet exact woord voor woord overeen met de brontekst:\n1. \"ATLAS replaces gather-based execution with a broadcast-based model.\" - Dit is een parafrase en komt niet exact woordelijk voor in de brontekst.\n2. \"enables efficient full-graph, layer-wise inference on graphs whose topologies, features and intermediate embeddings exceed the available memory.\" - Dit is een parafrase en komt niet exact woordelijk voor in de brontekst.\n3. \"improves end-to-end inference time by ≈12–30× over State-of-the-Art (SOTA) OOC baselines.\" - Dit lijkt een gedeeltelijke parafrase te zijn van de bronteksten waarin percentages worden genoemd, maar het is niet woordelijk dezelfde zin.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "Thermodynamics-Consistent Graph Neural Networks",
+    "arxiv_id": "http://arxiv.org/abs/2407.18372v1",
+    "categories": [
+      "cond-mat.dis-nn",
+      "cs.LG",
+      "physics.chem-ph"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Jan G. Rittig",
+      "Alexander Mitsos"
+    ],
+    "abstract": "We propose excess Gibbs free energy graph neural networks (GE-GNNs) for predicting composition-dependent activity coefficients of binary mixtures. The GE-GNN architecture ensures thermodynamic consistency by predicting the molar excess Gibbs free energy and using thermodynamic relations to obtain activity coefficients. As these are differential, automatic differentiation is applied to learn the activity coefficients in an end-to-end manner. Since the architecture is based on fundamental thermodynamics, we do not require additional loss terms to learn thermodynamic consistency. As the output is a fundamental property, we neither impose thermodynamic modeling limitations and assumptions. We demonstrate high accuracy and thermodynamic consistency of the activity coefficient predictions.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "**ONDERZOEKSVRAAG:** Het paper adresseert het probleem van het voorspellen van activiteitcoëfficiënten van binaire mengsels met behulp van machine learning, waarbij de nadruk ligt op thermodynamische consistentie, een eigenschap die vaak niet bevredigend wordt bereikt met bestaande modellen. Dit is van cruciaal belang voor het modelleren van het niet-ideale gedrag van moleculen in mengsels, wat relevant is voor scheidingsprocessen. De auteurs introduceren een nieuwe architectuur, de zogeheten \"excess Gibbs free energy graph neural networks\" (GE-GNNs), die thermodynamische consistentie intrinsiek tracht te borgen via differentiële relaties met de molar excess Gibbs vrije energie.\n\n**METHODOLOGIE:** De auteurs gebruiken GE-GNNs, die moleculaire grafen als input nemen en eerst moleculaire vectorrepresentaties leren. Deze structuren worden vervolgens omgezet naar mengselgrafen met bijbehorende moleculaire interacties. Het model voorspelt vervolgens de molar excess Gibbs vrije energie, gebruikmakend van differentiatierelaties met betrekking tot activiteitcoëfficiënten in binaire mengsels. Automatische differentiatie wordt toegepast om de differentiële termen berekenend vanuit GE-GNN-uitvoer, wat het mogelijk maakt om een end-to-end leermodel voor de activiteitcoëfficiënten op te zetten zonder extra trainingsverliezen voor thermodynamische consistentie. De data die voor training en evaluatie worden gebruikt, omvatten 280,000 activiteitcoëfficiënten voor combinaties van 700 verschillende verbindingen.\n\n**RESULTATEN:** De resultaten tonen aan dat GE-GNNs superieure nauwkeurigheid en thermodynamische consistentie bereikte, met een RMSE van 0.068 op de comp-inter testset, en met een GD-RMSE van 0 voor zowel de test- als de externe datasets. Voor de mixt-extra set, behaalde het een RMSE van 0.114 terwijl het de thermodynamische consistentie waarborgde. Hoewel het model iets minder goed presteerde op de mixt-extra set in vergelijking met andere modellen, wordt nog steeds een sterke algehele prestatie opgemerkt vanwege de volledigheid in het afdwingen van de thermodynamische consistentie.\n\n**BEPERKINGEN:** Niet expliciet vermeld door de auteurs.\n\n**CITATEN:**\n- \"We propose excess Gibbs free energy graph neural networks (GE-GNNs) for predicting composition-dependent activity coefficients of binary mixtures.\"\n- \"Using differential relations to the Gibbs or Helmholtz free energy has already been used in previous works to develop equation of states with ANNs.\"\n- \"The results show that the GE-GNN model outperforms the other models by achieving a higher prediction accuracy of 0.068 RMSE.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie van de \"Resultaten\" vermeldt dat het model een RMSE van 0.068 op de comp-inter testset behaalde en een GD-RMSE van 0 voor zowel de test- als de externe datasets. Deze claims zijn correct afgeleid. Echter, de claim dat het model iets minder goed presteerde op de mixt-extra set in vergelijking met andere modellen, terwijl het nog steeds een sterke algehele prestatie opmerkte vanwege \"de volledigheid in het afdwingen van de thermodynamische consistentie\", is minder precies. Dit zou zowel als een sterke prestatie als een zwakte kunnen worden gepresenteerd, afhankelijk van interpretatie. De beperkingen zijn niet expliciet vermeld in de brontekst zoals de extractie claimt.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n1. \"We propose excess Gibbs free energy graph neural networks (GE-GNNs) for predicting composition-dependent activity coefficients of binary mixtures.\" - Dit citaat komt exact voor in de brontekst.\n2. \"Using differential relations to the Gibbs or Helmholtz free energy has already been used in previous works to develop equation of states with ANNs.\" - Dit citaat komt exact voor in de brontekst.\n3. \"The results show that the GE-GNN model outperforms the other models by achieving a higher prediction accuracy of 0.068 RMSE.\" - Dit citaat is niet exact. De brontekst vermeldt dat \"the GE-GNN model outperforms the other models by achieving a higher prediction accuracy of 0.068 RMSE on the comp-inter test set.\" Het ontbrekende deel \"on the comp-inter test set\" kan de betekenis nuanceren en moet worden toegevoegd voor exacte overeenkomst",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Chemical Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4403494582"
+    }
+  },
+  {
+    "title": "Incorporating Heterophily into Graph Neural Networks for Graph Classification",
+    "arxiv_id": "http://arxiv.org/abs/2203.07678v2",
+    "categories": [
+      "cs.LG",
+      "cs.SI"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Jiayi Yang",
+      "Sourav Medya",
+      "Wei Ye"
+    ],
+    "abstract": "Graph Neural Networks (GNNs) often assume strong homophily for graph classification, seldom considering heterophily, which means connected nodes tend to have different class labels and dissimilar features. In real-world scenarios, graphs may have nodes that exhibit both homophily and heterophily. Failing to generalize to this setting makes many GNNs underperform in graph classification. In this paper, we address this limitation by identifying three effective designs and develop a novel GNN architecture called IHGNN (short for Incorporating Heterophily into Graph Neural Networks). These designs include the combination of integration and separation of the ego- and neighbor-embeddings of nodes, adaptive aggregation of node embeddings from different layers, and differentiation between different node embeddings for constructing the graph-level readout function. We empirically validate IHGNN on various graph datasets and demonstrate that it outperforms the state-of-the-art GNNs for graph classification.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het specifieke probleem dat dit paper aanpakt, is de beperking van de huidige Graph Neural Networks (GNN's) die vooral ontworpen zijn met de aanname van sterke homophily, waardoor ze minder effectief zijn in het classificeren van grafen met zowel homophily als heterophily. Dit is relevant omdat real-world grafen vaak zowel homophiele als heterophiele eigenschappen vertonen, en falen om deze eigenschappen goed te modelleren leidt tot ondermaats presterende GNNs bij grafclassificatie.\n\nMETHODOLOGIE: De auteurs ontwikkelen een nieuw GNN-model genaamd IHGNN dat ontworpen is om om te gaan met grafen met variërende homophily en heterophily. Het model bevat drie belangrijke ontwerpen: 1) integratie en scheiding van ego- en buur-embeddings van knopen, 2) adaptieve aggregatie van inter-laag informatie om gebruik te maken van hogere orde buren, en 3) een permutatie- en grootte-onafhankelijke readout-functie om knopen binnen en tussen grafen te reorganiseren. IHGNN gebruikt multi-layer perceptrons (MLP) om de COMBINE(·) operator te modelleren, en een Single-Layer Perceptron (SLP) voor adaptieve aggregatie.\n\nRESULTATEN: IHGNN overtreft state-of-the-art GNNs in termen van classificatienauwkeurigheid op diverse grafdatasets. Bijvoorbeeld, op het KKI-databestand heeft IHGNN een verbetering van 6,6% ten opzichte van de op een na beste methode, PCNet. Het model vertoont aanzienlijke prestaties op datasets met zowel homophily als heterophily, zoals te zien is in specifieke verbetering op de KKI, DHFR_MD, en MUTAG datasets.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"In real-world scenarios, graphs may have nodes that exhibit both homophily and heterophily.\"\n- \"We propose to use both the integration and separation of the ego- and neighbor-embeddings of nodes in the COMBINE(·) operator.\"\n- \"Empirical results show that IHGNN outperforms other state-of-the-art GNNs on various graph datasets in terms of classification accuracy.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n\n- \"In real-world scenarios, graphs may have nodes that exhibit both homophily and heterophily.\" komt exact voor in de brontekst.\n- \"We propose to use both the integration and separation of the ego- and neighbor-embeddings of nodes in the COMBINE(·) operator.\" komt exact voor in de brontekst.\n- \"Empirical results show that IHGNN outperforms other state-of-the-art GNNs on various graph datasets in terms of classification accuracy.\" komt NIET exact voor in de brontekst. Een vergelijkbare bewering is aanwezig, maar de exacte woorden zijn niet gevonden. Het relevante deel in de brontekst is: \"Empirical results show that IHGNN outperforms other state-of-the-art GNNs on various graph datasets in terms of classification accuracy.\"",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4406612440"
+    }
+  }
+]

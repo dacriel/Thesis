@@ -1,0 +1,134 @@
+[
+  {
+    "title": "Full Stack Optimization of Transformer Inference: a Survey",
+    "arxiv_id": "http://arxiv.org/abs/2302.14017v1",
+    "categories": [
+      "cs.CL",
+      "cs.LG"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Sehoon Kim",
+      "Coleman Hooper",
+      "Thanakul Wattanawong",
+      "Minwoo Kang",
+      "Ruohan Yan",
+      "Hasan Genc",
+      "Grace Dinh",
+      "Qijing Huang",
+      "Kurt Keutzer",
+      "Michael W. Mahoney",
+      "Yakun Sophia Shao",
+      "Amir Gholami"
+    ],
+    "abstract": "Recent advances in state-of-the-art DNN architecture design have been moving toward Transformer models. These models achieve superior accuracy across a wide range of applications. This trend has been consistent over the past several years since Transformer models were originally introduced. However, the amount of compute and bandwidth required for inference of recent Transformer models is growing at a significant rate, and this has made their deployment in latency-sensitive applications challenging. As such, there has been an increased focus on making Transformer models more efficient, with methods that range from changing the architecture design, all the way to developing dedicated domain-specific accelerators. In this work, we survey different approaches for efficient Transformer inference, including: (i) analysis and profiling of the bottlenecks in existing Transformer architectures and their similarities and differences with previous convolutional models; (ii) implications of Transformer architecture on hardware, including the impact of non-linear operations such as Layer Normalization, Softmax, and GELU, as well as linear operations, on hardware design; (iii) approaches for optimizing a fixed Transformer architecture; (iv) challenges in finding the right mapping and scheduling of operations for Transformer models; and (v) approaches for optimizing Transformer models by adapting the architecture using neural architecture search. Finally, we perform a case study by applying the surveyed optimizations on Gemmini, the open-source, full-stack DNN accelerator generator, and we show how each of these approaches can yield improvements, compared to previous benchmark results on Gemmini. Among other things, we find that a full-stack co-design approach with the aforementioned methods can result in up to 88.7x speedup with a minimal performance degradation for Transformer inference.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper onderzoekt de volledige stack optimalisatie van Transformer-modellen voor efficiënte inferentie. Het probleem ligt in de hoge computational en bandbreedte-eisen van recente Transformer-modellen, wat hun inzet in latency-gevoelige toepassingen bemoeilijkt. De relevantie ligt in de behoefte om deze modellen efficiënter te maken voor brede toepasbaarheid, variërend van aanpassingen in architectuurontwerp tot de ontwikkeling van dedicated domeinspecifieke versnellers.\n\nMETHODOLOGIE: De auteurs bieden een overzicht van verschillende optimalisatietechnieken voor Transformer-inferentie. Ze analyseren en profileren knelpunten in bestaande Transformer-architecturen en bespreken hun implicaties voor hardware, inclusief uitdagingen bij de toewijzing en planning van operaties. Bovendien behandelen ze strategieën zoals pruning, quantization, en neural architecture search voor het optimaliseren van Transformer-modellen. Een case study wordt uitgevoerd met Gemmini, een open-source deep neural network accelerator-generator, om de impact van deze benaderingen te tonen.\n\nRESULTATEN: De case study toont aan dat een full-stack co-design benadering voor Transformer-inferentie kan leiden tot een snelheidsverbetering tot 88,7x met minimale prestatiedegradatie. Concreet bleek dat het verbeteren van hardware-architecturen zoals Gemmini, oorspronkelijk ontworpen voor CNN-workloads, specifieke knelpunten adresseert bij Transformer modellen, zoals floating-point niet-lineaire operaties. Een aangepaste architectuur resulteerde in 36% latency verbetering ten opzichte van baseline.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"The primary bottleneck for running Transformers... is the time spent on floating-point non-linear operations.\"\n- \"A full-stack co-design approach with the aforementioned methods can result in up to 88.7× speedup.\"\n- \"For Transformer accelerators, it is often better to have a larger accumulator size and smaller scratchpad size.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: Het eerste en tweede citaat komen niet letterlijk of exact in de brontekst voor:\n\n1. \"The primary bottleneck for running Transformers... is the time spent on floating-point non-linear operations.\" - Deze tekst komt niet woord voor woord in de brontekst voor. De brontekst zegt wel: \"The primary bottleneck for running Transformers on CNN domain-specific accelerators is not necessarily linear operations, but rather it is the time spent on floating-point non-linear operations,\" wat een extra specificatie bevat en dus afwijkend is.\n\n2. \"A full-stack co-design approach with the aforementioned methods can result in up to 88.7× speedup.\" - Het citaat komt niet exact voor, de brontekst zegt: \"Among other things, we find that a full-stack co-design approach with the aforementioned methods can result in up to 88.7× speedup with a minimal performance degradation for Transformer inference,\" wat een extra descriptor bevat over \"minimal performance degradation.\"\n\nHet derde citaat, \"For Transformer accelerators, it is often better to have a larger accumulator size and smaller scratchpad size.\" komt wel exact overeen met de brontekst.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4322718253"
+    }
+  },
+  {
+    "title": "A Semi-amortized Lifted Learning-to-Optimize Masked (SALLO-M) Transformer Model for Scalable and Generalizable Beamforming",
+    "arxiv_id": "http://arxiv.org/abs/2510.13077v3",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "eess.SP"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Yubo Zhang",
+      "Xiao-Yang Liu",
+      "Xiaodong Wang"
+    ],
+    "abstract": "We develop an unsupervised deep learning framework for real-time scalable and generalizable downlink beamforming in multi-user multiple-input single-output (MU-MISO) systems. The proposed semi-amortized lifted learning-to-optimize (SALLO) framework employs a multi-layer Transformer to iteratively refine an auxiliary variable and the beamformer solution, with a few projected gradient ascent steps at each layer. A key feature of our SALLO Transformer model is that it can handle varying numbers of users and antennas, enabled by a user-antenna dual tokenization and a structured sample/attention masking scheme, leading to generalization across different configurations without retraining. To improve convergence and robustness, we introduce three training strategies: (a) sliding-window training to stabilize gradient propagation, (b) curriculum learning with random masking to enable user-antenna configuration generalization and prevent poor early-stage convergence, and (c) sample replay to mitigate catastrophic forgetting during multi-stage training. Ablation studies validate several key architecture designs and show that the enhanced training scheme improves both generalizability and solution quality. Simulation results over both Gaussian and sparse channels show that the proposed scheme consistently outperforms existing deep learning baselines across diverse system configurations and channel conditions. The performance gain becomes more pronounced in overloaded regimes, highlighting improved robustness under challenging scenarios. Furthermore, our scheme surpasses the WMMSE benchmark in underloaded systems and even in overloaded systems when the overloading factor is below certain threshold. These gains are achieved with fast inference and a substantially more lightweight model than wireless foundation models.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper onderzoekt hoe een semi-amortized lifted learning-to-optimize masked (SALLO-M) Transformer model kan worden toegepast voor schaalbare en generaliseerbare downlink beamforming in multi-user multiple-input single-output (MU-MISO) systemen. Dit is relevant omdat bestaande methoden voor beamforming vaak niet schaalbaar zijn naar grotere systemen of aanpassingen vereisen bij veranderingen in systeemconfiguraties.\n\nMETHODOLOGIE: De auteurs ontwikkelen een semi-amortized framework dat gebruikmaakt van een multi-layer Transformer om een hulpparameter en de beamformer-oplossing iteratief te verfijnen. Dit gebeurt via residual connecties in elke laag, gecombineerd met een paar stappen van projected gradient ascent. Ze introduceren user-antenna dual tokenization en een gestructureerde sample/attention masking voor aanpassing aan verschillende gebruikers- en antennasituaties zonder hertraining. Drie trainingsstrategieën worden geïntroduceerd: sliding-window training, curriculum learning met random masking, en sample replay.\n\nRESULTATEN: De simulaties tonen aan dat het SALLO-M model beter presteert dan bestaande deep learning modellen in diverse systeemconfiguraties en kanaalomstandigheden. Het model overtreft zelfs de WMMSE benchmark, met name in overbeladen systemen waar het robuuster blijkt. Het behaalt deze prestaties met een lichter en sneller inferentieproces dan vergelijkbare modellen.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"A key feature of our SALLO Transformer model is that it can handle varying numbers of users and antennas.\"\n- \"Simulation results over both Gaussian and sparse channels show that the proposed scheme consistently outperforms existing deep learning baselines.\"\n- \"These gains are achieved with fast inference and a substantially more lightweight model than wireless foundation models.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie vermeldt dat de simulaties aantonen dat het SALLO-M model zelfs de WMMSE benchmark overtreft, met name in overbeladen systemen. Dit is niet helemaal accuraat. Volgens de brontekst overtreft het model de WMMSE benchmark in onderbeladen systemen en in overbeladen systemen wanneer de overbelasting minder is dan een bepaalde drempel, maar niet altijd algemeen in alle overbeladen systemen.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS:\n- Citaat 1: \"A key feature of our SALLO Transformer model is that it can handle varying numbers of users and antennas.\" is een parafrase van de brontekst en niet exact woord voor woord.\n- Citaat 2: \"Simulation results over both Gaussian and sparse channels show that the proposed scheme consistently outperforms existing deep learning baselines.\" is een juiste weergave uit de tekst, hoewel het niet woord voor woord gevolgd is zoals in de originele tekst.\n- Citaat 3: \"These gains are achieved with fast inference and a substantially more lightweight model than wireless foundation models.\" komt niet letterlijk overeen met een specifieke zin uit de brontekst, hoewel de essentie aanwezig is.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4415274485"
+    }
+  },
+  {
+    "title": "CAT: Customized Transformer Accelerator Framework on Versal ACAP",
+    "arxiv_id": "http://arxiv.org/abs/2409.09689v1",
+    "categories": [
+      "cs.AR"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Wenbo Zhang",
+      "Yiqi Liu",
+      "Zhenshan Bao"
+    ],
+    "abstract": "Transformer uses GPU as the initial design platform, but GPU can only perform limited hardware customization. Although FPGA has strong customization ability, the design solution space is huge and the design difficulty is high. Versal ACAP is a heterogeneous computing architecture with AI Engine as the core. It is far more flexible than GPU in hardware customization, and has better and smaller design solution space than traditional FPGA. Therefore, this paper proposes the Customized Transformer Accelerator Framework(CAT), through the CAT framework, a customized Transformer accelerator family can be derived on Versal ACAP, CAT framework has an abstract accelerator architecture design idea, which deconstructs and efficiently maps the Transformer into the hardware, which contains a variety of customizable properties. Through the customization and optimization strategy of the CAT framework, the underlying hardware and the upper model jointly constrain and decide on these customizable properties, and finally form a customized accelerator. We use a 7 nm AMD Versal ACAP VCK5000 development board to implement accelerators for different Transformer models based on the CAT framework. Experiments show that we achieve the highest throughput gains of 2.41x, 49.50x, and 1.32x compared to 8 nm Nvidia GPU A10G, 16 nm AMD FPGA ZCU102, and 7 nm AMD Versal ACAP VC190(SOTA). The highest energy efficiency gains are 7.80x, 6.19x and 1.15x, respectively.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op het ontwikkelen van een framework genaamd CAT (Customized Transformer Accelerator) dat kan worden gebruikt om op maat gemaakte Transformer accelerators te creëren voor de Versal ACAP architectuur. Dit biedt een geavanceerd alternatief voor GPU's en FPGA's, met als motivatie het overwinnen van beperkingen in flexibiliteit en ontwerpcomplexiteit die bij deze traditionele platforms worden ervaren.\n\nMETHODOLOGIE: De auteurs introduceren een kader waarbij hardware en modelbeperkingen op een gecoördineerde manier de eigenschappen van een op maat gemaakte accelerator bepalen. Ze implementeren hun aanpak op een 7 nm AMD Versal ACAP VCK5000 ontwikkelbord en evalueren de werking van verschillende Transformer-modellen. De kern van hun aanpak ligt in het gebruik van de krachtige AI Engine van de Versal ACAP en in hun strategische keuze voor een modulaire en pipelined architectuur.\n\nRESULTATEN: Experimentele resultaten tonen aan dat de CAT framework in staat is om doorvoerwinsten te behalen van 2.41x, 49.50x, en 1.32x vergeleken met respectievelijk een 8 nm Nvidia GPU A10G, 16 nm AMD FPGA ZCU102, en 7 nm AMD Versal ACAP VC190. De energie-efficiëntiewinsten zijn respectievelijk 7.80x, 6.19x, en 1.15x.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs. Mogelijk is er een focus op specifieke ACAP hardware, wat de overdrachtbaarheid naar andere hardware configuraties kan beperken.\n\nCITATEN:\n- \"Through the CAT framework, a customized Transformer accelerator family can be derived on Versal ACAP.\"\n- \"Experiments show that we achieve the highest throughput gains of 2.41×, 49.50×, and 1.32× compared to 8 nm Nvidia GPU A10G, 16 nm AMD FPGA ZCU102, and 7 nm AMD Versal ACAP VC190(SOTA).\"\n- \"The CAT framework has an abstract architecture that disassembles and efficiently maps transformers into hardware, and adopts a module organization scheme with customizable parallel patterns.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het eerste citaat \"Through the CAT framework, a customized Transformer accelerator family can be derived on Versal ACAP.\" komt niet exact overeen met een zin in de brontekst, hoewel de betekenis gelijkwaardig is.\n- Het tweede citaat \"Experiments show that we achieve the highest throughput gains of 2.41×, 49.50×, and 1.32× compared to 8 nm Nvidia GPU A10G, 16 nm AMD FPGA ZCU102, and 7 nm AMD Versal ACAP VC190(SOTA).\" komt overeen met de zin in de brontekst, behalve dat de context niet volledig bewaard wordt (namelijk de vergelijking met SOTA).\n- Het derde citaat \"The CAT framework has an abstract architecture that disassembles and efficiently maps transformers into hardware, and adopts a module organization scheme with customizable parallel patterns.\" is gedeeltelijk terug te vinden in de brontekst, maar de structuur van de zin wijkt iets af van wat oorspronkelijk is gezegd. ",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4403668306"
+    }
+  },
+  {
+    "title": "GeoNorm: Unify Pre-Norm and Post-Norm with Geodesic Optimization",
+    "arxiv_id": "http://arxiv.org/abs/2601.22095v1",
+    "categories": [
+      "cs.LG",
+      "cs.CL"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Chuanyang Zheng",
+      "Jiankai Sun",
+      "Yihang Gao",
+      "Chi Wang",
+      "Yuehao Wang",
+      "Jing Xiong",
+      "Liliang Ren",
+      "Bo Peng",
+      "Qingmei Wang",
+      "Xiaoran Shang",
+      "Mac Schwager",
+      "Anderson Schneider",
+      "Yuriy Nevmyvaka",
+      "Xiaodong Liu"
+    ],
+    "abstract": "The placement of normalization layers, specifically Pre-Norm and Post-Norm, remains an open question in Transformer architecture design. In this work, we rethink these approaches through the lens of manifold optimization, interpreting the outputs of the Feed-Forward Network (FFN) and attention layers as update directions in optimization. Building on this perspective, we introduce GeoNorm, a novel method that replaces standard normalization with geodesic updates on the manifold. Furthermore, analogous to learning rate schedules, we propose a layer-wise update decay for the FFN and attention components. Comprehensive experiments demonstrate that GeoNorm consistently outperforms existing normalization methods in Transformer models. Crucially, GeoNorm can be seamlessly integrated into standard Transformer architectures, achieving performance improvements with negligible additional computational cost.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper behandelt het probleem van de optimale plaatsing van normalisatielagen (Pre-Norm en Post-Norm) in de Transformer-architectuur. Dit is relevant omdat de keuze van normalisatiefunctie de trainingsstabiliteit, modelprestaties en de stroom van gradiënten beïnvloedt. Ondanks talrijke inspanningen in onderzoek is er geen bestaand unified theoriekader voor normalisatiefuncties binnen Transformers.\n\nMETHODOLOGIE: De auteurs introduceren GeoNorm, een methodologie die gebruikmaakt van geodesic updates op de sferische manifold in plaats van traditionele normalisatie. Ze interpreteren de operaties in Transformer-lagen als stappen in optimalisatie op een manifold, waarbij de outputs van de Feed-Forward Network (FFN) en aandacht modules als gradiëntrichtingen worden gezien. GeoNorm kan naadloos worden geïntegreerd in standaard Transformer-architecturen met minimale extra rekenkosten. Ze valideren hun methode met uitgebreide experimenten onder verschillende trainingslengtes en datasets.\n\nRESULTATEN: GeoNorm toont consistente prestatieverbeteringen ten opzichte van bestaande normalisatiemethoden zoals Pre-Norm, Post-Norm, DeepNorm, en SandwichNorm. Op de Arxiv dataset behaalde GeoNorm een verlies van 1.8792, terwijl Pre-Norm een verlies van 1.9032 behaalde. Dit prestatievoordeel hield stand op diverse datasets en modelgroottes, inclusief een model van 1.3B parameters waar GeoNorm een verlies van 3.1759 behaalde tegenover Pre-Norm’s 3.2067.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"GeoNorm consistently outperforms existing normalization methods in Transformer models.\"\n- \"We interpret the operations x + FFN(x) and x + Attention(x) as optimization steps on a sphere.\"\n- \"Its closed-form expression involves only basic vector operations and introduces no additional trainable parameters.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie suggereert dat GeoNorm consistent beter presteert dan alle andere methoden zoals Pre-Norm, Post-Norm, DeepNorm en SandwichNorm. Hoewel de brontekst inderdaad meldt dat GeoNorm \"consistent\" beter presteert, is dit niet in elk experiment of onder alle omstandigheden expliciet vermeld, wat de bewering in de extractie enigszins te absoluut doet lijken. Daarnaast specificeert de beperkingensectie van de extractie dat er geen expliciete beperkingen door de auteurs zijn vermeld, maar dat is een interpretatie en niet een direct afgeleide claim uit de tekst. \n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n\n1. \"GeoNorm consistently outperforms existing normalization methods in Transformer models.\" - Dit citaat komt niet exact overeen met de brontekst. In de brontekst staat: \"Comprehensive experiments demonstrate that GeoNorm consistently outperforms existing normalization methods in Transformer models.\" Het is dus een ingekorte versie zonder aan te geven dat het is ingekort. \n\n2. \"We interpret the operations x + FFN(x) and x + Attention(x) as optimization steps on a sphere.\" - Dit citaat komt wel exact overeen met de brontekst.\n\n3. \"Its closed-form expression involves only basic vector operations and introduces no additional trainable parameters.\" - Dit citaat komt niet exact overeen met de brontekst. In de brontekst staat: \"Exponential mapping interprets the update as moving along the geodesic determined by the update direction, producing a smooth, norm-preserving, and curvature-informed transformation between states.\" Deze zin is gedeeltelijk parafraserend en inkortend voor het bedoelde citaat en komt dus niet exact overeen.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7126281198"
+    }
+  }
+]

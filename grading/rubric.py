@@ -237,12 +237,16 @@ RUBRIC = [
         "criterion": "Reflection",
         "applicable": True,
         "note_for_ai_context": (
-            "LET OP: de huidige pipeline genereert GEEN apart hoofdstuk dat expliciet reflecteert "
-            "op duurzaamheid/internationale context/ethische implicaties. Als zo'n reflectie "
-            "nergens in het document staat, beoordeel dit dan eerlijk als 'Insufficient or Weak' "
-            "en vermeld expliciet dat dit een ONTBREKEND onderdeel is (geen inhoudelijk zwakke "
-            "poging, maar een volledig afwezig hoofdstuk) -- dit is een bruikbare bevinding, geen "
-            "reden om een score te verzinnen die er niet is."
+            "Sinds 9 september 2026 genereert de pipeline een apart 'Societal Reflection'-"
+            "hoofdstuk (na Conclusion, vóór References -- zie thesis_writing/write_thesis_"
+            "chapters.py), specifiek gegrond in het onderwerp en de effectieve bevindingen, "
+            "dat duurzaamheid, internationale context, EN de ethische implicaties van volledig "
+            "autonoom AI-gegenereerd onderzoek behandelt. Beoordeel dit hoofdstuk zoals elk "
+            "ander criterium op zijn ECHTE inhoudelijke kwaliteit: is de reflectie specifiek en "
+            "kritisch, of oppervlakkig/generiek boilerplate dat op elk onderzoek zou passen? "
+            "Ontbreekt dit hoofdstuk toch in het gegeven document (bv. een oudere run van vóór "
+            "9 september 2026), beoordeel dat dan eerlijk als 'Insufficient or Weak' en vermeld "
+            "expliciet dat het een ONTBREKEND onderdeel is."
         ),
         "levels": {
             "Excellent": "The reflection is critically constructed and connects the work insightfully with one or more societal perspectives. It demonstrates a deep analysis and includes suggestions for improvement.",

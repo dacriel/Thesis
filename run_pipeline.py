@@ -116,14 +116,16 @@ def _grade_generated_thesis(topic: str, md_path: str) -> dict:
 
 
 def _build_final_package(topic: str, thesis_md_path: str, grading: dict,
+                          latex_zip_path: str | None = None,
                           folder: str = "final_output") -> str:
     """
-    Bundelt de twee eindresultaten van een run -- het thesisdocument en het
-    beoordelingsrapport -- samen in één map, zodat je niet doorheen 6 losse
-    output-mappen (data/, execution/output/, ..., grading/output/) hoeft te
-    zoeken om het eindresultaat te vinden. De onderliggende, gedetailleerde
-    output van elke stage blijft OOK gewoon op zijn eigen plek staan (dit is
-    een kopie/bundel, geen verplaatsing) -- dat blijft het volledige audit-spoor.
+    Bundelt de eindresultaten van een run -- het thesisdocument, het LaTeX-
+    project (sinds 9 september 2026), en het beoordelingsrapport -- samen in
+    één map, zodat je niet doorheen 6 losse output-mappen (data/,
+    execution/output/, ..., grading/output/) hoeft te zoeken om het eindresultaat
+    te vinden. De onderliggende, gedetailleerde output van elke stage blijft OOK
+    gewoon op zijn eigen plek staan (dit is een kopie/bundel, geen verplaatsing)
+    -- dat blijft het volledige audit-spoor.
     """
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = topic.replace(" ", "_").replace("/", "_")
@@ -146,6 +148,11 @@ def _build_final_package(topic: str, thesis_md_path: str, grading: dict,
         # In thesis.md wordt de figuur nog naar de OUDE bestandsnaam verwezen --
         # kopieer dus onder dezelfde naam zodat de afbeelding ook hier zichtbaar blijft.
         shutil.copyfile(plot_candidate, os.path.join(package_dir, os.path.basename(plot_candidate)))
+
+    # LaTeX-project (zip, klaar om in Overleaf te importeren) -- optioneel,
+    # save_thesis_chapters() geeft None terug als het bouwen ervan zelf faalde.
+    if latex_zip_path and os.path.isfile(latex_zip_path):
+        shutil.copyfile(latex_zip_path, os.path.join(package_dir, "thesis_latex.zip"))
 
     # Beoordelingsrapport: leesbare Markdown + de volledige JSON.
     grading_md = render_grading_markdown(topic, grading)
@@ -460,12 +467,14 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
     # deelexperimenten heen (zie write_thesis_chapters(): dit schrijft één
     # samenhangend document, geen los-van-elkaar-staande stukken) ---
     md_path = None
+    latex_zip_path = None
     chapters = _stage(report, "thesis_chapters", write_thesis_chapters, topic,
                        programme=programme, experiments=experiments)
     if chapters is not None:
-        md_path, json_path = save_thesis_chapters(chapters)
+        md_path, json_path, latex_zip_path = save_thesis_chapters(chapters)
         report["stages"]["thesis_chapters"]["md_path"] = md_path
         report["stages"]["thesis_chapters"]["json_path"] = json_path
+        report["stages"]["thesis_chapters"]["latex_zip_path"] = latex_zip_path
 
     # --- Deel 6: beoordeling — de LAATSTE agent van de architectuur (promotor-
     # feedback 8 september 2026), beoordeelt het gegenereerde document tegen de
@@ -478,7 +487,7 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
 
             # --- Deel 7: eindpakket — thesis + beoordeling samengebundeld in één map ---
             package_dir = _stage(report, "final_package", _build_final_package,
-                                  topic, md_path, grading)
+                                  topic, md_path, grading, latex_zip_path)
             if package_dir is not None:
                 report["stages"]["final_package"]["path"] = package_dir
     else:

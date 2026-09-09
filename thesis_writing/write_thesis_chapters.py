@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import time
@@ -105,6 +106,26 @@ def load_source_materials(topic: str) -> dict:
 # Gedeelde retry-wrapper voor de hoofdstuk-generatoren
 # ---------------------------------------------------------
 
+def _strip_wrapping_code_fence(text: str) -> str:
+    """Soms verpakt het model zijn VOLLEDIGE antwoord onverwacht in een
+    Markdown-codeblok (```markdown ... ``` of gewoon ``` ... ```), ondanks de
+    instructie om gewoon IN Markdown te schrijven (niet: een codeblok MET
+    Markdown erin) -- gezien in de praktijk bij de Abstract-generatie. Haalt
+    zo'n omhullend hek weg als het aanwezig is. Raakt NOOIT een codeblok dat het
+    model bewust ALS ONDERDEEL van de inhoud zelf schreef (bv. een losstaand
+    ```python```-blok halverwege een hoofdstuk) -- enkel een hek dat het HELE
+    antwoord omvat én waarvan de inhoud er nog als een normaal hoofdstuk
+    uitziet (begint met '#')."""
+    stripped = text.strip()
+    if not stripped.startswith("```") or not stripped.endswith("```"):
+        return text
+    first_newline = stripped.find("\n")
+    if first_newline == -1:
+        return text
+    inner = stripped[first_newline + 1: -3].strip()
+    return inner if inner.startswith("#") else text
+
+
 def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MODEL,
                             max_retries: int = 2, max_tokens: int = 2000) -> str:
     for attempt in range(max_retries + 1):
@@ -117,7 +138,7 @@ def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MO
                     {"role": "user", "content": user_prompt},
                 ],
             )
-            text = response.choices[0].message.content.strip()
+            text = _strip_wrapping_code_fence(response.choices[0].message.content.strip())
             if not text:
                 raise ValueError("Leeg antwoord ontvangen")
             return text
@@ -504,8 +525,376 @@ Schrijf het Conclusion-hoofdstuk volgens de instructies uit de systeemprompt."""
 
 
 # ---------------------------------------------------------
-# Alles samen + opslaan
+# STAP 5: SOCIETAL REFLECTION (nieuw, 9 september 2026)
 # ---------------------------------------------------------
+# Vult een echte hiaat op tegen de officiële FEA-layout (zie hieronder) EN tegen
+# de rubric: "Reflection" (duurzaamheid/internationale context/ethische
+# implicaties, grading/rubric.py) is een TOEPASBAAR criterium -- vóór deze
+# toevoeging genereerde de pipeline hier gewoonweg niets voor, en werd dat
+# eerlijk als ontbrekend hoofdstuk beoordeeld (zie rubric.py's oude
+# note_for_ai_context, ondertussen bijgewerkt). Komt, per de officiële FEA-
+# layout ("11. Chapter X: societal reflection"), NA Conclusion en VOOR
+# References -- als eigen, apart genummerd hoofdstuk, 1 tot 3 pagina's.
+
+REFLECTION_SYSTEM_PROMPT = """Je schrijft, in het Engels, een formeel "Societal
+Reflection"-hoofdstuk voor een masterproef — een verplicht onderdeel volgens de
+officiële lay-out van de Faculteit Ingenieurswetenschappen en Architectuur (UGent):
+een reflectie op het eigen onderzoeksonderwerp en de gekozen methodologie vanuit
+verschillende invalshoeken, zoals duurzaamheid, internationale context, en
+ethische implicaties.
+
+Je krijgt het onderwerp, de overkoepelende onderzoeksvraag, en per experiment de
+kernbevindingen en het hypothese-oordeel.
+
+DIT MOET EEN ECHTE, SPECIFIEKE REFLECTIE ZIJN — GEEN GENERIEK, INWISSELBAAR
+BOILERPLATE-HOOFDSTUK dat over eender welk onderzoek zou kunnen gaan. Baseer elk
+punt concreet op DIT onderwerp en DEZE bevindingen. Behandel expliciet:
+
+1. DUURZAAMHEID: wat is de reële rekenkundige/energie-voetafdruk van dit
+   specifieke type onderzoek (bv. de sandbox-experimenten, de LLM-aanroepen voor
+   elke stap van de pipeline zelf)? Is dit onderzoeksonderwerp an sich relevant
+   voor duurzaamheid (bv. gaat het over efficiëntere algoritmes/systemen die
+   elders rekenkracht besparen), of net niet?
+2. INTERNATIONALE CONTEXT: is dit onderzoeksgebied/deze methode universeel
+   toepasbaar, of afhankelijk van taal/infrastructuur/beschikbare data die niet
+   overal gelijk beschikbaar is? Speelt open science/reproduceerbaarheid
+   (bv. het gebruik van publiek beschikbare literatuur en tools) hier een rol?
+3. ETHISCHE IMPLICATIES — EN DIT IS HET MEEST SPECIFIEKE PUNT VOOR DIT WERK:
+   dit onderzoek werd niet enkel UITGEVOERD maar ook ONTWORPEN en GEÏNTERPRETEERD
+   volledig autonoom door een AI-systeem, zonder menselijke tussenkomst tijdens de
+   uitvoering. Reflecteer eerlijk op wat dat betekent: welke garanties heeft een
+   lezer (nog) niet over de betrouwbaarheid van autonoom AI-gegenereerd
+   wetenschappelijk werk? Wat is de rol van menselijk toezicht/validatie
+   VOORDAT resultaten als betrouwbaar zouden mogen gelden? Is er een risico dat
+   een AI-systeem zelfverzekerder klinkt dan de resultaten rechtvaardigen?
+
+Sluit af met concrete suggesties voor verbetering (bv. wat er nodig zou zijn om
+dit soort onderzoek verantwoord op te schalen).
+
+DIEPGANG EN LENGTE:
+- Streefomvang: 1 tot 3 pagina's, ongeveer 500-900 woorden — kort maar met een
+  ECHTE, kritische analyse per punt, geen oppervlakkige opsomming.
+
+BELANGRIJKE REGELS:
+- Baseer je UITSLUITEND op het gegeven onderwerp/bevindingen. Verzin GEEN
+  specifieke duurzaamheids-/ethiekfeiten die niet logisch afleidbaar zijn uit wat
+  gegeven is.
+- Wees kritisch en specifiek, geen vage algemeenheden die op elk onderzoek van
+  toepassing zouden zijn.
+- Schrijf in formeel, academisch Engels.
+- Output in Markdown, met als titel "# Societal Reflection"."""
+
+
+def write_reflection_chapter(materials: dict, model: str = MODEL) -> str:
+    experiments = materials["experiments"]
+    findings_block = "\n\n".join(
+        f"Experiment {exp['index']}: hypothese-oordeel {exp['interp']['hypothesis_verdict']['verdict']}; "
+        f"kernbevindingen: {exp['interp']['key_findings']}"
+        for exp in experiments
+    )
+
+    user_prompt = f"""Topic: {materials['topic']}
+
+{_programme_header(materials)}
+
+BEVINDINGEN PER EXPERIMENT:
+{findings_block}
+
+Schrijf het Societal Reflection-hoofdstuk volgens de instructies uit de systeemprompt."""
+
+    print("  Societal Reflection-hoofdstuk schrijven...")
+    return _generate_chapter_text(REFLECTION_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=1200)
+
+
+# ---------------------------------------------------------
+# STAP 6: ABSTRACT + EXTENDED ABSTRACT (nieuw, 9 september 2026)
+# ---------------------------------------------------------
+# Beide worden pas geschreven NADAT alle andere hoofdstukken al bestaan --
+# ze zijn per definitie een CONDENSATIE van al gegenereerde, feitelijke tekst,
+# geen nieuwe bron van claims. Dat is bewust: het voorkomt dat de abstract iets
+# beweert dat achteraf niet met de rest van het document overeenkomt.
+
+ABSTRACT_SYSTEM_PROMPT = """Je schrijft de "Abstract" van een masterproef, volgens
+de officiële eisen van de Faculteit Ingenieurswetenschappen en Architectuur (UGent):
+MAXIMAAL één pagina, en bevat minstens:
+- De titel/kerninformatie van het werk (onderwerp), in je eigen formulering;
+- Een beknopte beschrijving van de volledige masterproef, van ONGEVEER 15 TOT 20
+  REGELS (niet meer) — dus kort: onderwerp, aanpak, belangrijkste bevinding(en),
+  conclusie;
+- 3 tot 5 goedgekozen kernwoorden ("Keywords: ...") die het onderwerp best
+  beschrijven.
+
+Je krijgt de VOLLEDIGE, al geschreven hoofdstukken van de masterproef (Introduction
+t/m Conclusion). Dit is een CONDENSATIE van wat daar al staat — introduceer GEEN
+nieuwe claims, cijfers, of bevindingen die niet letterlijk al in die hoofdstukken
+staan.
+
+BELANGRIJKE REGELS:
+- Streng bondig: 15-20 regels tekst, geen woord meer dan nodig.
+- Schrijf in formeel, academisch Engels.
+- Output in Markdown, met als titel "# Abstract", gevolgd door de beschrijving,
+  gevolgd door een regel die begint met "**Keywords:** " en dan de kernwoorden,
+  kommagescheiden."""
+
+
+def write_abstract(materials: dict, chapters: dict, model: str = MODEL) -> str:
+    user_prompt = f"""Topic: {materials['topic']}
+
+VOLLEDIGE HOOFDSTUKKEN (samenvatten, niets nieuws toevoegen):
+
+{chapters['introduction']}
+
+{chapters['method']}
+
+{chapters['results']}
+
+{chapters['discussion']}
+
+{chapters['conclusion']}
+
+Schrijf de Abstract volgens de instructies uit de systeemprompt."""
+
+    print("  Abstract schrijven...")
+    return _generate_chapter_text(ABSTRACT_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=600)
+
+
+EXTENDED_ABSTRACT_SYSTEM_PROMPT = """Je schrijft de "Extended Abstract" van een
+masterproef, volgens de officiële eisen van de Faculteit Ingenieurswetenschappen en
+Architectuur (UGent): een ZELFSTANDIG LEESBAAR, verkort artikel van 2 tot 6
+pagina's (ongeveer 1000-2000 woorden) dat het volledige onderzoek samenvat — een
+lezer die ALLEEN dit stuk leest, moet het onderzoek volledig kunnen begrijpen
+(vraag, aanpak, resultaten, conclusie), zonder de rest van de masterproef nodig te
+hebben.
+
+Je krijgt de VOLLEDIGE, al geschreven hoofdstukken van de masterproef. Dit is een
+CONDENSATIE — introduceer GEEN nieuwe claims, cijfers, of bevindingen die niet
+letterlijk al in die hoofdstukken staan.
+
+STRUCTUUR (zoals een kort conferentie-paper, met genummerde secties):
+1. Introduction — onderzoeksvraag + motivatie, kort
+2. Methodology — hoe het/de experiment(en) ontworpen en uitgevoerd werd(en)
+3. Results — de concrete kernresultaten
+4. Discussion and Conclusion — wat betekenen de resultaten, en het antwoord op de
+   onderzoeksvraag
+
+BELANGRIJKE REGELS:
+- Dit moet ECHT zelfstandig leesbaar zijn — herhaal daarom kort de essentiële
+  context uit Introduction/Method, i.p.v. er zomaar naar te verwijzen.
+- Verzin GEEN nieuwe informatie t.o.v. de gegeven hoofdstukken.
+- Schrijf in formeel, academisch Engels.
+- Output in Markdown, met als titel "# Extended Abstract", en genummerde
+  sub-kopjes ("## 1. Introduction", enz.)."""
+
+
+def write_extended_abstract(materials: dict, chapters: dict, model: str = MODEL) -> str:
+    user_prompt = f"""Topic: {materials['topic']}
+
+VOLLEDIGE HOOFDSTUKKEN (condenseren tot een zelfstandig leesbaar verkort artikel):
+
+{chapters['introduction']}
+
+{chapters['method']}
+
+{chapters['results']}
+
+{chapters['discussion']}
+
+{chapters['conclusion']}
+
+Schrijf de Extended Abstract volgens de instructies uit de systeemprompt."""
+
+    print("  Extended Abstract schrijven...")
+    return _generate_chapter_text(EXTENDED_ABSTRACT_SYSTEM_PROMPT, user_prompt, model=model, max_tokens=3000)
+
+
+# ---------------------------------------------------------
+# STAP 7: LIJST VAN AFKORTINGEN (optioneel, mechanisch gegrond -- nieuw)
+# ---------------------------------------------------------
+# De officiële lay-out maakt dit ONDERDEEL EXPLICIET OPTIONEEL ("only added if
+# necessary"). I.p.v. een fragiele regex-heuristiek (te veel valse positieven op
+# bv. modelnamen/getallen) laten we een kleine, strikt gegronde LLM-pas de
+# volledige hoofdtekst scannen: enkel afkortingen die LETTERLIJK in de tekst
+# voorkomen mogen opgenomen worden, en een lege lijst is een geldig antwoord.
+
+ABBREVIATIONS_SYSTEM_PROMPT = """Je krijgt de volledige hoofdtekst van een
+masterproef (Introduction t/m Societal Reflection). Maak een "List of
+Abbreviations and Symbols" -- maar ENKEL als die nuttig is.
+
+REGELS:
+- Neem ENKEL afkortingen/symbolen op die LETTERLIJK in de gegeven tekst
+  voorkomen. Verzin er GEEN.
+- Sla veelvoorkomende, algemeen bekende afkortingen over die geen uitleg nodig
+  hebben (bv. "AI", "CPU", "URL") -- neem enkel op wat een lezer die niet
+  gespecialiseerd is in dit specifieke deelgebied ECHT zou moeten opzoeken
+  (bv. specifieke methode-/model-/dataset-afkortingen die in de tekst worden
+  geïntroduceerd).
+- Is er NIETS dat deze drempel haalt, geef dan een LEGE lijst terug -- dat is een
+  volkomen geldig antwoord, deze sectie is officieel optioneel.
+
+Antwoord UITSLUITEND met geldige JSON in dit formaat:
+{
+  "abbreviations": [
+    {"abbreviation": "...", "expansion": "..."},
+    ...
+  ]
+}"""
+
+
+def extract_abbreviations(full_text: str, model: str = MODEL, max_retries: int = 2) -> list[dict]:
+    user_prompt = f"""Volledige hoofdtekst:
+
+{full_text}
+
+Maak de lijst van afkortingen/symbolen volgens de instructies uit de systeemprompt."""
+
+    for attempt in range(max_retries + 1):
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                max_tokens=600,
+                response_format={"type": "json_object"},
+                messages=[
+                    {"role": "system", "content": ABBREVIATIONS_SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+            )
+            result = json.loads(response.choices[0].message.content)
+            abbrevs = result.get("abbreviations", [])
+            if not isinstance(abbrevs, list):
+                raise ValueError("'abbreviations' is geen lijst")
+            return abbrevs
+        except Exception as e:
+            if attempt < max_retries:
+                print(f"    Afkortingenlijst poging {attempt + 1} mislukt ({e}), probeer opnieuw...")
+                time.sleep(3)
+            else:
+                # Optioneel onderdeel -- nooit de hele run laten falen hierop.
+                print(f"    Afkortingenlijst kon niet gegenereerd worden ({e}), sectie wordt overgeslagen.")
+                return []
+
+
+# ---------------------------------------------------------
+# Front-matter: titelpagina, inhoudstafel, lijst van figuren (puur Python,
+# GEEN LLM-stap -- mechanische samenstelling op basis van wat al gegenereerd is)
+# ---------------------------------------------------------
+
+FEA_LAYOUT_SOURCE = (
+    "https://www.ugent.be/ea/en/education/master-dissertation/"
+    "note-lay-out-masters-dissertations.pdf"
+)
+
+CHAPTER_TITLES = [
+    "Introduction", "Literature Review", "Method", "Results",
+    "Discussion", "Conclusion", "Societal Reflection",
+]
+
+
+def _slugify_anchor(heading_text: str) -> str:
+    """Benadert GitHub-achtige Markdown-anchors (lowercase, spaties -> streepjes,
+    interpunctie weg) -- goed genoeg voor een intern klikbare inhoudstafel in een
+    .md-bestand, geen pixel-perfecte garantie voor elke Markdown-renderer."""
+    slug = heading_text.strip().lower()
+    slug = re.sub(r"[^\w\s-]", "", slug)
+    slug = re.sub(r"\s+", "-", slug)
+    return slug
+
+
+def _set_chapter_heading(chapter_markdown: str, number: int, title: str) -> str:
+    """Vervangt de eerste regel (de eigen, ongenummerde titel die elk write_*_
+    chapter()-hoofdstuk zelf al schrijft, bv. '# Introduction') door een
+    genummerde hoofdstuktitel -- conform de FEA-eis dat elk hoofdstuk een
+    Arabisch cijfer + korte titel krijgt (zie 'Numbering' in de officiële
+    lay-out). Werkt ook op de literatuurstudie, geschreven door een aparte
+    submodule (pipeline/generate_chapter.py) met een eigen titelformaat."""
+    stripped = chapter_markdown.lstrip()
+    lines = stripped.split("\n", 1)
+    rest = lines[1] if len(lines) > 1 else ""
+    new_heading = f"# Chapter {number}: {title}"
+    if lines[0].startswith("#"):
+        return f"{new_heading}\n{rest}"
+    return f"{new_heading}\n\n{stripped}"
+
+
+def _build_title_page(chapters: dict) -> str:
+    programme = chapters.get("programme")
+    title = (programme or {}).get("overarching_question") or chapters["topic"].capitalize()
+    n = len(chapters.get("appendix_experiments") or [])
+
+    return f"""# {title}
+
+**Ghent University — Faculty of Engineering and Architecture**
+
+**Autonomously generated research document**
+
+Topic: {chapters['topic']}
+Number of sub-experiments: {n}
+Generated: {datetime.now().strftime('%d %B %Y')}
+
+---
+
+### About this document
+
+This document was generated **entirely autonomously**, end to end, by an AI
+research system — including the literature review, the research programme and
+experiment design, the experiment execution and interpretation, and the writing
+of every chapter below. No human intervened in its content during generation.
+
+This is a demonstration artifact produced by that autonomous system, developed as
+part of a student's own master's dissertation project *about* building such a
+system (Faculty of Engineering and Architecture, Ghent University). **It is not
+an officially submitted UGent master's dissertation.**
+
+Its section structure follows the Faculty's official
+["Lay-out of the Master's Dissertation"]({FEA_LAYOUT_SOURCE}) guidelines, adapted
+for a digitally generated demonstration document rather than an actual submission
+to Plato. Administrative components that presuppose an individual human author and
+an actual submission/oral defense — the statement of confidentiality, a personal
+preface/acknowledgements, and the "permission for use on loan" declaration — are
+therefore intentionally **omitted** rather than fabricated with no basis."""
+
+
+def _build_table_of_contents(section_titles: list[str]) -> str:
+    lines = ["# Contents", ""]
+    for title in section_titles:
+        lines.append(f"- [{title}](#{_slugify_anchor(title)})")
+    return "\n".join(lines)
+
+
+def _build_list_of_figures(figure_entries: list[dict]) -> str | None:
+    if not figure_entries:
+        return None
+    lines = ["# List of Figures", ""]
+    for entry in figure_entries:
+        lines.append(f"- Figure {entry['number']}: {entry['caption']}")
+    return "\n".join(lines)
+
+
+def _build_list_of_abbreviations(abbreviations: list[dict]) -> str | None:
+    if not abbreviations:
+        return None
+    lines = ["# List of Abbreviations and Symbols", ""]
+    for entry in abbreviations:
+        lines.append(f"- **{entry['abbreviation']}** — {entry['expansion']}")
+    return "\n".join(lines)
+
+
+def _split_literature_and_references(literature_text: str | None) -> tuple[str | None, str | None]:
+    """Het opgeslagen literatuurstudie-bestand bevat de hoofdtekst GEVOLGD DOOR
+    een '## References'-blok (zie pipeline/literature_chapter.py,
+    format_references() + run_pipeline.py, _write_and_save_literature_chapter()).
+    Splitst dat in (hoofdtekst, referentieblok) zodat de referenties -- conform
+    de officiële FEA-layout -- helemaal op het EINDE van het samengevoegde
+    document kunnen komen i.p.v. meteen na de literatuurstudie."""
+    if not literature_text:
+        return None, None
+    marker = "\n## References"
+    idx = literature_text.find(marker)
+    if idx == -1:
+        return literature_text, None
+    body = literature_text[:idx].rstrip() + "\n"
+    references_block = literature_text[idx:].strip().replace("## References", "# References", 1)
+    return body, references_block
+
 
 def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None = None,
                            experiments: list[dict] | None = None) -> dict:
@@ -564,9 +953,28 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
     results = write_results_chapter(materials, model=model)
     discussion = write_discussion_chapter(materials, model=model)
     conclusion = write_conclusion_chapter(materials, model=model)
+    reflection = write_reflection_chapter(materials, model=model)
 
-    print(f"\nSchrijffase duurde {round(time.time() - start_time, 2)}s voor alle 5 hoofdstukken "
-          f"({len(materials['experiments'])} experiment(en)).")
+    print(f"\nHoofdstukken (Introduction t/m Societal Reflection) duurden "
+          f"{round(time.time() - start_time, 2)}s ({len(materials['experiments'])} experiment(en)).")
+
+    # Literatuurstudie splitsen in hoofdtekst + referenties: de hoofdtekst blijft
+    # op zijn plek (na Introduction), de referenties gaan pas op het EINDE van
+    # het document (zie save_thesis_chapters() en _split_literature_and_
+    # references() hierboven) -- conform de officiële FEA-layout.
+    literature_body, references_block = _split_literature_and_references(materials["literature_text"])
+
+    # Abstract + Extended Abstract worden pas NU geschreven -- ze condenseren de
+    # zonet geschreven hoofdstukken, dus mogen geen nieuwe claims introduceren.
+    chapters_for_condensation = {
+        "introduction": introduction, "method": method, "results": results,
+        "discussion": discussion, "conclusion": conclusion,
+    }
+    abstract = write_abstract(materials, chapters_for_condensation, model=model)
+    extended_abstract = write_extended_abstract(materials, chapters_for_condensation, model=model)
+
+    print(f"\nSchrijffase (alle hoofdstukken + abstract + extended abstract) duurde "
+          f"{round(time.time() - start_time, 2)}s.")
 
     # Voor de appendices/figuren (zie save_thesis_chapters): letterlijk hergebruikt
     # materiaal, NIET opnieuw door een LLM laten genereren -- de effectief
@@ -584,15 +992,20 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
 
     return {
         "topic": topic,
+        "abstract": abstract,
+        "extended_abstract": extended_abstract,
         "introduction": introduction,
-        # Letterlijk het al bestaande literatuurstudie-hoofdstuk (data/chapters/) --
-        # NIET opnieuw laten schrijven. None als er geen literatuurstudie gevonden
+        # Letterlijk het al bestaande literatuurstudie-hoofdstuk (data/chapters/),
+        # ZONDER het referentieblok (dat gaat apart naar het einde) -- NIET
+        # opnieuw laten schrijven. None als er geen literatuurstudie gevonden
         # werd voor dit onderwerp.
-        "literature_review": materials["literature_text"],
+        "literature_review": literature_body,
+        "references": references_block,
         "method": method,
         "results": results,
         "discussion": discussion,
         "conclusion": conclusion,
+        "reflection": reflection,
         "programme": materials.get("programme"),
         "appendix_experiments": appendix_experiments,
         "sources": {
@@ -615,19 +1028,23 @@ def _copy_plot_next_to_output(plot_path: str | None, folder: str, filename: str)
     return filename
 
 
-def _build_appendices_and_figures(chapters: dict, folder: str, safe_topic: str, timestamp: str) -> tuple[str, str]:
+def _build_appendices_and_figures(chapters: dict, folder: str, safe_topic: str,
+                                   timestamp: str) -> tuple[str, str, list[dict]]:
     """
     Bouwt de appendices (code + ruwe data, ÉÉN letterlijk stuk per experiment) en
     de figuur-Markdown voor Results -- puur Python-samenstelling, geen LLM-stap.
     Bij één experiment ziet dit er ongeveer uit zoals voorheen (Appendix A/B); bij
     meerdere wordt het Appendix A.1/B.1, A.2/B.2, enz., en meerdere figuren.
-    Geeft (appendices_markdown, figures_markdown_to_append_after_results) terug.
+    Geeft (appendices_markdown, figures_markdown_to_append_after_results,
+    figure_entries) terug -- figure_entries is de gestructureerde vorm
+    ({"number", "caption"}) die _build_list_of_figures() nodig heeft.
     """
     exps = chapters.get("appendix_experiments") or []
     multi = len(exps) > 1
 
     appendix_parts = []
     figure_parts = []
+    figure_entries = []
     for exp in exps:
         label = f".{exp['index']}" if multi else ""
         exp_note = f" (Experiment {exp['index']}: {exp['hypothesis']})" if multi else ""
@@ -649,30 +1066,59 @@ def _build_appendices_and_figures(chapters: dict, folder: str, safe_topic: str, 
         plot_filename_on_disk = f"{safe_topic}_{timestamp}_plot{'_exp' + str(exp['index']) if multi else ''}.png"
         copied = _copy_plot_next_to_output(exp.get("plot_path"), folder, plot_filename_on_disk)
         if copied:
+            figure_number = exp['index'] if multi else 1
+            caption = (
+                f"visualization generated by the experiment code itself "
+                f"(see Appendix A{label}) as part of its output"
+            )
             figure_parts.append(
                 f"![Autonomously generated visualization of experiment {exp['index']}'s results]"
-                f"({copied})\n\n*Figure {exp['index'] if multi else 1}: visualization generated by the "
-                f"experiment code itself (see Appendix A{label}) as part of its output.*"
+                f"({copied})\n\n*Figure {figure_number}: {caption}.*"
             )
+            figure_entries.append({"number": figure_number, "caption": caption})
 
-    return "\n\n".join(appendix_parts), "\n\n".join(figure_parts)
+    return "\n\n".join(appendix_parts), "\n\n".join(figure_parts), figure_entries
 
 
 def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") -> tuple[str, str]:
+    """
+    Bouwt het VOLLEDIGE, gelayoute document samen, in de volgorde van de
+    officiële FEA-lay-out (zie FEA_LAYOUT_SOURCE hierboven, "PARTS OF THE
+    MASTER'S DISSERTATION"), aangepast voor een autonoom gegenereerd
+    demonstratie-document i.p.v. een echte Plato-indiening:
+
+      Titelpagina + "About this document" -> Abstract -> Extended Abstract ->
+      Contents -> List of Figures (indien aanwezig) -> List of Abbreviations
+      (indien aanwezig) -> Chapter 1: Introduction -> Chapter 2: Literature
+      Review -> Chapter 3: Method -> Chapter 4: Results -> Chapter 5:
+      Discussion -> Chapter 6: Conclusion -> Chapter 7: Societal Reflection ->
+      References -> Appendices.
+
+    (Titelpagina, confidentialiteitsverklaring, voorwoord/dankwoord en de
+    "toelating tot bruikleen"-verklaring uit de officiële lay-out zijn bewust
+    vervangen door één eerlijke uitlegtekst -- zie _build_title_page(): dit is
+    geen echte indiening met een individuele menselijke auteur, dus die
+    onderdelen zouden anders verzonnen moeten worden zonder enige basis.)
+    """
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = _safe_topic(chapters["topic"])
 
     md_filename = f"{folder}/{safe_topic}_{timestamp}.md"
-    # Literatuurstudie komt tussen Introduction en Method -- letterlijk overgenomen,
-    # niet herschreven. Ontbreekt ze, dan wordt dat expliciet vermeld i.p.v. gewoon
-    # overgeslagen.
+
     literature_section = chapters.get("literature_review") or (
-        "# Literature Review\n\n*(No literature review was available for this topic "
-        "at the time these chapters were generated.)*"
+        "*(No literature review was available for this topic at the time these "
+        "chapters were generated.)*"
+    )
+    references_section = chapters.get("references") or (
+        "# References\n\n*(No literature review — and therefore no reference "
+        "list — was available for this topic at the time this document was "
+        "generated.)*"
     )
 
-    appendices, figures_markdown = _build_appendices_and_figures(chapters, folder, safe_topic, timestamp)
+    appendices, figures_markdown, figure_entries = _build_appendices_and_figures(
+        chapters, folder, safe_topic, timestamp
+    )
 
     # Figuren: NA Results ingevoegd (niet door het model zelf geschreven -- het kent
     # het bestandspad niet -- maar hier programmatisch toegevoegd als ze bestaan).
@@ -680,12 +1126,48 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
     if figures_markdown:
         results_section += f"\n\n{figures_markdown}"
 
-    sections = [
-        chapters["introduction"], literature_section, chapters["method"],
-        results_section, chapters["discussion"], chapters["conclusion"],
+    numbered_chapters = [
+        _set_chapter_heading(chapters["introduction"], 1, CHAPTER_TITLES[0]),
+        _set_chapter_heading(literature_section, 2, CHAPTER_TITLES[1]),
+        _set_chapter_heading(chapters["method"], 3, CHAPTER_TITLES[2]),
+        _set_chapter_heading(results_section, 4, CHAPTER_TITLES[3]),
+        _set_chapter_heading(chapters["discussion"], 5, CHAPTER_TITLES[4]),
+        _set_chapter_heading(chapters["conclusion"], 6, CHAPTER_TITLES[5]),
+        _set_chapter_heading(chapters["reflection"], 7, CHAPTER_TITLES[6]),
     ]
+
+    # Afkortingenlijst: optioneel, gescand over de genummerde hoofdtekst (dus NA
+    # de hernummering, puur voor de leesbaarheid maakt dat geen verschil).
+    abbreviations = extract_abbreviations("\n\n".join(numbered_chapters))
+    list_of_abbreviations = _build_list_of_abbreviations(abbreviations)
+
+    toc_titles = ["Abstract", "Extended Abstract"]
+    if figure_entries:
+        toc_titles.append("List of Figures")
+    if list_of_abbreviations:
+        toc_titles.append("List of Abbreviations and Symbols")
+    toc_titles += [f"Chapter {i + 1}: {t}" for i, t in enumerate(CHAPTER_TITLES)]
+    toc_titles += ["References"]
     if appendices:
-        sections.append(appendices)
+        toc_titles.append("Appendices")
+
+    front_matter = [
+        _build_title_page(chapters),
+        chapters["abstract"],
+        chapters["extended_abstract"],
+        _build_table_of_contents(toc_titles),
+    ]
+    if figure_entries:
+        front_matter.append(_build_list_of_figures(figure_entries))
+    if list_of_abbreviations:
+        front_matter.append(list_of_abbreviations)
+
+    sections = front_matter + numbered_chapters + [references_section]
+    if appendices:
+        # Expliciete "# Appendices"-koptekst zodat de inhoudstafel hierboven
+        # (toc_titles) een geldige anchor heeft om naar te linken -- de losse
+        # "# Appendix A/B..."-koppen daaronder zijn zelf geen geschikt doel.
+        sections.append(f"# Appendices\n\n{appendices}")
     full_text = "\n\n".join(sections) + "\n"
 
     with open(md_filename, "w", encoding="utf-8") as f:
@@ -697,7 +1179,25 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
 
     print(f"\nThesishoofdstukken (leesbaar) opgeslagen in: {md_filename}")
     print(f"Volledige data + bronvermelding opgeslagen in: {json_filename}")
-    return md_filename, json_filename
+
+    # LaTeX-project (sinds 9 september 2026, studentenvraag: "ik wil de layout
+    # eens zien in latex vorm... makkelijk in [Overleaf] kan importeren") --
+    # puur een ANDERE opmaak van dezelfde, al gegenereerde inhoud, geen nieuwe
+    # LLM-stap. Mag NOOIT de rest van deze functie laten crashen als er iets
+    # misgaat (bv. een onverwachte markdown-constructie) -- de .md/.json
+    # hierboven zijn dan nog steeds volwaardig opgeslagen.
+    latex_zip_path = None
+    try:
+        from write_latex_project import build_latex_project, zip_latex_project
+        latex_dir = f"{folder}/{safe_topic}_{timestamp}_latex"
+        build_latex_project(chapters, latex_dir, copied_plot_dir=folder,
+                             copied_plot_prefix=f"{safe_topic}_{timestamp}")
+        latex_zip_path = zip_latex_project(latex_dir)
+    except Exception as e:
+        print(f"WAARSCHUWING: LaTeX-project kon niet gebouwd worden ({e}) -- "
+              f"de .md/.json hierboven blijven wel gewoon beschikbaar.")
+
+    return md_filename, json_filename, latex_zip_path
 
 
 # ---------------------------------------------------------
@@ -710,6 +1210,10 @@ if __name__ == "__main__":
     chapters = write_thesis_chapters(topic)
 
     print("\n" + "=" * 80)
+    print(chapters["abstract"])
+    print("\n" + "=" * 80)
+    print(chapters["extended_abstract"])
+    print("\n" + "=" * 80)
     print(chapters["introduction"])
     print("\n" + "=" * 80)
     print(chapters["literature_review"] or "(geen literatuurstudie beschikbaar)")
@@ -721,5 +1225,7 @@ if __name__ == "__main__":
     print(chapters["discussion"])
     print("\n" + "=" * 80)
     print(chapters["conclusion"])
+    print("\n" + "=" * 80)
+    print(chapters["reflection"])
 
     save_thesis_chapters(chapters)

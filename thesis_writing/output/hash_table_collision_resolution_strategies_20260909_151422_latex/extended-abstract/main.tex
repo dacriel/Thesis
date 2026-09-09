@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Hash table collision resolution strategies --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+Hash tables are a fundamental data structure in computer science, essential for efficient data storage and retrieval. Their effectiveness can be compromised by collisions, which occur when multiple keys hash to the same index. This study focuses on three collision resolution strategies: open addressing, cuckoo hashing, and double hashing. We systematically investigate how these strategies impact hash table performance under various conditions. The primary research question is: "How do these collision resolution strategies affect hash table performance across different conditions?"
+
+The study is driven by three hypotheses: (1) open addressing, particularly Robin Hood hashing, maintains constant expected search times even when the table is nearly full; (2) cuckoo hashing can achieve higher load factors with memory optimization, reducing backup access needs; and (3) double hashing can provide load distributions comparable to fully random hashing while ensuring efficient lookup times.
+
+\section{Methodology}
+
+The study employs three experiments to explore the hypotheses about collision resolution strategies.
+
+\subsection{Experiment 1: Open Addressing with Robin Hood Hashing}
+
+This experiment examines whether Robin Hood hashing maintains constant expected search times as hash tables reach near-full capacity. Synthetic data within incrementally filled hash tables tested this hypothesis. The experiment used a simulation approach, applying Robin Hood, linear, and quadratic probing strategies to measure search times and variance. Testing involved 30 trials, and statistical analysis was conducted using t-tests to determine significance.
+
+\subsection{Experiment 2: Cuckoo Hashing with Memory Access Optimization}
+
+The second experiment evaluated the impact of memory optimizations in cuckoo hashing on load factors and the reliance on backup accesses in costly paging environments. Synthetic data and artificial delay simulations were used to model paging conditions. The experiment compared basic and optimized cuckoo hashing implementations across multiple trials, focusing on mean performance and variance.
+
+\subsection{Experiment 3: Double Hashing vs. Random Hashing}
+
+The final experiment analyzed double hashing against random hashing regarding load distribution and lookup times with balanced load allocations. Synthetic data was employed to create controlled load scenarios. Comparisons were drawn using descriptive statistics and t-tests to assess distribution similarities and lookup efficiency.
+
+\section{Results}
+
+\subsection{Results of Experiment 1}
+
+Robin Hood hashing maintained low average search times (from \textbackslash{}(4.61 \textbackslash{}times 10\textasciicircum{}\{-7\}\textbackslash{}) to \textbackslash{}(4.13 \textbackslash{}times 10\textasciicircum{}\{-7\}\textbackslash{}) seconds) and capped variance across tested capacities, outperforming linear and quadratic probing in variance control. T-tests confirmed significant performance differences, supporting the hypothesis that Robin Hood hashing manages search times effectively under high-load conditions.
+
+\subsection{Results of Experiment 2}
+
+Contrary to expectations, optimized cuckoo hashing did not outperform the base version in terms of load factor, revealing average load factors of 0.8107 for the base and 0.8028 for the optimized version. The t-test demonstrated a significant difference, indicating an unanticipated influence of optimizations on cuckoo hashing's load efficiency.
+
+\subsection{Results of Experiment 3}
+
+Double hashing achieved similar load distributions to random hashing, but with longer lookup times at varying load factors. While search times indicated discrepancies with random hashing, distribution comparisons showed no significant statistical difference, with a t-test p-value of 1.0.
+
+\section{Discussion and Conclusion}
+
+This study investigated the performance of open addressing, cuckoo hashing, and double hashing strategies in hash tables. Experiment 1 validated Robin Hood hashing's efficiency in maintaining constant search times and low variance, confirming its robustness under near-full table conditions. Experiment 2 showed that memory access optimizations did not improve cuckoo hashing load factors, revealing a discrepancy with existing literature. Experiment 3 highlighted double hashing's comparable distribution efficacy but indicated potential lookup performance limitations requiring further investigation.
+
+These findings provide insights into the trade-offs between efficiency, load handling, and search times across hash table strategies. Future research should expand analysis to real-world data environments and larger hash tables to enhance generalizability and explore additional performance metrics beyond those assessed in this study.
+
+\end{document}

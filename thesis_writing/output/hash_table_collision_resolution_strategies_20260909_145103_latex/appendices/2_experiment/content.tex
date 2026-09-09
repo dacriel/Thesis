@@ -1,0 +1,137 @@
+\chapter{Experiment 2: Code and Raw Results}
+
+\section{Hypothesis}
+Cuckoo hashing with enhanced memory access optimization results in higher load factors and reduced necessary backup access, specifically under conditions of costly paging environments.
+
+\section{Experiment Code}
+The following code was autonomously generated and executed (in an isolated sandbox) to run this experiment.
+
+\begin{verbatim}
+import numpy as np
+import matplotlib.pyplot as plt
+import time
+import random
+import json
+from scipy.stats import ttest_ind
+
+class CuckooHashingBase:
+    def __init__(self, size):
+        self.size = size
+        self.table = [-1] * size
+        self.max_attempts = 10
+
+    def hash1(self, key):
+        return key % self.size
+
+    def hash2(self, key):
+        return (key // self.size) % self.size
+
+    def insert(self, key):
+        for _ in range(self.max_attempts):
+            # First place the key at its first hash position
+            pos = self.hash1(key)
+            self.table[pos], key = key, self.table[pos]
+
+            if key == -1:
+                return True
+
+            pos = self.hash2(key)
+            self.table[pos], key = key, self.table[pos]
+
+            if key == -1:
+                return True
+            
+        return False
+
+    def load_factor(self):
+        return self.size - self.table.count(-1)
+
+class CuckooHashingOptimized(CuckooHashingBase):
+    def insert(self, key):
+        random_choice = random.choice([self.hash1, self.hash2])
+        for _ in range(self.max_attempts):
+            pos = random_choice(key)
+            self.table[pos], key = key, self.table[pos]
+            if key == -1:
+                return True
+            random_choice = self.hash1 if random_choice == self.hash2 else self.hash2
+        return False
+
+def simulate_paging_delay(operation_count):
+    time.sleep(0.0001 * operation_count)
+
+def run_experiment(algorithm_class, dataset):
+    results = []
+    for data in dataset:
+        cuckoo = algorithm_class(len(data) * 2)
+        start_time = time.time()
+        successes = 0
+        for key in data:
+            if cuckoo.insert(key):
+                successes += 1
+            simulate_paging_delay(1)
+        load_factor = successes / len(data)
+        results.append(load_factor)
+    return np.mean(results), np.std(results)
+
+def generate_synthetic_data(sizes):
+    data = []
+    for size in sizes:
+        data.append([random.randint(0, 10000) for _ in range(size)])
+    return data
+
+def main():
+    print("Starting experiment on hash table collision resolution strategies.")
+    
+    sizes = [100, 500, 1000]
+    dataset = generate_synthetic_data(sizes)
+    print("Generated synthetic data sets.")
+    
+    trials = 20
+    base_results = []
+    optimized_results = []
+    
+    for _ in range(trials):
+        base_mean, base_std = run_experiment(CuckooHashingBase, dataset)
+        opt_mean, opt_std = run_experiment(CuckooHashingOptimized, dataset)
+        base_results.append(base_mean)
+        optimized_results.append(opt_mean)
+    
+    print("Experiments completed.")
+    
+    t_stat, p_val = ttest_ind(base_results, optimized_results)
+    print("Statistical analysis complete.")
+    
+    output = {
+        "average_load_factor_base": np.mean(base_results),
+        "average_load_factor_optimized": np.mean(optimized_results),
+        "p_value": p_val
+    }
+    
+    with open("/app/output.json", "w") as f:
+        json.dump(output, f)
+    
+    plt.figure(figsize=(10, 6))
+    plt.plot(base_results, label='Base Cuckoo Hashing')
+    plt.plot(optimized_results, label='Optimized Cuckoo Hashing')
+    plt.xlabel('Trial')
+    plt.ylabel('Load Factor')
+    plt.title('Load Factor Comparison between Base and Optimized Cuckoo Hashing')
+    plt.legend()
+    plt.savefig("/app/plot.png")
+    print("Experiment completed successfully.")
+
+if __name__ == "__main__":
+    main()
+\end{verbatim}
+
+\section{Raw Results Data}
+The raw contents of \texttt{output.json} as written by the experiment code above.
+
+\begin{verbatim}
+{
+  "average_load_factor_base": 0.8106666666666668,
+  "average_load_factor_optimized": 0.8028166666666667,
+  "p_value": 6.32350964945707e-06
+}
+\end{verbatim}

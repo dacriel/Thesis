@@ -24,7 +24,8 @@ Thesis/
 ├── sandbox/                    EXPERIMENT stap 2: veilige uitvoeringsomgeving (Docker)
 ├── execution/                  EXPERIMENT stap 3: code genereren + draaien + herstellen
 ├── interpretation/             EXPERIMENT stap 4: resultaten bespreken/duiden
-├── thesis_writing/             Introduction/Method/Results/Discussion/Conclusion-hoofdstukken schrijven
+├── thesis_writing/             Volledige lay-out schrijven (hoofdstukken + front-/backmatter) + LaTeX-project
+│   └── latex_template/         lokale kopie van het officiële UGent FEA LaTeX-sjabloon (Apache 2.0)
 ├── grading/                    LAATSTE agent: beoordeling tegen de officiële rubric
 ├── pipeline_runs/              geconsolideerde verslagen van run_pipeline.py
 ├── archive/                    oude/overbodige code, bewaard als documentatie
@@ -365,8 +366,119 @@ mini-rapporten:
   en volledig. Ontbreekt een plot (niet elk experiment produceert er één), dan wordt
   die stap voor dat experiment gewoon overgeslagen.
 
-Output: `thesis_writing/output/` (leesbare `.md` + volledige `.json` met
-bronvermelding, en per experiment een gekopieerde `_plot(_expN).png` indien aanwezig).
+**Volledige officiële FEA-lay-out (sinds 9 september 2026)**: op studentenvraag
+("gewoon van een onderwerp naar een volledig finished product") volgt het
+samengevoegde document nu de structuur uit de officiële
+["Lay-out of the Master's Dissertation"](https://www.ugent.be/ea/en/education/master-dissertation/note-lay-out-masters-dissertations.pdf)
+van de Faculteit Ingenieurswetenschappen en Architectuur (letterlijk opgezocht en
+gevolgd, zelfde grondingsprincipe als `grading/rubric.py`), aangepast voor een
+autonoom gegenereerd demonstratie-document i.p.v. een echte Plato-indiening:
+
+1. **Titelpagina + "About this document"** (`_build_title_page()`, puur Python) —
+   vervangt de officiële titelpagina/confidentialiteitsverklaring/voorwoord/
+   "toelating tot bruikleen" door één eerlijke uitlegtekst: dit is GEEN echte
+   UGent-indiening, en die onderdelen (die een individuele menselijke auteur en een
+   echte indiening/verdediging veronderstellen) worden daarom bewust **weggelaten**
+   i.p.v. verzonnen zonder enige basis.
+2. **Abstract** (`write_abstract()`) en **Extended Abstract**
+   (`write_extended_abstract()`) — beide pas geschreven NADAT alle hoofdstukken al
+   bestaan, want het zijn CONDENSATIES van al gegenereerde, feitelijke tekst (geen
+   nieuwe bron van claims). Abstract: max. 1 pagina, 15-20 regels + 3-5 kernwoorden,
+   conform de officiële eis. Extended Abstract: 2-6 pagina's, zelfstandig leesbaar
+   verkort artikel (Introduction/Methodology/Results/Discussion and Conclusion).
+3. **Contents** (`_build_table_of_contents()`), **List of Figures**
+   (`_build_list_of_figures()`) en **List of Abbreviations and Symbols**
+   (`_build_list_of_abbreviations()`, optioneel — leeg als niet nodig) — alle drie
+   puur Python, mechanisch samengesteld uit wat al gegenereerd is. De afkortingenlijst
+   is de enige van de drie die WEL een (kleine, strikt gegronde) LLM-pas gebruikt
+   (`extract_abbreviations()`): enkel afkortingen die LETTERLIJK in de hoofdtekst
+   voorkomen mogen opgenomen worden, een lege lijst is een geldig antwoord (de
+   officiële lay-out noemt dit onderdeel expliciet optioneel).
+4. **Chapter 1 t/m 6** (Introduction/Literature Review/Method/Results/Discussion/
+   Conclusion) krijgen elk een Arabisch cijfer via `_set_chapter_heading()` (conform
+   de officiële nummering-eis), plus **Chapter 7: Societal Reflection**
+   (`write_reflection_chapter()`, nieuw) — een verplicht onderdeel van de officiële
+   lay-out dat voorheen volledig ontbrak (zie ook punt 4 hieronder, de rubric had dit
+   als expliciet gat gevlagd). Reflecteert specifiek en gegrond op DIT onderwerp/DEZE
+   bevindingen over duurzaamheid, internationale context, én — het meest specifieke
+   punt — de ethische implicaties van onderzoek dat volledig autonoom door AI
+   ontworpen, uitgevoerd én geïnterpreteerd werd (betrouwbaarheid, nood aan menselijk
+   toezicht vóór resultaten als betrouwbaar gelden).
+5. **References** (`_split_literature_and_references()`) — de referentielijst die
+   voorheen meteen na de literatuurstudie stond (studentfeedback: "moet uiteraard
+   volledig op het einde") staat nu op de LAATSTE plaats vóór de appendices, conform
+   de officiële lay-out. De literatuurstudie-hoofdtekst zelf blijft wél op zijn
+   oorspronkelijke plek (Chapter 2).
+6. **Appendices** — ongewijzigd qua inhoud, enkel onder een expliciete
+   "# Appendices"-koptekst gezet zodat de inhoudstafel er een geldig doel voor heeft.
+
+Ook een robuustheidsfix hierbij gevonden: het model verpakte de Abstract soms
+onverwacht in een omhullend ` ```markdown ` -codeblok i.p.v. gewoon in Markdown te
+schrijven — `_strip_wrapping_code_fence()` haalt zo'n omhullend hek weg zonder een
+bewust codeblok MIDDENIN een hoofdstuk (bv. de Method-appendixcode) aan te raken.
+
+Gevalideerd door de nieuwe front-matter/Reflection/Abstract-logica te draaien op de
+al bestaande execution-/interpretatieverslagen van de laatste volledige testrun
+(goedkoper dan de hele pipeline opnieuw te draaien) en het resultaat te laten
+herbeoordelen: "Reflection" ging van een verplicht "Insufficient or Weak, want
+ontbrekend hoofdstuk"-oordeel naar een inhoudelijk beoordeeld "Good or Very Good"
+("addresses societal perspectives such as sustainability and ethical implications
+with thorough analysis, specific to the research conducted") — zie ook
+`grading/rubric.py`'s bijgewerkte `note_for_ai_context` voor dit criterium.
+
+Output: `thesis_writing/output/` (leesbare `.md` met de volledige lay-out + volledige
+`.json` met bronvermelding, en per experiment een gekopieerde `_plot(_expN).png`
+indien aanwezig).
+
+### LaTeX-project (`thesis_writing/write_latex_project.py`, nieuw, 9 september 2026)
+
+Op studentenvraag ("ik wil de layout eens zien in latex vorm... makkelijk kan
+importeren") wordt naast de `.md` ook een volledig, direct importeerbaar LaTeX-
+project opgebouwd, op basis van het **officiële UGent-sjabloon**
+([github.ugent.be/aavdiere/ugent-thesis-latex-template](https://github.ugent.be/aavdiere/ugent-thesis-latex-template),
+Apache 2.0 — ÉÉN keer opgehaald en lokaal gezet in
+`thesis_writing/latex_template/` zodat de pipeline niet telkens van dat interne
+UGent GitHub afhangt, zie `latex_template/ATTRIBUTION.md`). Dit is PUUR EEN
+ANDERE OPMAAK van dezelfde, al gegenereerde en gegronde inhoud — GEEN nieuwe
+LLM-stap, dus geen nieuw risico op verzonnen content.
+
+- `markdown_body_to_latex()`: een MECHANISCHE, deterministische converter (geen
+  pandoc/LLM) voor exact de markdown-constructies die de eigen schrijf-prompts
+  ook produceren — koppen (`\section`/`\subsection`), vet/cursief/inline-code/
+  links, codeblokken (`verbatim`), lijsten, een eenvoudige tabel, en de eigen
+  Python-ingevoegde figuurblokken. `_convert_inline()` escapet LaTeX-speciale
+  tekens (`% & $ # _ { } ~ ^ \`) enkel in PURE platte tekst, nooit in al
+  omgezette LaTeX-commando's of URL's (via placeholders tijdens de conversie).
+- `build_references_bib()`: parst de al gegenereerde referentielijst
+  (`format_references()`'s eigen, deterministische formaat) terug naar een
+  `.bib`-bestand — geen nieuwe informatie, enkel een andere vorm.
+- `build_latex_project()`: zet alles samen volgens `ugent-thesis.cls`'
+  `\makefront` (titelpagina, abstract, extended abstract, contents, lijst
+  figuren/tabellen, hoofdstukken 1-7, bibliografie, appendices). De **extended
+  abstract** wordt als een APART, zelfstandig compileerbaar mini-document
+  weggeschreven (`extended-abstract/main.tex`), conform hoe het sjabloon dat
+  zelf verwacht (`\extendedabstract{}` wijst naar een AL GECOMPILEERDE PDF,
+  en slaat die sectie gewoon over als het bestand nog niet bestaat — de
+  hoofdthesis compileert dus ook zonder dat de student dit al apart deed).
+  Preface/confidentialiteitsverklaring/"toelating tot bruikleen" -- die een
+  menselijke auteur veronderstellen -- worden net als in de Markdown-versie
+  vervangen door een eerlijke notitie (hergebruikt het `\acknowledgements{}`-
+  slot van het sjabloon).
+- **Referenties nog als doorlopende tekst** ("(Auteur, Jaar)"), niet via
+  `\cite{}` — het automatisch koppelen van elke inline vermelding aan de juiste
+  BibTeX-key zou een foutgevoelige stap zijn met weinig winst; `\nocite{*}` in
+  `main.tex` zorgt wel dat alle referenties in de bibliografie verschijnen.
+- **Eerlijke, belangrijke beperking**: er is in deze omgeving GEEN LaTeX-
+  toolchain beschikbaar (geen pdflatex/latexmk) — het project is dus NIET
+  lokaal gecompileerd. De structuur volgt de officiële class-file nauwkeurig en
+  escaping is met zorg opgebouwd (gevalideerd door de gegenereerde `.tex`-
+  bestanden na te lopen op onge-escapete `% & _`), maar compileerfouten zijn
+  niet met zekerheid uit te sluiten zonder een echte compilatie — vandaar de
+  `README.md` die in elk gegenereerd project meekomt.
+
+Output: `thesis_writing/output/<...>_latex/` (de volledige projectmap) +
+`<...>_latex.zip` (klaar om in Overleaf te uploaden via "Upload Project"),
+gebundeld als `thesis_latex.zip` in het eindpakket (zie punt 5).
 
 ---
 
@@ -433,15 +545,17 @@ niet-toepasbare criteria met reden, `notable_gaps`, en `overall_summary`).
 
 ## 5. Eindpakket per run (`final_output/`)
 
-De laatste stap van `run_pipeline.py`: bundelt de twee **eindresultaten** van een run
-(het thesisdocument + het beoordelingsrapport) samen in één map, zodat je niet doorheen
-6 losse output-mappen moet zoeken om te vinden wat je eigenlijk wil laten zien.
+De laatste stap van `run_pipeline.py`: bundelt de **eindresultaten** van een run
+(het thesisdocument + het LaTeX-project + het beoordelingsrapport) samen in één map,
+zodat je niet doorheen 6 losse output-mappen moet zoeken om te vinden wat je eigenlijk
+wil laten zien.
 
 ```
 final_output/<onderwerp>_<timestamp>/
 ├── thesis.md                          leesbare, volledige gegenereerde thesis
 ├── thesis_full_data.json              + bronvermelding
 ├── <...>_plot(_expN).png              de figu(u)r(en) (indien de code er één maakte, per experiment)
+├── thesis_latex.zip                   LaTeX-project (officieel UGent-sjabloon), klaar voor Overleaf
 ├── grading_report.md                  leesbare beoordeling
 └── grading_report_full_data.json      + volledige onderbouwing
 ```
