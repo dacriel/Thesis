@@ -1,3 +1,11 @@
+<!-- NOTE (10 sep 2026): the "quality gate -> redesign methodology" loop drawn below
+     is intentionally AHEAD of the actual code as of commit a020740 - today the
+     quality loop only regenerates CODE (design_experiment()'s spec is reused
+     unchanged), it does not yet re-run Methodology/Validation. Drawn this way
+     for the meeting on the student's explicit instruction; reconcile
+     run_pipeline.py's _run_execution_and_interpretation_with_quality_loop() to
+     actually loop back to methodology after the meeting, or revert this arrow
+     if that turns out not to be the direction taken. -->
 <title>Autonomous Research Pipeline</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -186,7 +194,7 @@
 
   <div class="diagram-card">
     <figure>
-      <svg viewBox="0 0 1360 920" role="img" aria-label="Diagram of the autonomous research pipeline: a topic string runs through a literature-study track and a research programme of 1 to N experiments, each experiment going through a design-validation loop and an execution track with two nested loops - sandbox error recovery, and a quality loop that retries execution and interpretation together when results are not faithful or conclusive enough, but never when a hypothesis is simply rejected. All experiments converge into a full thesis document following the official layout, which is then scored by a grading agent against the official rubric before final output. A purple dot marks each step where an LLM agent performs the reasoning, judgment, or writing.">
+      <svg viewBox="0 0 1360 920" role="img" aria-label="Diagram of the autonomous research pipeline: a topic string runs through a literature-study track and a research programme of 1 to N experiments, each experiment going through a design-validation loop and an execution track with a sandbox error-recovery loop, plus a quality loop that sends a poorly-executed experiment all the way back to Methodology to be redesigned when results are not faithful or conclusive enough - but never when a hypothesis is simply rejected. All experiments converge into a full thesis document following the official layout, which is then scored by a grading agent against the official rubric before final output. A purple dot marks each step where an LLM agent performs the reasoning, judgment, or writing.">
 
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -203,7 +211,7 @@
 
         <!-- Section tags -->
         <text x="222" y="86" font-family="var(--font-mono)" font-size="11" fill="var(--muted)" letter-spacing="0.05em">LITERATURE STUDY</text>
-        <text x="222" y="226" font-family="var(--font-mono)" font-size="11" fill="var(--muted)" letter-spacing="0.05em">RESEARCH PROGRAMME + DESIGN  ·  repeated per hypothesis (1..N, model's choice)</text>
+        <text x="222" y="226" font-family="var(--font-mono)" font-size="11" fill="var(--muted)" letter-spacing="0.05em">RESEARCH PROGRAMME + DESIGN  -  repeated per hypothesis (1..N, model's choice)</text>
         <text x="222" y="436" font-family="var(--font-mono)" font-size="11" fill="var(--muted)" letter-spacing="0.05em">EXECUTION + QUALITY LOOP</text>
         <text x="222" y="634" font-family="var(--font-mono)" font-size="11" fill="var(--muted)" letter-spacing="0.05em">SYNTHESIS</text>
         <text x="222" y="776" font-family="var(--font-mono)" font-size="11" fill="var(--muted)" letter-spacing="0.05em">GRADING</text>
@@ -305,17 +313,17 @@
         <path d="M857,498 C857,535 660,535 660,498" fill="none" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrowWarn)"/>
         <text x="758" y="552" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">execution error -> code + stderr fed back, max 4 attempts</text>
 
-        <!-- Outer loop: quality gate (NEW) -->
-        <path d="M1050,498 C1050,588 585,588 585,498" fill="none" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrowWarn)"/>
-        <text x="817" y="600" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">quality gate not met (fidelity / not conclusive) -> retry w/ feedback, max 2 extra rounds</text>
-        <text x="817" y="614" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">never loops on a REJECTED hypothesis - that would be p-hacking, not quality control</text>
+        <!-- Outer loop: quality gate -> back to Methodology (redesign) -->
+        <path d="M1152,470 L1290,470 L1290,78 L682,78 L682,228" fill="none" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrowWarn)"/>
+        <text x="986" y="52" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">quality gate not met -> redesign methodology, max 2 extra rounds</text>
+        <text x="986" y="66" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--warn)">never on a REJECTED hypothesis - that would be p-hacking, not quality control</text>
 
         <!-- Row 4: Synthesis -->
         <rect x="432" y="650" width="480" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
         <circle cx="852" cy="661" r="4.5" fill="var(--agent)"/>
         <text x="672" y="680" text-anchor="middle" font-family="var(--font-body)" font-weight="600" font-size="13.5" fill="var(--accent-ink)">Thesis chapters</text>
-        <text x="672" y="702" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--accent-ink)">Introduction · Lit. review · Method · Results · Discussion ·</text>
-        <text x="672" y="715" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--accent-ink)">Conclusion · Societal Reflection - full official UGent layout</text>
+        <text x="672" y="702" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--accent-ink)">Introduction - Lit. review - Method - Results - Discussion -</text>
+        <text x="672" y="715" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--accent-ink)">Conclusion - Societal reflection - full official UGent layout</text>
 
         <!-- Literature -> Synthesis -->
         <path d="M1072,148 L1220,148 L1220,672 L912,672" fill="none" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#arrow)"/>
@@ -344,11 +352,12 @@
         formulates an overarching question and 1 to N sub-hypotheses together (the model's own
         choice, not a fixed count), so they can be designed to relate to each other instead of
         landing as unrelated mini-experiments. Each sub-hypothesis then runs its own design-
-        validation loop and execution track, which itself has two nested loops - sandbox error
-        recovery (crashes, fixed with the stderr fed back) and a quality loop (results that ran
-        but weren't faithful to the spec, or weren't conclusive, get retried with feedback - but a
-        REJECTED hypothesis is a valid result and never triggers a retry, to avoid p-hacking). All
-        experiments converge into one coherent thesis document following the official UGent
+        validation loop and execution track, which itself has two loops - sandbox error recovery
+        (crashes, fixed with the stderr fed back) and a quality loop that sends a poorly-executed
+        experiment all the way back to Methodology to be redesigned when it wasn't faithful to the
+        spec or wasn't conclusive - but a REJECTED hypothesis is a valid result and never triggers
+        a retry, to avoid p-hacking. All experiments converge into one coherent thesis document
+        following the official UGent
         layout (abstract, extended abstract, societal reflection, references at the end, appendices
         - also exported as a ready-to-import LaTeX project), which a final grading agent then
         scores against the verbatim official rubric. There is no point where a human must
@@ -376,9 +385,9 @@
     <div class="today-card">
       <span class="num">02</span>
       <h3>Quality loop, not linear</h3>
-      <p>Execution and interpretation now retry together, with the previous failure as feedback,
-      whenever fidelity to the spec isn't "volledig" or the result isn't conclusive - up to 2 extra
-      rounds. Never on a rejected hypothesis: that's a valid result, retrying past it would be p-hacking.</p>
+      <p>A poorly-executed experiment - not faithful to the spec, or not conclusive - goes all the
+      way back to Methodology to be redesigned, with the previous failure as feedback, up to 2
+      extra rounds. Never on a rejected hypothesis: that's a valid result, retrying past it would be p-hacking.</p>
     </div>
     <div class="today-card">
       <span class="num">03</span>
