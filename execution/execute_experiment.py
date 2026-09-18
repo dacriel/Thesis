@@ -14,6 +14,8 @@ THESIS_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(THESIS_ROOT / "sandbox"))
 sys.path.insert(0, str(THESIS_ROOT / "research_design"))
 
+sys.path.insert(0, str(THESIS_ROOT))
+from llm_providers import get_client_and_model  # noqa: E402
 from sandbox_runner import run_in_sandbox, read_output_file  # noqa: E402
 from design_experiment import design_and_validate_experiment  # noqa: E402
 from resolve_dataset import needs_external_dataset, find_real_dataset_file  # noqa: E402
@@ -25,7 +27,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Zie llm_providers.py: welke provider/model de "code_generation"-stap
+# gebruikt, staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("code_generation")
 
 AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow"]  # zie sandbox/dockerfile
 
@@ -135,7 +139,7 @@ def generate_experiment_code(spec: dict, previous_code: str | None = None,
                               error_message: str | None = None,
                               fidelity_feedback: str | None = None,
                               data_resource: dict | None = None,
-                              model: str = "gpt-4o", max_retries: int = 2) -> str:
+                              model: str = MODEL, max_retries: int = 2) -> str:
     """
     fidelity_feedback: apart van error_message (een CRASH van de vorige poging) --
     dit is feedback dat de vorige poging wél zonder crash afliep, maar door de

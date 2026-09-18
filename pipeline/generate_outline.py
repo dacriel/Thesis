@@ -10,7 +10,12 @@ from datetime import datetime
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from literature_study import client
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
+
+# Zie llm_providers.py: welke provider/model de "literature_outline"-stap
+# gebruikt, staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("literature_outline")
 
 # ---------------------------------------------------------
 # STAP 1: Breed onderwerp opdelen in subonderwerpen
@@ -59,7 +64,7 @@ markdown-codeblok eromheen:
 """
 
 
-def generate_outline(main_topic: str, model: str = "gpt-4o", max_retries: int = 2) -> dict:
+def generate_outline(main_topic: str, model: str = MODEL, max_retries: int = 2) -> dict:
     user_prompt = f"""Breed onderzoeksonderwerp: {main_topic}
 
 Deel dit onderwerp op in 4 tot 6 subonderwerpen volgens de instructies uit de

@@ -4,7 +4,9 @@ import json
 import time
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
@@ -15,7 +17,10 @@ from formulate_hypothesis import formulate_hypothesis
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Zie llm_providers.py: welke provider/model de "experiment_design"-stap
+# gebruikt, staat daar centraal ingesteld -- geldt hier voor ontwerp, validatie
+# EN herziening samen (1 stap-familie, 1 gewichtsklasse).
+client, MODEL = get_client_and_model("experiment_design")
 
 
 # ---------------------------------------------------------
@@ -164,7 +169,7 @@ REQUIRED_KEYS = [
 ]
 
 
-def design_experiment(topic: str, hypothesis: str, model: str = "gpt-4o", max_retries: int = 2) -> dict:
+def design_experiment(topic: str, hypothesis: str, model: str = MODEL, max_retries: int = 2) -> dict:
     user_prompt = f"""Onderzoeksonderwerp: {topic}
 
 Hypothese om te toetsen: {hypothesis}
@@ -281,7 +286,7 @@ VALIDATION_REQUIRED_KEYS = [
 ]
 
 
-def validate_experiment_design(spec: dict, model: str = "gpt-4o", max_retries: int = 2) -> dict:
+def validate_experiment_design(spec: dict, model: str = MODEL, max_retries: int = 2) -> dict:
     user_prompt = f"""Experiment-specificatie om te controleren:
 
 {json.dumps(spec, ensure_ascii=False, indent=2)}"""
@@ -369,7 +374,7 @@ specificatie, zonder extra tekst of markdown-codeblok:
 
 
 def revise_experiment_design(topic: str, spec: dict, validation_result: dict,
-                              model: str = "gpt-4o", max_retries: int = 2) -> dict:
+                              model: str = MODEL, max_retries: int = 2) -> dict:
     user_prompt = f"""Onderzoeksonderwerp: {topic}
 
 Huidige (afgekeurde) specificatie:

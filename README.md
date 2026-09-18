@@ -30,9 +30,34 @@ Thesis/
 ├── evaluation/                 procesevaluatie van de pipeline-stappen zelf (geen LLM, mechanisch)
 ├── pipeline_runs/              geconsolideerde verslagen van run_pipeline.py
 ├── archive/                    oude/overbodige code, bewaard als documentatie
-├── .env                        bevat OPENAI_API_KEY
+├── .env                        bevat OPENAI_API_KEY (+ optioneel DEEPSEEK/KIMI/GLM_API_KEY)
+├── llm_providers.py            centrale model-/providerkeuze per pipeline-stap
 └── venv/                       Python virtual environment
 ```
+
+## -1. Meerdere LLM-providers per pipeline-stap (`llm_providers.py`, nieuw)
+
+Promotor-feedback: test andere modellen dan GPT-4o. I.p.v. in elke module een eigen
+`OpenAI()`-client + hardcoded `"gpt-4o"`-string, kiest `llm_providers.py` **centraal**
+welk (provider, model)-paar elke pipeline-stap gebruikt — `STAGE_MODELS` daarin
+aanpassen verandert het model voor die volledige stap, overal waar hij gebruikt wordt.
+
+- Alle ondersteunde providers (DeepSeek, Kimi/Moonshot, GLM/Zhipu) bieden een
+  OpenAI-compatibele API aan — zelfde `openai`-Python-package, enkel `base_url` +
+  eigen key verschillen per provider (zie `PROVIDERS` in `llm_providers.py`).
+- `get_client_and_model(stage)`: geeft `(client, model)` terug voor een stage-naam.
+  Ontbreekt de vereiste `..._API_KEY` in `.env` voor de ingestelde provider van een
+  stage, dan valt dit terug op OpenAI/gpt-4o (met een duidelijke waarschuwing) —
+  **nooit** stilzwijgend een lege/ongeldige key gebruiken.
+- Elke module die vroeger zelf `client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))`
+  aanmaakte, roept nu `client, MODEL = get_client_and_model("<stage>")` op.
+- Om een stage effectief op een andere provider te zetten: voeg de bijhorende key toe
+  aan `.env` (bv. `DEEPSEEK_API_KEY=...`) en verander het `("provider", "model")`-paar
+  in `STAGE_MODELS` — geen verdere codewijziging nodig.
+
+Staat vandaag nog overal op OpenAI/gpt-4o (geen andere keys aanwezig); de kandidaat-
+provider per stap (op basis van complexiteit — zwaar/middelmatig/licht) staat als
+commentaar klaar in `STAGE_MODELS`.
 
 ## 0. De volledige pipeline in één commando (`run_pipeline.py`)
 

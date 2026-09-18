@@ -9,7 +9,12 @@ from datetime import datetime
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from literature_study import client
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
+
+# Zie llm_providers.py: welke provider/model de "literature_chapter_writing"
+# -stap gebruikt, staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("literature_chapter_writing")
 
 # ---------------------------------------------------------
 # STAP 1: Output van literature_study.py inladen
@@ -157,7 +162,7 @@ BELANGRIJKE REGELS:
 """
 
 
-def write_literature_chapter(topic: str, papers: list[dict], model: str = "gpt-4o") -> str:
+def write_literature_chapter(topic: str, papers: list[dict], model: str = MODEL) -> str:
     paper_blocks = "\n\n".join(
         format_paper_block(i, paper) for i, paper in enumerate(papers, start=1)
     )

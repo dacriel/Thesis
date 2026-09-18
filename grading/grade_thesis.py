@@ -7,10 +7,10 @@ import glob
 from pathlib import Path
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
 
 GRADING_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(GRADING_ROOT))
+sys.path.insert(0, str(GRADING_ROOT.parent))
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
@@ -18,12 +18,14 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from rubric import RUBRIC, VALID_LEVELS, APPLICABLE_KEYS, NOT_APPLICABLE_KEYS  # noqa: E402
+from llm_providers import get_client_and_model  # noqa: E402
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-
-MODEL = "gpt-4o"
+# Zie llm_providers.py: welke provider/model de "grading"-stap gebruikt, staat
+# daar centraal ingesteld -- hier enkel opvragen, niet meer zelf een client
+# aanmaken met een hardcoded "gpt-4o".
+client, MODEL = get_client_and_model("grading")
 
 # ---------------------------------------------------------
 # LAATSTE agent van de architectuur: beoordeelt de VOLLEDIGE gegenereerde

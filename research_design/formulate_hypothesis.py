@@ -5,7 +5,9 @@ import time
 import glob
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
@@ -14,7 +16,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Zie llm_providers.py: welke provider/model de "hypothesis_formulation"-stap
+# gebruikt, staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("hypothesis_formulation")
 
 
 # ---------------------------------------------------------
@@ -100,7 +104,7 @@ HYPOTHESIS_REQUIRED_KEYS = [
 ]
 
 
-def formulate_hypothesis(topic: str, model: str = "gpt-4o", max_retries: int = 2) -> dict:
+def formulate_hypothesis(topic: str, model: str = MODEL, max_retries: int = 2) -> dict:
     literature_text, literature_path = load_literature_text(topic)
 
     if literature_text:

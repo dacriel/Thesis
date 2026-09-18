@@ -18,7 +18,14 @@ from literature_chapter import (
 )
 from generate_outline import find_latest_outline, load_outline
 from run_chapter_pipeline import call_with_retry
-from literature_study import client
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
+
+# Zie llm_providers.py: welke provider/model de "literature_chapter_writing"
+# -stap gebruikt, staat daar centraal ingesteld -- dit is de daadwerkelijke
+# schrijfstap (write_full_chapter() en de subsectie-/synthese-functies erin).
+client, MODEL = get_client_and_model("literature_chapter_writing")
 
 # ---------------------------------------------------------
 # STAP 1: De per-subsectie resultaten van run_chapter_pipeline.py inladen
@@ -189,7 +196,7 @@ BELANGRIJKE REGELS:
 
 
 def write_subsection_content(main_topic: str, subsection: dict, papers: list[dict],
-                              model: str = "gpt-4o") -> str:
+                              model: str = MODEL) -> str:
     if not papers:
         return "No usable papers were found for this subtopic."
 
@@ -213,7 +220,7 @@ Papers voor deze subsectie:
 
 
 def write_all_subsections(main_topic: str, chapter_data: list[dict],
-                           model: str = "gpt-4o") -> list[dict]:
+                           model: str = MODEL) -> list[dict]:
     written = []
     for sub in chapter_data:
         print(f"  Subsectie schrijven: {sub['title']} ({len(sub['papers'])} papers)...")
@@ -264,7 +271,7 @@ BELANGRIJKE REGELS:
 
 
 def write_intro_and_synthesis(outline: dict, subsection_texts: list[dict], registry: dict,
-                               model: str = "gpt-4o") -> dict:
+                               model: str = MODEL) -> dict:
     subsections_block = "\n\n".join(
         f"### {sub['title']}\n\n{sub['text']}" for sub in subsection_texts
     )
@@ -310,7 +317,7 @@ def assemble_chapter(subsection_texts: list[dict], meta: dict) -> str:
 # ---------------------------------------------------------
 
 def write_full_chapter(outline: dict, chapter_data: list[dict], registry: dict,
-                        model: str = "gpt-4o") -> str:
+                        model: str = MODEL) -> str:
     """
     Two-pass aanpak:
     1. Elke subsectie wordt apart geschreven (eigen call, eigen tokenbudget — meer

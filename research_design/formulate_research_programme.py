@@ -4,16 +4,19 @@ import json
 import time
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
 from formulate_hypothesis import load_literature_text  # hergebruikt, zelfde bronlogica
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Zie llm_providers.py: welke provider/model de "research_programme"-stap
+# gebruikt, staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("research_programme")
 
 # ---------------------------------------------------------
 # STAP 0 (uitgebreid): i.p.v. ÉÉN hypothese, een klein ONDERZOEKSPROGRAMMA --
@@ -130,7 +133,7 @@ HYPOTHESIS_ENTRY_KEYS = [
 ]
 
 
-def formulate_research_programme(topic: str, max_hypotheses: int = 3, model: str = "gpt-4o",
+def formulate_research_programme(topic: str, max_hypotheses: int = 3, model: str = MODEL,
                                   max_retries: int = 2) -> dict:
     literature_text, literature_path = load_literature_text(topic)
 

@@ -4,10 +4,12 @@ import json
 import requests
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
 import arxiv
 import fitz  # PyMuPDF
 import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
 
 # Windows-console-encoding (cp1252) kan crashen op bepaalde Unicode-tekens in
 # AI-gegenereerde tekst (bv. accenten buiten West-Europese talen) — dit voorkomt
@@ -17,7 +19,13 @@ if hasattr(sys.stdout, "reconfigure"):
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Zie llm_providers.py: 3 aparte stages hier, elk met een eigen gewichtsklasse
+# -- is_relevant() is een goedkope JA/NEE-classificatie (licht), extract_deep_
+# summary()/summarize_paper() doen de eigenlijke extractie (middelmatig),
+# check_hallucination() is een aparte, gefocuste controlestap (middelmatig).
+client_relevance, MODEL_RELEVANCE = get_client_and_model("literature_relevance_check")
+client, MODEL = get_client_and_model("literature_extraction")
+client_hallucination, MODEL_HALLUCINATION = get_client_and_model("literature_hallucination_check")
 
 
 # ---------------------------------------------------------
@@ -109,8 +117,8 @@ Paper abstract: {abstract}
 Is dit paper inhoudelijk relevant voor het onderzoeksonderwerp? Antwoord met exact
 één woord: JA of NEE."""
 
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
+    response = client_relevance.chat.completions.create(
+        model=MODEL_RELEVANCE,
         max_tokens=5,
         messages=[{"role": "user", "content": prompt}]
     )
@@ -203,7 +211,7 @@ def summarize_paper(title: str, full_text: str) -> str:
     user_prompt = f"Titel: {title}\n\nVolledige tekst:\n{full_text}"
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=MODEL,
         max_tokens=600,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -219,7 +227,7 @@ def extract_deep_summary(title: str, full_text: str) -> str:
     user_prompt = f"Titel: {title}\n\nVolledige tekst:\n{full_text}"
 
     response = client.chat.completions.create(
-        model="gpt-4o",
+        model=MODEL,
         max_tokens=1000,
         messages=[
             {"role": "system", "content": DEEP_EXTRACTION_SYSTEM_PROMPT},
@@ -263,8 +271,8 @@ INHOUDELIJKE DETAILS: <leg uit welke claim problematisch is, of 'n.v.t.'>
 CITATEN OORDEEL: <ALLE CITATEN CORRECT of PROBLEMEN GEVONDEN>
 CITATEN DETAILS: <geef aan welk citaat niet exact overeenkomt en waarom, of 'n.v.t.'>"""
 
-    response = client.chat.completions.create(
-        model="gpt-4o",
+    response = client_hallucination.chat.completions.create(
+        model=MODEL_HALLUCINATION,
         max_tokens=400,
         messages=[{"role": "user", "content": prompt}]
     )

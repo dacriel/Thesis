@@ -7,7 +7,9 @@ import glob
 import shutil
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
@@ -16,9 +18,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-
-MODEL = "gpt-4o"
+# Zie llm_providers.py: welke provider/model de "thesis_writing"-stap gebruikt,
+# staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("thesis_writing")
 
 # ---------------------------------------------------------
 # ONDERZOEKSPROGRAMMA (sinds 8 september 2026): dit hoofdstuk-schrijfmodule

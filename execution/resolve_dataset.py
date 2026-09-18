@@ -1,17 +1,20 @@
 import os
+import sys
 import json
 import time
 import urllib.request
 from dotenv import load_dotenv
-from openai import OpenAI
 from huggingface_hub import HfApi
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Zie llm_providers.py: welke provider/model de "dataset_resolution"-stap
+# gebruikt, staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("dataset_resolution")
 hf_api = HfApi()
-
-MODEL = "gpt-4o"
 DATA_FILE_EXTENSIONS = (".json", ".jsonl", ".csv", ".parquet", ".txt")
 
 # ---------------------------------------------------------

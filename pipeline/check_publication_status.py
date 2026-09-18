@@ -14,7 +14,13 @@ if hasattr(sys.stdout, "reconfigure"):
 
 load_dotenv()
 
-from literature_study import client  # hergebruik dezelfde OpenAI-client
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
+
+# Zie llm_providers.py: welke provider/model de "literature_publication_status"
+# -stap gebruikt (licht -- enkel bevestigen of een gevonden kandidaat echt
+# hetzelfde paper is), staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("literature_publication_status")
 
 # ---------------------------------------------------------
 # Waarom dit een APARTE, TWEEDE databron is (naast arXiv)
@@ -77,7 +83,7 @@ def _candidate_authors(candidate: dict) -> list[str]:
 
 
 def _is_same_paper(original_title: str, original_authors: list[str] | None, original_year,
-                    candidate: dict, model: str = "gpt-4o") -> bool:
+                    candidate: dict, model: str = MODEL) -> bool:
     """
     Titel-match ALLEEN is niet betrouwbaar genoeg gebleken: "Vertex Ordering
     Algorithms for Graph Coloring Problem" (Asik et al., 2020) werd door een

@@ -5,7 +5,9 @@ import time
 import glob
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from llm_providers import get_client_and_model  # noqa: E402
 
 # Op Windows kan de console-encoding (cp1252) crashen op bepaalde Unicode-tekens
 # in AI-gegenereerde tekst (bv. accenten buiten West-Europese talen). Dit zorgt
@@ -16,7 +18,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 load_dotenv()
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+# Zie llm_providers.py: welke provider/model de "interpretation"-stap gebruikt,
+# staat daar centraal ingesteld.
+client, MODEL = get_client_and_model("interpretation")
 
 
 # ---------------------------------------------------------
@@ -134,7 +138,7 @@ INTERPRETATION_REQUIRED_KEYS = [
 VALID_HYPOTHESIS_VERDICTS = ("bevestigd", "verworpen", "gedeeltelijk_bevestigd", "niet_conclusief", "n.v.t.")
 
 
-def interpret_results(report: dict, model: str = "gpt-4o", max_retries: int = 2) -> dict:
+def interpret_results(report: dict, model: str = MODEL, max_retries: int = 2) -> dict:
     start_time = time.time()  # zie research_design/design_experiment.py: tijd als evaluatiemetriek
     spec = report["spec"]
     last_attempt = get_last_attempt(report)
