@@ -27,6 +27,7 @@ Thesis/
 ├── thesis_writing/             Volledige lay-out schrijven (hoofdstukken + front-/backmatter) + LaTeX-project
 │   └── latex_template/         lokale kopie van het officiële UGent FEA LaTeX-sjabloon (Apache 2.0)
 ├── grading/                    LAATSTE agent: beoordeling tegen de officiële rubric
+├── evaluation/                 procesevaluatie van de pipeline-stappen zelf (geen LLM, mechanisch)
 ├── pipeline_runs/              geconsolideerde verslagen van run_pipeline.py
 ├── archive/                    oude/overbodige code, bewaard als documentatie
 ├── .env                        bevat OPENAI_API_KEY
@@ -563,6 +564,45 @@ final_output/<onderwerp>_<timestamp>/
 Dit is een **kopie/bundel, geen verplaatsing** — de gedetailleerde output van elke
 afzonderlijke stage (`data/`, `execution/output/`, `interpretation/output/`, enz.)
 blijft ook gewoon op zijn eigen plek staan; dat blijft het volledige audit-spoor.
+
+---
+
+## 5b. Procesevaluatie van de pipeline zelf (`evaluation/evaluate_pipeline_runs.py`, nieuw)
+
+Antwoord op promotor-feedback (18 september 2026): de beoordeling in punt 4 kijkt
+uitsluitend naar het **einddocument** van 1 run — de afzonderlijke **stappen** van
+de pipeline werden nergens apart gecheckt op hun eigen functioneren. Dit is een
+**aparte, aanvullende** evaluatie (GEEN uitbreiding van de officiële UGent-rubric
+zelf, die blijft letterlijk ongewijzigd) die het AI-systeem evalueert, niet een
+student.
+
+- **Geen LLM-stap**: elke metriek is een pure, mechanische afleiding uit de al
+  gelogde `pipeline_runs/*.json`-verslagen (en de bijhorende `grading/output/*.json`
+  waar aanwezig) — bewust, om een objectieve, reproduceerbare systeemevaluatie te
+  krijgen, geen tweede laag AI-oordeel boven de eerste.
+- `evaluate_all_runs()`: evalueert ELK bestaand pipeline-verslag apart, en telt op
+  tot geaggregeerde statistieken: hoeveel deelhypotheses het model gemiddeld zelf
+  kiest, hoe vaak het ontwerp in 1 keer goedgekeurd wordt, hoeveel kwaliteitsrondes
+  gemiddeld nodig zijn, hoe vaak de kwaliteitspoort écht gehaald wordt vs. hoe vaak
+  na de max. rondes toch de beste poging gebruikt moest worden, hoe vaak die
+  "beste ronde i.p.v. laatste"-veiligheidsklep (zie punt 0) daadwerkelijk moest
+  ingrijpen, de verdeling van hypothese-oordelen (geen 100% "bevestigd" is een
+  gezond teken, geen p-hacking), en de verdeling van beoordelingsniveaus over alle
+  gegradeerde runs heen.
+- **Werkt op elke architectuurversie** (`_detect_era()`): de oudste verslagen
+  (31 augustus, vóór de kwaliteitslus), de tussenversie (8 september, kwaliteitslus
+  + grading maar nog 1 vast experiment) en de huidige (onderzoeksprogramma van
+  1..N deelexperimenten) worden allemaal herkend en zo goed mogelijk meegenomen;
+  een run die vroeg in de pipeline strandde (bv. door een API-fout) wordt expliciet
+  als "incomplete" gemarkeerd en apart gehouden van de per-stap-metrieken, in plaats
+  van stilzwijgend scheve cijfers op te leveren.
+
+Draaien (vanuit de Thesis-rootmap):
+```bash
+python evaluation/evaluate_pipeline_runs.py
+```
+
+Output: `evaluation/output/` (leesbare `.md` + volledige `.json`).
 
 ---
 
