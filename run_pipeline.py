@@ -6,6 +6,8 @@ import glob
 from pathlib import Path
 from datetime import datetime
 
+from llm_providers import get_usage_log, summarize_usage_by_stage
+
 # ---------------------------------------------------------
 # Orchestrator: topic -> literatuurstudie + experiment -> thesishoofdstukken,
 # in één commando, vanuit de Thesis-rootmap:
@@ -529,6 +531,10 @@ def _finish(report: dict, pipeline_start: float, note: str | None = None) -> dic
     report["finished_at"] = datetime.now().isoformat()
     report["total_duration_seconds"] = round(time.time() - pipeline_start, 2)
     report["final_status"] = _determine_final_status(report)
+    # Tijd/tokenverbruik per stage (evaluatiepunt A) -- gelogd via de
+    # transparante client-wrapper in llm_providers.py, hier enkel opgehaald
+    # en meegenomen in het verslag; geen impact op de pipeline zelf.
+    report["stage_usage"] = summarize_usage_by_stage(get_usage_log())
     if note:
         report["note"] = note
         print(f"\n{note}")

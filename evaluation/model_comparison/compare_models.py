@@ -7,7 +7,7 @@ from datetime import datetime
 from dotenv import load_dotenv
 from openai import OpenAI
 
-THESIS_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+THESIS_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 for _sub in ["research_design", "pipeline", "grading", ""]:
     sys.path.insert(0, os.path.join(THESIS_ROOT, _sub) if _sub else THESIS_ROOT)
 
@@ -506,7 +506,7 @@ def compare_relevance_check(repeats_per_item: int = 1) -> dict:
 # Alles samen + opslaan
 # ---------------------------------------------------------
 
-def save_comparison(result: dict, folder: str = "evaluation/output") -> str:
+def save_comparison(result: dict, folder: str = "evaluation/model_comparison/output") -> str:
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"{folder}/compare_{result['comparison']}_{timestamp}.json"

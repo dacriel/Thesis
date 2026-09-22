@@ -1,8 +1,87 @@
 import os
+import time
 from dotenv import load_dotenv
 from openai import OpenAI
 
 load_dotenv()
+
+# ---------------------------------------------------------
+# Tijd-/tokenverbruik-instrumentatie per stage (22 september 2026, voor het
+# evaluatiedeel -- puntje A: "tijd/kost per stage"). Elke client die deze
+# module teruggeeft wordt transparant gewrapt: dezelfde interface
+# (client.chat.completions.create), maar elke call wordt gelogd. Zo hoeft
+# geen enkele pipeline-module te weten dat dit gebeurt, en blijft de
+# instrumentatie automatisch up-to-date als er stages bijkomen.
+_USAGE_LOG: list[dict] = []
+
+
+class _InstrumentedCompletions:
+    def __init__(self, real_completions, stage: str):
+        self._real = real_completions
+        self._stage = stage
+
+    def create(self, *args, **kwargs):
+        start = time.perf_counter()
+        response = self._real.create(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        entry = {"stage": self._stage, "model": kwargs.get("model"), "duration_sec": round(elapsed, 3)}
+        usage = getattr(response, "usage", None)
+        if usage:
+            entry["prompt_tokens"] = usage.prompt_tokens
+            entry["completion_tokens"] = usage.completion_tokens
+            entry["total_tokens"] = usage.total_tokens
+            details = getattr(usage, "completion_tokens_details", None)
+            reasoning = getattr(details, "reasoning_tokens", None) if details else None
+            if reasoning:
+                entry["reasoning_tokens"] = reasoning
+        _USAGE_LOG.append(entry)
+        return response
+
+
+class _InstrumentedChat:
+    def __init__(self, real_chat, stage: str):
+        self.completions = _InstrumentedCompletions(real_chat.completions, stage)
+
+
+class _InstrumentedClient:
+    """Drop-in vervanger voor een OpenAI-client -- enige methode die overal in
+    dit project gebruikt wordt is chat.completions.create (geverifieerd)."""
+
+    def __init__(self, real_client, stage: str):
+        self.chat = _InstrumentedChat(real_client.chat, stage)
+
+
+def get_usage_log() -> list[dict]:
+    """Kopie van alle gelogde calls sinds het begin van dit proces (of de
+    laatste reset_usage_log())."""
+    return list(_USAGE_LOG)
+
+
+def reset_usage_log() -> None:
+    _USAGE_LOG.clear()
+
+
+def summarize_usage_by_stage(log: list[dict] | None = None) -> dict:
+    """Aggregeert de log tot 1 samenvatting per stage -- exact wat puntje A
+    ('tijd/kost per stage') nodig heeft."""
+    entries = log if log is not None else _USAGE_LOG
+    by_stage: dict[str, list[dict]] = {}
+    for entry in entries:
+        by_stage.setdefault(entry["stage"], []).append(entry)
+
+    summary = {}
+    for stage, calls in by_stage.items():
+        summary[stage] = {
+            "n_calls": len(calls),
+            "total_duration_sec": round(sum(c["duration_sec"] for c in calls), 3),
+            "total_prompt_tokens": sum(c.get("prompt_tokens", 0) for c in calls),
+            "total_completion_tokens": sum(c.get("completion_tokens", 0) for c in calls),
+            "total_tokens": sum(c.get("total_tokens", 0) for c in calls),
+        }
+        reasoning_total = sum(c.get("reasoning_tokens", 0) for c in calls)
+        if reasoning_total:
+            summary[stage]["total_reasoning_tokens"] = reasoning_total
+    return summary
 
 # ---------------------------------------------------------
 # Centrale model-/providerkeuze per pipeline-stap (nieuw, 18 september 2026).
@@ -64,6 +143,17 @@ PROVIDERS = {
 #   om dat vandaag veilig te doen) en blijft daarom bewust op OpenAI staan.
 # - "licht" (classificatie, eenvoudige checks): kandidaat GLM flash-tier
 #   (nog geen key) of het al bestaande gpt-4o-mini.
+# Tijdelijke schakelaar (22 september 2026, op vraag van de student): voor het
+# evaluatiedeel (pipeline-architectuur beoordelen: succesratio, zelfcorrectie,
+# tijd/kost per stage) moet ELKE stage terug op hetzelfde model (GPT-4o) draaien
+# -- de multi-model-vergelijking hierboven is nog niet afgerond en zou anders
+# een storende variabele zijn in de architectuur-evaluatie (je wil de PIPELINE
+# beoordelen, niet toevallig ook de modelkeuze). STAGE_MODELS hierboven blijft
+# ONGEWIJZIGD staan zodat het werk niet verloren gaat -- zet deze schakelaar
+# terug op False om de multi-model-configuratie te hervatten.
+FORCE_SINGLE_MODEL_FOR_EVALUATION = True
+_FORCED_MODEL = ("openai", "gpt-4o")
+
 STAGE_MODELS = {
     # -- Literatuurstudie --
     "literature_outline": ("openai", "gpt-4o"),
@@ -99,7 +189,10 @@ def get_client_and_model(stage: str) -> tuple[OpenAI, str]:
     valt terug op OpenAI/gpt-4o (met een duidelijke waarschuwing op stdout) --
     NOOIT stilzwijgend een lege/ongeldige key gebruiken.
     """
-    provider_name, model = STAGE_MODELS.get(stage, ("openai", "gpt-4o"))
+    if FORCE_SINGLE_MODEL_FOR_EVALUATION:
+        provider_name, model = _FORCED_MODEL
+    else:
+        provider_name, model = STAGE_MODELS.get(stage, ("openai", "gpt-4o"))
     provider = PROVIDERS.get(provider_name, PROVIDERS["openai"])
     api_key = os.getenv(provider["api_key_env"])
 
@@ -114,11 +207,13 @@ def get_client_and_model(stage: str) -> tuple[OpenAI, str]:
         api_key = os.getenv(provider["api_key_env"])
 
     client = OpenAI(api_key=api_key, base_url=provider["base_url"])
-    return client, model
+    return _InstrumentedClient(client, stage), model
 
 
 if __name__ == "__main__":
+    if FORCE_SINGLE_MODEL_FOR_EVALUATION:
+        print(f"FORCE_SINGLE_MODEL_FOR_EVALUATION=True -- elke stage draait op {_FORCED_MODEL}\n")
     for stage in STAGE_MODELS:
         client, model = get_client_and_model(stage)
-        provider_name = STAGE_MODELS[stage][0]
+        provider_name = _FORCED_MODEL[0] if FORCE_SINGLE_MODEL_FOR_EVALUATION else STAGE_MODELS[stage][0]
         print(f"{stage:35s} -> provider={provider_name:10s} model={model}")

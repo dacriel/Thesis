@@ -66,7 +66,7 @@ def main():
     for s in summary:
         print(f"  {s['comparison']}: {s['status']}" + (f" -> {s['file']}" if s.get("file") else f" ({s.get('error')})"))
 
-    with open("evaluation/output/run_summary.json", "w", encoding="utf-8") as f:
+    with open("evaluation/model_comparison/output/run_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
 
 

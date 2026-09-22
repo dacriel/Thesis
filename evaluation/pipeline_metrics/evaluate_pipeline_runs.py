@@ -11,6 +11,11 @@ from datetime import datetime
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from topics import all_topic_subfields  # noqa: E402
+
+TOPIC_SUBFIELDS = all_topic_subfields()
+
 # ---------------------------------------------------------
 # Procesevaluatie over de pipeline-runs zelf (nieuw, 18 september 2026).
 # ---------------------------------------------------------
@@ -101,9 +106,19 @@ def _extract_experiments(stages: dict) -> list[dict]:
         quality_loop_stage = quality_loop_by_idx.get(idx)
 
         final_round = rounds[-1] if rounds else None
+        first_round = rounds[0] if rounds else None
         gate_passed = bool(
             final_round and final_round["fidelity"] == "volledig"
             and final_round["verdict"] not in ("niet_conclusief", None)
+        )
+        # Zelfde poort-criterium, maar toegepast op de EERSTE poging -- dit is
+        # de correcte vergelijkingsbasis om te meten of de kwaliteitslus echt
+        # iets redt ("zonder de lus" vs. "met de lus"). 'quality_rounds_needed
+        # == 0' is GEEN geldige stand-in daarvoor: dat zegt enkel dat de lus
+        # vroeg stopte, niet noodzakelijk omdat de poort toen al gehaald was.
+        first_round_gate_passed = bool(
+            first_round and first_round["fidelity"] == "volledig"
+            and first_round["verdict"] not in ("niet_conclusief", None)
         )
         # "beste ronde ipv laatste"-override (zie run_pipeline.py, _quality_rank())
         # is enkel detecteerbaar via de expliciete 'note' in de Era-C quality_log --
@@ -121,6 +136,7 @@ def _extract_experiments(stages: dict) -> list[dict]:
             "final_fidelity": final_round["fidelity"] if final_round else None,
             "final_verdict": final_round["verdict"] if final_round else None,
             "quality_gate_passed": gate_passed if rounds else None,
+            "first_round_gate_passed": first_round_gate_passed if rounds else None,
             "best_round_override_used": override_used,
         })
     return experiments
@@ -173,10 +189,12 @@ def evaluate_run(report: dict) -> dict:
     design_rounds = [e["design_rounds_needed"] for e in experiments if e["design_rounds_needed"] is not None]
     quality_rounds = [e["quality_rounds_needed"] for e in experiments if e["quality_rounds_needed"] is not None]
     gates_passed = [e["quality_gate_passed"] for e in experiments if e["quality_gate_passed"] is not None]
+    design_approved = [e["design_fully_approved"] for e in experiments if e["design_fully_approved"] is not None]
     verdicts = [e["final_verdict"] for e in experiments if e["final_verdict"]]
 
     return {
         "topic": report.get("topic"),
+        "subfield": TOPIC_SUBFIELDS.get(report.get("topic"), "onbekend"),
         "era": era,
         "final_status": report.get("final_status"),
         "total_duration_seconds": report.get("total_duration_seconds"),
@@ -190,9 +208,19 @@ def evaluate_run(report: dict) -> dict:
         ),
         "avg_design_rounds": statistics.mean(design_rounds) if design_rounds else None,
         "avg_quality_rounds": statistics.mean(quality_rounds) if quality_rounds else None,
+        "quality_first_try_rate": (
+            sum(1 for r in quality_rounds if r == 0) / len(quality_rounds) if quality_rounds else None
+        ),
         "quality_gate_pass_rate": (sum(gates_passed) / len(gates_passed)) if gates_passed else None,
+        "design_eventual_approval_rate": (
+            sum(1 for a in design_approved if a) / len(design_approved) if design_approved else None
+        ),
         "verdict_distribution": {v: verdicts.count(v) for v in set(verdicts)},
         "grading": grading_summary,
+        # Tijd/tokens per LLM-aanroep-stage (evaluatiepunt A) -- pas beschikbaar
+        # voor runs sinds de llm_providers.py-instrumentatie (22 sep); oudere
+        # verslagen hebben dit veld niet, expliciet None i.p.v. stil weggelaten.
+        "stage_usage": report.get("stage_usage"),
     }
 
 
@@ -209,6 +237,8 @@ def evaluate_all_runs(folder: str = "pipeline_runs") -> dict:
     design_rounds = [e["design_rounds_needed"] for e in all_experiments if e["design_rounds_needed"] is not None]
     quality_rounds = [e["quality_rounds_needed"] for e in all_experiments if e["quality_rounds_needed"] is not None]
     gates_passed = [e["quality_gate_passed"] for e in all_experiments if e["quality_gate_passed"] is not None]
+    first_round_gates_passed = [e["first_round_gate_passed"] for e in all_experiments if e["first_round_gate_passed"] is not None]
+    design_approved = [e["design_fully_approved"] for e in all_experiments if e["design_fully_approved"] is not None]
     overrides = [e["best_round_override_used"] for e in all_experiments if e["best_round_override_used"] is not None]
     verdicts = [e["final_verdict"] for e in all_experiments if e["final_verdict"]]
     n_chosen = [run["research_programme"] is not None and len(run["experiments"]) or None for run in per_run
@@ -223,6 +253,92 @@ def evaluate_all_runs(folder: str = "pipeline_runs") -> dict:
         if run["grading"]:
             for lvl, count in run["grading"]["level_counts"].items():
                 all_level_counts[lvl] = all_level_counts.get(lvl, 0) + count
+
+    # -- Innovatieve toevoeging 1: kost/tijd-bottleneck per stage, over alle
+    # runs heen (enkel runs mét de instrumentatie, sinds 22 sep) --
+    stage_usage_totals: dict[str, dict] = {}
+    for run in per_run:
+        if not run["stage_usage"]:
+            continue
+        for stage, s in run["stage_usage"].items():
+            acc = stage_usage_totals.setdefault(stage, {
+                "n_calls": 0, "total_duration_sec": 0.0, "total_tokens": 0, "n_runs": 0,
+            })
+            acc["n_calls"] += s["n_calls"]
+            acc["total_duration_sec"] += s["total_duration_sec"]
+            acc["total_tokens"] += s["total_tokens"]
+            acc["n_runs"] += 1
+    for stage, acc in stage_usage_totals.items():
+        acc["total_duration_sec"] = round(acc["total_duration_sec"], 1)
+        acc["avg_duration_sec_per_run"] = round(acc["total_duration_sec"] / acc["n_runs"], 1)
+
+    # -- Innovatieve toevoeging 2: "redt de lus echt iets" -- eerste-poging-
+    # slaagkans vs. UITEINDELIJKE slaagkans, voor zowel de ontwerp- als de
+    # kwaliteitslus. Groot verschil = de retry/revisie-mechanismen doen echt
+    # werk; klein verschil = de lus kost vooral tijd zonder veel op te leveren.
+    loop_value = {
+        "design": {
+            "first_try_rate": (sum(1 for r in design_rounds if r == 0) / len(design_rounds)) if design_rounds else None,
+            "eventual_approval_rate": (sum(1 for a in design_approved if a) / len(design_approved)) if design_approved else None,
+        },
+        "quality": {
+            "first_try_rate": (
+                sum(1 for p in first_round_gates_passed if p) / len(first_round_gates_passed)
+            ) if first_round_gates_passed else None,
+            "eventual_pass_rate": (sum(gates_passed) / len(gates_passed)) if gates_passed else None,
+        },
+    }
+
+    # -- Innovatieve toevoeging 3: per CS-subveld uitgesplitst -- generaliseert
+    # de architectuur even goed over verschillende vakgebieden, of werkt ze
+    # beter/slechter op bepaalde types onderwerpen? --
+    subfield_breakdown = {}
+    for run in per_run:
+        sf = run["subfield"]
+        b = subfield_breakdown.setdefault(sf, {"n_runs": 0, "statuses": [], "durations": [],
+                                                 "design_first_try_rates": [], "quality_gate_pass_rates": []})
+        b["n_runs"] += 1
+        b["statuses"].append(run["final_status"])
+        if run["total_duration_seconds"]:
+            b["durations"].append(run["total_duration_seconds"])
+        if run["design_first_try_rate"] is not None:
+            b["design_first_try_rates"].append(run["design_first_try_rate"])
+        if run["quality_gate_pass_rate"] is not None:
+            b["quality_gate_pass_rates"].append(run["quality_gate_pass_rate"])
+    for sf, b in subfield_breakdown.items():
+        b["final_status_counts"] = {s: b["statuses"].count(s) for s in set(b["statuses"])}
+        b["avg_duration_seconds"] = round(statistics.mean(b["durations"]), 1) if b["durations"] else None
+        b["avg_design_first_try_rate"] = (
+            round(statistics.mean(b["design_first_try_rates"]), 2) if b["design_first_try_rates"] else None
+        )
+        b["avg_quality_gate_pass_rate"] = (
+            round(statistics.mean(b["quality_gate_pass_rates"]), 2) if b["quality_gate_pass_rates"] else None
+        )
+        del b["statuses"], b["durations"], b["design_first_try_rates"], b["quality_gate_pass_rates"]
+
+    # -- Innovatieve toevoeging 4: breedte van het onderzoeksprogramma (1 vs.
+    # meerdere gekozen deelhypotheses) vs. slaagkans -- kost de vrijheid om
+    # zelf N te kiezen (zie formulate_research_programme.py) kwaliteit? --
+    breadth_vs_quality = {}
+    for run in per_run:
+        if run["era"] != "programme" or not run["experiments"]:
+            continue
+        n = len(run["experiments"])
+        bucket = "1_hypothese" if n == 1 else "2plus_hypotheses"
+        b = breadth_vs_quality.setdefault(bucket, {"n_runs": 0, "design_first_try_rates": [], "quality_gate_pass_rates": []})
+        b["n_runs"] += 1
+        if run["design_first_try_rate"] is not None:
+            b["design_first_try_rates"].append(run["design_first_try_rate"])
+        if run["quality_gate_pass_rate"] is not None:
+            b["quality_gate_pass_rates"].append(run["quality_gate_pass_rate"])
+    for bucket, b in breadth_vs_quality.items():
+        b["avg_design_first_try_rate"] = (
+            round(statistics.mean(b["design_first_try_rates"]), 2) if b["design_first_try_rates"] else None
+        )
+        b["avg_quality_gate_pass_rate"] = (
+            round(statistics.mean(b["quality_gate_pass_rates"]), 2) if b["quality_gate_pass_rates"] else None
+        )
+        del b["design_first_try_rates"], b["quality_gate_pass_rates"]
 
     return {
         "generated_at": datetime.now().isoformat(),
@@ -247,6 +363,10 @@ def evaluate_all_runs(folder: str = "pipeline_runs") -> dict:
             "best_round_override_rate": (sum(overrides) / len(overrides)) if overrides else None,
             "verdict_distribution": {v: verdicts.count(v) for v in set(verdicts)},
             "grading_level_distribution": all_level_counts,
+            "stage_usage_totals": stage_usage_totals,
+            "loop_value": loop_value,
+            "subfield_breakdown": subfield_breakdown,
+            "breadth_vs_quality": breadth_vs_quality,
         },
     }
 
@@ -305,6 +425,69 @@ def render_evaluation_markdown(evaluation: dict) -> str:
     if agg["grading_level_distribution"]:
         lines.append(f"- Verdeling beoordelingsniveaus over alle gegradeerde runs heen: {agg['grading_level_distribution']}")
 
+    lv = agg["loop_value"]
+    lines.append("")
+    lines.append("## Doet de zelfcorrectie-lus (revisie/retry) echt iets?")
+    lines.append("")
+    lines.append(
+        "Eerste-poging-slaagkans vs. uiteindelijke slaagkans, per lus -- een groot verschil "
+        "toont dat de lus effectief experimenten redt die anders zouden falen; een klein "
+        "verschil toont dat de lus vooral tijd kost zonder veel op te leveren."
+    )
+    lines.append("")
+    if lv["design"]["first_try_rate"] is not None:
+        lines.append(
+            f"- **Ontwerp-lus**: {lv['design']['first_try_rate'] * 100:.0f}% eerste-poging-goedkeuring "
+            f"-> {lv['design']['eventual_approval_rate'] * 100:.0f}% uiteindelijke goedkeuring "
+            f"({(lv['design']['eventual_approval_rate'] - lv['design']['first_try_rate']) * 100:+.0f} procentpunt door revisie)."
+        )
+    if lv["quality"]["first_try_rate"] is not None:
+        lines.append(
+            f"- **Kwaliteitslus** (uitvoering+interpretatie): {lv['quality']['first_try_rate'] * 100:.0f}% "
+            f"eerste-poging-goedkeuring -> {lv['quality']['eventual_pass_rate'] * 100:.0f}% uiteindelijke poort-slaagkans "
+            f"({(lv['quality']['eventual_pass_rate'] - lv['quality']['first_try_rate']) * 100:+.0f} procentpunt door retries)."
+        )
+
+    if agg["stage_usage_totals"]:
+        lines.append("")
+        lines.append("## Tijd-/tokenverbruik per pipeline-stap (bottleneck-analyse)")
+        lines.append("")
+        lines.append("| Stap | Aanroepen | Totale tijd (s) | Gem. tijd/run (s) | Totale tokens |")
+        lines.append("|---|---:|---:|---:|---:|")
+        for stage, s in sorted(agg["stage_usage_totals"].items(), key=lambda kv: -kv[1]["total_duration_sec"]):
+            lines.append(
+                f"| {stage} | {s['n_calls']} | {s['total_duration_sec']:.0f} | "
+                f"{s['avg_duration_sec_per_run']:.0f} | {s['total_tokens']} |"
+            )
+        lines.append("")
+        lines.append("*(Enkel runs sinds de llm_providers.py-instrumentatie van 22 september bevatten dit; "
+                      "oudere runs ontbreken hier maar tellen wel mee in de andere metrieken hierboven.)*")
+
+    if agg["subfield_breakdown"]:
+        lines.append("")
+        lines.append("## Per CS-subveld")
+        lines.append("")
+        lines.append("Generaliseert de architectuur even goed over verschillende vakgebieden?")
+        lines.append("")
+        lines.append("| Subveld | # runs | Eindstatus | Gem. duur (s) | Ontwerp 1e-poging | Kwaliteitspoort gehaald |")
+        lines.append("|---|---:|---|---:|---:|---:|")
+        for sf, b in sorted(agg["subfield_breakdown"].items()):
+            dft = f"{b['avg_design_first_try_rate'] * 100:.0f}%" if b["avg_design_first_try_rate"] is not None else "n.v.t."
+            qgp = f"{b['avg_quality_gate_pass_rate'] * 100:.0f}%" if b["avg_quality_gate_pass_rate"] is not None else "n.v.t."
+            dur = f"{b['avg_duration_seconds']:.0f}" if b["avg_duration_seconds"] is not None else "n.v.t."
+            lines.append(f"| {sf} | {b['n_runs']} | {b['final_status_counts']} | {dur} | {dft} | {qgp} |")
+
+    if agg["breadth_vs_quality"]:
+        lines.append("")
+        lines.append("## Kost de vrijheid om zelf het aantal deelhypotheses te kiezen kwaliteit?")
+        lines.append("")
+        lines.append("(1 deelhypothese vs. 2+ -- zie `research_design/formulate_research_programme.py`)")
+        lines.append("")
+        for bucket, b in sorted(agg["breadth_vs_quality"].items()):
+            dft = f"{b['avg_design_first_try_rate'] * 100:.0f}%" if b["avg_design_first_try_rate"] is not None else "n.v.t."
+            qgp = f"{b['avg_quality_gate_pass_rate'] * 100:.0f}%" if b["avg_quality_gate_pass_rate"] is not None else "n.v.t."
+            lines.append(f"- **{bucket}** ({b['n_runs']} runs): ontwerp 1e-poging {dft}, kwaliteitspoort gehaald {qgp}")
+
     lines.append("")
     lines.append("## Per run")
     for run in evaluation["runs"]:
@@ -341,7 +524,7 @@ def render_evaluation_markdown(evaluation: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def save_evaluation(evaluation: dict, folder: str = "evaluation/output") -> tuple[str, str]:
+def save_evaluation(evaluation: dict, folder: str = "evaluation/pipeline_metrics/output") -> tuple[str, str]:
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     md_path = f"{folder}/pipeline_process_evaluation_{timestamp}.md"
