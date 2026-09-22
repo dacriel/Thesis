@@ -1,34 +1,49 @@
 # ---------------------------------------------------------
-# Onderwerpen-steekproef voor evaluatiepunt A (22 september 2026).
+# Onderwerpen-steekproef voor evaluatiepunt A (22 september 2026, herzien).
 # ---------------------------------------------------------
-# "A varied sample of CS subfields" vereist meer dan de 3 subdomeinen die
-# toevallig al gedraaid waren (algoritmes/datastructuren x2, ML x1, allemaal
-# vóór de multi-model-periode, dus nog steeds bruikbaar als schone, single-
-# model gpt-4o-runs). Elk onderwerp hieronder is bewust zo gekozen dat het
-# zich leent tot een UITVOERBAAR, MEETBAAR experiment (de pipeline voert
-# immers zelf code uit) -- vakgebieden die eerder kwalitatief/observationeel
-# van aard zijn (bv. zuivere HCI-gebruiksvriendelijkheidsstudies) zijn bewust
-# NIET opgenomen, niet omdat ze onbelangrijk zijn, maar omdat de architectuur
-# ze niet eerlijk zou kunnen testen.
+# EERSTE versie van deze steekproef spreidde bewust over verschillende
+# CS-subvelden (netwerken, databases, ...). Herzien op basis van concrete
+# richtlijnen van de promotoren: "Specify topic further 'neural architecture
+# design for ...'" en "Topics into direction of architecture design of
+# efficient models for edge devices". De steekproef test dus NIET langer
+# breed over CS, maar VARIEERT WEL nog steeds -- nu binnen die richting, over
+# verschillende (toepassingsdomein x doelapparaat)-combinaties, zodat er nog
+# altijd iets zinvols te zeggen valt over generalisatie/succesratio.
+#
+# Elk onderwerp is bewust nog steeds UITVOERBAAR/MEETBAAR (de pipeline voert
+# immers zelf code uit).
 
-# (onderwerp-string zoals aan run_pipeline.py gegeven, subveld-label voor de
-# per-subveld-analyse in evaluate_pipeline_runs.py)
+# (onderwerp-string zoals aan run_pipeline.py gegeven, label voor de
+# per-groep-analyse in evaluate_pipeline_runs.py -- hier: toepassing x device)
 NEW_TOPIC_SAMPLE = [
-    ("TCP congestion control algorithms", "networking"),
-    ("query optimization techniques in relational databases", "databases"),
-    ("consensus algorithms in distributed systems", "distributed_systems"),
-    ("side-channel resistant implementations of cryptographic primitives", "security"),
-    ("register allocation strategies in compiler design", "compilers_pl"),
-    ("garbage collection algorithms in managed runtimes", "systems_pl"),
+    ("neural architecture design for image classification on resource-constrained microcontrollers", "vision_mcu"),
+    ("neural architecture design for low-latency object detection on edge GPUs", "vision_edge_gpu"),
+    ("neural architecture design for keyword spotting on battery-powered microcontrollers", "audio_mcu"),
+    ("neural architecture design for time-series anomaly detection on IoT sensor nodes", "sensor_iot"),
+    ("neural architecture design for real-time semantic segmentation on mobile devices", "vision_mobile"),
+    ("neural architecture design for text classification on edge inference accelerators", "nlp_edge"),
 ]
 
 # Reeds bestaande, bruikbare runs (allemaal vóór 22 sep = vóór de multi-model-
 # periode, dus nog altijd zuivere single-model gpt-4o-runs) -- meegeteld in de
 # aggregatie, NIET opnieuw gedraaid.
+#
+# De 4 runs op het GENERIEKE "architecture design of neural networks" (vóór
+# deze herziening, niet edge-gespecifieerd) zijn precies het soort onderwerp
+# waar de promotoren op wijzen. In plaats van ze te schrappen: bewust
+# hergebruikt als CONTRASTGROEP ("generiek/ondergespecifieerd" vs. de 6
+# nieuwe, wél gespecifieerde onderwerpen) -- laat toe om zelfs te tonen OF
+# specificiteit van het onderwerp de pipeline-prestatie beïnvloedt.
+#
+# De 2 algoritme-runs (binary search tree, hash table) liggen volledig buiten
+# deze richting (geen neural architecture) -- expliciet gelabeld als
+# 'out_of_scope_voor_puntje_A' zodat ze niet stilzwijgend meetellen in de
+# per-groep-analyse hieronder, maar wel bruikbaar blijven voor andere
+# evaluatiepunten later (bv. F, reproduceerbaarheid).
 EXISTING_TOPIC_SUBFIELDS = {
-    "architecture design of neural networks": "machine_learning",
-    "binary search tree balancing algorithms": "algorithms_data_structures",
-    "hash table collision resolution strategies": "algorithms_data_structures",
+    "architecture design of neural networks": "neural_arch_generic_unspecified",
+    "binary search tree balancing algorithms": "out_of_scope_voor_puntje_A",
+    "hash table collision resolution strategies": "out_of_scope_voor_puntje_A",
 }
 
 
