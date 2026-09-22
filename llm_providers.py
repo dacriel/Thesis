@@ -46,35 +46,44 @@ PROVIDERS = {
     },
 }
 
-# Welk (provider, model)-paar elke pipeline-stap gebruikt. Staat hier bewust
-# nog overal op OpenAI tot de andere keys effectief in .env staan (zie
-# get_client_and_model()) -- de kandidaat-provider per stap staat als
-# commentaar klaar, gebaseerd op de complexiteit/aard van die stap:
-# - "zwaar" (oordeel/ontwerp/beoordeling): kandidaat DeepSeek.
-# - "middelmatig" (interpretatie/codegeneratie/lange-contexttekst): kandidaat
-#   Kimi (lange context) of GLM.
-# - "licht" (classificatie, eenvoudige checks): kandidaat GLM flash-tier of
-#   het al bestaande gpt-4o-mini.
+# Welk (provider, model)-paar elke pipeline-stap gebruikt.
+#
+# Status 22 september 2026: DeepSeek en Kimi hebben nu echte, werkende keys +
+# credits (GLM en Anthropic nog niet -- Anthropic heeft wel een key maar nog
+# geen credits, dus die stagest NIET geactiveerd, zie hieronder). Overgezet:
+# - DeepSeek ("deepseek-chat") -> alle "zware" oordeels-/ontwerpstappen.
+# - Kimi ("kimi-k2.6") -> ENKEL de 2 literatuur-schrijfstappen waar de
+#   max_tokens-budgetten al opgehoogd zijn (zie literature_study.py,
+#   generate_chapter.py). BELANGRIJK, empirisch vastgesteld (22 sep, eigen
+#   testaanroepen): Kimi K2.6 is een REASONING-model dat eerst onzichtbare
+#   'reasoning_tokens' verbruikt binnen hetzelfde max_tokens-budget voor het
+#   zichtbare antwoord komt -- bij een simpele 3-zinnen-samenvatting al 383
+#   reasoning-tokens tegenover 83 zichtbare tokens. Te laag max_tokens geeft
+#   dus een LEEG antwoord terug, geen fout. "thesis_writing" (write_thesis_
+#   chapters.py) heeft hier nog NIET voor getuned (te veel losse call-sites
+#   om dat vandaag veilig te doen) en blijft daarom bewust op OpenAI staan.
+# - "licht" (classificatie, eenvoudige checks): kandidaat GLM flash-tier
+#   (nog geen key) of het al bestaande gpt-4o-mini.
 STAGE_MODELS = {
     # -- Literatuurstudie --
     "literature_outline": ("openai", "gpt-4o"),
     "literature_relevance_check": ("openai", "gpt-4o-mini"),   # licht -- kandidaat: glm (flash)
-    "literature_extraction": ("openai", "gpt-4o"),             # middelmatig -- kandidaat: kimi (lange context)
+    "literature_extraction": ("kimi", "kimi-k2.6"),            # middelmatig -- max_tokens al opgehoogd
     "literature_hallucination_check": ("openai", "gpt-4o"),    # middelmatig -- kandidaat: glm
     "literature_publication_status": ("openai", "gpt-4o"),     # licht -- kandidaat: glm (flash)
-    "literature_chapter_writing": ("openai", "gpt-4o"),         # middelmatig -- kandidaat: kimi (lange context)
+    "literature_chapter_writing": ("kimi", "kimi-k2.6"),        # middelmatig -- max_tokens al opgehoogd
     # -- Onderzoeksprogramma + ontwerp --
-    "hypothesis_formulation": ("openai", "gpt-4o"),             # zwaar -- kandidaat: deepseek
-    "research_programme": ("openai", "gpt-4o"),                 # zwaar -- kandidaat: deepseek
-    "experiment_design": ("openai", "gpt-4o"),                  # zwaar -- kandidaat: deepseek
-    "experiment_validation": ("openai", "gpt-4o"),               # zwaar -- kandidaat: deepseek
+    "hypothesis_formulation": ("deepseek", "deepseek-chat"),    # zwaar
+    "research_programme": ("deepseek", "deepseek-chat"),        # zwaar
+    "experiment_design": ("deepseek", "deepseek-chat"),         # zwaar
+    "experiment_validation": ("deepseek", "deepseek-chat"),     # zwaar
     # -- Uitvoering --
     "dataset_resolution": ("openai", "gpt-4o"),                  # licht -- kandidaat: glm (flash)
-    "code_generation": ("openai", "gpt-4o"),                     # middelmatig -- kandidaat: glm
-    "interpretation": ("openai", "gpt-4o"),                      # middelmatig -- kandidaat: glm
+    "code_generation": ("openai", "gpt-4o"),                     # middelmatig -- kandidaat: glm (nog geen key)
+    "interpretation": ("openai", "gpt-4o"),                      # middelmatig -- kandidaat: glm (nog geen key)
     # -- Synthese + beoordeling --
-    "thesis_writing": ("openai", "gpt-4o"),                      # middelmatig -- kandidaat: kimi (lange context)
-    "grading": ("openai", "gpt-4o"),                             # zwaar -- kandidaat: deepseek
+    "thesis_writing": ("openai", "gpt-4o"),                      # NOG op OpenAI -- zie toelichting hierboven
+    "grading": ("deepseek", "deepseek-chat"),                    # zwaar
 }
 
 

@@ -196,7 +196,7 @@ BELANGRIJKE REGELS:
 
 
 def write_subsection_content(main_topic: str, subsection: dict, papers: list[dict],
-                              model: str = MODEL) -> str:
+                              model: str = MODEL, max_retries: int = 2) -> str:
     if not papers:
         return "No usable papers were found for this subtopic."
 
@@ -207,16 +207,28 @@ Papers voor deze subsectie:
 
 {format_papers_block(papers)}"""
 
-    response = call_with_retry(
-        client.chat.completions.create,
-        model=model,
-        max_tokens=1800,
-        messages=[
-            {"role": "system", "content": SUBSECTION_SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ],
-    )
-    return response.choices[0].message.content.strip()
+    # call_with_retry() vangt enkel EXCEPTIES op (netwerk/API-fouten), niet een
+    # succesvol-maar-leeg/afgekapt antwoord -- zie literature_study.py voor
+    # waarom dat sinds Kimi K2.6 (reasoning-model, verbruikt onzichtbare
+    # 'reasoning_tokens' uit hetzelfde budget) een reëel risico is. Daarom hier
+    # zelf op finish_reason == "length" controleren, met oplopend budget.
+    for attempt in range(max_retries + 1):
+        response = call_with_retry(
+            client.chat.completions.create,
+            model=model,
+            max_tokens=3500 + attempt * 2000,
+            messages=[
+                {"role": "system", "content": SUBSECTION_SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+        )
+        text = response.choices[0].message.content
+        truncated = response.choices[0].finish_reason == "length"
+        if text and not truncated:
+            return text.strip()
+        print(f"    write_subsection_content(): {'afgekapt' if truncated else 'leeg'} antwoord "
+              f"(poging {attempt + 1}/{max_retries + 1}), probeer opnieuw met groter budget...")
+    return "(Kon geen inhoud genereren voor deze subsectie -- model bleef leeg/afgekapt antwoorden.)"
 
 
 def write_all_subsections(main_topic: str, chapter_data: list[dict],
@@ -271,7 +283,7 @@ BELANGRIJKE REGELS:
 
 
 def write_intro_and_synthesis(outline: dict, subsection_texts: list[dict], registry: dict,
-                               model: str = MODEL) -> dict:
+                               model: str = MODEL, max_retries: int = 2) -> dict:
     subsections_block = "\n\n".join(
         f"### {sub['title']}\n\n{sub['text']}" for sub in subsection_texts
     )
@@ -285,17 +297,29 @@ Reeds geschreven subsecties, in volgorde (enkel ter context):
 
 {subsections_block}"""
 
-    response = call_with_retry(
-        client.chat.completions.create,
-        model=model,
-        max_tokens=1200,
-        response_format={"type": "json_object"},
-        messages=[
-            {"role": "system", "content": INTRO_SYNTHESIS_SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ],
-    )
-    return json.loads(response.choices[0].message.content)
+    # Zie write_subsection_content() hierboven: finish_reason == "length" apart
+    # controleren, NIET enkel vertrouwen op json.loads() dat vanzelf faalt bij
+    # afgekapte JSON -- dat faalt dan wel, maar zonder de duidelijke, gerichte
+    # foutmelding/retry die we hier willen (en een LEEG antwoord geeft
+    # json.loads() een verwarrende foutmelding, geen duidelijk signaal).
+    for attempt in range(max_retries + 1):
+        response = call_with_retry(
+            client.chat.completions.create,
+            model=model,
+            max_tokens=2800 + attempt * 2000,
+            response_format={"type": "json_object"},
+            messages=[
+                {"role": "system", "content": INTRO_SYNTHESIS_SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt},
+            ],
+        )
+        text = response.choices[0].message.content
+        truncated = response.choices[0].finish_reason == "length"
+        if text and not truncated:
+            return json.loads(text)
+        print(f"    write_intro_and_synthesis(): {'afgekapt' if truncated else 'leeg'} antwoord "
+              f"(poging {attempt + 1}/{max_retries + 1}), probeer opnieuw met groter budget...")
+    raise RuntimeError("write_intro_and_synthesis(): model bleef leeg/afgekapt antwoorden na meerdere pogingen.")
 
 
 def assemble_chapter(subsection_texts: list[dict], meta: dict) -> str:

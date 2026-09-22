@@ -204,37 +204,66 @@ KERNBEVINDINGEN:
 - ...
 """
 
-def summarize_paper(title: str, full_text: str) -> str:
+# Beide functies hieronder kregen een retry-lus toegevoegd (22 sep 2026) --
+# voorheen deden ze maar 1 kale API-aanroep zonder validatie, wat prima was
+# toen dit altijd GPT-4o was (dat vrijwel nooit iets leegs/afgekapts teruggeeft).
+# Sinds "literature_extraction" ook op Kimi K2.6 kan staan (een REASONING-model
+# dat onzichtbare 'reasoning_tokens' uit hetzelfde max_tokens-budget verbruikt
+# vóór het zichtbare antwoord) bleek dat EMPIRISCH niet meer veilig: dezelfde
+# prompt/model/max_tokens gaf de ene keer een volledig, goed antwoord, de
+# andere keer een LEEG antwoord (het hele budget ging op aan reasoning) — én,
+# subtieler, soms een NIET-leeg maar AFGEKAPT antwoord (bv. slechts de eerste
+# sectiekop) omdat de reasoning bijna, maar niet helemaal, het volledige
+# budget opsoupeerde. Een kale "is de tekst niet leeg?"-check mist dat tweede
+# geval. Daarom hier expliciet op finish_reason == "length" controleren (de
+# officiële indicator dat de aanroep afgekapt werd door het tokenbudget), NIET
+# enkel op een lege string — en het budget elke poging verhogen.
+
+def summarize_paper(title: str, full_text: str, max_retries: int = 2) -> str:
     if not full_text:
         return "Geen volledige tekst beschikbaar voor dit paper."
 
     user_prompt = f"Titel: {title}\n\nVolledige tekst:\n{full_text}"
 
-    response = client.chat.completions.create(
-        model=MODEL,
-        max_tokens=600,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt}
-        ]
-    )
-    return response.choices[0].message.content
+    for attempt in range(max_retries + 1):
+        response = client.chat.completions.create(
+            model=MODEL,
+            max_tokens=1800 + attempt * 1800,  # oploop bij afkapping (zie toelichting hierboven)
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt}
+            ]
+        )
+        text = response.choices[0].message.content
+        truncated = response.choices[0].finish_reason == "length"
+        if text and not truncated:
+            return text
+        print(f"    summarize_paper(): {'afgekapt' if truncated else 'leeg'} antwoord "
+              f"(poging {attempt + 1}/{max_retries + 1}), probeer opnieuw met groter budget...")
+    return "Kon geen samenvatting genereren (model bleef leeg/afgekapt antwoorden na meerdere pogingen)."
 
-def extract_deep_summary(title: str, full_text: str) -> str:
+def extract_deep_summary(title: str, full_text: str, max_retries: int = 2) -> str:
     if not full_text:
         return "Geen volledige tekst beschikbaar voor dit paper."
 
     user_prompt = f"Titel: {title}\n\nVolledige tekst:\n{full_text}"
 
-    response = client.chat.completions.create(
-        model=MODEL,
-        max_tokens=1000,
-        messages=[
-            {"role": "system", "content": DEEP_EXTRACTION_SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt}
-        ]
-    )
-    return response.choices[0].message.content
+    for attempt in range(max_retries + 1):
+        response = client.chat.completions.create(
+            model=MODEL,
+            max_tokens=2800 + attempt * 2200,  # oploop bij afkapping (zie toelichting hierboven)
+            messages=[
+                {"role": "system", "content": DEEP_EXTRACTION_SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt}
+            ]
+        )
+        text = response.choices[0].message.content
+        truncated = response.choices[0].finish_reason == "length"
+        if text and not truncated:
+            return text
+        print(f"    extract_deep_summary(): {'afgekapt' if truncated else 'leeg'} antwoord "
+              f"(poging {attempt + 1}/{max_retries + 1}), probeer opnieuw met groter budget...")
+    return "Kon geen extractie genereren (model bleef leeg/afgekapt antwoorden na meerdere pogingen)."
 
 # ---------------------------------------------------------
 # STAP 4: Hallucinatiecheck — nu tegen de volledige tekst
