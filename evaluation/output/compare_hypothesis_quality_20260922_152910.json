@@ -1,0 +1,64 @@
+{
+  "comparison": "hypothesis_quality",
+  "topic": "hash table collision resolution strategies",
+  "hypotheses": {
+    "deepseek": {
+      "topic": "hash table collision resolution strategies",
+      "hypothesis": "Bij een hoge beladingsfactor (≥ 0,9) presteert Robin Hood hashing beter dan standaard lineair probing wat betreft de gemiddelde zoektijd en de variantie van zoektijden, zoals gesuggereerd door de theoretische bevestiging van Poblete en Viola (2016) dat Robin Hood hashing constante gemiddelde zoekkosten en variantie heeft in volle tabellen.",
+      "rationale_for_hypothesis": "Poblete en Viola (2016) bevestigen wiskundig dat Robin Hood hashing constante gemiddelde zoekkosten en variantie heeft, zelfs bij volle tabellen. Dit suggereert een voordeel ten opzichte van standaard lineair probing, waarvan bekend is dat de prestaties verslechteren bij hoge beladingsfactoren. Een directe vergelijking tussen beide strategieën onder identieke omstandigheden ontbreekt echter in de literatuur. Deze hypothese is concreet en toetsbaar via een computerexperiment dat de gemiddelde zoektijd en variantie meet bij hoge beladingsfactor.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "Poblete and Viola (2016). Robin Hood Hashing really has constant average search cost and variance in full tables. http://arxiv.org/abs/1605.04031v1"
+      ],
+      "literature_source_path": "data/chapters\\hash_table_collision_resolution_strategies_20260908_200112.md"
+    },
+    "openai_baseline": {
+      "topic": "hash table collision resolution strategies",
+      "hypothesis": "Integrating Bloom filters into cuckoo hashing buckets improves lookup speed by reducing unnecessary memory accesses compared to traditional cuckoo hashing without Bloom filters.",
+      "rationale_for_hypothesis": "Based on the review of Le Scouarnec (2017), the integration of Bloom filters into cuckoo hash tables demonstrated a substantial improvement in lookup performance by reducing unnecessary memory accesses, marking an enhancement particularly beneficial in high-performance networking applications.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "Nicolas Le Scouarnec (2017)"
+      ],
+      "literature_source_path": "data/chapters\\hash_table_collision_resolution_strategies_20260908_200112.md"
+    }
+  },
+  "usage_stats": {
+    "deepseek": {
+      "n_calls": 1,
+      "total_duration_sec": 2.751,
+      "avg_duration_sec": 2.751,
+      "total_prompt_tokens": 4680,
+      "total_completion_tokens": 334,
+      "total_tokens": 5014
+    },
+    "openai_baseline": {
+      "n_calls": 1,
+      "total_duration_sec": 1.782,
+      "avg_duration_sec": 1.782,
+      "total_prompt_tokens": 4504,
+      "total_completion_tokens": 136,
+      "total_tokens": 4640
+    }
+  },
+  "judge": "kimi-k2.6",
+  "judge_verdict": {
+    "winner": "A",
+    "reasoning": "Tekst B is op alle drie criteria sterker dan Tekst A. (1) Specificiteit: B specificeert een exacte drempelwaarde (beladingsfactor ≥ 0,9), exacte prestatie-indicatoren (gemiddelde zoektijd én variantie van zoektijden) en een duidelijke tegenhanger (standaard lineair probing), terwijl A slechts een algemene functionele claim maakt ('improves lookup speed') zonder kwantitatieve randvoorwaarden of exacte meetwaarden. (2) Falsifieerbaarheid: de concrete parameters in B maken een direct, reproduceerbaar experiment mogelijk; A laat onvermeld onder welke omstandigheden (bijv. beladingsfactor, tabelgrootte, bucketgrootte) de verbetering moet optreden, waardoor de toetsbaarheid minder scherp is. (3) Grondigheid in de literatuur: B verwijst inhoudelijk consistent naar Poblete en Viola (2016) – de geclaimde theoretische eigenschap (constante gemiddelde zoekkosten en variantie in volle tabellen) sluit logisch aan op de stelling over prestaties bij hoge beladingsfactoren. Tekst A bevat geen enkele literatuurverwijzing en ontbreekt daardoor aan onderbouwing.",
+    "criteria_scores": {
+      "Falsifieerbaarheid": "A",
+      "grondigheid in de literatuur": "A",
+      "specificiteit": "A"
+    },
+    "_swapped_for_debias": true,
+    "judge_usage_stats": {
+      "n_calls": 1,
+      "total_duration_sec": 80.42,
+      "avg_duration_sec": 80.42,
+      "total_prompt_tokens": 467,
+      "total_completion_tokens": 2857,
+      "total_tokens": 3324,
+      "total_reasoning_tokens": 2464
+    }
+  }
+}

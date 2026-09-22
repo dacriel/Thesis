@@ -196,7 +196,7 @@ BELANGRIJKE REGELS:
 
 
 def write_subsection_content(main_topic: str, subsection: dict, papers: list[dict],
-                              model: str = MODEL, max_retries: int = 2) -> str:
+                              model: str = MODEL, max_retries: int = 3) -> str:
     if not papers:
         return "No usable papers were found for this subtopic."
 
@@ -216,7 +216,7 @@ Papers voor deze subsectie:
         response = call_with_retry(
             client.chat.completions.create,
             model=model,
-            max_tokens=3500 + attempt * 2000,
+            max_tokens=5000 + attempt * 5000,
             messages=[
                 {"role": "system", "content": SUBSECTION_SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
