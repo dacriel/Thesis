@@ -1,0 +1,455 @@
+<title>Modelkeuze Verantwoording</title>
+<style>
+  :root {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --text: #1a2233;
+    --text-muted: #5b6472;
+    --border: #dfe3ea;
+    --accent: #1e5fb0;
+    --accent-soft: #e8f0fc;
+    --good: #1c7a4d;
+    --good-soft: #e5f5ec;
+    --warn: #a3620a;
+    --warn-soft: #fbf1de;
+    --bad: #b23838;
+    --bad-soft: #fbeaea;
+
+    --c-openai: #5b6472;
+    --c-openai-soft: #eceef1;
+    --c-deepseek: #2159a8;
+    --c-deepseek-soft: #e7eefb;
+    --c-kimi: #7548b5;
+    --c-kimi-soft: #f0e9fa;
+    --c-mini: #157a75;
+    --c-mini-soft: #e2f4f2;
+
+    --font-head: 'Lora', Georgia, serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171f;
+      --surface: #1b1f29;
+      --surface-2: #232838;
+      --text: #e7e9ef;
+      --text-muted: #9aa1b0;
+      --border: #323a4c;
+      --accent: #6ea2e8;
+      --accent-soft: #1c2c47;
+      --good: #5fcf94;
+      --good-soft: #16302352;
+      --good-soft: #16302352;
+      --warn: #e0aa4f;
+      --warn-soft: #3a2e14;
+      --bad: #e58888;
+      --bad-soft: #3a1f1f;
+
+      --c-openai: #a7adba;
+      --c-openai-soft: #262b38;
+      --c-deepseek: #7aa8e8;
+      --c-deepseek-soft: #1d2c45;
+      --c-kimi: #b79bea;
+      --c-kimi-soft: #2b2242;
+      --c-mini: #5fc9bf;
+      --c-mini-soft: #16302c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171f;
+    --surface: #1b1f29;
+    --surface-2: #232838;
+    --text: #e7e9ef;
+    --text-muted: #9aa1b0;
+    --border: #323a4c;
+    --accent: #6ea2e8;
+    --accent-soft: #1c2c47;
+    --good: #5fcf94;
+    --good-soft: #163023;
+    --warn: #e0aa4f;
+    --warn-soft: #3a2e14;
+    --bad: #e58888;
+    --bad-soft: #3a1f1f;
+
+    --c-openai: #a7adba;
+    --c-openai-soft: #262b38;
+    --c-deepseek: #7aa8e8;
+    --c-deepseek-soft: #1d2c45;
+    --c-kimi: #b79bea;
+    --c-kimi-soft: #2b2242;
+    --c-mini: #5fc9bf;
+    --c-mini-soft: #16302c;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    padding: 0 16px 64px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  header.page {
+    padding: 40px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.15;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 16px;
+    max-width: 640px;
+    margin: 0;
+  }
+  .meta-row {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .meta-row span strong { color: var(--text); }
+
+  h2 {
+    font-family: var(--font-head);
+    font-size: 22px;
+    margin: 44px 0 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h2 .num {
+    font-size: 14px;
+    color: var(--accent);
+    font-family: var(--font-body);
+    font-weight: 700;
+  }
+  h3 {
+    font-family: var(--font-body);
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 22px 0 8px;
+  }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--text-muted); font-size: 15px; }
+
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 18px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout-title {
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .finding {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 14px 0;
+  }
+  .finding.good { border-color: var(--good); background: var(--good-soft); }
+  .finding.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .finding.bad  { border-color: var(--bad); background: var(--bad-soft); }
+  .finding-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .finding p { font-size: 14px; margin-bottom: 0; color: var(--text); }
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 13.5px; min-width: 560px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  thead th {
+    background: var(--surface-2);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-openai   { background: var(--c-openai-soft); color: var(--c-openai); }
+  .pill-deepseek { background: var(--c-deepseek-soft); color: var(--c-deepseek); }
+  .pill-kimi     { background: var(--c-kimi-soft); color: var(--c-kimi); }
+  .pill-mini     { background: var(--c-mini-soft); color: var(--c-mini); }
+
+  .win { font-weight: 700; }
+  .tie { color: var(--text-muted); font-style: italic; font-weight: 500; }
+
+  .foot-note {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  ul.limits { margin: 0; padding-left: 20px; font-size: 14px; color: var(--text); }
+  ul.limits li { margin-bottom: 8px; }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="page">
+    <p class="eyebrow">Thesis — evaluatiehoofdstuk</p>
+    <h1>Waarom deze modellen, per pipeline-stap</h1>
+    <p class="subtitle">Empirische verantwoording van de multi-model-architectuur: DeepSeek, Kimi K2.6 en
+      gpt-4o-mini vergeleken tegen de GPT-4o-baseline (het model dat voorheen overal werd gebruikt),
+      per stap in de onderzoekspipeline.</p>
+    <div class="meta-row">
+      <span><strong>Datum</strong> · 22 september 2026</span>
+      <span><strong>Onderwerp testset</strong> · hash table collision resolution strategies</span>
+      <span><strong>6 vergelijkingen</strong> · alle gedraaid, opgeslagen en gecommit</span>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="num">TL;DR</span> Definitieve model-toewijzing</h2>
+    <p class="lede">Elke stap kreeg een expliciete beslissing: op bewezen kwaliteit, op kost/snelheid bij
+      gelijke kwaliteit, of bewust behouden op GPT-4o omdat de stap kritiek is en (nog) niet getest.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Pipeline-stap</th>
+            <th>Model</th>
+            <th>Waarom</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Literatuur — relevantiecheck</td><td><span class="pill pill-mini">gpt-4o-mini</span></td>
+            <td>Simpele ja/nee-classificatie: empirisch <strong>identieke accuraatheid</strong> als GPT-4o
+              op de testset (100%/100%), dus geen reden voor het zware model.</td></tr>
+          <tr><td>Literatuur — extractie</td><td><span class="pill pill-kimi">Kimi K2.6</span></td>
+            <td>Hoogste extractiekwaliteit: <strong>geen hallucinatie-issues</strong>, GPT-4o wel (parafrase-afwijking
+              gevonden door de vaste hallucinatiecheck). Trager door reasoning-overhead — ondervangen met een
+              groter retry-budget.</td></tr>
+          <tr><td>Literatuur — hallucinatiecheck</td><td><span class="pill pill-openai">GPT-4o</span></td>
+            <td>Bewust <strong>niet gevarieerd</strong> — blijft de vaste, neutrale scorer zodat alle andere
+              vergelijkingen een eerlijke, onveranderlijke meetlat hebben.</td></tr>
+          <tr><td>Literatuur — publicatiestatus</td><td><span class="pill pill-openai">GPT-4o</span></td>
+            <td>Nog niet empirisch getest — conservatief behouden.</td></tr>
+          <tr><td>Literatuur — hoofdstuk schrijven</td><td><span class="pill pill-kimi">Kimi K2.6</span></td>
+            <td>Wint op diepgang en feitelijke accuraatheid in <strong>2 van de 3</strong> testruns (rechter: DeepSeek).
+              Eén run faalde volledig door een te krap tokenbudget — dat bleek ook een reële bug in de
+              productiepipeline, nu verholpen (budget × 2,7).</td></tr>
+          <tr><td>Hypothese-formulering</td><td><span class="pill pill-deepseek">DeepSeek</span></td>
+            <td>Kwaliteit t.o.v. GPT-4o was <strong>wisselend</strong> (1 overwinning elk, rechter: Kimi) — geen
+              bewezen kwaliteitswinst. Keuze steunt op redeneersterkte en kost bij een reasoning-taak, niet op de
+              kwaliteitsvergelijking.</td></tr>
+          <tr><td>Onderzoeksprogramma</td><td><span class="pill pill-deepseek">DeepSeek</span></td>
+            <td>Zelfde taakprofiel als hypothese-formulering (structureren van redenering) — niet apart getest.</td></tr>
+          <tr><td>Experiment-ontwerp &amp; validatie</td><td><span class="pill pill-deepseek">DeepSeek</span></td>
+            <td>Gelijke goedkeuringsgraad als GPT-4o: <strong>100% first-try approval</strong> bij beide, 3 herhalingen.
+              Geschikt voor gestructureerd redeneren tegen lagere kost per taak.</td></tr>
+          <tr><td>Dataset-resolutie</td><td><span class="pill pill-openai">GPT-4o</span></td>
+            <td>Nog niet empirisch getest — conservatief behouden.</td></tr>
+          <tr><td>Codegeneratie</td><td><span class="pill pill-openai">GPT-4o</span></td>
+            <td>Bewust behouden: precisiekritische stap, risico van een modelwissel hier niet verantwoord
+              zonder test.</td></tr>
+          <tr><td>Interpretatie van resultaten</td><td><span class="pill pill-openai">GPT-4o</span></td>
+            <td>Bewust behouden: precisiekritische stap.</td></tr>
+          <tr><td>Thesis schrijven</td><td><span class="pill pill-openai">GPT-4o</span></td>
+            <td>Bewust behouden: te veel aanroeppunten om vandaag veilig te herzien.</td></tr>
+          <tr><td>Beoordeling (grading)</td><td><span class="pill pill-deepseek">DeepSeek</span></td>
+            <td>Laatste testrun: <strong>consistente, niet-tegenstrijdige</strong> scores, gelijklopend met GPT-4o.
+              De bestaande two-pass-architectuur (zelfcontrole) blijft als vangnet, ongeacht het model.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot-note">Legende: <span class="pill pill-openai">GPT-4o</span> zware baseline ·
+      <span class="pill pill-deepseek">DeepSeek</span> redeneertaken ·
+      <span class="pill pill-kimi">Kimi K2.6</span> lange/diepe teksttaken ·
+      <span class="pill pill-mini">gpt-4o-mini</span> lichte classificatie.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">1</span> Methodologie in het kort</h2>
+    <p>Voor elke stap werd de <strong>echte, ongewijzigde productiefunctie</strong> hergebruikt (dezelfde prompt,
+      dezelfde validatielogica) met enkel het model/de provider verwisseld — geen aparte testkopieën die uit
+      sync kunnen raken.</p>
+    <ul class="limits">
+      <li><strong>Objectieve metrieken waar mogelijk:</strong> goedkeuringsgraad (experiment-ontwerp), de
+        bestaande hallucinatiecheck als vaste neutrale scorer (extractie), of een regressietest tegen een
+        al-gevalideerde kalibratiecase (beoordeling) — geen nieuwe, subjectieve maatstaven verzonnen.</li>
+      <li><strong>LLM-as-judge waar objectief scoren niet kan</strong> (hypothese- en hoofdstukkwaliteit): een
+        <em>neutrale</em> derde rechter die zelf niet bij de vergelijking betrokken is (voorkomt zelfvoorkeur-bias),
+        met gerandomiseerde volgorde van de twee teksten (voorkomt positiebias).</li>
+      <li><strong>Tijd- en tokenverbruik</strong> objectief gemeten per API-call, inclusief onzichtbare
+        "reasoning tokens" bij Kimi.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span> Resultaten per vergelijking</h2>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Stap</th>
+            <th>Vergelijking</th>
+            <th>Winnaar</th>
+            <th class="num">Tijd (A / B)</th>
+            <th class="num">Tokens (A / B)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Experiment-ontwerp</td>
+            <td><span class="pill pill-deepseek">DeepSeek</span> vs <span class="pill pill-openai">GPT-4o</span></td>
+            <td><span class="tie">gelijk</span> — 100% first-try approval, beide</td>
+            <td class="num">41,0s / 41,8s</td>
+            <td class="num">24 651 / 14 869</td>
+          </tr>
+          <tr>
+            <td>Literatuur-extractie</td>
+            <td><span class="pill pill-kimi">Kimi</span> vs <span class="pill pill-openai">GPT-4o</span></td>
+            <td><span class="win" style="color:var(--c-kimi)">Kimi</span> — geen hallucinatie-issue, GPT-4o wel</td>
+            <td class="num">124,5s / 2,6s*</td>
+            <td class="num">6 319 / 880*</td>
+          </tr>
+          <tr>
+            <td>Beoordeling (grading)</td>
+            <td><span class="pill pill-deepseek">DeepSeek</span> vs <span class="pill pill-openai">GPT-4o</span></td>
+            <td><span class="tie">gelijk</span> — beide consistent (geen tegenstrijdige scores)</td>
+            <td class="num">32,2s / 34,6s</td>
+            <td class="num">43 380 / 36 462</td>
+          </tr>
+          <tr>
+            <td>Hypothese-kwaliteit</td>
+            <td><span class="pill pill-deepseek">DeepSeek</span> vs <span class="pill pill-openai">GPT-4o</span></td>
+            <td><span class="tie">wisselend</span> — 1 overwinning elk (2 runs)</td>
+            <td class="num">2,8s / 1,8s</td>
+            <td class="num">5 014 / 4 640</td>
+          </tr>
+          <tr>
+            <td>Hoofdstuk schrijven</td>
+            <td><span class="pill pill-kimi">Kimi</span> vs <span class="pill pill-openai">GPT-4o</span></td>
+            <td><span class="win" style="color:var(--c-kimi)">Kimi</span> — 2/3 runs, dieper &amp; accurater</td>
+            <td class="num">276,3s / 8,5s</td>
+            <td class="num">18 111 / 3 588</td>
+          </tr>
+          <tr>
+            <td>Relevantiecheck</td>
+            <td><span class="pill pill-mini">gpt-4o-mini</span> vs <span class="pill pill-openai">GPT-4o</span></td>
+            <td><span class="tie">gelijk</span> — beide 100% accuraat op de testset</td>
+            <td class="num">3,5s / 3,7s</td>
+            <td class="num">416 / 415</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot-note">Tijd/tokens = totaal over alle API-calls in de betreffende testrun (niet per call).
+      * Literatuur-extractie: het kwaliteitsoordeel (geen hallucinatie-issue) komt uit een run op een volledige,
+      echte papertekst; de tijd/tokencijfers komen uit een aparte, kortere testrun en zijn dus indicatief, niet
+      1-op-1 gekoppeld aan dat kwaliteitsoordeel.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span> Belangrijkste bevindingen</h2>
+
+    <div class="finding warn">
+      <div class="finding-title">Kimi is inhoudelijk sterk, maar onbetrouwbaar door onzichtbare "reasoning tokens"</div>
+      <p>Kimi K2.6 is een reasoning-model: een deel van elk antwoord bestaat uit tokens die het model intern
+        "nadenkt" maar nooit toont, en die uit hetzelfde tokenbudget komen als de zichtbare tekst. Bij de
+        literatuur-extractie ging <strong>4 511 van de 4 647 completion-tokens (97%)</strong> op aan onzichtbare
+        reasoning. Bij één hoofdstuk-schrijf-poging at dat het <em>volledige</em> retry-budget op (tot 7 500 tokens,
+        3 pogingen) nog voor er zichtbare tekst kwam — met een lege plaatshouder-tekst als resultaat.</p>
+    </div>
+
+    <div class="finding bad">
+      <div class="finding-title">Dat was geen testartefact — het is een reële bug in de productiepipeline</div>
+      <p>Dezelfde functie (<code>write_subsection_content</code>) wordt gebruikt in de échte hoofdstuk-generatie
+        (stage <code>literature_chapter_writing</code>). Zonder deze fix had de live pipeline dus een keer een
+        lege, mislukte sectie in een echt gegenereerd hoofdstuk kunnen zetten, zonder duidelijke foutmelding.
+        Het retry-budget is verhoogd van max. 7 500 naar max. 20 000 tokens; een herhaalde test met dat hogere
+        budget slaagde meteen.</p>
+    </div>
+
+    <div class="finding good">
+      <div class="finding-title">gpt-4o-mini is een veilige afschaling voor eenvoudige classificatie</div>
+      <p>Op de relevantiecheck-taak (één woord JA/NEE) haalt gpt-4o-mini exact dezelfde accuraatheid als GPT-4o.
+        Enig verschil: op het bewuste grensgeval (consistent hashing — verwant concept, ander toepassingsdomein)
+        oordeelt mini "niet relevant" en GPT-4o "wel relevant" — mini is dus iets strenger op randgevallen, wat
+        voor een filterstap eerder wenselijk dan problematisch is.</p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-title">LLM-uitkomsten zijn stochastisch — enkelvoudige rechter-vergelijkingen zijn richtinggevend, niet hard bewijs</div>
+      <p>De hypothese-kwaliteitstest gaf in twee opeenvolgende runs een andere winnaar. De grading-regressietest
+        toonde in een eerdere, kortere test wél een gekende inconsistentie bij DeepSeek (twee tegenstrijdige
+        scores) die in de volledige, hier gerapporteerde test niet meer optrad. Dit wordt hier bewust niet verzwegen:
+        het onderstreept waarom de <em>objectieve</em> metrieken (goedkeuringsgraad, hallucinatiecheck,
+        regressietest) zwaarder wegen in de uiteindelijke keuzes dan de eenmalige rechter-oordelen.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span> Beperkingen — eerlijk vermeld</h2>
+    <ul class="limits">
+      <li><strong>N is klein.</strong> De dure LLM-as-judge-vergelijkingen (hypothese- en hoofdstukkwaliteit)
+        draaiden 1-2 keer per model, niet tientallen keren. De richting van de resultaten is bruikbaar, de
+        exacte winst/verlies-ratio niet statistisch hard.</li>
+      <li><strong>Eén onderwerp getest.</strong> Alle vergelijkingen gebruiken dezelfde testset
+        ("hash table collision resolution strategies") — generaliseerbaarheid naar andere onderwerpen is niet
+        apart geverifieerd.</li>
+      <li><strong>GLM-flash is niet getest.</strong> Een API-key bleek niet vlot te bemachtigen; in overleg
+        vervangen door de gpt-4o-mini vs. GPT-4o-vergelijking, wat dezelfde vraag beantwoordt
+        (kan een lichter model deze stap aan?) zonder een nieuwe provider te moeten integreren.</li>
+      <li><strong>Geen exacte kostprijs in euro/dollar.</strong> Enkel tokenverbruik is gemeten; dat vertaalt
+        zich niet 1-op-1 naar kost omdat elke provider een ander tarief per token hanteert.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Volledige, reproduceerbare resultaten (JSON) en het testharnas (<code>evaluation/compare_models.py</code>,
+    <code>evaluation/run_all_available_comparisons.py</code>) staan in de projectrepository, commit
+    <code>01575ea</code>.
+  </footer>
+
+</div>
