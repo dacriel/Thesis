@@ -181,7 +181,13 @@ volgens de instructies uit de systeemprompt."""
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=1500,
+                # Oploop bij elke poging: sommige modellen (bv. DeepSeek, empirisch
+                # vastgesteld 22 sep 2026) zijn merkbaar breedsprakiger in hun JSON dan
+                # GPT-4o en liepen tegen deze vaste 1500 aan (finish_reason "length" ->
+                # afgekapte, ongeldige JSON) -- json.loads() hieronder faalt dan
+                # vanzelf en de bestaande retry hierboven vangt dat op, maar zonder
+                # oploop zou hij telkens tegen dezelfde muur aanlopen.
+                max_tokens=2200 + attempt * 1200,
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": DESIGN_SYSTEM_PROMPT},
@@ -295,7 +301,7 @@ def validate_experiment_design(spec: dict, model: str = MODEL, max_retries: int 
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=1200,
+                max_tokens=1700 + attempt * 900,  # zie toelichting in design_experiment()
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": VALIDATION_SYSTEM_PROMPT},
@@ -389,7 +395,7 @@ Herwerk de specificatie specifiek op basis van "revision_suggestions" hierboven.
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=1500,
+                max_tokens=2200 + attempt * 1200,  # zie toelichting in design_experiment()
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": REVISION_SYSTEM_PROMPT},

@@ -161,7 +161,7 @@ even geldige keuze als meerdere kleinere, samenhangende deelhypotheses."""
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=2200,
+                max_tokens=3000 + attempt * 1500,  # DeepSeek is breedspraakiger in JSON dan GPT-4o (empirisch, 22 sep)
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": system_prompt},

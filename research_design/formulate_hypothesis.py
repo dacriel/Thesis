@@ -127,7 +127,7 @@ Formuleer een hypothese volgens de instructies uit de systeemprompt."""
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=800,
+                max_tokens=1200 + attempt * 600,  # DeepSeek is breedspraakiger in JSON dan GPT-4o (empirisch, 22 sep)
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": HYPOTHESIS_SYSTEM_PROMPT},

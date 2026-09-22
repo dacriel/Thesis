@@ -190,7 +190,7 @@ geef de (eventueel herziene) versie terug."""
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=4000,
+                max_tokens=5000 + attempt * 2000,  # DeepSeek is breedspraakiger in JSON dan GPT-4o (empirisch, 22 sep)
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": CRITIQUE_SYSTEM_PROMPT},
@@ -338,7 +338,7 @@ Beoordeel dit document volgens de instructies uit de systeemprompt."""
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=4000,
+                max_tokens=5000 + attempt * 2000,  # DeepSeek is breedspraakiger in JSON dan GPT-4o (empirisch, 22 sep)
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": GRADING_SYSTEM_PROMPT},
