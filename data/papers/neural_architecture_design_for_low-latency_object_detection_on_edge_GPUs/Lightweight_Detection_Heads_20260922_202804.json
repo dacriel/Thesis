@@ -1,0 +1,95 @@
+[
+  {
+    "title": "RAGognizer: Hallucination-Aware Fine-Tuning via Detection Head Integration",
+    "arxiv_id": "http://arxiv.org/abs/2604.15945v1",
+    "categories": [
+      "cs.CL",
+      "cs.LG"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Fabian Ridder",
+      "Laurin Lessel",
+      "Malte Schilling"
+    ],
+    "abstract": "Retrieval-Augmented Generation (RAG) is widely used to augment the input to Large Language Models (LLMs) with external information, such as recent or domain-specific knowledge. Nonetheless, current models still produce closed-domain hallucinations and generate content that is unsupported by the retrieved context. Current detection approaches typically treat hallucination as a post-hoc problem, relying on black-box consistency checks or probes over frozen internal representations. In this work, we demonstrate that hallucination detection based on internal state representation can also serve as a direct training signal. We introduce RAGognize, a dataset of naturally occurring closed-domain hallucinations with token-level annotations, and RAGognizer, a hallucination-aware fine-tuning approach that integrates a lightweight detection head into an LLM, allowing for the joint optimization of language modeling and hallucination detection. This joint objective forces the model to improve the separability of its internal states regarding hallucinations while simultaneously learning to generate well-formed and meaningful responses. Across multiple benchmarks, RAGognizer achieves state-of-the-art token-level hallucination detection while substantially reducing hallucination rates during generation, without degrading language quality or relevance.",
+    "relevant": false,
+    "full_text_extracted": false,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "SeqVLA: Sequential Task Execution for Long-Horizon Manipulation with Completion-Aware Vision-Language-Action Model",
+    "arxiv_id": "http://arxiv.org/abs/2509.14138v1",
+    "categories": [
+      "cs.RO"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Ran Yang",
+      "Zijian An",
+      "Lifeng ZHou",
+      "Yiming Feng"
+    ],
+    "abstract": "Long-horizon robotic manipulation tasks require executing multiple interdependent subtasks in strict sequence, where errors in detecting subtask completion can cascade into downstream failures. Existing Vision-Language-Action (VLA) models such as $π_0$ excel at continuous low-level control but lack an internal signal for identifying when a subtask has finished, making them brittle in sequential settings. We propose SeqVLA, a completion-aware extension of $π_0$ that augments the base architecture with a lightweight detection head perceiving whether the current subtask is complete. This dual-head design enables SeqVLA not only to generate manipulation actions but also to autonomously trigger transitions between subtasks. We investigate four finetuning strategies that vary in how the action and detection heads are optimized (joint vs. sequential finetuning) and how pretrained knowledge is preserved (full finetuning vs. frozen backbone). Experiments are performed on two multi-stage tasks: salad packing with seven distinct subtasks and candy packing with four distinct subtasks. Results show that SeqVLA significantly outperforms the baseline $π_0$ and other strong baselines in overall success rate. In particular, joint finetuning with an unfrozen backbone yields the most decisive and statistically reliable completion predictions, eliminating sequence-related failures and enabling robust long-horizon execution. Our results highlight the importance of coupling action generation with subtask-aware detection for scalable sequential manipulation.",
+    "relevant": false,
+    "full_text_extracted": false,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Edge-Enabled Real-time Railway Track Segmentation",
+    "arxiv_id": "http://arxiv.org/abs/2401.11492v1",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Chen Chenglin",
+      "Wang Fei",
+      "Yang Min",
+      "Qin Yong",
+      "Bai Yun"
+    ],
+    "abstract": "Accurate and rapid railway track segmentation can assist automatic train driving and is a key step in early warning to fixed or moving obstacles on the railway track. However, certain existing algorithms tailored for track segmentation often struggle to meet the requirements of real-time and efficiency on resource-constrained edge devices. Considering this challenge, we propose an edge-enabled real-time railway track segmentation algorithm, which is optimized to be suitable for edge applications by optimizing the network structure and quantizing the model after training. Initially, Ghost convolution is introduced to reduce the complexity of the backbone, thereby achieving the extraction of key information of the interested region at a lower cost. To further reduce the model complexity and calculation, a new lightweight detection head is proposed to achieve the best balance between accuracy and efficiency. Subsequently, we introduce quantization techniques to map the model's floating-point weights and activation values into lower bit-width fixed-point representations, reducing computational demands and memory footprint, ultimately accelerating the model's inference. Finally, we draw inspiration from GPU parallel programming principles to expedite the pre-processing and post-processing stages of the algorithm by doing parallel processing. The approach is evaluated with public and challenging dataset RailSem19 and tested on Jetson Nano. Experimental results demonstrate that our enhanced algorithm achieves an accuracy level of 83.3% while achieving a real-time inference rate of 25 frames per second when the input size is 480x480, thereby effectively meeting the requirements for real-time and high-efficiency operation.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het specifieke probleem dat in dit paper wordt aangepakt, is de ontwikkeling en verbetering van een real-time spoorsegmenteeralgoritme dat geschikt is voor resource-beperkte edge-apparaten. Dit is nodig omdat bestaande algoritmen niet voldoen aan de eisen van realtime verwerking en efficiëntie op dergelijke apparaten. Het doel is het ontwerp en optimalisatie van een lichtgewicht netwerk dat snel en nauwkeurig werkt onder beperkte rekencapaciteit, wat cruciaal is voor de veilige en efficiënte werking van treintransportsystemen.\n\nMETHODOLOGIE: De auteurs stellen een edge-enabled real-time spoorsegmenteeralgoritme voor, gebaseerd op YOLOv8-seg. Ze introduceren Ghost convolution om de complexiteit van de backbone te verminderen en gebruiken een nieuw lichtgewicht detectiehoofd voor balans tussen nauwkeurigheid en efficiëntie. Kwantiseringstechnieken worden toegepast om het model te versnellen door floating-point gewichten en activatiewaarden om te zetten in fixed-point representaties. Parallelle verwerking wordt gebruikt om de pre- en postprocessing te versnellen, geïnspireerd door GPU-programmeringsprincipes.\n\nRESULTATEN: De experimentele resultaten tonen aan dat het geoptimaliseerde algoritme in staat is een nauwkeurigheid van 83,3% te bereiken bij een real-time verwerkingsnelheid van 25 frames per seconde met een invoerformaat van 480×480. Dit voldoet effectief aan de vereisten voor zowel real-time als high-efficiency prestaties op edge-apparaten. Het model is daarmee aanzienlijk kleiner qua grootte en vereist lagere rekencapaciteit, wat ook bijdraagt aan verbeterde prestaties.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose an edge-enabled real-time railway track segmentation algorithm, which is optimized to be suitable for edge applications.\"\n- \"Subsequently, the trained model is quantized to achieve inference acceleration.\"\n- \"Experimental results demonstrate that our enhanced algorithm achieves an accuracy level of 83.3% while achieving a real-time inference rate of 25 frames per second.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN  \nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: De volgende citaten komen niet exact overeen met de brontekst:  \n1. \"We propose an edge-enabled real-time railway track segmentation algorithm, which is optimized to be suitable for edge applications.\" Dit citaat komt overeen met het eerste deel van een zin uit de brontekst, maar het ontbreekt aan een nauwkeurige weergave van het volledige onderwijs.  \n2. \"Subsequently, the trained model is quantized to achieve inference acceleration.\" Dit is een parafrase en geen exact citaat zoals het in de brontekst staat.  \n3. \"Experimental results demonstrate that our enhanced algorithm achieves an accuracy level of 83.3% while achieving a real-time inference rate of 25 frames per second.\" Dit citaat is grotendeels correct, maar er zijn kleine verschillen in de formulering vergeleken met de brontekst.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4391158220"
+    }
+  },
+  {
+    "title": "PAN++: Towards Efficient and Accurate End-to-End Spotting of Arbitrarily-Shaped Text",
+    "arxiv_id": "http://arxiv.org/abs/2105.00405v4",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Wenhai Wang",
+      "Enze Xie",
+      "Xiang Li",
+      "Xuebo Liu",
+      "Ding Liang",
+      "Zhibo Yang",
+      "Tong Lu",
+      "Chunhua Shen"
+    ],
+    "abstract": "Scene text detection and recognition have been well explored in the past few years. Despite the progress, efficient and accurate end-to-end spotting of arbitrarily-shaped text remains challenging. In this work, we propose an end-to-end text spotting framework, termed PAN++, which can efficiently detect and recognize text of arbitrary shapes in natural scenes. PAN++ is based on the kernel representation that reformulates a text line as a text kernel (central region) surrounded by peripheral pixels. By systematically comparing with existing scene text representations, we show that our kernel representation can not only describe arbitrarily-shaped text but also well distinguish adjacent text. Moreover, as a pixel-based representation, the kernel representation can be predicted by a single fully convolutional network, which is very friendly to real-time applications. Taking the advantages of the kernel representation, we design a series of components as follows: 1) a computationally efficient feature enhancement network composed of stacked Feature Pyramid Enhancement Modules (FPEMs); 2) a lightweight detection head cooperating with Pixel Aggregation (PA); and 3) an efficient attention-based recognition head with Masked RoI. Benefiting from the kernel representation and the tailored components, our method achieves high inference speed while maintaining competitive accuracy. Extensive experiments show the superiority of our method. For example, the proposed PAN++ achieves an end-to-end text spotting F-measure of 64.9 at 29.2 FPS on the Total-Text dataset, which significantly outperforms the previous best method. Code will be available at: https://git.io/PAN.",
+    "relevant": false,
+    "full_text_extracted": false,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  }
+]

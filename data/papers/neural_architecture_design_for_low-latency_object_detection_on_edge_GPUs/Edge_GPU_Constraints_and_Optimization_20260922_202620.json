@@ -1,0 +1,110 @@
+[
+  {
+    "title": "EdgeReasoning: Characterizing Reasoning LLM Deployment on Edge GPUs",
+    "arxiv_id": "http://arxiv.org/abs/2511.01866v1",
+    "categories": [
+      "cs.DC",
+      "cs.AI",
+      "cs.AR"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Benjamin Kubwimana",
+      "Qijing Huang"
+    ],
+    "abstract": "Edge intelligence paradigm is increasingly demanded by the emerging autonomous systems, such as robotics. Beyond ensuring privacy-preserving operation and resilience in connectivity-limited environments, edge deployment offers significant energy and cost advantages over cloud-based solutions. However, deploying large language models (LLMs) for reasoning tasks on edge GPUs faces critical challenges from strict latency constraints and limited computational resources. To navigate these constraints, developers must balance multiple design factors - choosing reasoning versus non-reasoning architectures, selecting appropriate model sizes, allocating token budgets, and applying test-time scaling strategies - to meet target latency and optimize accuracy. Yet guidance on optimal combinations of these variables remains scarce. In this work, we present EdgeReasoning, a comprehensive study characterizing the deployment of reasoning LLMs on edge GPUs. We systematically quantify latency-accuracy tradeoffs across various LLM architectures and model sizes. We systematically evaluate prompt-based and model-tuning-based techniques for reducing reasoning token length while maintaining performance quality. We further profile test-time scaling methods with varying degrees of parallelism to maximize accuracy under strict latency budgets. Through these analyses, EdgeReasoning maps the Pareto frontier of achievable accuracy-latency configurations, offering systematic guidance for optimal edge deployment of reasoning LLMs.",
+    "relevant": false,
+    "full_text_extracted": false,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Miriam: Exploiting Elastic Kernels for Real-time Multi-DNN Inference on Edge GPU",
+    "arxiv_id": "http://arxiv.org/abs/2307.04339v1",
+    "categories": [
+      "cs.DC",
+      "cs.AI"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Zhihe Zhao",
+      "Neiwen Ling",
+      "Nan Guan",
+      "Guoliang Xing"
+    ],
+    "abstract": "Many applications such as autonomous driving and augmented reality, require the concurrent running of multiple deep neural networks (DNN) that poses different levels of real-time performance requirements. However, coordinating multiple DNN tasks with varying levels of criticality on edge GPUs remains an area of limited study. Unlike server-level GPUs, edge GPUs are resource-limited and lack hardware-level resource management mechanisms for avoiding resource contention. Therefore, we propose Miriam, a contention-aware task coordination framework for multi-DNN inference on edge GPU. Miriam consolidates two main components, an elastic-kernel generator, and a runtime dynamic kernel coordinator, to support mixed critical DNN inference. To evaluate Miriam, we build a new DNN inference benchmark based on CUDA with diverse representative DNN workloads. Experiments on two edge GPU platforms show that Miriam can increase system throughput by 92% while only incurring less than 10\\% latency overhead for critical tasks, compared to state of art baselines.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper behandelt het probleem van de efficiëntie bij het gelijktijdig draaien van multiple DNN-taken met verschillende niveaus van urgentie op edge GPUs, die beperkte middelen hebben in vergelijking met server-level GPUs. Dit is relevant voor toepassingen zoals autonoom rijden en augmented reality, die real-time prestaties vereisen. Het doel is om een kader te ontwikkelen dat zorgt voor efficiënte taakcoördinatie zonder de prestaties van kritische taken te verminderen.\n\nMETHODOLOGIE: De auteurs introduceren Miriam, een systeem dat elastic kernels en runtime dynamische coördinatie gebruikt voor multi-DNN inferentie op edge GPUs. Het systeem omvat een elastic-kernel generator die GPU-kernels aanpast om resource contention te verminderen, en een dynamische runtime coördinator voor het afhandelen van taken op basis van hun prioriteit en criticaliteit. Het systeem is gebouwd met behulp van CUDA, C++ en Python en getest op twee GPU-platformen met een benchmark bestaande uit representatieve DNN workloads.\n\nRESULTATEN: In experimenten op verschillende edge GPU's verhoogt Miriam de systeemdoorvoer met 92% terwijl het slechts maximaal 10% latentie overhead introduceert voor kritieke taken vergeleken met de huidige methoden. Dit toont de effectiviteit aan van Miriam in het verbeteren van real-time multi-DNN inferentie op resource-beperkte devices.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"Miriam can increase system throughput by 92% while only incurring less than 10% latency overhead for critical tasks.\"\n- \"Miriam generates an elastic kernel for each normal task offline and enables kernel coordination at runtime.\"\n- \"Failure to do so can result in GPU under-utilization and degradation of inference latency.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: ALLE CITATEN CORRECT\nCITATEN DETAILS: n.v.t.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4395668837"
+    }
+  },
+  {
+    "title": "perf4sight: A toolflow to model CNN training performance on Edge GPUs",
+    "arxiv_id": "http://arxiv.org/abs/2108.05580v1",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.CV"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Aditya Rajagopal",
+      "Christos-Savvas Bouganis"
+    ],
+    "abstract": "The increased memory and processing capabilities of today's edge devices create opportunities for greater edge intelligence. In the domain of vision, the ability to adapt a Convolutional Neural Network's (CNN) structure and parameters to the input data distribution leads to systems with lower memory footprint, latency and power consumption. However, due to the limited compute resources and memory budget on edge devices, it is necessary for the system to be able to predict the latency and memory footprint of the training process in order to identify favourable training configurations of the network topology and device combination for efficient network adaptation. This work proposes perf4sight, an automated methodology for developing accurate models that predict CNN training memory footprint and latency given a target device and network. This enables rapid identification of network topologies that can be retrained on the edge device with low resource consumption. With PyTorch as the framework and NVIDIA Jetson TX2 as the target device, the developed models predict training memory footprint and latency with 95% and 91% accuracy respectively for a wide range of networks, opening the path towards efficient network adaptation on edge GPUs.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het specifieke probleem dat wordt aangepakt door dit onderzoek is de noodzaak om nauwkeurig de geheugengebruik en latentietijd van het trainen van een Convolutional Neural Network (CNN) op edge-apparaten te voorspellen, zoals NVIDIA Jetson TX2. Dit is cruciaal vanwege de beperkte rekenkracht en geheugencapaciteit van deze apparaten, wat het moeilijk maakt om efficiënte netwerkaanpassingen direct op het randapparaat uit te voeren. Het papier stelt voor om modellen te ontwikkelen die deze parameters voorspellen, wat leidt tot snellere en efficiëntere netwerkadaptaties op edge GPU's.\n\nMETHODOLOGIE: De auteurs ontwikkelen een tool genaamd perf4sight die gebruikmaakt van beslissingbomen om de prestaties van CNN-trainingen te modelleren. Ze maken gebruik van een analytische modellering om geheugen- en operationele kenmerken per CNN-laag te berekenen. Deze kenmerken worden samen met geprofileerde systeemattributen gebruikt om de geheugenconsumptie en latentie te voorspellen. Voor de evaluatie gebruiken ze verschillende CNN's, waaronder ResNet18 en MobileNetV2, en maken ze gebruik van de PyTorch omgeving en de NVIDIA Jetson TX2 als doelapparaat.\n\nRESULTATEN: De ontwikkelde modellen voorspellen de geheugengebruik en latentie van het trainingsproces met nauwkeurigheden van respectievelijk 95% en 91% voor een breed scala aan netwerken. Dit is een significante verbetering ten opzichte van vergelijkbare modellen voor zowel trainings- als inferentiestadia, die grotere fouten vertonen. In specifieke toepassingen, zoals het trainen op een Once-For-All (OFA) netwerk op een edge device, kon het gebruik van modellen de zoektijd met een factor 200 verminderen in vergelijking met conventionele profileringbenaderingen.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"This work proposes perf4sight, an automated methodology for developing accurate models that predict CNN training memory footprint and latency.\"\n- \"Given a target device and framework, construct models that take as input a CNN network architecture and mini-batch size and accurately predict the memory consumption and latency of training.\"\n- \"The developed models predict memory consumption and latency of the training process with a mean error of 5.53% and 9.37% respectively.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n\n- \"This work proposes perf4sight, an automated methodology for developing accurate models that predict CNN training memory footprint and latency.\" komt niet letterlijk voor in de brontekst; het lijkt een samenvatting van de zinnen in de brontekst.\n\n- \"Given a target device and framework, construct models that take as input a CNN network architecture and mini-batch size and accurately predict the memory consumption and latency of training.\" komt niet exact voor in de brontekst; deze bewoordingen zijn een parafrase van sectie 4 van de tekst.\n\n- \"The developed models predict memory consumption and latency of the training process with a mean error of 5.53% and 9.37% respectively.\" komt niet exact voor in de brontekst; de cijfers zijn juist, maar het is een samenvatting/parafrase van informatie uit de resultaten sectie.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3192190837"
+    }
+  },
+  {
+    "title": "FasterX: Real-Time Object Detection Based on Edge GPUs for UAV Applications",
+    "arxiv_id": "http://arxiv.org/abs/2209.03157v1",
+    "categories": [
+      "cs.CV",
+      "cs.NI"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Wei Zhou",
+      "Xuanlin Min",
+      "Rui Hu",
+      "Yiwen Long",
+      "Huan Luo",
+      " JunYi"
+    ],
+    "abstract": "Real-time object detection on Unmanned Aerial Vehicles (UAVs) is a challenging issue due to the limited computing resources of edge GPU devices as Internet of Things (IoT) nodes. To solve this problem, in this paper, we propose a novel lightweight deep learning architectures named FasterX based on YOLOX model for real-time object detection on edge GPU. First, we design an effective and lightweight PixSF head to replace the original head of YOLOX to better detect small objects, which can be further embedded in the depthwise separable convolution (DS Conv) to achieve a lighter head. Then, a slimmer structure in the Neck layer termed as SlimFPN is developed to reduce parameters of the network, which is a trade-off between accuracy and speed. Furthermore, we embed attention module in the Head layer to improve the feature extraction effect of the prediction head. Meanwhile, we also improve the label assignment strategy and loss function to alleviate category imbalance and box optimization problems of the UAV dataset. Finally, auxiliary heads are presented for online distillation to improve the ability of position embedding and feature extraction in PixSF head. The performance of our lightweight models are validated experimentally on the NVIDIA Jetson NX and Jetson Nano GPU embedded platforms.Extensive experiments show that FasterX models achieve better trade-off between accuracy and latency on VisDrone2021 dataset compared to state-of-the-art models.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het specifieke probleem dat dit paper aanpakt is de uitdaging van real-time objectdetectie op onbemande luchtvoertuigen (UAV's) gezien de beperkte rekencapaciteit van edge GPU-apparaten die dienen als Internet of Things (IoT) nodes. Het is noodzakelijk om oplossingen te vinden die de balans tussen objectherkenningsnauwkeurigheid en real-time vereisten behouden, vooral bij kleine objecten in UAV-datasets, die vaak te maken hebben met complexere achtergrond en variatie in schalen.\n\nMETHODOLOGIE: De auteurs stellen een nieuw lichtgewicht deep learning-architectuur voor, genaamd FasterX, gebaseerd op het YOLOX-model. Ze implementeren een effectieve en lichtere PixSF head om kleine objecten beter te detecteren door gebruik te maken van een position encode-decoder. Deze head maakt gebruik van een encoderen-decoder schema van positie-informatie, speciaal ontwikkeld voor UAV-situaties. Een slankere SlimFPN-structuur vervangt delen van het bestaande netwerk om de parameters te verminderen. Daarnaast worden verbeterde strategieën voor label-assigneringen en een loss-functie gebruikt om de problemen van categorie-onbalans en box-optimalisatie op te lossen. De prestaties worden getest op de NVIDIA Jetson NX en Nano platformen.\n\nRESULTATEN: De experimentele resultaten tonen aan dat de FasterX-modellen een betere balans tussen nauwkeurigheid en snelheid bereiken op de VisDrone2021 dataset in vergelijking met state-of-the-art modellen. Voorbeelden zijn dat FasterX-S een mAp bereikt van 22.37% en een AP50 van 39.71% op de validatieset, wat een verbetering toont ten opzichte van vergelijkbare modellen. Daarnaast zijn de inference latency verlaagd, bijvoorbeeld van 52.52ms naar 12.09ms op Jetson Nano voor FasterX-Tiny.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"Our FasterX is much better than YOLOV5, YOLOX, and YOLOX+P4.\"\n- \"We design a lightweight SlimFPN structure without PANet as the Neck layer.\"\n- \"We employ dynamic label assignment strategy SimOTA to optimize training process to obtain global optimization result.\"\n\n**Opmerking:** De extractie is gebaseerd op de verstrekte tekst, en geen extra informatie of claims buiten deze tekst zijn aangenomen of vermeld.",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie vermeldt \"Daarnaast zijn de inference latency verlaagd, bijvoorbeeld van 52.52ms naar 12.09ms op Jetson Nano voor FasterX-Tiny,\" maar deze specifieke cijfers zijn niet direct terug te vinden in de brontekst, en bovendien lijkt er een verwarring te zijn met andere modellen zoals \"FasterX-S\" in de oorspronkelijke tekst die verwijst naar vergelijkbare cijfers. Daarnaast zijn er enkele nuances in claims die misschien niet volledig synoniem zijn met de brontekst, zoals de specifieke attributies van verbeteringen aan componenten zoals de \"PixSF head\", die impliciet afgeleid zijn maar niet letterlijk worden verklaard als de directe oorzaak van alle verbeteringen.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Het eerste citaat \"Our FasterX is much better than YOLOV5, YOLOX, and YOLOX+P4.\" komt niet exact als een volledige zin voor in de brontekst. In de brontekst staat: \"Our FasterX is much better than YOLOV5, YOLOX, and YOLOX+P4. Noting that Nano-Tiny-S is in order ...\", wat op zichzelf geen complete zin is zoals weergegeven in de extractie. De andere citaten bevatten mogelijk punten waarin subtiele wijzigingen of samenvattingen worden weergegeven in plaats van exacte herhaling.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4297677411"
+    }
+  }
+]

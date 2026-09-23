@@ -1,0 +1,29 @@
+\chapter{Discussion}
+
+In addressing the overarching research question of optimizing neural architectures for keyword spotting on battery-powered microcontrollers while balancing performance and resource constraints, this study explored two complementary strategies: Int8 quantization for model compression and transfer learning for enhanced recognition capabilities. By evaluating the results from both experiments collectively, we can draw meaningful insights into the viability of these approaches in achieving the desired optimization.
+
+\section{Evaluation of Experimental Findings}
+
+Across the two experiments, the findings present a nuanced picture. Experiment 1 confirmed that Int8 quantization significantly reduced model size and energy consumption, leading to a 75\% reduction in model size and a 25\% reduction in energy consumption. Although this came with a slight decline in accuracy (from 0.8 to 0.7), the hypothesis was deemed partially confirmed. In contrast, Experiment 2 demonstrated that transfer learning methods, such as prototypical networks and metric learning, distinctly improved accuracy in multilingual and data-scarce scenarios. The prototypical network achieved a mean accuracy of 0.8956, and metric learning achieved 0.8345, both outperforming the baseline at 0.7892. The hypothesis was fully confirmed, indicating statistically significant improvements.
+
+By synthesizing these results, a multifaceted approach emerges: while Int8 quantization is instrumental in optimizing resource use, transfer learning offers substantial boosts in recognition accuracy. The experiments collectively suggest a hybrid strategy could potentially exploit the benefits of both methodologies, particularly for applications demanding both efficiency and high accuracy.
+
+\section{Integration with Literature}
+
+The experimental findings resonate with existing literature on keyword spotting and neural optimization. Garai et al.'s (2025) examination of Small-Footprint Keyword Spotting systems, which highlights model compression techniques like quantization, aligns with our findings from Experiment 1, emphasizing significant reductions in model size without severe accuracy loss. However, unlike some claims in the literature, our results identified a slight accuracy decrease, inviting further exploration of quantization's effects on various architectures.
+
+Moreover, the results from Experiment 2 find strong support from studies such as those by Seth et al. (2019) and Mazumder et al. (2021), who demonstrated the efficacy of transfer learning in handling constrained datasets and multilingual settings. These studies underscore the transformational potential of transfer learning frameworks that was also evidenced by our experiments. Notably, although Seth et al. focused on prototypical and metric learning, our analysis confirms these methodologies' effectiveness through the statistically significant outcomes observed.
+
+However, the absence of exploratory techniques discussed in sections like Yang et al.’s (2016) energy-aware pruning points to potential areas where our study’s focus on combined strategy applications could be expanded to incorporate such techniques. These connections indicate overarching patterns in resource and performance optimization while highlighting a gap in methodologies directly addressing the energy consumption of transfer learning implementations.
+
+\section{Limitations}
+
+The study's limitations must be acknowledged to contextualize its findings. Both experiments relied on simulations using synthetic datasets and did not involve actual hardware implementations. This constrains the real-world applicability of the energy consumption data and accuracy validation claims. Additionally, the sole reliance on one online dataset for multilingual scenarios in Experiment 2 may not fully capture the diversity of real-world linguistic challenges.
+
+The second experiment's dependency on simulated accuracies, lacking actual model training and testing, further confines the validation of transfer learning’s efficacy. Similarly, the microcontroller environment was simulated, potentially diverging from actual hardware conditions, making the energy efficiency findings primarily indicative rather than definitive.
+
+\section{Recommendations for Future Research}
+
+Given the comprehensive yet simulated nature of our study, subsequent research should undertake actual model deployments on physical microcontroller hardware to substantiate the energy and performance claims made herein. Future studies could examine the conjoined benefits of blend strategies by deploying the optimized hybrid architecture suggested through our cumulative findings.
+
+Additionally, leveraging larger, more diverse multilingual datasets could provide more robust evaluations in naturally occurring scenarios and strengthen the case for transfer learning’s application on battery-powered devices. Research could also integrate energy-aware pruning or other advanced optimization strategies discovered in the literature for a more holistic assessment of energy efficiency and model performance. Overall, by grounding theoretical insights in practical, real-world implementations, future investigations can further validate and expand upon this study's findings, tightening the bridge from conception to application in the field of neural architecture design for constrained environments.

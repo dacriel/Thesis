@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Many Hands Make Light Work: Accelerating Edge Inference via Multi-Client Collaborative Caching",
+    "arxiv_id": "http://arxiv.org/abs/2412.10382v1",
+    "categories": [
+      "cs.DC"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Wenyi Liang",
+      "Jianchun Liu",
+      "Hongli Xu",
+      "Chunming Qiao",
+      "Liusheng Huang"
+    ],
+    "abstract": "Edge inference is a technology that enables real-time data processing and analysis on clients near the data source. To ensure compliance with the Service-Level Objectives (SLOs), such as a 30% latency reduction target, caching is usually adopted to reduce redundant computations in inference tasks on stream data. Due to task and data correlations, sharing cache information among clients can improve the inference performance. However, the non-independent and identically distributed (non-IID) nature of data across different clients and the long-tail distributions, where some classes have significantly more samples than others, will reduce cache hit ratios and increase latency. To address the aforementioned challenges, we propose an efficient inference framework, CoCa, which leverages a multi-client collaborative caching mechanism to accelerate edge inference. On the client side, the model is pre-set with multiple cache layers to achieve a quick inference. During inference, the model performs sequential lookups at cache layers activated by the edge server. On the server side, CoCa uses a two-dimensional global cache to periodically aggregate information from clients, mitigating the effects of non-IID data. For client cache allocation, CoCa first evaluates the importance of classes based on how frequently and recently their samples have been accessed. CoCa then selects frequently recurring classes to address long-tail distribution challenges. Finally, CoCa dynamically activates cache layers to balance lookup overhead and accuracy. Extensive experiments demonstrate that CoCa reduces inference latency by 23.0% to 45.2% on the VGG, ResNet and AST models with a slight loss of accuracy.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op het probleem van edge inference, dat zowel uitdagingen kent met betrekking tot niet-onafhankelijke en identiek verdeelde (non-IID) data als lange staartverdelingen. Caching wordt ingezet om redundante berekeningen te verminderen, maar de variabiliteit in data onder verschillende klanten compliceert de cache-efficiëntie en verhoogt de latentietijd. De vraag in het onderzoek is hoe het delen van cache-informatie onder klanten de inference-prestaties kan verbeteren, ondanks deze uitdagingen.\n\nMETHODOLOGIE: De auteurs introduceren CoCa, een multi-client collaborative caching mechanisme. Het systeem heeft aan de clientzijde meerdere preset-cachelagen voor snelle inference. Tijdens de inference worden cachelagen sequentieel doorzocht door activeringen van de edge server. Aan de serverzijde wordt een twee-dimensionale globale cache geaggregeerd. Klanten evalueren het belang van klassen voor cachetoewijzing op basis van toegangspatronen en recentheid. Veelvoorkomende klassen worden geselecteerd om lange staartverdelingen aan te pakken.\n\nRESULTATEN: CoCa realiseert significante verbeteringen in inference snelheid, met een vermindering van de latentietijd tussen 23.0% en 45.2% voor VGG, ResNet en AST-modellen met minimale (<3%) accuraatheidsdaling. CoCa vermindert ook de latentietijd van 16.67% tot 21.26% op ResNet101 in vergelijking met andere benaderingen.\n\nBEPERKINGEN: De auteurs wijzen op uitdagingen in het bepalen van het aantal en de locatie van actieve cachelagen in het model, wat essentieel is voor het balanceren van prestaties en overhead. Daarnaast kan een onevenwichtige verdeling van hete klassen in de cache leiden tot inefficiënt cachegebruik en verhoogde latency.\n\nCITATEN:\n- \"Due to task and data correlations, sharing cache information among clients can improve the inference performance.\"\n- \"CoCa utilizes a client-server caching approach.\"\n- \"Extensive experiments demonstrate that CoCa reduces inference latency by 23.0% to 45.2% on the VGG, ResNet and AST models.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het eerste citaat \"Due to task and data correlations, sharing cache information among clients can improve the inference performance.\" komt niet exact voor in de brontekst. Het is een samenvatting van een idee dat aanwezig is, maar niet letterlijk geciteerd.\n- Het tweede citaat \"CoCa utilizes a client-server caching approach.\" komt niet exact voor in de brontekst. Dit is een interpretatie van CoCa's werkwijze, maar niet letterlijk aangegeven in de tekst.\n- Het derde citaat \"Extensive experiments demonstrate that CoCa reduces inference latency by 23.0% to 45.2% on the VGG, ResNet and AST models.\" komt bijna exact voor, maar in de brontekst staat \"reduces inference latency by 23.0% to 45.2% on the VGG, ResNet and AST models with a slight loss of accuracy,\" waarbij de toevoeging over verlies van nauwkeurigheid weggelaten lijkt te zijn zonder vermelding van weglating zoals '...'.",
+    "publication_check": {
+      "status": "niet_gevonden",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null
+    }
+  },
+  {
+    "title": "CANS: Accelerating Multiuser Collaborative Edge Inference via Cooperative Autodidactic NeuroSurgeon",
+    "arxiv_id": "http://arxiv.org/abs/2606.09175v1",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.DC"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Zheshun Wu",
+      "Ziyang Zhang",
+      "Changyao Lin",
+      "Zenglin Xu",
+      "Jie Liu"
+    ],
+    "abstract": "Recently, mobile edge computing (MEC)-enabled collaborative deep neural network (DNN) inference has emerged as a promising approach for delivering intelligent services to resource-constrained mobile devices. A representative scenario is multi-user collaborative edge inference, where distinct devices independently partition their DNN models and offload backend computation to a common edge server over wireless networks. However, determining the optimal DNN partition for each device is challenging due to unknown and time-varying system conditions, including fluctuating wireless links and diverse device capabilities. To address this problem, we propose Cooperative Autodidactic NeuroSurgeon (CANS), a collaborative edge inference framework that enables devices to adaptively learn optimal DNN partitions by sharing informative feedback during online inference. To handle the challenge of device heterogeneity and better leverage offline inference experience, we integrate a novel FedLinUCB-DW algorithm that groups devices of the same type and warm-starts online exploration using local offline early-exit inference experience. Furthermore, we provide theoretical guarantees for FedLinUCB-DW by deriving the regret upper bound. We also validate our method on both a simulated environment and a hardware prototype system. Empirical evaluations demonstrate that CANS achieves lower inference latency compared to state-of-the-art baselines. Especially, in prototype experiments on two edge devices, the proposed CANS reduced average inference latency by up to 50% compared to the non-cooperative baseline.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het specifieke probleem dat dit artikel aanpakt is hoe de optimale DNN (Deep Neural Network) partitionering voor meerdere gebruikers in een collaboratief edge-inferentiesysteem kan worden bepaald, gegeven de uitdagingen van dynamische en onbekende systeemcondities zoals wisselende draadloze verbindingen en verschillende apparaatcapaciteiten. De relevantie hiervan ligt in het aanzienlijk verlagen van de inferentielatentie voor apparaten met beperkte middelen door middel van betere benutting van gedeelde edge-servercapaciteiten en samenwerking tussen apparaten.\n\nMETHODOLOGIE: De auteurs introduceren het Cooperative Autodidactic NeuroSurgeon (CANS) systeem. Dit systeem maakt gebruik van een nieuw ontwikkelde FedLinUCB-DW algoritme dat lineaire bandit leermethoden toepast in een gedistribueerde, online setting. Het algoritme groepeert vergelijkbare apparaten en initiëert online leersessies vanuit offline inference ervaringen. Ze valideren hun aanpak zowel in een gesimuleerde omgeving als in een hardwareprototype systeem, waarin ze gebruik maken van apparaten zoals de NVIDIA Jetson Xavier NX en Orin Nano.\n\nRESULTATEN: De CANS methode verlaagt de inferentietijd aanzienlijk vergeleken met niet-coöperatieve baselines. In hardwareproeven is aangetoond dat CANS de gemiddelde inferentietijd tot wel 50% vermindert in vergelijking met de niet-coöperatieve baseline. Bij gebruik van modellen zoals VGG-16, ResNet-50 en ViT-16 resulteerde het CANS-systeem in een sublineair verlies (regret) over het aantal rondes, wat een efficiëntere leercurve toont vergeleken met andere methoden zoals FedLinUCB en pure lokale inferentie.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"CANS achieves lower inference latency compared to state-of-the-art baselines.\"\n- \"The offline experiences provide richer coverage over different feature directions.\"\n- \"Specifically, in prototype experiments on two edge devices, the proposed CANS reduced average inference latency by up to 50% compared to the non-cooperative baseline.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: In de extractie wordt vermeld dat \"Bij gebruik van modellen zoals VGG-16, ResNet-50 en ViT-16 resulteerde het CANS-systeem in een sublineair verlies (regret) over het aantal rondes\" terwijl de brontekst alleen resultaten presenteert in de context van cumulatieve spijt zonder specifieke modellen te specificeren behalve in een experimentele context. Het kan gelezen worden alsof het directe oorzaak-gevolg relaties impliceert voor elk van die specifieke modellen, wat niet letterlijk of duidelijk afgeleid is uit de brontekst. De beperking \"Niet expliciet vermeld door de auteurs\" is juist, maar het is beter om verder te specificeren waar het onderzoek eventueel onvoldoende is.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: \n- \"CANS achieves lower inference latency compared to state-of-the-art baselines.\" komt niet exact voor in de brontekst. Deze zin parafraseert de strekking maar is niet letterlijk overgenomen.\n- \"The offline experiences provide richer coverage over different feature directions.\" is niet letterlijk terug te vinden in de brontekst.\n- \"Specifically, in prototype experiments on two edge devices, the proposed CANS reduced average inference latency by up to 50% compared to the non-cooperative baseline.\" Dit citaat is gedeeltelijk correct, terwijl \"up to 50%\" niet letterlijk voorkomt in de brontekst. De brontekst gebruikt \"by up to 50%,\" maar er is een subtiel verschil in formulering.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7164234189"
+    }
+  },
+  {
+    "title": "Joint Scheduling of Sensing Data Offloading and Edge Inference for Multi-UAV Networks",
+    "arxiv_id": "http://arxiv.org/abs/2605.03898v1",
+    "categories": [
+      "eess.SP"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Yanan Du",
+      "Sai Xu",
+      "Yinbo Yu"
+    ],
+    "abstract": "Unmanned aerial vehicles (UAVs) often collaborate by collecting and offloading sensing streams to an edge server, where a deep neural network (DNN) model performs cross-stream alignment, fusion, and inference. However, the coupling between wireless offloading and DNN execution makes end-to-end latency minimization challenging. To address this issue, this paper investigates efficient edge inference in multi-UAV networks. Specifically, a multi-UAV collaborative edge inference model is first established, in which UAV sensing streams are processed by a multi-branch DNN on a multi-core accelerator. Based on this model, an end-to-end latency minimization problem with a synchronization penalty is formulated. A genetic algorithm (GA)-based full joint scheduler, termed \\texttt{GA-Joint}, is then developed to obtain high-quality scheduling solutions. To reduce the search complexity, two lightweight variants, termed \\texttt{GA-DAG} and \\texttt{GA-DACS}, are further proposed. Simulation results demonstrate that the proposed GA-based scheduling algorithms achieve lower end-to-end latency than \\texttt{Decoupled-Greedy} and \\texttt{Joint-Greedy}, which represent decoupled and joint greedy scheduling schemes, respectively, in most cases. Furthermore, \\texttt{GA-DACS} achieves performance close to that of \\texttt{GA-Joint} in many cases and even delivers slightly lower latency in certain scenarios.",
+    "relevant": false,
+    "full_text_extracted": false,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "SECDA: Efficient Hardware/Software Co-Design of FPGA-based DNN Accelerators for Edge Inference",
+    "arxiv_id": "http://arxiv.org/abs/2110.00478v1",
+    "categories": [
+      "cs.AR",
+      "cs.DC",
+      "cs.LG"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Jude Haris",
+      "Perry Gibson",
+      "José Cano",
+      "Nicolas Bohm Agostini",
+      "David Kaeli"
+    ],
+    "abstract": "Edge computing devices inherently face tight resource constraints, which is especially apparent when deploying Deep Neural Networks (DNN) with high memory and compute demands. FPGAs are commonly available in edge devices. Since these reconfigurable circuits can achieve higher throughput and lower power consumption than general purpose processors, they are especially well-suited for DNN acceleration. However, existing solutions for designing FPGA-based DNN accelerators for edge devices come with high development overheads, given the cost of repeated FPGA synthesis passes, reimplementation in a Hardware Description Language (HDL) of the simulated design, and accelerator system integration.\n  In this paper we propose SECDA, a new hardware/software co-design methodology to reduce design time of optimized DNN inference accelerators on edge devices with FPGAs. SECDA combines cost-effective SystemC simulation with hardware execution, streamlining design space exploration and the development process via reduced design evaluation time. As a case study, we use SECDA to efficiently develop two different DNN accelerator designs on a PYNQ-Z1 board, a platform that includes an edge FPGA. We quickly and iteratively explore the system's hardware/software stack, while identifying and mitigating performance bottlenecks. We evaluate the two accelerator designs with four common DNN models, achieving an average performance speedup across models of up to 3.5$\\times$ with a 2.9$\\times$ reduction in energy consumption over CPU-only inference. Our code is available at https://github.com/gicLAB/SECDA",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper adresseert de inefficiënties en hoge ontwikkelingskosten bij het ontwerpen van FPGA-gebaseerde deep neural network (DNN) acceleratoren voor edge devices. FPGA's bieden hardware-gebaseerde optimalisaties om DNN inference-kosten te verminderen, maar huidige oplossingen zijn inefficiënt en introduceren hoge overheads. De specifieke onderzoeksvraag is hoe een efficiënte hardware/software co-design methodologie ontwikkeld kan worden om de ontwerptijd van DNN acceleratoren op edge devices met FPGA's te verkorten.\n\nMETHODOLOGIE: De auteurs stellen SECDA voor, een hardware/software co-design methodologie die SystemC-simulaties combineert met hardware-uitvoering. Dit versnelt het ontwerpproces door snelle simulaties die helpen bij het stroomlijnen van de design space exploration. Als case study gebruikten ze deze methodologie om twee verschillende DNN-accelerator ontwerpen te ontwikkelen op een PYNQ-Z1 board. Ze gebruikten hierbij TensorFlow Lite als DNN-framework en ontwierpen twee accelerators: een Vector MAC en een Systolic Array. De methodologie stelt in staat om de hardware/software stack iteratief te verkennen en optimaliseren.\n\nRESULTATEN: De SECDA-methode leidde tot een gemiddelde prestatieverbetering van 3,5 maal de snelheid over vier veelgebruikte DNN-modellen, met een vermindering van 2,9 maal in energieverbruik vergeleken met alleen CPU-inferentie. De Vector MAC en Systolic Array designs boden aanzienlijke versnellingen in inferentie prestatietijden en waren competitief in vergelijking met gelijkaardige state-of-the-art ontwerpen zoals VTA.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose SECDA, a new hardware/software co-design methodology to efficiently produce optimized DNN inference accelerators.\"\n- \"SECDA focuses heavily on efficient host-accelerator communication.\"\n- \"Achieving an average performance speedup across models of up to 3.5× with a 2.9× reduction in energy consumption.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De beperking \"Niet expliciet vermeld door de auteurs\" is een interpretatie en niet letterlijk afgeleid uit de brontekst. De methodologie claim dat SECDA \"versnelt het ontwerpproces\" en dat het \"hulp biedt bij het stroomlijnen van de design space exploration\" kan niet helemaal letterlijk afgeleid worden uit de brontekst, hoewel deze in de tekst geïmpliceerd worden.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Geen van de drie citaten wordt exact woord voor woord in de brontekst gevonden. Ze zijn parafrases van de tekst, zoals in \"We propose SECDA, a new hardware/software co-design methodology to efficiently produce optimized DNN inference accelerators\" en \"SECDA focuses heavily on efficient host-accelerator communication.\" \"Achieving an average performance speedup across models of up to 3.5× with a 2.9× reduction in energy consumption\" is ook een geparafraseerde samenvatting van resultaten uit verschillende secties van de brontekst.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ENLIGHTEN (Jurnal Bimbingan dan Konseling Islam)",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3203860240"
+    }
+  }
+]

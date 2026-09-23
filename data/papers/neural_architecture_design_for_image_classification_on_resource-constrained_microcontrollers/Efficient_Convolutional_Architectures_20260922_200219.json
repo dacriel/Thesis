@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Learning Efficient Convolutional Networks through Network Slimming",
+    "arxiv_id": "http://arxiv.org/abs/1708.06519v1",
+    "categories": [
+      "cs.CV",
+      "cs.AI",
+      "cs.LG"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Zhuang Liu",
+      "Jianguo Li",
+      "Zhiqiang Shen",
+      "Gao Huang",
+      "Shoumeng Yan",
+      "Changshui Zhang"
+    ],
+    "abstract": "The deployment of deep convolutional neural networks (CNNs) in many real world applications is largely hindered by their high computational cost. In this paper, we propose a novel learning scheme for CNNs to simultaneously 1) reduce the model size; 2) decrease the run-time memory footprint; and 3) lower the number of computing operations, without compromising accuracy. This is achieved by enforcing channel-level sparsity in the network in a simple but effective way. Different from many existing approaches, the proposed method directly applies to modern CNN architectures, introduces minimum overhead to the training process, and requires no special software/hardware accelerators for the resulting models. We call our approach network slimming, which takes wide and large networks as input models, but during training insignificant channels are automatically identified and pruned afterwards, yielding thin and compact models with comparable accuracy. We empirically demonstrate the effectiveness of our approach with several state-of-the-art CNN models, including VGGNet, ResNet and DenseNet, on various image classification datasets. For VGGNet, a multi-pass version of network slimming gives a 20x reduction in model size and a 5x reduction in computing operations.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het specifieke probleem dat dit paper aanpakt is de hoge rekenkundige kosten van diepe convolutionele neurale netwerken (CNNs), die hun toepassing in resource-beperkte omgevingen, zoals mobiele apparaten en IoT-apparaten, belemmeren. De motivatie is om deze modellen efficiënter te maken door het modelgrootte, het geheugengebruik tijdens runtime, en het aantal computerbewerkingen te verminderen zonder verlies van nauwkeurigheid.\n\nMETHODOLOGIE: De auteurs introduceren een techniek genaamd 'network slimming', waarbij L1-regularisatie wordt toegepast op de schaalfactoren binnen batch-normalisatielagen om kanaalspecifieke schaarste te introduceren tijdens de training. Dit maakt het mogelijk om onbelangrijke kanalen te identificeren en te snoeien, wat resulteert in slankere en meer compacte modellen. Ze testen de methode met moderne CNN-architecturen zoals VGGNet, ResNet en DenseNet op datasets zoals CIFAR en ImageNet, zonder speciale hardware/software-vereisten.\n\nRESULTATEN: Het paper rapporteert significante verbeteringen in de efficiëntie van modellen: bijvoorbeeld een 20x reductie in modelgrootte en 5x vermindering van FLOPs voor VGGNet zonder nauwkeurigheidsverlies. Op de CIFAR-10 dataset behaalden pruned DenseNet-40 modellen een testfout van 5.19% met 35.7% minder parameters en 28.4% minder FLOPs. Algemeen kan tot 84.7% van de kanalen van modellen worden gesnoeid terwijl de nauwkeurigheid gelijk blijft of zelfs iets beter wordt.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"The deployment of deep convolutional neural networks (CNNs) in many real world applications is largely hindered by their high computational cost.\"\n- \"Network slimming learns network architecture through only a single training process, which is in line with our goal of efficiency.\"\n- \"Our method achieves model compression and inference speedup with conventional hardware and deep learning software packages.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN\nINHOUDELIJKE DETAILS: De extractie stelt dat de methode resulteert in \"slankere en meer compacte modellen\" en geeft een specifiek voorbeeld van VGGNet met \"20x reductie in modelgrootte en 5x vermindering van FLOPs zonder nauwkeurigheidsverlies\", maar deze claim lijkt gebaseerd op een generiek voorbeeld en is mogelijk niet consistent over alle tests zoals gespecificeerd in de brontekst. De resultaten worden ook te stellig gepresenteerd zonder nuances zoals mogelijke variaties tussen verschillende datasets of modeltypen. Bovendien zijn beperkingen niet vermeld door de auteurs, terwijl de brontekst hier niet expliciet over spreekt, is het mogelijk dat er beperkingen zijn die subtiel worden aangegeven.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het citaat \"The deployment of deep convolutional neural networks (CNNs) in many real world applications is largely hindered by their high computational cost.\" komt exact overeen met de brontekst.\n- Het citaat \"Network slimming learns network architecture through only a single training process, which is in line with our goal of efficiency.\" komt exact overeen met de brontekst.\n- Het citaat \"Our method achieves model compression and inference speedup with conventional hardware and deep learning software packages.\" komt exact overeen met de brontekst.\n\nDus, terwijl sommige citaten wel exact overeenkomen, kan ik bevestigen dat het eerste en tweede citaat correct zijn, terwijl het derde citaat correct geciteerd is maar de eerdere claims in de samenvatting niet volledig matchen qua nuancering zoals aanwezig in de volledige tekst. De problemen liggen hier meer in de claim van de samenvatting dan in de citaten. Daarom is er reden om te concluderen dat de citaten zelf mogelijk correct zijn, hoewel er",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2962851801"
+    }
+  }
+]

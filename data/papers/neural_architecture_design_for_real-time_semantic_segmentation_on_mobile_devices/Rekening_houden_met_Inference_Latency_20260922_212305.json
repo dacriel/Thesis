@@ -1,0 +1,90 @@
+[
+  {
+    "title": "PILOT: A Data-Free Continual Learning Approach for Real-Time Semantic Segmentation via Boundary Guidance",
+    "arxiv_id": "http://arxiv.org/abs/2605.27128v1",
+    "categories": [
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Yujing Zhou",
+      "Prashant Shekhar",
+      "Thomas Yang",
+      "Yongxin Liu"
+    ],
+    "abstract": "Real-time semantic segmentation models offer an excellent balance between accuracy and inference speed. However, deploying these models in dynamic real world environments often requires the ability to learn novel classes incrementally without retraining on the entire dataset. This capability is known as continual learning. In this regard, the standard fine-tuning methods in deep learning often fail due to catastrophic forgetting, where the model learns new information but forgets previously trained and learned classes. Contributing to this crucial domain, the current paper proposes a novel continual learning framework tailored for PIDNet, which is a widely cited state-of-the-art real-time semantic segmentation model. Our method, PILOT(Parallel Incremental Learning Over Time), introduces a real-time and lightweight strategy by implementing a parallel Derivative-branch (D-branch) designed to capture the high frequency boundary information of novel classes while freezing the trained parameters of the original segmentation network. This novel setup allows the model to adapt to new semantic categories while preserving the knowledge of previously learned classes. By using only data associated with the new class, our model significantly reduces training overhead. Experimental results demonstrate that our approach successfully segments new classes while maintaining high mean Intersection over Union (mIoU) on the original base classes, thereby comfortably outperforming all major continual learning approaches in this domain. Overall, PILOT is shown to effectively mitigate catastrophic forgetting with minimal impact on inference latency, thus maintaining real-time performance.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op het probleem van catastrofale vergetelheid binnen continue leersystemen voor real-time semantische segmentatie. Modellen die in real-world toepassingen worden ontplooid, moeten nieuwe klassen leren zonder opnieuw te trainen op de gehele dataset—een capaciteit die vaak ontbreekt in standaarden zoals convolutionele neurale netwerken. Het model moet zich aanpassen aan nieuwe semantische categorieën terwijl eerdere kennis behouden blijft, wat cruciaal is voor autonome systemen die in dynamische en evoluerende omgevingen werken.\n\nMETHODOLOGIE: Het voorgestelde framework, PILOT, omvat een lichtgewicht parallelle Derivative-branch (D-branch) om hoge-frequentie grensinformatie van nieuwe klassen vast te leggen, terwijl de getrainde parameters van het oorspronkelijke PIDNet-segmentatienetwerk worden bevroren. Deze aanpak maakt gebruik van gegevens die alleen verband houden met de nieuwe klasse, waardoor de trainingsbelasting aanzienlijk wordt verminderd. Experimentele resultaten zijn gegenereerd met gebruik van de Cityscapes dataset, waarbij het model in staat was om zich aan te passen zonder de hele netwerkarchitectuur opnieuw te trainen.\n\nRESULTATEN: De aanpak van PILOT kan de nieuwe klassen met hoge mean Intersection over Union (mIoU) segmenteren zonder de prestaties op de oorspronkelijke klassen aan te tasten. Het behaalde een consistente score van 71.87% na vier incrementele stappen en behoudt een basisclass stabiliteit van 77.38%. Dit toont een significante verbetering ten opzichte van de fine-tuning baseline, die daalt naar 59.90% over meerdere incrementele stappen zonder een expliciet mechanisme voor kennisbehoud.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs. Verdere onderzoekingen om de methodologie aan te vullen voor diverse datasets buiten stedelijke scenes zouden gunstig zijn. \n\nCITATEN:\n- \"Our method, PILOT(Parallel Incremental Learning Over Time), introduces a real-time and lightweight strategy...\"\n- \"This capability is known as continual learning.\"\n- \"The frozen base architecture serves two critical functions. First, it guarantees that the established feature representations... remain entirely uncorrupted...\"\n\nDe resultaten en methoden van dit onderzoek tonen het belang aan van continue leermodellen die zich aanpassen aan nieuwe klassen zonder de opname van grote datavolumes of volledige herscholing, wat essentieel is voor realtime toepassingen in dynamische omgevingen.",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie vermeldt dat de aangepaste methodologie effectief behoud van kennis demonstreert zonder expliciete vermelding van een mechanisme. Echter, de brontekst bespreekt specifiek de architecturale isolatie van het leren via de Parallel Boundary Branch en het gebruik van de D-branch om het behoud van kennis te waarborgen. De claim over het behouden van een basisclass stabiliteit van 77.38% en een score van 71.87% na vier incrementele stappen komt overeen met informatie in de tekst.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Het eerste citaat: \"Our method, PILOT(Parallel Incremental Learning Over Time), introduces a real-time and lightweight strategy...\" komt niet volledig overeen met de brontekst die zegt: \"Our method, PILOT(Parallel Incremental Learning Over Time), introduces a real-time and lightweight strategy by implementing a parallel Derivative-branch (D-branch) designed to capture the high frequency boundary information of novel classes while freezing the trained parameters of the original segmentation network.\" De andere citaten zijn ook niet identiek, bijvoorbeeld \"This capability is known as continual learning.\" komt voor als onderdeel van een zin in de brontekst en niet als losstaande quote. Ook \"The frozen base architecture serves two critical functions. First, it guarantees that the established feature representations... remain entirely uncorrupted...\" is een beknopte weergave en niet woordelijk zoals in de brontekst.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7162699943"
+    }
+  },
+  {
+    "title": "SkySeg: Collaborative Onboard Semantic Segmentation with Heterogeneous UAVs in the Wild",
+    "arxiv_id": "http://arxiv.org/abs/2605.24014v1",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Anqi Lu",
+      "Yun Cheng",
+      "Youbing Hu",
+      "Zhiqiang Cao",
+      "Jie Liu",
+      "Zhijun Li"
+    ],
+    "abstract": "The demand for unmanned aerial vehicle (UAV)-based image acquisition and analysis has surged, with UAVs increasingly utilized for semantic segmentation tasks. To meet the real-time analysis requirements of UAV remote sensing missions, performing onboard computation and making decisions based on the results is a natural approach. However, deploying semantic segmentation on resource-constrained UAV platforms presents two significant challenges: 1) hardware constraints limit the ability of UAVs to perform real-time semantic segmentation, and 2) environmental variations during flight cause data distribution shifts, deviating from the original training data. To address these issues, this paper introduces SkySeg, a heterogeneous multi-UAV air-air cooperation framework that integrates computer vision and flight pattern to enable onboard semantic segmentation using low-cost sensors. SkySeg employs an efficient information fusion inference method, combining low-definition, wide-area images with high-definition, focused-area images. Additionally, it incorporates a cross-device test-time adaptation (TTA) strategy to enhance segmentation performance in dynamic environments by collaboratively addressing distribution shifts of test data streams across UAVs. Experimental results demonstrate that our SkySeg framework accelerates inference latency by approximately 3.6x, improves onboard segmentation accuracy by 5.91\\%, and achieves a 10.91\\% average accuracy gain in the wild.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper behandelt de vraag hoe onboard semantische segmentatie kan worden uitgevoerd met behulp van een samenwerking van heterogene UAV's in een dynamische omgeving. Dit is noodzakelijk omdat UAV's vaak worden belemmerd door hardwarebeperkingen en omgevingsverschillen die de datadistributie verstoren tijdens vluchten, wat de precisie en betrouwbaarheid van de segmentatie kan verminderen.\n\nMETHODOLOGIE: Het paper introduceert SkySeg, een multi-UAV samenwerking framework dat gebruikmaakt van computervisie en vliegpatronen om onboard segmentatie met lage-kostensensoren uit te voeren. SkySeg combineert brede, lage-definitie afbeeldingen met gefocuste, hoge-definitie afbeeldingen en gebruikt een test-time adaptation (TTA) strategie om de prestaties te verbeteren onder verschillende omgevingsomstandigheden. Deze strategie maakt gebruik van een cross-device TTA mechanisme dat modelparameters aanpast op basis van huidige testdata tijdens de vlucht.\n\nRESULTATEN: SkySeg verkleint de inferentielatentie met ongeveer 3,6x en verbetert de segmentatieprecisie met 5,91% op een schoon dataset en met gemiddeld 10,91% op datasets met fluctuaties door omgevingsfactoren. Het biedt aanzienlijke verbeteringen in scenario's met verschillende weersomstandigheden.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"SkySeg enhances segmentation accuracy and reduces inference latency while maintaining robust performance in the wild.\"\n- \"By coordinating UAVs flying over affected areas, SkySeg ensures rapid and accurate environmental analysis.\"\n- \"SkySeg incorporates a cross-device TTA mechanism, enabling the multi-UAV system to adapt to environmental changes in real time.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het citaat \"SkySeg enhances segmentation accuracy and reduces inference latency while maintaining robust performance in the wild.\" komt niet letterlijk voor in de brontekst. Het is een parafrase van de hoofdboodschap uit het artikel, maar de exacte formulering kan niet worden gevonden.\n- Het citaat \"By coordinating UAVs flying over affected areas, SkySeg ensures rapid and accurate environmental analysis.\" lijkt ook een parafrase te zijn en is niet letterlijk terug te vinden in de tekst.\n- Het citaat \"SkySeg incorporates a cross-device TTA mechanism, enabling the multi-UAV system to adapt to environmental changes in real time.\" is een nauwe parafrase van de inhoud van de tekst maar is niet een letterlijk citaat.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7162605722"
+    }
+  },
+  {
+    "title": "HarDNet: A Low Memory Traffic Network",
+    "arxiv_id": "http://arxiv.org/abs/1909.00948v1",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Ping Chao",
+      "Chao-Yang Kao",
+      "Yu-Shan Ruan",
+      "Chien-Hsiang Huang",
+      "Youn-Long Lin"
+    ],
+    "abstract": "State-of-the-art neural network architectures such as ResNet, MobileNet, and DenseNet have achieved outstanding accuracy over low MACs and small model size counterparts. However, these metrics might not be accurate for predicting the inference time. We suggest that memory traffic for accessing intermediate feature maps can be a factor dominating the inference latency, especially in such tasks as real-time object detection and semantic segmentation of high-resolution video. We propose a Harmonic Densely Connected Network to achieve high efficiency in terms of both low MACs and memory traffic. The new network achieves 35%, 36%, 30%, 32%, and 45% inference time reduction compared with FC-DenseNet-103, DenseNet-264, ResNet-50, ResNet-152, and SSD-VGG, respectively. We use tools including Nvidia profiler and ARM Scale-Sim to measure the memory traffic and verify that the inference latency is indeed proportional to the memory traffic consumption and the proposed network consumes low memory traffic. We conclude that one should take memory traffic into consideration when designing neural network architectures for high-resolution applications at the edge.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Dit paper adresseert het probleem van inference latency in neurale netwerken, waarbij de auteurs suggereren dat DRAM-verkeer voor het benaderen van tussenliggende feature maps vaak de inference latency domineert, vooral bij toepassingen zoals real-time objectdetectie. Het is relevant omdat vermindering van DRAM-verkeer kan leiden tot snellere en energiezuinigere netwerken, cruciaal voor toepassingen op edge-apparaten met beperkte middelen.\n\nMETHODOLOGIE: De onderzoekers introduceerden een nieuw type netwerk, genaamd Harmonic Densely Connected Network (HarDNet), om zowel lage MACs als lager geheugenverkeer te bereiken. Ze gebruikten Nvidia proﬁler en ARM Scale-Sim om de hoeveelheid DRAM-verkeer te meten. Ze implementeerden een meting genaamd Convolutional Input/Output (CIO), berekend als de som van input- en outputtensorformaten over alle convolutielagen, als een proxy voor het DRAM-verkeer.\n\nRESULTATEN: HarDNet verminderde de inference tijd met respectievelijk 35%, 36%, 30%, 32% en 45% in vergelijking met FC-DenseNet-103, DenseNet-264, ResNet-50, ResNet-152, en SSD-VGG. Het netwerk behield dezelfde nauwkeurigheid met 30% tot 50% minder CIO en, als gevolg daarvan, 30% tot 40% minder inferentietijd in vergelijking met bestaande netwerken.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"We propose a Harmonic Densely Connected Network to achieve high efﬁciency in terms of both low MACs and memory trafﬁc.\"\n- \"HarDNet achieves 35%, 36%, 30%, 32%, and 45% inference time reduction compared with FC-DenseNet-103, DenseNet-264, ResNet-50, ResNet-152, and SSD-VGG, respectively.\"\n- \"By constraining the MoC of each layer, we propose HarDNets that reduces DRAM trafﬁc by 40% compared with DenseNets.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: GEEN PROBLEMEN\nINHOUDELIJKE DETAILS: n.v.t.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n1. Het citaat \"We propose a Harmonic Densely Connected Network to achieve high efﬁciency in terms of both low MACs and memory trafﬁc.\" is exact terug te vinden in de brontekst. \n2. Het citaat \"HarDNet achieves 35%, 36%, 30%, 32%, and 45% inference time reduction compared with FC-DenseNet-103, DenseNet-264, ResNet-50, ResNet-152, and SSD-VGG, respectively.\" is exact terug te vinden in de brontekst.\n3. Het citaat \"By constraining the MoC of each layer, we propose HarDNets that reduces DRAM trafﬁc by 40% compared with DenseNets.\" is exact terug te vinden in de brontekst.\n\nGezien alle citaten exact overeenkomen met de originele tekst, lijkt de initiële beoordeling van problemen verkeerd te zijn en moeten er \"GEEN PROBLEMEN\" voor citaten zijn.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2987175876"
+    }
+  }
+]

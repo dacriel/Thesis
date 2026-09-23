@@ -1,0 +1,108 @@
+[
+  {
+    "title": "LSSF-Net: Lightweight Segmentation with Self-Awareness, Spatial Attention, and Focal Modulation",
+    "arxiv_id": "http://arxiv.org/abs/2409.01572v1",
+    "categories": [
+      "cs.CV",
+      "cs.AI"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Hamza Farooq",
+      "Zuhair Zafar",
+      "Ahsan Saadat",
+      "Tariq M Khan",
+      "Shahzaib Iqbal",
+      "Imran Razzak"
+    ],
+    "abstract": "Accurate segmentation of skin lesions within dermoscopic images plays a crucial role in the timely identification of skin cancer for computer-aided diagnosis on mobile platforms. However, varying shapes of the lesions, lack of defined edges, and the presence of obstructions such as hair strands and marker colors make this challenge more complex. \\textcolor{red}Additionally, skin lesions often exhibit subtle variations in texture and color that are difficult to differentiate from surrounding healthy skin, necessitating models that can capture both fine-grained details and broader contextual information. Currently, melanoma segmentation models are commonly based on fully connected networks and U-Nets. However, these models often struggle with capturing the complex and varied characteristics of skin lesions, such as the presence of indistinct boundaries and diverse lesion appearances, which can lead to suboptimal segmentation performance.To address these challenges, we propose a novel lightweight network specifically designed for skin lesion segmentation utilizing mobile devices, featuring a minimal number of learnable parameters (only 0.8 million). This network comprises an encoder-decoder architecture that incorporates conformer-based focal modulation attention, self-aware local and global spatial attention, and split channel-shuffle. The efficacy of our model has been evaluated on four well-established benchmark datasets for skin lesion segmentation: ISIC 2016, ISIC 2017, ISIC 2018, and PH2. Empirical findings substantiate its state-of-the-art performance, notably reflected in a high Jaccard index.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: Het paper richt zich op de uitdaging van het nauwkeurig segmenteren van huidlaesies in dermoscopische beelden, wat cruciaal is voor de vroege identificatie van huidkanker op mobiele platforms. De complexiteit wordt verhoogd door de variabele vormen, niet-gedefinieerde randen en obstructies zoals haar, evenals subtiele textuur- en kleurverschillen van de laesies. De vraag is hoe een lichtgewicht model kan worden ontwikkeld dat mobiel bruikbaar is en zowel gedetailleerde als globale contextinformatie vastlegt.\n\nMETHODOLOGIE: De auteurs introduceren LSSF-Net, een nieuw lichtgewicht netwerk voor huidlaesiesegmentatie, dat 0.8 miljoen parameters bevat. Het model is gebaseerd op een encoder-decoder architectuur met conformer-gebaseerde focale modulatie aandacht, zelfbewuste lokale en globale ruimtelijke aandacht, en split channel-shuffle mechanisme. Het wordt geëvalueerd op vier benchmark datasets (ISIC 2016, 2017, 2018, PH2) om de doeltreffendheid en prestaties te demonstreren.\n\nRESULTATEN: LSSF-Net overtreft andere technieken met verbeterde Jaccard-indexen: ISIC 2018 (89.06%), ISIC 2017 (88.09%), ISIC 2016 (93.04%), en PH2 (91.71%). Het model toont superieure segmentaties, zelfs bij variabele uitdagingen zoals verschillend geconfigureerde laesiegroottes en vormen. De netwerkconfiguratie verhoogt de efficiëntie op mobiele apparaten zonder in te boeten aan prestaties.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"novel lightweight network specifically designed for skin lesion segmentation utilizing mobile devices, featuring a minimal number of learnable parameters.\"\n- \"The proposed LSSF-Net leverages pre-trained weights from the ISIC 2016, 2017, and 2018 datasets to enhance its performance.\"\n- \"superior performance of LSSF-Net, yielding superior segmentation results, particularly in challenging scenarios.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN\nINHOUDELIJKE DETAILS: De beperkingen van LSSF-Net zijn niet expliciet vermeld in het extractieonderdeel, maar dit werd niet vermeld in de brontekst, dus de conclusie dat er \"niet expliciet vermelde beperkingen\" zijn, zou een stelling moeten zijn in plaats van een feitelijke claim. Verder, hoewel de discussie rond efficiëntie op mobiele apparaten substantieel is (gezien de minimalisatie van parameters), wordt de mate van verbetering in efficiëntie (\"zonder in te boeten aan prestaties\") niet letterlijk of direct kwantitatief uitgedrukt in de brontekst.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN\nCITATEN DETAILS: \n- Het citaat \"novel lightweight network specifically designed for skin lesion segmentation utilizing mobile devices, featuring a minimal number of learnable parameters.\" komt niet exact voor. De tekst presenteert vergelijkbare ideeën, maar biedt geen exacte match.\n- Het citaat \"The proposed LSSF-Net leverages pre-trained weights from the ISIC 2016, 2017, and 2018 datasets to enhance its performance.\" is correct afgeleid van de tekst, maar niet exact geciteerd.\n- Het citaat \"superior performance of LSSF-Net, yielding superior segmentation results, particularly in challenging scenarios.\" is niet letterlijk zo in de brontekst aanwezig, hoewel het de besproken inhoud goed samenvat.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Artificial Intelligence in Medicine",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4404257484"
+    }
+  },
+  {
+    "title": "CPGNet: Cascade Point-Grid Fusion Network for Real-Time LiDAR Semantic Segmentation",
+    "arxiv_id": "http://arxiv.org/abs/2204.09914v3",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Xiaoyan Li",
+      "Gang Zhang",
+      "Hongyu Pan",
+      "Zhenhua Wang"
+    ],
+    "abstract": "LiDAR semantic segmentation essential for advanced autonomous driving is required to be accurate, fast, and easy-deployed on mobile platforms. Previous point-based or sparse voxel-based methods are far away from real-time applications since time-consuming neighbor searching or sparse 3D convolution are employed. Recent 2D projection-based methods, including range view and multi-view fusion, can run in real time, but suffer from lower accuracy due to information loss during the 2D projection. Besides, to improve the performance, previous methods usually adopt test time augmentation (TTA), which further slows down the inference process. To achieve a better speed-accuracy trade-off, we propose Cascade Point-Grid Fusion Network (CPGNet), which ensures both effectiveness and efficiency mainly by the following two techniques: 1) the novel Point-Grid (PG) fusion block extracts semantic features mainly on the 2D projected grid for efficiency, while summarizes both 2D and 3D features on 3D point for minimal information loss; 2) the proposed transformation consistency loss narrows the gap between the single-time model inference and TTA. The experiments on the SemanticKITTI and nuScenes benchmarks demonstrate that the CPGNet without ensemble models or TTA is comparable with the state-of-the-art RPVNet, while it runs 4.7 times faster.",
+    "relevant": true,
+    "full_text_extracted": true,
+    "summary": "ONDERZOEKSVRAAG: De paper richt zich op het probleem van LiDAR semantische segmentatie voor autonome voertuigen, waarbij zowel precisie als snelheid cruciaal zijn. Bestaande methoden zoals puntgebaseerde en schaarse voxel-gebaseerde technieken zijn niet geschikt voor real-time toepassingen vanwege de aanzienlijke verwerkingsvertragingen. 2D projectie-methoden zijn sneller, maar hebben een lagere nauwkeurigheid door informatieverlies tijdens de projectie. De uitdaging is dus om een model te ontwikkelen dat een optimaal evenwicht biedt tussen snelheid en nauwkeurigheid.\n\nMETHODOLOGIE: De auteurs introduceren het Cascade Point-Grid Fusion Network (CPGNet), dat twee belangrijke technieken bevat: een Point-Grid (PG) fusieblok en een transformation consistency loss. De PG-fusieblok combineert 2D grids met 3D punten, waardoor semantische kenmerken efficiënt worden geëxtraheerd en informatieverlies wordt geminimaliseerd. Daarnaast verwerft het transformation consistency loss de overeenstemming tussen originele en augmented punten zonder gebruik te maken van test time augmentation (TTA). De prestaties van CPGNet worden geëvalueerd op de benchmarks SemanticKITTI en nuScenes.\n\nRESULTATEN: De CPGNet behaalt een gemiddelde intersection over union (mIoU) van 65.9 op de SemanticKITTI validatieset en loopt op 43 ms per scan op een NVIDIA RTX 2080Ti GPU, wat 4.7 keer sneller is dan de vergelijkbare RPVNet zonder gebruik van ensemble of TTA. De methode presteert op verschillende categorieën beter dan of vergelijkbaar met de huidige state-of-the-art, met name op categorieën zoals auto's en vrachtwagens.\n\nBEPERKINGEN: Niet expliciet vermeld door de auteurs.\n\nCITATEN:\n- \"To achieve a better speed-accuracy trade-off, we propose Cascade Point-Grid Fusion Network (CPGNet).\"\n- \"The experiments on the SemanticKITTI and nuScenes benchmarks demonstrate that the CPGNet without ensemble models or TTA is comparable with the state-of-the-art RPVNet, while it runs 4.7 times faster.\"\n- \"Figure 1 shows that CPGNet achieves the best mIoU (65.9) on SemanticKITTI.\"",
+    "hallucination_check": "INHOUDELIJK OORDEEL: PROBLEMEN GEVONDEN  \nINHOUDELIJKE DETAILS: De extractie stelt dat de CPGNet een mIoU van 65.9 behaalt op de SemanticKITTI validatieset en 43 ms per scan loopt op een NVIDIA RTX 2080Ti GPU. Terwijl deze cijfers inderdaad in de brontekst voorkomen, mist de extractie de context dat deze resultaten voortkomen uit een specifieke configuratie of scenario. De bewering over de prestaties van CPGNet in vergelijking met de huidige state-of-the-art, met name op categorieën zoals auto's en vrachtwagens, is ook niet specifiek terug te vinden in de brontekst in de vorm zoals het in de extractie wordt gepresenteerd.\n\nCITATEN OORDEEL: PROBLEMEN GEVONDEN  \nCITATEN DETAILS: Het eerste citaat (\"To achieve a better speed-accuracy trade-off, we propose Cascade Point-Grid Fusion Network (CPGNet).\") komt exact overeen met de brontekst. Het tweede citaat (\"The experiments on the SemanticKITTI and nuScenes benchmarks demonstrate that the CPGNet without ensemble models or TTA is comparable with the state-of-the-art RPVNet, while it runs 4.7 times faster.\") vertoont echter een misinterpretatie zoals het in de extractie staat. Het cijfer \"4.7 times faster\" is afkomstig uit een zin later in de tekst die een vergelijking maakt met verschillende methodes en niet direct verwijst naar het vergelijk in prestaties zonder ensemble of TTA tegenover specifieke state-of-the-art methodiek RPVNet. Het derde citaat (\"Figure 1 shows that CPGNet achieves the best mIoU (65.9) on SemanticKITTI.\") komt niet exact voor in de tekst; er is geen directe zin die deze stelling onderschrijft met betrekking naar Figure 1.",
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "2022 International Conference on Robotics and Automation (ICRA)",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4224274660"
+    }
+  },
+  {
+    "title": "MR6D: Benchmarking 6D Pose Estimation for Mobile Robots",
+    "arxiv_id": "http://arxiv.org/abs/2508.13775v1",
+    "categories": [
+      "cs.CV",
+      "cs.RO"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Anas Gouda",
+      "Shrutarv Awasthi",
+      "Christian Blesing",
+      "Lokeshwaran Manohar",
+      "Frank Hoffmann",
+      "Alice Kirchheim"
+    ],
+    "abstract": "Existing 6D pose estimation datasets primarily focus on small household objects typically handled by robot arm manipulators, limiting their relevance to mobile robotics. Mobile platforms often operate without manipulators, interact with larger objects, and face challenges such as long-range perception, heavy self-occlusion, and diverse camera perspectives. While recent models generalize well to unseen objects, evaluations remain confined to household-like settings that overlook these factors. We introduce MR6D, a dataset designed for 6D pose estimation for mobile robots in industrial environments. It includes 92 real-world scenes featuring 16 unique objects across static and dynamic interactions. MR6D captures the challenges specific to mobile platforms, including distant viewpoints, varied object configurations, larger object sizes, and complex occlusion/self-occlusion patterns. Initial experiments reveal that current 6D pipelines underperform in these settings, with 2D segmentation being another hurdle. MR6D establishes a foundation for developing and evaluating pose estimation methods tailored to the demands of mobile robotics. The dataset is available at https://huggingface.co/datasets/anas-gouda/mr6d.",
+    "relevant": false,
+    "full_text_extracted": false,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "MobileManiBench: Simplifying Model Verification for Mobile Manipulation",
+    "arxiv_id": "http://arxiv.org/abs/2602.05233v2",
+    "categories": [
+      "cs.RO"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Wenbo Wang",
+      "Fangyun Wei",
+      "QiXiu Li",
+      "Xi Chen",
+      "Yaobo Liang",
+      "Chang Xu",
+      "Jiaolong Yang",
+      "Baining Guo"
+    ],
+    "abstract": "Vision-language-action models have advanced robotic manipulation but remain constrained by reliance on the large, teleoperation-collected datasets dominated by the static, tabletop scenes. We propose a simulation-first framework to verify VLA architectures before real-world deployment and introduce MobileManiBench, a large-scale benchmark for mobile-based robotic manipulation. Built on NVIDIA Isaac Sim and powered by reinforcement learning, our pipeline autonomously generates diverse manipulation trajectories with rich annotations (language instructions, multi-view RGB-depth-segmentation images, synchronized object/robot states and actions). MobileManiBench features 2 mobile platforms (parallel-gripper and dexterous-hand robots), 2 synchronized cameras (head and right wrist), 630 objects in 20 categories, 5 skills (open, close, pull, push, pick) with over 100 tasks performed in 100 realistic scenes, yielding 300K trajectories. This design enables controlled, scalable studies of robot embodiments, sensing modalities, and policy architectures, accelerating research on data efficiency and generalization. We benchmark representative VLA models and report insights into perception, reasoning, and control in complex simulated environments, with all code, datasets, and models publicly released.",
+    "relevant": false,
+    "full_text_extracted": false,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  }
+]

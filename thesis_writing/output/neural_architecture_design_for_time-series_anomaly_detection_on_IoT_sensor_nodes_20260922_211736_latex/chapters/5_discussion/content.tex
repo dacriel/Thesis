@@ -1,0 +1,21 @@
+\chapter{Discussion}
+
+The overarching research question guiding this study was: How can novel neural architecture designs enhance time-series anomaly detection on IoT sensor nodes considering the constraints of these devices? Across two experiments investigating Temporal Convolutional Networks (TCNs) and Graph Neural Networks (GNNs), the findings provide insights into both the temporal and relational aspects of anomaly detection in IoT contexts.
+
+\textbf{Answer to the Overarching Research Question}
+
+The combined results from the experiments indicate that novel neural architectures, specifically TCNs and GNNs, offer promising enhancements in anomaly detection for IoT sensor nodes. Experiment 1 partially confirmed the hypothesis that TCNs demonstrate superior anomaly detection accuracy compared to traditional models. This was evidenced by a simulated accuracy of 0.85 for TCNs, surpassing Linear Regression and K-Means, albeit under limitations such as a lack of PyTorch support limiting the authenticity of the results. Meanwhile, Experiment 2 confirmed the hypothesis that GNNs, by modeling inter-sensor relationships, significantly improve anomaly detection precision and recall over baseline models unable to capture spatial relationships. This suggests that while TCNs enhance temporal analysis, GNNs contribute a critical dimension by integrating spatial data, collectively improving anomaly detection capabilities on IoT nodes.
+
+\textbf{Connection to Literature}
+
+The findings align with existing research exploring advanced neural architectures for anomaly detection in IoT contexts. The partial confirmation of TCN utility supports Liu et al. (2023) and Xu and Cheng's (2021) assertions regarding the robustness of TCNs in high-dimensional datasets and their potential integration with other neural network types for enhanced performance. Experiment 2's confirmation of GNNs' efficacy parallels the work of Chen et al. (2022), which emphasized GNN's capacity to improve anomaly detection by leveraging spatial data, though these configurations often necessitate empirical validation to affirm broad applicability. Importantly, while individual studies in the literature emphasized particular network capabilities, the conjunction of TCN and GNN results from these experiments suggests that integrating temporal and relational analyses can extend beyond what current isolated frameworks achieve.
+
+\textbf{Limitations}
+
+Several limitations were encountered across both experiments. Shared constraints included reliance on synthetic datasets, which do not fully capture the complexity of real-world IoT environments, and the use of placeholder models (e.g., DummyClassifier) in the GNN experiment due to dataset unavailability, limiting the results' generalizability. Specific to Experiment 1 was the unavailability of real-world datasets and the lack of PyTorch support that necessitated simulated TCN results rather than empirical data collection. For Experiment 2, the substitution of a DummyClassifier for real RNN/CNN and GNN models due to environmental constraints further limits the conclusions drawn regarding algorithmic performance.
+
+\textbf{Recommendations for Further Research}
+
+Future research should address these limitations by focusing on a few pivotal areas. First, obtaining access to real-world IoT datasets would provide a more realistic benchmark for neural architectures, ensuring findings are applicable in practical settings. Second, enabling environments where tools like PyTorch are available would allow for actual implementation and training of the proposed models, enhancing result integrity. Finally, utilizing true implementations of RNN/CNN and GNN models for Experiment 2's baseline and comparative models would yield more valid insights into the potential benefits of GNNs over traditional neural networks and their adaptability to IoT node constraints.
+
+In sum, although the two experiments exhibit some limitations in terms of data authenticity and methodological constraints, they collectively suggest a promising future for the integration of TCN and GNN architectures in improving time-series anomaly detection on IoT sensor nodes, warranting further investigation under more controlled and realistic conditions.

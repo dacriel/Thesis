@@ -1,0 +1,469 @@
+<title>Pipeline-architectuur Resultaten</title>
+<style>
+  :root {
+    --bg: #f9f9f7;
+    --surface: #fcfcfb;
+    --surface-2: #f1f0ec;
+    --text: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --border: #e1e0d9;
+    --border-strong: #c3c2b7;
+
+    --blue: #2a78d6;
+    --blue-soft: #e4eefb;
+    --orange: #eb6834;
+    --orange-soft: #fce9e0;
+
+    --good: #0ca30c;
+    --good-soft: #e4f5e4;
+    --warning: #fab219;
+    --warning-soft: #fdf0d9;
+    --serious: #ec835a;
+    --serious-soft: #fce6dd;
+    --critical: #d03b3b;
+    --critical-soft: #f9e1e1;
+
+    --seq-1: #86b6ef;
+    --seq-2: #3987e5;
+    --seq-3: #256abf;
+    --seq-4: #104281;
+
+    --font-head: 'Lora', Georgia, serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0d0d;
+      --surface: #1a1a19;
+      --surface-2: #232320;
+      --text: #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted: #8f8d86;
+      --border: #2c2c2a;
+      --border-strong: #383835;
+
+      --blue: #3987e5;
+      --blue-soft: #16283f;
+      --orange: #d95926;
+      --orange-soft: #3a2415;
+
+      --good: #0ca30c;
+      --good-soft: #10280f;
+      --warning: #fab219;
+      --warning-soft: #362a0c;
+      --serious: #ec835a;
+      --serious-soft: #3a2115;
+      --critical: #e66767;
+      --critical-soft: #3a1414;
+
+      --seq-1: #3987e5;
+      --seq-2: #256abf;
+      --seq-3: #184f95;
+      --seq-4: #104281;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #232320;
+    --text: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #8f8d86;
+    --border: #2c2c2a;
+    --border-strong: #383835;
+
+    --blue: #3987e5;
+    --blue-soft: #16283f;
+    --orange: #d95926;
+    --orange-soft: #3a2415;
+
+    --good: #0ca30c;
+    --good-soft: #10280f;
+    --warning: #fab219;
+    --warning-soft: #362a0c;
+    --serious: #ec835a;
+    --serious-soft: #3a2115;
+    --critical: #e66767;
+    --critical-soft: #3a1414;
+
+    --seq-1: #3987e5;
+    --seq-2: #256abf;
+    --seq-3: #184f95;
+    --seq-4: #104281;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    padding: 0 16px 64px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  header.page {
+    padding: 40px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .eyebrow {
+    font-size: 12.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--blue); margin: 0 0 10px;
+  }
+  h1 {
+    font-family: var(--font-head); font-size: clamp(26px, 4vw, 36px); line-height: 1.15;
+    margin: 0 0 10px; text-wrap: balance;
+  }
+  .subtitle { color: var(--text-secondary); font-size: 15.5px; max-width: 680px; margin: 0; }
+  .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-row span strong { color: var(--text); }
+
+  h2 {
+    font-family: var(--font-head); font-size: 21px; margin: 40px 0 6px;
+  }
+  .section-note { color: var(--text-secondary); font-size: 13.5px; margin: 0 0 18px; max-width: 700px; }
+  p { margin: 0 0 12px; }
+
+  /* Stat tiles */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  @media (max-width: 700px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat-tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  .stat-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+  /* Chart card */
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px 20px 14px;
+  }
+  .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+
+  .bar-row { display: grid; grid-template-columns: 190px 1fr 56px; align-items: center; gap: 10px; padding: 5px 0; }
+  .bar-row + .bar-row { border-top: 1px solid var(--border); }
+  .bar-label { font-size: 12.5px; color: var(--text-secondary); }
+  .bar-track { position: relative; height: 22px; background: var(--surface-2); border-radius: 4px; overflow: visible; }
+  .bar-fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 4px; transition: filter .15s; }
+  .bar-row:hover .bar-fill { filter: brightness(1.08); }
+  .bar-value { font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); font-weight: 600; }
+
+  /* grouped bars (2 series per row) */
+  .grp-row { padding: 10px 0; }
+  .grp-row + .grp-row { border-top: 1px solid var(--border); }
+  .grp-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .grp-bar-line { display: grid; grid-template-columns: 84px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 5px; }
+  .grp-bar-label { font-size: 11.5px; color: var(--text-muted); }
+  .grp-bar-track { height: 16px; background: var(--surface-2); border-radius: 4px; position: relative; }
+  .grp-bar-fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 4px; }
+  .grp-bar-value { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .grp-delta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .table-scroll table { min-width: 520px; }
+
+  .callout {
+    background: var(--warning-soft); border: 1px solid var(--warning);
+    border-radius: 10px; padding: 12px 16px; font-size: 13.5px; margin-top: 12px;
+  }
+  .callout strong { color: var(--text); }
+
+  .finding {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 10px;
+    padding: 14px 16px; margin-top: 12px; font-size: 13.5px;
+  }
+  .finding-title { font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
+
+  ul.limits { margin: 0; padding-left: 20px; font-size: 14px; }
+  ul.limits li { margin-bottom: 8px; }
+
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted); }
+</style>
+
+<div class="wrap">
+
+  <header class="page">
+    <p class="eyebrow">Thesis — evaluatiehoofdstuk, puntje A</p>
+    <h1>Kwantitatieve pipeline-metrieken</h1>
+    <p class="subtitle">Succesratio, zelfcorrectie-efficiëntie en tijd/kost per stap, over 13 volledige
+      pipeline-runs — 6 nieuwe (neural architecture design, edge devices, single-model GPT-4o) plus
+      7 bruikbare bestaande runs.</p>
+    <div class="meta-row">
+      <span><strong>13 runs</strong> geëvalueerd</span>
+      <span><strong>Alle stages op GPT-4o</strong> (multi-model-vergelijking apart gehouden)</span>
+      <span><strong>Datum</strong> · 22-23 september 2026</span>
+    </div>
+  </header>
+
+  <div class="stat-grid">
+    <div class="stat-tile">
+      <div class="stat-label">Succesratio (eindstatus)</div>
+      <div class="stat-value">92%</div>
+      <div class="stat-sub">12 van 13 runs compleet</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Gemiddelde duur per run</div>
+      <div class="stat-value">21 min</div>
+      <div class="stat-sub">bereik: 8s–40 min</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Ontwerp-lus, uiteindelijk</div>
+      <div class="stat-value">95%</div>
+      <div class="stat-sub">van 74% eerste poging</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Strenge kwaliteitspoort</div>
+      <div class="stat-value">5%</div>
+      <div class="stat-sub">van de deelexperimenten</div>
+    </div>
+  </div>
+
+  <h2>Doet de zelfcorrectie-lus echt iets?</h2>
+  <p class="section-note">Eerste-poging-slaagkans vs. uiteindelijke slaagkans, per lus. Een groot verschil
+    toont dat de lus experimenten redt die anders zouden falen.</p>
+  <div class="chart-card">
+    <div class="legend">
+      <div class="legend-item"><span class="swatch" style="background:var(--blue)"></span>Eerste poging</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--orange)"></span>Uiteindelijk</div>
+    </div>
+
+    <div class="grp-row">
+      <div class="grp-title">Ontwerp-lus (experiment-ontwerp + validatie)</div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Eerste poging</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:74%;background:var(--blue)"></div></div>
+        <div class="grp-bar-value">74%</div>
+      </div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Uiteindelijk</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:95%;background:var(--orange)"></div></div>
+        <div class="grp-bar-value">95%</div>
+      </div>
+      <div class="grp-delta">+21 procentpunt door revisie — de lus werkt duidelijk.</div>
+    </div>
+
+    <div class="grp-row">
+      <div class="grp-title">Kwaliteitslus (uitvoering + interpretatie)</div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Eerste poging</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:1%;background:var(--blue)"></div></div>
+        <div class="grp-bar-value">0%</div>
+      </div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Uiteindelijk</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:5.3%;background:var(--orange)"></div></div>
+        <div class="grp-bar-value">5%</div>
+      </div>
+      <div class="grp-delta">+5 procentpunt door retries — de lus helpt, maar de strenge poort
+        (volledige fidelity + conclusief oordeel) blijft zelden gehaald.</div>
+    </div>
+    <div class="callout">
+      <strong>De "beste-ronde-fallback" moest 60% van de tijd ingrijpen</strong> — d.w.z. de meeste
+      deelexperimenten halen de strenge kwaliteitseis nooit en de pipeline valt terug op de beste
+      beschikbare poging in plaats van een echte "geslaagd"-status. Geen bug, maar een architecturale
+      beperking die eerlijk vermeld hoort te worden.
+    </div>
+  </div>
+
+  <h2>Waar gaat de tijd/kost naartoe? (bottleneck per stap)</h2>
+  <p class="section-note">Totale tijd over alle 6 nieuwe, geïnstrumenteerde runs heen, per pipeline-stap.</p>
+  <div class="chart-card" id="bottleneck-chart">
+    <!-- bars injected below via inline rows -->
+  </div>
+
+  <h2>Helpt een specifieker onderwerp? (feedback van de promotoren getest)</h2>
+  <p class="section-note">"Architecture design of neural networks" (generiek, 4 runs) vs. de 6 nieuwe,
+    gespecifieerde "neural architecture design for X on Y"-onderwerpen.</p>
+  <div class="chart-card">
+    <div class="legend">
+      <div class="legend-item"><span class="swatch" style="background:var(--blue)"></span>Generiek (n=4)</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--orange)"></span>Gespecifieerd (n=6)</div>
+    </div>
+    <div class="grp-row">
+      <div class="grp-title">Ontwerp goedgekeurd op de eerste poging</div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Generiek</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:17%;background:var(--blue)"></div></div>
+        <div class="grp-bar-value">17%</div>
+      </div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Gespecifieerd</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:67%;background:var(--orange)"></div></div>
+        <div class="grp-bar-value">67%</div>
+      </div>
+      <div class="grp-delta">+50 procentpunt — een specifieker onderwerp geeft het model duidelijk
+        minder revisierondes nodig bij het ontwerp.</div>
+    </div>
+    <div class="grp-row">
+      <div class="grp-title">Strenge kwaliteitspoort gehaald</div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Generiek</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:1%;background:var(--blue)"></div></div>
+        <div class="grp-bar-value">0%</div>
+      </div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">Gespecifieerd</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:1%;background:var(--orange)"></div></div>
+        <div class="grp-bar-value">0%</div>
+      </div>
+      <div class="grp-delta">Geen verschil — specificiteit lost de onderliggende fidelity-beperking
+        (synthetische data/mock-implementaties) niet op.</div>
+    </div>
+  </div>
+
+  <h2>Per (toepassing × doelapparaat)-combinatie</h2>
+  <p class="section-note">Generaliseert de architectuur even goed over verschillende edge-scenario's?</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Combinatie</th><th class="num"># runs</th><th class="num">Duur</th>
+        <th class="num">Ontwerp 1e-poging</th><th class="num">Kwaliteitspoort</th></tr></thead>
+      <tbody>
+        <tr><td>vision × microcontroller</td><td class="num">1</td><td class="num">21,5 min</td><td class="num">100%</td><td class="num">0%</td></tr>
+        <tr><td>vision × edge-GPU</td><td class="num">1</td><td class="num">9,2 min</td><td class="num">0%</td><td class="num">0%</td></tr>
+        <tr><td>audio × microcontroller</td><td class="num">1</td><td class="num">19,7 min</td><td class="num">100%</td><td class="num">0%</td></tr>
+        <tr><td>sensor × IoT</td><td class="num">1</td><td class="num">26,5 min</td><td class="num">100%</td><td class="num">0%</td></tr>
+        <tr><td>vision × mobiel</td><td class="num">1</td><td class="num">13,2 min</td><td class="num">100%</td><td class="num">0%</td></tr>
+        <tr><td>NLP × edge-accelerator</td><td class="num">1</td><td class="num">17,7 min</td><td class="num">0%</td><td class="num">0%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout"><strong>N=1 per combinatie</strong> — deze percentages zijn indicatief (100%/0%
+    op 1 run), niet statistisch hard. Voor een harde uitspraak per combinatie zijn meerdere runs per
+    topic nodig (zie evaluatiepunt F, reproduceerbaarheid).</div>
+
+  <h2>Kost onderzoeksvrijheid kwaliteit?</h2>
+  <p class="section-note">1 deelhypothese vs. 2+ deelhypotheses (het model kiest dit zelf, zie
+    <code>formulate_research_programme.py</code>).</p>
+  <div class="chart-card">
+    <div class="legend">
+      <div class="legend-item"><span class="swatch" style="background:var(--blue)"></span>1 hypothese (n=2)</div>
+      <div class="legend-item"><span class="swatch" style="background:var(--orange)"></span>2+ hypotheses (n=6)</div>
+    </div>
+    <div class="grp-row">
+      <div class="grp-title">Ontwerp goedgekeurd op de eerste poging</div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">1 hypothese</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:1%;background:var(--blue)"></div></div>
+        <div class="grp-bar-value">0%</div>
+      </div>
+      <div class="grp-bar-line">
+        <div class="grp-bar-label">2+ hypotheses</div>
+        <div class="grp-bar-track"><div class="grp-bar-fill" style="width:92%;background:var(--orange)"></div></div>
+        <div class="grp-bar-value">92%</div>
+      </div>
+    </div>
+    <div class="callout"><strong>N=2 vs. N=6</strong> — te weinig 1-hypothese-runs voor een harde
+      conclusie; opvallend genoeg toch vermeldenswaard, geen sterk bewijs.</div>
+  </div>
+
+  <h2>Hypothese-uitkomsten</h2>
+  <p class="section-note">19 deelexperimenten, over alle 13 runs heen.</p>
+  <div class="chart-card" id="verdict-chart"></div>
+
+  <h2>Beoordelingsniveaus (UGent-rubric, alle gegradeerde runs)</h2>
+  <p class="section-note">160 individuele criteriumscores, over alle gegradeerde runs heen.</p>
+  <div class="chart-card" id="grading-chart"></div>
+
+  <h2>Beperkingen — eerlijk vermeld</h2>
+  <ul class="limits">
+    <li><strong>N=1 per nieuwe combinatie.</strong> De per-subveld-percentages hierboven (100%/0%) zijn
+      op 1 run elk — indicatief, geen statistisch bewijs.</li>
+    <li><strong>Strenge kwaliteitspoort zelden gehaald (5%), ook niet door specificiteit.</strong> Dit
+      lijkt samen te hangen met de sandbox-beperking (geen internet, vaak synthetische data/mock-
+      implementaties) eerder dan met de duidelijkheid van het onderwerp.</li>
+    <li><strong>Eén topic, één run.</strong> Reproduceerbaarheid (zou hetzelfde onderwerp herhaald
+      een vergelijkbare kwaliteit geven?) is hier niet getest — dat is evaluatiepunt F.</li>
+  </ul>
+
+  <footer>
+    Volledige, machine-gegenereerde data (JSON + Markdown) staat in
+    <code>evaluation/pipeline_metrics/output/</code>. Elke metriek hierboven is een pure, mechanische
+    afleiding uit de gelogde procesdata — geen LLM-oordeel.
+  </footer>
+
+</div>
+
+<script>
+(function() {
+  var bottleneck = [
+    ["Literatuur — hallucinatiecheck", 1352.5],
+    ["Literatuur — extractie", 1171.1],
+    ["Codegeneratie", 526.7],
+    ["Thesis schrijven", 455.5],
+    ["Beoordeling", 262.9],
+    ["Literatuur — hoofdstuk schrijven", 233.2],
+    ["Experiment-ontwerp", 182.4],
+    ["Interpretatie", 181.8],
+    ["Dataset-resolutie", 118.7],
+    ["Literatuur — relevantiecheck", 110.3],
+    ["Literatuur — publicatiestatus", 76.8],
+    ["Onderzoeksprogramma", 34.4],
+    ["Literatuur — outline", 29.5]
+  ];
+  var max1 = Math.max.apply(null, bottleneck.map(function(r){return r[1];}));
+  var el1 = document.getElementById("bottleneck-chart");
+  bottleneck.forEach(function(row) {
+    var pct = (row[1] / max1 * 100).toFixed(1);
+    var mins = (row[1] / 60).toFixed(1);
+    var div = document.createElement("div");
+    div.className = "bar-row";
+    div.innerHTML =
+      '<div class="bar-label">' + row[0] + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:var(--blue)"></div></div>' +
+      '<div class="bar-value">' + mins + ' min</div>';
+    el1.appendChild(div);
+  });
+
+  var verdicts = [
+    ["Bevestigd", 7, "var(--good)", "✓"],
+    ["Gedeeltelijk bevestigd", 1, "var(--warning)", "~"],
+    ["Niet conclusief", 8, "var(--serious)", "?"],
+    ["Verworpen", 3, "var(--critical)", "✗"]
+  ];
+  var max2 = Math.max.apply(null, verdicts.map(function(r){return r[1];}));
+  var el2 = document.getElementById("verdict-chart");
+  verdicts.forEach(function(row) {
+    var pct = (row[1] / max2 * 100).toFixed(1);
+    var div = document.createElement("div");
+    div.className = "bar-row";
+    div.innerHTML =
+      '<div class="bar-label">' + row[3] + ' ' + row[0] + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + row[2] + '"></div></div>' +
+      '<div class="bar-value">' + row[1] + '</div>';
+    el2.appendChild(div);
+  });
+
+  var grading = [
+    ["Insufficient or Weak", 37, "var(--seq-1)"],
+    ["Sufficient", 61, "var(--seq-2)"],
+    ["Good or Very Good", 57, "var(--seq-3)"],
+    ["Excellent", 5, "var(--seq-4)"]
+  ];
+  var max3 = Math.max.apply(null, grading.map(function(r){return r[1];}));
+  var el3 = document.getElementById("grading-chart");
+  grading.forEach(function(row) {
+    var pct = (row[1] / max3 * 100).toFixed(1);
+    var div = document.createElement("div");
+    div.className = "bar-row";
+    div.innerHTML =
+      '<div class="bar-label">' + row[0] + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + row[2] + '"></div></div>' +
+      '<div class="bar-value">' + row[1] + '</div>';
+    el3.appendChild(div);
+  });
+})();
+</script>
