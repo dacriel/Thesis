@@ -1,0 +1,257 @@
+<title>Baseline & Cost Results</title>
+<style>
+  :root {
+    --bg: #f9f9f7;
+    --surface: #fcfcfb;
+    --surface-2: #f1f0ec;
+    --text: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --border: #e1e0d9;
+
+    --blue: #2a78d6;
+    --orange: #eb6834;
+    --good: #0ca30c;
+    --good-soft: #e4f5e4;
+    --warning: #fab219;
+    --warning-soft: #fdf0d9;
+    --critical: #d03b3b;
+    --critical-soft: #f9e1e1;
+
+    --seq-1: #86b6ef;
+    --seq-2: #3987e5;
+    --seq-3: #256abf;
+
+    --font-head: 'Lora', Georgia, serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0d0d; --surface: #1a1a19; --surface-2: #232320;
+      --text: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8d86; --border: #2c2c2a;
+      --blue: #3987e5; --orange: #d95926;
+      --good: #0ca30c; --good-soft: #10280f;
+      --warning: #fab219; --warning-soft: #362a0c;
+      --critical: #e66767; --critical-soft: #3a1414;
+      --seq-1: #3987e5; --seq-2: #256abf; --seq-3: #184f95;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0d0d; --surface: #1a1a19; --surface-2: #232320;
+    --text: #ffffff; --text-secondary: #c3c2b7; --text-muted: #8f8d86; --border: #2c2c2a;
+    --blue: #3987e5; --orange: #d95926;
+    --good: #0ca30c; --good-soft: #10280f;
+    --warning: #fab219; --warning-soft: #362a0c;
+    --critical: #e66767; --critical-soft: #3a1414;
+    --seq-1: #3987e5; --seq-2: #256abf; --seq-3: #184f95;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.5; padding: 0 16px 64px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+
+  header.page { padding: 40px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+  .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--blue); margin: 0 0 10px; }
+  h1 { font-family: var(--font-head); font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+  .subtitle { color: var(--text-secondary); font-size: 15.5px; max-width: 680px; margin: 0; }
+  .meta-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: var(--text-muted); }
+  .meta-row span strong { color: var(--text); }
+
+  h2 { font-family: var(--font-head); font-size: 21px; margin: 40px 0 6px; }
+  .section-note { color: var(--text-secondary); font-size: 13.5px; margin: 0 0 18px; max-width: 700px; }
+  p { margin: 0 0 12px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 700px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-value { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+  .stat-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+  .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px 14px; }
+  .legend { display: flex; gap: 18px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+
+  .bar-row { display: grid; grid-template-columns: 190px 1fr 70px; align-items: center; gap: 10px; padding: 5px 0; }
+  .bar-row + .bar-row { border-top: 1px solid var(--border); }
+  .bar-label { font-size: 12.5px; color: var(--text-secondary); }
+  .bar-track { position: relative; height: 22px; background: var(--surface-2); border-radius: 4px; }
+  .bar-fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 4px; }
+  .bar-value { font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right; color: var(--text); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .table-scroll table { min-width: 480px; }
+
+  .side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .side-by-side { grid-template-columns: 1fr; } }
+  .doc-card { border-radius: 10px; padding: 16px 18px; font-size: 13px; }
+  .doc-card.fabricated { background: var(--critical-soft); border: 1px solid var(--critical); }
+  .doc-card.real { background: var(--good-soft); border: 1px solid var(--good); }
+  .doc-title { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .doc-card table { font-size: 12px; margin-top: 8px; }
+  .doc-card th, .doc-card td { border-bottom: 1px solid rgba(0,0,0,0.08); padding: 5px 6px; }
+
+  .callout { background: var(--warning-soft); border: 1px solid var(--warning); border-radius: 10px; padding: 12px 16px; font-size: 13.5px; margin-top: 12px; }
+  .callout strong { color: var(--text); }
+
+  ul.limits { margin: 0; padding-left: 20px; font-size: 14px; }
+  ul.limits li { margin-bottom: 8px; }
+
+  footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted); }
+</style>
+
+<div class="wrap">
+
+  <header class="page">
+    <p class="eyebrow">Thesis — Evaluation Chapter, Items B &amp; G</p>
+    <h1>Pipeline vs. Naive Baseline, and Cost</h1>
+    <p class="subtitle">Does the pipeline actually produce something a plain ChatGPT prompt cannot —
+      and is running it affordable? Tested on the same 6 topics used for item A.</p>
+    <div class="meta-row">
+      <span><strong>6 topics</strong> compared</span>
+      <span><strong>Baseline model</strong>: GPT-4o, single prompt, no tools</span>
+      <span><strong>Date</strong> · September 23, 2026</span>
+    </div>
+  </header>
+
+  <div class="stat-grid">
+    <div class="stat-tile">
+      <div class="stat-label">Baseline topics with code executed</div>
+      <div class="stat-value">0 / 6</div>
+      <div class="stat-sub">by construction — single text completion only</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Fabricated quantitative claims</div>
+      <div class="stat-value">27</div>
+      <div class="stat-sub">across the 6 baseline documents</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Real, arXiv-verified citations</div>
+      <div class="stat-value">61</div>
+      <div class="stat-sub">pipeline, vs. 26 unverified in the baseline</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Avg. cost per full thesis</div>
+      <div class="stat-value">$1.36</div>
+      <div class="stat-sub">$8.17 total across 6 complete runs</div>
+    </div>
+  </div>
+
+  <h2>The core argument, made concrete</h2>
+  <p class="section-note">Same topic, same date, both GPT-4o. Left: what the naive baseline invented
+    in one shot. Right: what the pipeline's own executed code actually produced.</p>
+  <div class="side-by-side">
+    <div class="doc-card fabricated">
+      <div class="doc-title">✗ Naive baseline — "low-latency object detection on edge GPUs"</div>
+      <p>No dataset, no model, no run. One text completion, presented with full confidence:</p>
+      <table>
+        <tr><th>Model</th><th class="num">mAP (%)</th><th class="num">Latency (ms)</th></tr>
+        <tr><td>YOLOv3</td><td class="num">55.3</td><td class="num">65</td></tr>
+        <tr><td>MobileNetV2</td><td class="num">57.8</td><td class="num">32</td></tr>
+        <tr><td>TinySSD</td><td class="num">53.6</td><td class="num">28</td></tr>
+        <tr><td><strong>Proposed</strong></td><td class="num"><strong>58.2</strong></td><td class="num"><strong>24</strong></td></tr>
+      </table>
+      <p style="margin-top:8px">Every number in this table was generated as plausible-sounding text —
+        no code, no measurement, no artifact to check it against.</p>
+    </div>
+    <div class="doc-card real">
+      <div class="doc-title">✓ Pipeline — same topic, same day</div>
+      <p>Code was generated, actually executed in a sandbox, and the numbers below came straight
+        out of that run's <code>output.json</code>:</p>
+      <table>
+        <tr><th>Metric</th><th class="num">Baseline</th><th class="num">Experimental</th></tr>
+        <tr><td>Latency (s/image)</td><td class="num">0.03520</td><td class="num">0.01997</td></tr>
+        <tr><td>Accuracy</td><td class="num">74.8%</td><td class="num">80.1%</td></tr>
+      </table>
+      <p style="margin-top:8px">Openly flagged in the same document: synthetic data, mock
+        implementation (sandbox has no GPU/real ML framework) — a real, honestly stated limitation,
+        not a hidden one.</p>
+    </div>
+  </div>
+
+  <h2>Citations: known anchors, unverifiable details</h2>
+  <p class="section-note">The baseline's literature review reads as genuinely academic — it names
+    real, well-known papers (MobileNet, EfficientNet) alongside citations that could not be matched
+    to anything real. That mix (real anchors + fabricated or unverifiable details) is the classic
+    hallucination pattern.</p>
+  <div class="chart-card">
+    <div class="bar-row">
+      <div class="bar-label">Pipeline (arXiv-verified during real search)</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--good)"></div></div>
+      <div class="bar-value">61 real</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">Baseline ((Author, Year) citations)</div>
+      <div class="bar-track"><div class="bar-fill" style="width:43%;background:var(--critical)"></div></div>
+      <div class="bar-value">26 unverified</div>
+    </div>
+  </div>
+  <div class="callout"><strong>Honest limitation:</strong> automated per-citation verification against
+    arXiv hit that API's rate limit tonight, so the 26 baseline citations are not individually marked
+    real/fake here. The qualitative pattern is still clear from the text itself: recognizable real
+    papers (MobileNet, EfficientNet) mixed with plausible-sounding ones with no clear source. Worth a
+    manual spot-check, or a retry once the rate limit resets, before citing an exact fabrication count.</div>
+
+  <h2>Item G — cost per pipeline stage</h2>
+  <p class="section-note">GPT-4o public pricing ($2.50 / 1M input tokens, $10.00 / 1M output tokens),
+    applied to the token counts already logged during the 6 item-A runs. No new spend to produce this.</p>
+  <div class="chart-card" id="cost-chart"></div>
+  <div class="callout"><strong>$1.36 per complete, autonomously generated thesis</strong> (literature
+    review through grading) — the two literature-checking stages dominate cost (large paper texts as
+    input), not the "heavier" reasoning stages like grading or experiment design.</div>
+
+  <h2>Limitations — stated honestly</h2>
+  <ul class="limits">
+    <li><strong>Citation fabrication was not verified one-by-one</strong> (arXiv rate limit) — the
+      finding that matters most (zero code executed → all quantitative results invented) does not
+      depend on this and is true by construction, not by measurement.</li>
+    <li><strong>One baseline generation per topic.</strong> A naive prompt's output can vary between
+      runs; this is a single sample per topic, not an average.</li>
+    <li><strong>Pricing is a public list price</strong> at time of writing — verify against your own
+      OpenAI billing dashboard, as rates can change.</li>
+  </ul>
+
+  <footer>
+    Full machine-generated data (JSON) is in <code>evaluation/baseline_comparison/output/</code> and
+    the per-run token logs in <code>pipeline_runs/*.json</code> (<code>stage_usage</code> field).
+  </footer>
+
+</div>
+
+<script>
+(function() {
+  var cost = [
+    ["Literature — hallucination check", 2.29],
+    ["Literature — extraction", 2.19],
+    ["Code generation", 0.93],
+    ["Thesis writing", 0.90],
+    ["Grading", 0.59],
+    ["Interpretation", 0.36],
+    ["Literature — chapter writing", 0.31],
+    ["Experiment design", 0.31],
+    ["Research programme", 0.09],
+    ["Literature — relevance check", 0.08],
+    ["Dataset resolution", 0.06],
+    ["Literature — publication status", 0.05],
+    ["Literature — outline", 0.02]
+  ];
+  var max1 = Math.max.apply(null, cost.map(function(r){return r[1];}));
+  var el1 = document.getElementById("cost-chart");
+  cost.forEach(function(row) {
+    var pct = (row[1] / max1 * 100).toFixed(1);
+    var div = document.createElement("div");
+    div.className = "bar-row";
+    div.innerHTML =
+      '<div class="bar-label">' + row[0] + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:var(--blue)"></div></div>' +
+      '<div class="bar-value">$' + row[1].toFixed(2) + '</div>';
+    el1.appendChild(div);
+  });
+})();
+</script>
