@@ -20,7 +20,7 @@ ALLOWED_PACKAGES: set[str] = {
     "torch", "torchvision", "torchaudio", "torchtext", "torchdata",
     "tensorflow", "tensorflow-cpu", "tf-keras", "keras",
     "jax", "jaxlib", "flax", "optax", "dm-haiku",
-    "onnx", "onnxruntime", "timm",
+    "onnx", "onnxruntime", "onnxscript", "onnxconverter-common", "tf2onnx", "timm",
     "transformers", "datasets", "tokenizers", "accelerate", "diffusers",
     "sentence-transformers", "peft", "evaluate",
     "pytorch-lightning", "lightning", "fastai", "mxnet", "skorch",
