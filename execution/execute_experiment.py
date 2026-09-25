@@ -66,9 +66,17 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
 3. LIBRARIES: de standaard Python-library plus {", ".join(AVAILABLE_LIBRARIES)}
    zijn AL geïnstalleerd (geen install-tijd nodig). Daarnaast mag je, ALS het
    experiment het nodig heeft, extra packages installeren met
-   `subprocess.run(["pip", "install", "<packagenaam>"], check=True)` — GEBRUIK
-   ALTIJD EXACT DEZE VORM (het "pip"-commando), NOOIT `python -m pip install`
-   (dat wordt niet herkend als geldige installatiemethode in deze omgeving).
+   `subprocess.run(["pip", "install", "<pkg1>", "<pkg2>", ...], check=True)` —
+   GEBRUIK ALTIJD EXACT DEZE VORM (het "pip"-commando), NOOIT
+   `python -m pip install` (dat wordt niet herkend als geldige
+   installatiemethode in deze omgeving). Heb je MEERDERE, onderling
+   afhankelijke packages nodig (bv. een deep-learning-framework plus een
+   uitbreiding erop): installeer ze dan ALTIJD SAMEN in ÉÉN pip-aanroep
+   (`pip install torch torchvision`), NOOIT los na elkaar in aparte
+   aanroepen — pip lost dan zelf een onderling COMPATIBELE versiecombinatie
+   op; apart installeren kan later, incompatibele versies opleveren (bv. een
+   torchvision die niet bij de al aanwezige torch-versie past) en een
+   experiment laten crashen dat inhoudelijk prima had gewerkt.
    Enkel packages uit deze lijst mogen geïnstalleerd worden — een technische
    grens in de sandbox zelf staat niets anders toe, ongeacht wat je probeert:
    {", ".join(INSTALLABLE_LIBRARIES)}.

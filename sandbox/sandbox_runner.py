@@ -6,6 +6,15 @@ from pathlib import Path
 
 SANDBOX_DIR = Path(__file__).parent
 RUNS_DIR = SANDBOX_DIR / "runs"
+# Gedeelde, PERSISTENTE pip-cache (25 sep 2026, op vraag van de student: geen
+# ad-hoc pre-installeren per topic meer -- dat schaalt niet naar toekomstige,
+# heel andere onderwerpen. In plaats daarvan: elke package die de sandbox
+# ooit ergens installeert (welk onderwerp dan ook) wordt hier gecached, dus
+# de EERSTE keer dat om het even welk onderwerp bv. transformers nodig heeft
+# kost een echte download, en ELKE keer daarna (dezelfde run se
+# kwaliteitsronden, EN toekomstige, compleet andere onderwerpen/runs) is het
+# meteen beschikbaar -- generiek, niet gebonden aan specifieke packagenamen.
+PIP_CACHE_DIR = SANDBOX_DIR / "pip_cache"
 
 DOCKER_IMAGE = "research-sandbox"
 TIMEOUT_SECONDS = 300
@@ -43,6 +52,7 @@ def run_in_sandbox(code: str, timeout: int = TIMEOUT_SECONDS, allow_network: boo
     run_id = str(uuid.uuid4())[:8]
     run_dir = RUNS_DIR / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
+    PIP_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     script_path = run_dir / "script.py"
     script_path.write_text(code, encoding="utf-8")
@@ -50,6 +60,7 @@ def run_in_sandbox(code: str, timeout: int = TIMEOUT_SECONDS, allow_network: boo
     docker_command = [
         "docker", "run", "--rm",
         "-v", f"{run_dir.resolve()}:/app",
+        "-v", f"{PIP_CACHE_DIR.resolve()}:/root/.cache/pip",
         "--memory", MEMORY_LIMIT,
         "--cpus", CPU_LIMIT,
         "--pids-limit", PIDS_LIMIT,
