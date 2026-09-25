@@ -2,11 +2,42 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Basis packages die experimenten vaak nodig hebben. pyarrow is nodig om .parquet-
-# bestanden te lezen met pandas -- veel Hugging Face-datasets worden precies in dat
-# formaat aangeboden, en zonder pyarrow faalt het inlezen ervan (gezien tijdens een
-# echte run: een correct gevonden en geverifieerd dataset-bestand kon niet gelezen
-# worden, waardoor de code alsnog op synthetische data terugviel).
+# Basis packages die experimenten vaak nodig hebben, VOORAF geinstalleerd zodat
+# de meest voorkomende gevallen geen install-tijd kosten. pyarrow is nodig om
+# .parquet-bestanden te lezen met pandas -- veel Hugging Face-datasets worden
+# precies in dat formaat aangeboden, en zonder pyarrow faalt het inlezen ervan
+# (gezien tijdens een echte run: een correct gevonden en geverifieerd
+# dataset-bestand kon niet gelezen worden, waardoor de code alsnog op
+# synthetische data terugviel).
 RUN pip install --no-cache-dir networkx numpy pandas scikit-learn scipy matplotlib pyarrow
 
-# Geen COPY van code hier -- die geven we straks per run mee
+# ---------------------------------------------------------
+# pip-allowlist (25 september 2026, op vraag van de student: "de AI moet zelf
+# packages kunnen installeren die hij nodig heeft" -- zie sandbox/allowed_packages.py
+# voor de volledige lijst + motivatie). Dit is een TECHNISCHE grens (net als de
+# eerdere, nu gearchiveerde netwerk-allowlist), geen promptregel: de echte pip
+# wordt hernoemd, en het 'pip'-commando gaat voortaan via pip_guard.py, dat elke
+# 'pip install' toetst aan allowed_packages.py voor hij effectief uitgevoerd wordt.
+# ---------------------------------------------------------
+COPY allowed_packages.py pip_guard.py /usr/local/lib/sandbox_guard/
+# LET OP: /usr/local/bin/pip is in dit image een SYMLINK (naar pip3, op zijn
+# beurt mogelijk weer naar pip3.11) -- 'mv' van die symlink verplaatst enkel de
+# link, niet het echte bestand. 'readlink -f' lost de volledige keten op tot
+# het echte bestand, dat dan gekopieerd (niet verplaatst) wordt naar pip-real
+# -- ONAFHANKELIJK van pip/pip3/pip3.11, die we daarna alle drie mogen
+# overschrijven met de guard zonder pip-real zelf kapot te maken. (Eerdere
+# versie deed dit fout: 'mv' van de symlink + 'cp' van de guard naar pip3/
+# pip3.11 overschreef zonder het te beseffen de ECHTE pip-inhoud waar
+# pip-real nog naar verwees -- een oneindige lus pip -> guard -> pip-real ->
+# pip3 (= guard) -> guard -> ... Dat werd pas ontdekt bij het testen: elke
+# 'pip install' hing voor altijd, met resource-uitputting als gevolg. Zie
+# git-geschiedenis voor het volledige verhaal.)
+RUN real_pip=$(readlink -f /usr/local/bin/pip) && \
+    cp "$real_pip" /usr/local/bin/pip-real && \
+    rm -f /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.11 && \
+    printf '#!/bin/sh\nexec python3 /usr/local/lib/sandbox_guard/pip_guard.py "$@"\n' > /usr/local/bin/pip && \
+    chmod +x /usr/local/bin/pip && \
+    cp /usr/local/bin/pip /usr/local/bin/pip3 && \
+    cp /usr/local/bin/pip /usr/local/bin/pip3.11
+
+# Geen COPY van experiment-code hier -- die geven we per run mee

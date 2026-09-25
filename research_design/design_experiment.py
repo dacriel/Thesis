@@ -8,6 +8,9 @@ from dotenv import load_dotenv
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from llm_providers import get_client_and_model  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sandbox"))
+from allowed_packages import ALLOWED_PACKAGES  # noqa: E402
+
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
 if hasattr(sys.stdout, "reconfigure"):
@@ -22,6 +25,15 @@ load_dotenv()
 # EN herziening samen (1 stap-familie, 1 gewichtsklasse).
 client, MODEL = get_client_and_model("experiment_design")
 
+# Zelfde lijst als execution/execute_experiment.py gebruikt om het effectief
+# af te dwingen (sandbox/allowed_packages.py) -- hier meegegeven zodat het
+# ONTWERP al weet wat er straks effectief BOUWBAAR is, i.p.v. iets te bedenken
+# dat de uitvoeringsstap dan alsnog moet afzwakken (bv. "train een CNN" -> de
+# sandbox had geen deep-learning-library, dus werd het noodgedwongen scikit-
+# learn -- exact het soort ontwerp/uitvoering-mismatch die dit voorkomt).
+PRE_INSTALLED_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow"]
+INSTALLABLE_LIBRARIES = sorted(ALLOWED_PACKAGES)
+
 
 # ---------------------------------------------------------
 # STAP 1: Ontwerp-agent — ontwerpt een concrete, haalbare METHODOLOGIE om een
@@ -33,7 +45,7 @@ client, MODEL = get_client_and_model("experiment_design")
 # is een gestructureerd plan dat een latere uitvoerings-agent zal omzetten in
 # effectief uit te voeren code.
 
-DESIGN_SYSTEM_PROMPT = """Je bent een ervaren onderzoeksmethodoloog. Je krijgt een
+DESIGN_SYSTEM_PROMPT = f"""Je bent een ervaren onderzoeksmethodoloog. Je krijgt een
 CS-onderzoeksonderwerp EN een reeds geformuleerde HYPOTHESE (opgesteld door een
 eerdere, aparte stap). Jouw taak is NIET om een eigen hypothese te bedenken — dat is
 al gebeurd — maar om een concrete en HAALBARE METHODOLOGIE te ontwerpen die
@@ -90,6 +102,14 @@ HARDE BEPERKINGEN — dit experiment moet:
   die wél haalbaar is (bv. een klein bestaand model fine-tunen op een kleine subset,
   of het concept demonstreren op een miniversie van het probleem) in plaats van het
   experiment te schrappen.
+- Enkel steunen op software-tools die effectief BESCHIKBAAR zullen zijn bij de
+  uitvoering: {", ".join(PRE_INSTALLED_LIBRARIES)} staan al klaar; daarnaast mag de
+  uitvoeringsstap zelf ook nog installeren uit deze (ruime) lijst:
+  {", ".join(INSTALLABLE_LIBRARIES)}. Ontwerp dus gerust een experiment dat bv. een
+  echt neuraal netwerk traint (torch/tensorflow staan op de installeerbare lijst) —
+  vermijd wel tools die op GEEN van beide lijsten staan (dan moet de uitvoeringsstap
+  alsnog noodgedwongen afzwakken naar een surrogaat, wat de trouw aan dit ontwerp
+  verlaagt).
 - VOLLEDIG uitvoerbaar zijn door een geautomatiseerd systeem, ZONDER enige
   tussenkomst van een mens op enig moment tijdens de uitvoering. Geen stap mag
   steunen op menselijke annotatie, menselijke beoordeling/evaluatie, handmatige

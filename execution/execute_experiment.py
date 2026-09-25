@@ -19,6 +19,7 @@ from llm_providers import get_client_and_model  # noqa: E402
 from sandbox_runner import run_in_sandbox, read_output_file  # noqa: E402
 from design_experiment import design_and_validate_experiment  # noqa: E402
 from resolve_dataset import needs_external_dataset, find_real_dataset_file  # noqa: E402
+from allowed_packages import ALLOWED_PACKAGES  # noqa: E402
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
@@ -32,6 +33,14 @@ load_dotenv()
 client, MODEL = get_client_and_model("code_generation")
 
 AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow"]  # zie sandbox/dockerfile
+# Aanvullend op AVAILABLE_LIBRARIES: alles hieronder is NIET vooraf
+# geinstalleerd, maar MAG de code zelf installeren via 'pip install' -- een
+# technische allowlist in de sandbox zelf (sandbox/pip_guard.py) laat enkel
+# deze packages effectief door, ongeacht wat de code probeert. Zie
+# sandbox/allowed_packages.py voor de volledige lijst + motivatie (25 sep 2026,
+# op vraag van de student: geen vaste, krappe lijst meer -- de sandbox mag
+# zelf halen wat een experiment nodig heeft, binnen een ruime, veilige grens).
+INSTALLABLE_LIBRARIES = sorted(ALLOWED_PACKAGES)
 
 
 # ---------------------------------------------------------
@@ -54,20 +63,27 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    losse tekstuele samenvatting. Dit is VERPLICHT, ook als een stap onderweg
    faalt of moet worden overgeslagen (schrijf dan een output.json met wat wel
    gelukt is plus een "warnings"-veld).
-3. BEPERKTE LIBRARIES: gebruik UITSLUITEND de standaard Python-library plus
-   {", ".join(AVAILABLE_LIBRARIES)} — dit zijn de ENIGE packages die geïnstalleerd
-   zijn in de uitvoeringsomgeving. Als de specificatie iets anders lijkt te
-   vereisen (bv. transformers, een externe API-clientlibrary): gebruik dit dan
-   NIET als import, maar print in plaats daarvan een duidelijke waarschuwing
-   ("WAARSCHUWING: [package] is niet beschikbaar in deze omgeving, val terug op
-   [alternatieve aanpak]") en implementeer een haalbaar alternatief met de wel
-   beschikbare libraries — crash NOOIT op een ontbrekende import.
+3. LIBRARIES: de standaard Python-library plus {", ".join(AVAILABLE_LIBRARIES)}
+   zijn AL geïnstalleerd (geen install-tijd nodig). Daarnaast mag je, ALS het
+   experiment het nodig heeft, extra packages installeren met
+   `subprocess.run(["pip", "install", "<packagenaam>"], check=True)` — GEBRUIK
+   ALTIJD EXACT DEZE VORM (het "pip"-commando), NOOIT `python -m pip install`
+   (dat wordt niet herkend als geldige installatiemethode in deze omgeving).
+   Enkel packages uit deze lijst mogen geïnstalleerd worden — een technische
+   grens in de sandbox zelf staat niets anders toe, ongeacht wat je probeert:
+   {", ".join(INSTALLABLE_LIBRARIES)}.
+   Staat wat je nodig hebt NIET op geen van beide lijsten (bv. een zeer
+   nichepackage, of iets wat je zelf verzint): gebruik dit dan NIET als import,
+   maar print in plaats daarvan een duidelijke waarschuwing ("WAARSCHUWING:
+   [package] is niet beschikbaar in deze omgeving, val terug op [alternatieve
+   aanpak]") en implementeer een haalbaar alternatief met wat wel beschikbaar
+   is — crash NOOIT op een ontbrekende import of een mislukte install.
 4. ONBEPERKTE NETWERKTOEGANG, MAAR GEEN VERZONNEN URL'S: de uitvoeringsomgeving
    heeft volledige internettoegang (geen domeinrestrictie meer) — dat lost dus
-   NIET het risico op dat een verzonnen URL gewoon niet bestaat. Gebruik
-   UITSLUITEND `urllib.request`/`http.client` (standaard Python-library) om
-   verzoeken te doen — `requests`, `huggingface_hub`, en `datasets` zijn NIET
-   geïnstalleerd.
+   NIET het risico op dat een verzonnen URL gewoon niet bestaat. Voor HTTP-
+   verzoeken naar een concrete, geverifieerde URL (zie hieronder) mag je
+   `urllib.request`/`http.client` (standaard) OF, als je het installeert,
+   `requests` gebruiken.
    - Als hieronder een "GEVERIFIEERDE DATA-RESOURCE" met een concrete URL wordt
      meegegeven: gebruik EXACT die URL om het bestand op te halen. Verzin ZELF
      GEEN URL — die is al bevestigd te bestaan, jij hoeft ze enkel te gebruiken.
@@ -229,7 +245,7 @@ Genereer de Python-code die de "steps" hierboven implementeert."""
 # STAP 2: Uitvoeren in de sandbox + resultaat verzamelen
 # ---------------------------------------------------------
 
-def execute_and_collect(code: str, timeout: int = 60, allow_network: bool = True) -> dict:
+def execute_and_collect(code: str, timeout: int = 300, allow_network: bool = True) -> dict:
     """
     Voert de gegenereerde code uit via run_in_sandbox() en verzamelt het resultaat.
     Een run die zonder crash afloopt maar geen /app/output.json wegschrijft wordt
@@ -311,7 +327,7 @@ def classify_error(stderr: str | None, timed_out: bool) -> str:
     return "onbekende fout (zie stderr)"
 
 
-def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int = 60,
+def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int = 300,
                                  allow_network: bool = True, fidelity_feedback: str | None = None,
                                  previous_code: str | None = None) -> dict:
     """

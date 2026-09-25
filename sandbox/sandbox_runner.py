@@ -8,7 +8,7 @@ SANDBOX_DIR = Path(__file__).parent
 RUNS_DIR = SANDBOX_DIR / "runs"
 
 DOCKER_IMAGE = "research-sandbox"
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS = 300
 MEMORY_LIMIT = "512m"
 CPU_LIMIT = "1"
 PIDS_LIMIT = "50"
@@ -63,6 +63,10 @@ def run_in_sandbox(code: str, timeout: int = TIMEOUT_SECONDS, allow_network: boo
             docker_command,
             capture_output=True,
             text=True,
+            encoding="utf-8", errors="replace",  # zie interpretation/interpret_results.py:
+            # zonder dit valt Windows terug op cp1252 en crasht op Unicode-tekens in de
+            # containeroutput (bv. pip's voortgangsbalk, sinds de pip-allowlist live
+            # installaties toont) -- pas ontdekt bij het testen daarvan.
             timeout=timeout + 10  # kleine marge bovenop de interne timeout
         )
         timed_out = (result.returncode == 124)  # 'timeout'-commando geeft 124 terug bij afbreken

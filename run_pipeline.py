@@ -359,7 +359,7 @@ def _run_execution_and_interpretation_with_quality_loop(
 
 def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = None,
                        max_revision_rounds: int = 2, max_attempts: int = 4,
-                       timeout: int = 60, allow_network: bool = True,
+                       timeout: int = 300, allow_network: bool = True,
                        max_quality_rounds: int = 2, max_experiments: int = 3) -> dict:
     pipeline_start = time.time()
     report = {
