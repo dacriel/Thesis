@@ -32,7 +32,7 @@ load_dotenv()
 # gebruikt, staat daar centraal ingesteld.
 client, MODEL = get_client_and_model("code_generation")
 
-AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch"]  # zie sandbox/dockerfile
+AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch", "torchvision"]  # zie sandbox/dockerfile
 # Aanvullend op AVAILABLE_LIBRARIES: alles hieronder is NIET vooraf
 # geinstalleerd, maar MAG de code zelf installeren via 'pip install' -- een
 # technische allowlist in de sandbox zelf (sandbox/pip_guard.py) laat enkel

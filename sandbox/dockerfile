@@ -23,6 +23,17 @@ RUN pip install --no-cache-dir networkx numpy pandas scikit-learn scipy matplotl
 # budget opeet.
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 
+# torchvision VOORAF geinstalleerd (zelfde CPU-index, dus GEGARANDEERD
+# compatibel met de torch-versie hierboven) -- ontdekt bij het echt testen
+# (25 sep 2026): torch alleen pre-installeren maar torchvision aan de
+# code-generatie overlaten om apart te laten installeren (los van deze
+# vaste torch-versie) gaf een torch/torchvision-VERSIEMISMATCH
+# ("RuntimeError: operator torchvision::nms does not exist") -- een
+# vision-experiment crashte daardoor volledig i.p.v. gewoon trager te zijn.
+# Vision is een groot deel van de vaakst geteste onderwerpen (edge devices),
+# dus dit vooraf vastzetten i.p.v. aan de uitvoering overlaten.
+RUN pip install --no-cache-dir torchvision --index-url https://download.pytorch.org/whl/cpu
+
 # ---------------------------------------------------------
 # pip-allowlist (25 september 2026, op vraag van de student: "de AI moet zelf
 # packages kunnen installeren die hij nodig heeft" -- zie sandbox/allowed_packages.py

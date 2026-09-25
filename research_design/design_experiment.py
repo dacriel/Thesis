@@ -31,7 +31,7 @@ client, MODEL = get_client_and_model("experiment_design")
 # dat de uitvoeringsstap dan alsnog moet afzwakken (bv. "train een CNN" -> de
 # sandbox had geen deep-learning-library, dus werd het noodgedwongen scikit-
 # learn -- exact het soort ontwerp/uitvoering-mismatch die dit voorkomt).
-PRE_INSTALLED_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch"]
+PRE_INSTALLED_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch", "torchvision"]
 INSTALLABLE_LIBRARIES = sorted(ALLOWED_PACKAGES)
 
 
