@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import time
@@ -62,8 +63,12 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    faalt of moet worden overgeslagen (schrijf dan een output.json met wat wel
    gelukt is plus een "warnings"-veld).
 3. LIBRARIES: de standaard Python-library plus {", ".join(AVAILABLE_LIBRARIES)}
-   zijn AL geïnstalleerd (geen install-tijd nodig). Daarnaast mag je VRIJ elk
-   ander package installeren dat het experiment nodig heeft, met
+   zijn AL geïnstalleerd (geen install-tijd nodig). GEBRUIK JE ENIG ANDER
+   PACKAGE (bv. transformers, datasets, tqdm, ...): installeer het dan ALTIJD
+   EERST, VOORAF, als allereerste uitvoerbare regels van het script — VOOR
+   de bijhorende import, nooit erna, en nooit "indien nodig" achteraf. Dit is
+   VERPLICHT voor elk niet-standaard package dat ergens in het script
+   geïmporteerd wordt, zonder uitzondering:
    `subprocess.run(["pip", "install", "<pkg1>", "<pkg2>", ...], check=True)`
    (of `python -m pip install ...` — beide werken). Enkele veelgebruikte
    voorbeelden ter inspiratie, geen beperkende lijst:
@@ -112,6 +117,13 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    van elke stap tonen (nuttig voor foutopsporing als er iets misgaat).
 7. Als je een eerdere versie van de code en een foutmelding krijgt: los SPECIFIEK
    dat probleem op. Herschrijf de code NIET volledig van nul — behoud wat al werkte.
+8. DATASETS BOUWEN: gebruik je `datasets.Dataset.from_dict(...)` (of iets
+   gelijkaardigs dat kolommen combineert tot rijen): controleer VOORAF dat
+   ELKE kolom exact evenveel elementen bevat als het aantal voorbeelden (bv.
+   met een `assert`) — een veelvoorkomende fout is een kolom met enkel de
+   UNIEKE categorienamen (bv. 2 labels) gebruiken als per-voorbeeld-kolom
+   (die 1000 rijen moet hebben), wat een cryptische pyarrow-fout geeft i.p.v.
+   een duidelijke.
 
 Antwoord UITSLUITEND met de volledige Python-code, zonder uitleg errond en zonder
 markdown-codeblok-markering (geen ```python)."""
@@ -192,6 +204,34 @@ net het onderwerp van de hypothese is."""
         previous_code_trunc = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
         error_message = _truncate(error_message, MAX_ERROR_MESSAGE_CHARS, keep="end")
 
+        # Gerichte, MECHANISCHE instructie per foutcategorie i.p.v. enkel het
+        # generieke "los dit op" -- empirisch gevonden (25 sep 2026, echte
+        # testrun): bij een ModuleNotFoundError herhaalde het model dezelfde
+        # fout 3 herstelpogingen na elkaar, ondanks exact dezelfde foutmelding +
+        # vorige code al meegegeven. Een concrete, stap-voor-stap instructie is
+        # betrouwbaarder voor een LLM dan een open "fix dit probleem".
+        targeted_hint = ""
+        if "ModuleNotFoundError" in error_message or "No module named" in error_message:
+            missing_pkg_match = re.search(r"No module named '([^']+)'", error_message)
+            missing_pkg = missing_pkg_match.group(1) if missing_pkg_match else "<ontbrekend package>"
+            targeted_hint = f"""
+
+DIT IS EEN ONTBREKEND-PACKAGE-FOUT. Concrete, verplichte fix: voeg
+`subprocess.run(["pip", "install", "{missing_pkg}"], check=True)` toe als
+allereerste uitvoerbare regel van het script (VOOR alle imports die dat
+package nodig hebben), en importeer PAS daarna. Verwijder dit niet opnieuw
+en vervang het niet door iets anders -- dit exacte patroon lost dit exacte
+probleem op."""
+        elif "ArrowInvalid" in error_message and "expected length" in error_message:
+            targeted_hint = """
+
+DIT IS EEN LENGTE-MISMATCH BIJ HET BOUWEN VAN EEN DATASET. Concrete,
+verplichte fix: controleer, VOOR je `Dataset.from_dict(...)` (of gelijkaardig)
+aanroept, dat ELKE kolom exact evenveel elementen heeft als het aantal
+voorbeelden (bv. met een `assert len(col) == n_examples` per kolom, of door
+de kolom expliciet te herhalen/uit te breiden tot de juiste lengte i.p.v.
+een lijst van unieke categorienamen te gebruiken als per-voorbeeld-kolom)."""
+
         user_prompt = f"""Experiment-specificatie:
 {json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}{fidelity_block}
 
@@ -200,7 +240,7 @@ Dit is een HERSTELPOGING. Hier is de vorige versie van de code:
 {previous_code_trunc}
 
 Deze code faalde met de volgende foutmelding (stderr uit de sandbox):
-{error_message}
+{error_message}{targeted_hint}
 
 Los dit SPECIFIEKE probleem op. Behoud de rest van de code zoals die was."""
     elif previous_code and fidelity_feedback:
