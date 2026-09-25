@@ -45,7 +45,7 @@ INSTALLABLE_LIBRARIES = sorted(ALLOWED_PACKAGES)
 # is een gestructureerd plan dat een latere uitvoerings-agent zal omzetten in
 # effectief uit te voeren code.
 
-DESIGN_SYSTEM_PROMPT = f"""Je bent een ervaren onderzoeksmethodoloog. Je krijgt een
+DESIGN_SYSTEM_PROMPT = """Je bent een ervaren onderzoeksmethodoloog. Je krijgt een
 CS-onderzoeksonderwerp EN een reeds geformuleerde HYPOTHESE (opgesteld door een
 eerdere, aparte stap). Jouw taak is NIET om een eigen hypothese te bedenken — dat is
 al gebeurd — maar om een concrete en HAALBARE METHODOLOGIE te ontwerpen die
@@ -103,9 +103,9 @@ HARDE BEPERKINGEN — dit experiment moet:
   of het concept demonstreren op een miniversie van het probleem) in plaats van het
   experiment te schrappen.
 - Enkel steunen op software-tools die effectief BESCHIKBAAR zullen zijn bij de
-  uitvoering: {", ".join(PRE_INSTALLED_LIBRARIES)} staan al klaar; daarnaast mag de
+  uitvoering: __PRE_INSTALLED_LIBRARIES__ staan al klaar; daarnaast mag de
   uitvoeringsstap zelf ook nog installeren uit deze (ruime) lijst:
-  {", ".join(INSTALLABLE_LIBRARIES)}. Ontwerp dus gerust een experiment dat bv. een
+  __INSTALLABLE_LIBRARIES__. Ontwerp dus gerust een experiment dat bv. een
   echt neuraal netwerk traint (torch staat al klaar, tensorflow is installeerbaar) —
   vermijd wel tools die op GEEN van beide lijsten staan (dan moet de uitvoeringsstap
   alsnog noodgedwongen afzwakken naar een surrogaat, wat de trouw aan dit ontwerp
@@ -180,6 +180,16 @@ exacte formaat:
   "potential_risks_or_limitations": "..."
 }
 """
+# .replace() i.p.v. een f-string voor de hele prompt: het JSON-voorbeeld
+# hierboven bevat letterlijke { }-accolades die een f-string als (foutieve)
+# format-specifiers zou proberen interpreteren -- geverifieerd defect,
+# ontdekt bij het testen: crashte pas bij het IMPORTEREN, niet bij
+# py_compile (dat compileert enkel, evalueert de string niet).
+DESIGN_SYSTEM_PROMPT = (
+    DESIGN_SYSTEM_PROMPT
+    .replace("__PRE_INSTALLED_LIBRARIES__", ", ".join(PRE_INSTALLED_LIBRARIES))
+    .replace("__INSTALLABLE_LIBRARIES__", ", ".join(INSTALLABLE_LIBRARIES))
+)
 
 REQUIRED_KEYS = [
     "topic", "experiment_type", "research_question", "rationale",
