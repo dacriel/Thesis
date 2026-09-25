@@ -1,0 +1,35 @@
+{
+  "topic": "neural architecture design for image classification on resource-constrained microcontrollers",
+  "overarching_question": "How can neural architectures for image classification be optimized for performance on resource-constrained microcontrollers?",
+  "programme_rationale": "The overarching question is broad and involves multiple dimensions of optimization including model efficiency, quantization, and pruning. The literature suggests that addressing each dimension could independently contribute to the performance goals. Therefore, three distinct yet interrelated hypotheses are proposed to comprehensively address different aspects of optimizing neural networks for microcontrollers.",
+  "hypotheses": [
+    {
+      "hypothesis": "Applying network slimming techniques, as per Liu et al. (2017), can significantly reduce the computational burden of convolutional neural networks on microcontrollers without compromising accuracy.",
+      "rationale_for_hypothesis": "Network slimming through L1-regularization on batch-normalization layers has shown up to 20-fold reduction in model size and 5-fold reduction in FLOPs for architectures like VGGNet without accuracy loss, which can be pivotal for resource-constrained environments.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "Learning Efficient Convolutional Networks through Network Slimming"
+      ],
+      "relation_to_other_hypotheses": "This hypothesis focuses on model efficiency via slimming techniques, providing a baseline of computational reduction that complements pruning and quantization methods."
+    },
+    {
+      "hypothesis": "PrototypeNAS's zero-shot neural architecture search can achieve better deployment performance on microcontrollers compared to previous methods, with improvements in both accuracy and resource utilization.",
+      "rationale_for_hypothesis": "PrototypeNAS has demonstrated accuracy enhancements of approximately 5% on the CIFAR10 dataset over competing methods. Its ability to optimize neural networks specifically for MCUs with multi-objective optimization is critical for efficiency.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "PrototypeNAS: Rapid Design of Deep Neural Networks for Microcontroller Units"
+      ],
+      "relation_to_other_hypotheses": "This hypothesis builds on optimization techniques by exploring architecture search, potentially improving on the foundational reductions from network slimming or pruning."
+    },
+    {
+      "hypothesis": "Adaptive Sparsity Loss, as proposed by Retsinas et al. (2020), can be employed to further prune neural networks, maintaining performance while reducing memory and CPU demands on microcontrollers.",
+      "rationale_for_hypothesis": "The use of an adaptive sparsity loss enables a balanced trade-off between precision and computational cost, showing viability for significant network compression without accuracy loss.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "Weight Pruning via Adaptive Sparsity Loss"
+      ],
+      "relation_to_other_hypotheses": "This hypothesis complements both slimming and architecture search by adopting a pruning approach, offering another layer of optimization focusing on computational efficiency."
+    }
+  ],
+  "literature_source_path": "data/chapters\\neural_architecture_design_for_image_classification_on_resource-constrained_microcontrollers_20260922_201105.md"
+}

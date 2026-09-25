@@ -1,0 +1,49 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Neural architecture design for text classification on edge inference accelerators --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+With the proliferation of smart devices and the necessity for low-latency applications, the optimization of neural architecture design for text classification on edge inference accelerators has garnered significant research interest. These edge devices, characterized by limited resource availability, require efficient computation methods that balance performance and resource use. This study investigates how neural architecture designs can be optimized to enhance the efficiency of text classification on these devices. The research explores three strategies: collaborative caching mechanisms, advanced neural architecture search techniques, and the use of lightweight neural networks through knowledge distillation.
+
+\section{Methodology}
+
+This investigation consists of three interrelated experiments, each targeting a specific facet of neural architecture optimization for text classification on edge devices:
+
+\subsection{Experiment 1: Collaborative Caching Mechanisms (CoCa)}
+
+The first hypothesis is that implementing multi-client collaborative caching mechanisms can significantly reduce inference latency without sacrificing accuracy. A comparative benchmarking approach was used, with synthesized data replacing the AG News dataset due to loading issues. A baseline neural network was simulated on edge accelerators first without, then with CoCa, to evaluate variations in latency and accuracy. However, inconsistencies in input sizes caused errors during output processing, leading to inconclusive results after four attempts.
+
+\subsection{Experiment 2: Decentralized Differentiable Neural Architecture Search (DDNAS)}
+
+The second hypothesis examines whether DDNAS can outperform traditional Neural Architecture Search (NAS) methods in terms of accuracy and F1-scores for text classification tasks on edge devices. This experiment aimed to implement both DDNAS and traditional NAS, using a literature-recognized dataset from Hugging Face. However, the 'onnxscript' module necessary for model conversion was missing, preventing execution on edge devices, and thus, no results were obtained after four attempts.
+
+\subsection{Experiment 3: Knowledge Distillation with Lightweight Neural Networks}
+
+The third hypothesis proposes that knowledge distillation methods can maintain or enhance performance while reducing latency. This experiment adopted a comparative benchmarking approach with a synthetic dataset due to AG News dataset access issues. A lightweight neural network was evaluated before and after applying knowledge distillation. Errors in layer configuration inhibited valid results, despite four attempts.
+
+\section{Results}
+
+The results were inconclusive across all experiments due to significant technical challenges:
+
+\begin{itemize}
+\item \textbf{Experiment 1} faced input length inconsistencies that precluded reliable latency and accuracy metrics.
+\item \textbf{Experiment 2} encountered issues with module dependencies, prohibiting model conversion and subsequent performance evaluation.
+\item \textbf{Experiment 3} suffered from network layer configuration errors, which prevented benchmarking.
+\end{itemize}
+
+These experiments highlight procedural errors and technical hurdles inhibiting the comprehensive assessment of the proposed hypotheses.
+
+\section{Discussion and Conclusion}
+
+Despite the promising conceptual framework, this study failed to produce conclusive data due to technical impediments in experiment execution. Experiment 1 struggled with input processing errors, Experiment 2 with missing conversion modules, and Experiment 3 faced configuration challenges—all representing common obstacles in edge deployment practices outlined in existing literature. Addressing these technical issues is paramount for future research. Effective dataset handling, module compatibility assurance, and consistency in neural network configurations are critical pathways to unlocking the potential of neural architecture optimization on edge inference accelerators.
+
+The research underscores the necessity of addressing technical limitations to harness the latent capabilities of neural architectures in edge settings. Future enhancements should focus on mitigating these execution barriers while considering alternative and emerging techniques such as quantization and advanced lightweight designs. Such efforts are vital for refining the implementation and efficacy of neural architectures on edge devices, potentially paving the way for substantial improvements in real-time text classification performance.
+
+\end{document}
