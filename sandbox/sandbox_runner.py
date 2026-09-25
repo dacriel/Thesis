@@ -9,9 +9,14 @@ RUNS_DIR = SANDBOX_DIR / "runs"
 
 DOCKER_IMAGE = "research-sandbox"
 TIMEOUT_SECONDS = 300
-MEMORY_LIMIT = "512m"
-CPU_LIMIT = "1"
-PIDS_LIMIT = "50"
+# 512m/1 CPU was voldoende voor sklearn/numpy-schaal werk, maar te krap voor
+# een echt (zelfs klein) neuraal netwerk: alleen al 'import torch' kost ~300-
+# 400MB, en CPU-training met 1 kern is nodeloos traag. Opgetrokken zodat de
+# nieuw beschikbare deep-learning-packages (zie allowed_packages.py) ook
+# effectief bruikbaar zijn binnen de timeout, niet enkel installeerbaar.
+MEMORY_LIMIT = "2g"
+CPU_LIMIT = "2"
+PIDS_LIMIT = "100"
 
 
 def run_in_sandbox(code: str, timeout: int = TIMEOUT_SECONDS, allow_network: bool = False) -> dict:

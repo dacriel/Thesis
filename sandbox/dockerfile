@@ -11,6 +11,18 @@ WORKDIR /app
 # synthetische data terugviel).
 RUN pip install --no-cache-dir networkx numpy pandas scikit-learn scipy matplotlib pyarrow
 
+# PyTorch (CPU-only wheel -- geen GPU beschikbaar in deze sandbox sowieso,
+# zie sandbox_runner.py, geen '--gpus' op de docker-run-aanroep) VOORAF
+# geinstalleerd, niet enkel op de installeerbare lijst: dit was de
+# hoofdoorzaak waarom de kwaliteitspoort zo goed als nooit gehaald werd
+# (elk neural-architecture-experiment viel terug op een scikit-learn-
+# surrogaat). Vooraf installeren i.p.v. enkel toestaan bespaart bovendien de
+# download-/installatietijd bij ELKE poging opnieuw -- relevant want de
+# kwaliteitslus hetzelfde experiment tot een paar keer herprobeert, en de
+# ~200MB CPU-wheel-download anders elke keer opnieuw het (krappe) timeout-
+# budget opeet.
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
 # ---------------------------------------------------------
 # pip-allowlist (25 september 2026, op vraag van de student: "de AI moet zelf
 # packages kunnen installeren die hij nodig heeft" -- zie sandbox/allowed_packages.py

@@ -31,7 +31,7 @@ client, MODEL = get_client_and_model("experiment_design")
 # dat de uitvoeringsstap dan alsnog moet afzwakken (bv. "train een CNN" -> de
 # sandbox had geen deep-learning-library, dus werd het noodgedwongen scikit-
 # learn -- exact het soort ontwerp/uitvoering-mismatch die dit voorkomt).
-PRE_INSTALLED_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow"]
+PRE_INSTALLED_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch"]
 INSTALLABLE_LIBRARIES = sorted(ALLOWED_PACKAGES)
 
 
@@ -106,7 +106,7 @@ HARDE BEPERKINGEN — dit experiment moet:
   uitvoering: {", ".join(PRE_INSTALLED_LIBRARIES)} staan al klaar; daarnaast mag de
   uitvoeringsstap zelf ook nog installeren uit deze (ruime) lijst:
   {", ".join(INSTALLABLE_LIBRARIES)}. Ontwerp dus gerust een experiment dat bv. een
-  echt neuraal netwerk traint (torch/tensorflow staan op de installeerbare lijst) —
+  echt neuraal netwerk traint (torch staat al klaar, tensorflow is installeerbaar) —
   vermijd wel tools die op GEEN van beide lijsten staan (dan moet de uitvoeringsstap
   alsnog noodgedwongen afzwakken naar een surrogaat, wat de trouw aan dit ontwerp
   verlaagt).
