@@ -35,32 +35,19 @@ RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh
 RUN pip install --no-cache-dir torchvision --index-url https://download.pytorch.org/whl/cpu
 
 # ---------------------------------------------------------
-# pip-allowlist (25 september 2026, op vraag van de student: "de AI moet zelf
-# packages kunnen installeren die hij nodig heeft" -- zie sandbox/allowed_packages.py
-# voor de volledige lijst + motivatie). Dit is een TECHNISCHE grens (net als de
-# eerdere, nu gearchiveerde netwerk-allowlist), geen promptregel: de echte pip
-# wordt hernoemd, en het 'pip'-commando gaat voortaan via pip_guard.py, dat elke
-# 'pip install' toetst aan allowed_packages.py voor hij effectief uitgevoerd wordt.
+# GEEN pip-allowlist (meer). Eerst gebouwd op 25 september 2026 als een
+# technisch afgedwongen grens (pip_guard.py + allowed_packages.py -- zie
+# git-geschiedenis, commit c13bb6b e.v., voor die aanpak en de bugs die
+# onderweg gevonden werden). Diezelfde dag nog, na een echte test die een
+# gat in de lijst blootlegde (onnxscript, een geneste torch.onnx-afhankelijkheid
+# die niemand had voorzien), koos de student bewust voor VOLLEDIG open
+# pip-toegang: elke allowlist, hoe ruim ook, beperkt onvermijdelijk wat een
+# experiment kan onderzoeken. pip_guard.py en allowed_packages.py blijven in
+# de repo staan (niet verwijderd) als documentatie van die afweging -- ze
+# worden hier gewoon niet meer toegepast. Zelfde soort beslissing, en zelfde
+# reden, als de eerdere netwerk-allowlist die losgelaten werd (zie
+# NETWORK_ACCESS_PROPOSAL.md): een technische grens is veiliger, maar de
+# student koos bewust voor flexibiliteit.
 # ---------------------------------------------------------
-COPY allowed_packages.py pip_guard.py /usr/local/lib/sandbox_guard/
-# LET OP: /usr/local/bin/pip is in dit image een SYMLINK (naar pip3, op zijn
-# beurt mogelijk weer naar pip3.11) -- 'mv' van die symlink verplaatst enkel de
-# link, niet het echte bestand. 'readlink -f' lost de volledige keten op tot
-# het echte bestand, dat dan gekopieerd (niet verplaatst) wordt naar pip-real
-# -- ONAFHANKELIJK van pip/pip3/pip3.11, die we daarna alle drie mogen
-# overschrijven met de guard zonder pip-real zelf kapot te maken. (Eerdere
-# versie deed dit fout: 'mv' van de symlink + 'cp' van de guard naar pip3/
-# pip3.11 overschreef zonder het te beseffen de ECHTE pip-inhoud waar
-# pip-real nog naar verwees -- een oneindige lus pip -> guard -> pip-real ->
-# pip3 (= guard) -> guard -> ... Dat werd pas ontdekt bij het testen: elke
-# 'pip install' hing voor altijd, met resource-uitputting als gevolg. Zie
-# git-geschiedenis voor het volledige verhaal.)
-RUN real_pip=$(readlink -f /usr/local/bin/pip) && \
-    cp "$real_pip" /usr/local/bin/pip-real && \
-    rm -f /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.11 && \
-    printf '#!/bin/sh\nexec python3 /usr/local/lib/sandbox_guard/pip_guard.py "$@"\n' > /usr/local/bin/pip && \
-    chmod +x /usr/local/bin/pip && \
-    cp /usr/local/bin/pip /usr/local/bin/pip3 && \
-    cp /usr/local/bin/pip /usr/local/bin/pip3.11
 
 # Geen COPY van experiment-code hier -- die geven we per run mee

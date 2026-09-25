@@ -25,14 +25,12 @@ load_dotenv()
 # EN herziening samen (1 stap-familie, 1 gewichtsklasse).
 client, MODEL = get_client_and_model("experiment_design")
 
-# Zelfde lijst als execution/execute_experiment.py gebruikt om het effectief
-# af te dwingen (sandbox/allowed_packages.py) -- hier meegegeven zodat het
-# ONTWERP al weet wat er straks effectief BOUWBAAR is, i.p.v. iets te bedenken
-# dat de uitvoeringsstap dan alsnog moet afzwakken (bv. "train een CNN" -> de
-# sandbox had geen deep-learning-library, dus werd het noodgedwongen scikit-
-# learn -- exact het soort ontwerp/uitvoering-mismatch die dit voorkomt).
+# GEEN allowlist (meer) -- zie sandbox/dockerfile voor de geschiedenis. De
+# uitvoeringsstap mag vrij elk package installeren; SUGGESTED_LIBRARIES is
+# enkel inspiratie voor het ontwerp (welke soort tools bestaan er), geen
+# beperkende lijst.
 PRE_INSTALLED_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch", "torchvision"]
-INSTALLABLE_LIBRARIES = sorted(ALLOWED_PACKAGES)
+SUGGESTED_LIBRARIES = sorted(ALLOWED_PACKAGES)
 
 
 # ---------------------------------------------------------
@@ -102,14 +100,13 @@ HARDE BEPERKINGEN — dit experiment moet:
   die wél haalbaar is (bv. een klein bestaand model fine-tunen op een kleine subset,
   of het concept demonstreren op een miniversie van het probleem) in plaats van het
   experiment te schrappen.
-- Enkel steunen op software-tools die effectief BESCHIKBAAR zullen zijn bij de
-  uitvoering: __PRE_INSTALLED_LIBRARIES__ staan al klaar; daarnaast mag de
-  uitvoeringsstap zelf ook nog installeren uit deze (ruime) lijst:
-  __INSTALLABLE_LIBRARIES__. Ontwerp dus gerust een experiment dat bv. een
-  echt neuraal netwerk traint (torch staat al klaar, tensorflow is installeerbaar) —
-  vermijd wel tools die op GEEN van beide lijsten staan (dan moet de uitvoeringsstap
-  alsnog noodgedwongen afzwakken naar een surrogaat, wat de trouw aan dit ontwerp
-  verlaagt).
+- Software-tools: __PRE_INSTALLED_LIBRARIES__ staan al klaar (geen install-tijd
+  nodig); daarnaast mag de uitvoeringsstap VRIJ elk ander Python-package
+  installeren dat het experiment nodig heeft (bv. __INSTALLABLE_LIBRARIES__,
+  maar zeker niet beperkt tot deze voorbeelden). Ontwerp dus gerust een
+  experiment dat bv. een echt neuraal netwerk traint (torch staat al klaar) of
+  een ander gespecialiseerd package gebruikt — de uitvoeringsstap installeert
+  wat nodig is.
 - VOLLEDIG uitvoerbaar zijn door een geautomatiseerd systeem, ZONDER enige
   tussenkomst van een mens op enig moment tijdens de uitvoering. Geen stap mag
   steunen op menselijke annotatie, menselijke beoordeling/evaluatie, handmatige
@@ -188,7 +185,7 @@ exacte formaat:
 DESIGN_SYSTEM_PROMPT = (
     DESIGN_SYSTEM_PROMPT
     .replace("__PRE_INSTALLED_LIBRARIES__", ", ".join(PRE_INSTALLED_LIBRARIES))
-    .replace("__INSTALLABLE_LIBRARIES__", ", ".join(INSTALLABLE_LIBRARIES))
+    .replace("__INSTALLABLE_LIBRARIES__", ", ".join(SUGGESTED_LIBRARIES))
 )
 
 REQUIRED_KEYS = [

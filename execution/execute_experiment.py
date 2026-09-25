@@ -33,14 +33,12 @@ load_dotenv()
 client, MODEL = get_client_and_model("code_generation")
 
 AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch", "torchvision"]  # zie sandbox/dockerfile
-# Aanvullend op AVAILABLE_LIBRARIES: alles hieronder is NIET vooraf
-# geinstalleerd, maar MAG de code zelf installeren via 'pip install' -- een
-# technische allowlist in de sandbox zelf (sandbox/pip_guard.py) laat enkel
-# deze packages effectief door, ongeacht wat de code probeert. Zie
-# sandbox/allowed_packages.py voor de volledige lijst + motivatie (25 sep 2026,
-# op vraag van de student: geen vaste, krappe lijst meer -- de sandbox mag
-# zelf halen wat een experiment nodig heeft, binnen een ruime, veilige grens).
-INSTALLABLE_LIBRARIES = sorted(ALLOWED_PACKAGES)
+# GEEN allowlist (meer) -- zie sandbox/dockerfile voor de geschiedenis
+# (25 sep 2026: eerst een technische allowlist, diezelfde dag losgelaten na
+# een echt gat dat een test blootlegde). De code mag `pip install` gebruiken
+# voor om het even welk package; SUGGESTED_LIBRARIES hieronder is enkel
+# INSPIRATIE (veelgebruikte packages), geen beperking.
+SUGGESTED_LIBRARIES = sorted(ALLOWED_PACKAGES)
 
 
 # ---------------------------------------------------------
@@ -64,28 +62,25 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    faalt of moet worden overgeslagen (schrijf dan een output.json met wat wel
    gelukt is plus een "warnings"-veld).
 3. LIBRARIES: de standaard Python-library plus {", ".join(AVAILABLE_LIBRARIES)}
-   zijn AL geïnstalleerd (geen install-tijd nodig). Daarnaast mag je, ALS het
-   experiment het nodig heeft, extra packages installeren met
-   `subprocess.run(["pip", "install", "<pkg1>", "<pkg2>", ...], check=True)` —
-   GEBRUIK ALTIJD EXACT DEZE VORM (het "pip"-commando), NOOIT
-   `python -m pip install` (dat wordt niet herkend als geldige
-   installatiemethode in deze omgeving). Heb je MEERDERE, onderling
-   afhankelijke packages nodig (bv. een deep-learning-framework plus een
-   uitbreiding erop): installeer ze dan ALTIJD SAMEN in ÉÉN pip-aanroep
-   (`pip install torch torchvision`), NOOIT los na elkaar in aparte
-   aanroepen — pip lost dan zelf een onderling COMPATIBELE versiecombinatie
-   op; apart installeren kan later, incompatibele versies opleveren (bv. een
-   torchvision die niet bij de al aanwezige torch-versie past) en een
-   experiment laten crashen dat inhoudelijk prima had gewerkt.
-   Enkel packages uit deze lijst mogen geïnstalleerd worden — een technische
-   grens in de sandbox zelf staat niets anders toe, ongeacht wat je probeert:
-   {", ".join(INSTALLABLE_LIBRARIES)}.
-   Staat wat je nodig hebt NIET op geen van beide lijsten (bv. een zeer
-   nichepackage, of iets wat je zelf verzint): gebruik dit dan NIET als import,
-   maar print in plaats daarvan een duidelijke waarschuwing ("WAARSCHUWING:
-   [package] is niet beschikbaar in deze omgeving, val terug op [alternatieve
-   aanpak]") en implementeer een haalbaar alternatief met wat wel beschikbaar
-   is — crash NOOIT op een ontbrekende import of een mislukte install.
+   zijn AL geïnstalleerd (geen install-tijd nodig). Daarnaast mag je VRIJ elk
+   ander package installeren dat het experiment nodig heeft, met
+   `subprocess.run(["pip", "install", "<pkg1>", "<pkg2>", ...], check=True)`
+   (of `python -m pip install ...` — beide werken). Enkele veelgebruikte
+   voorbeelden ter inspiratie, geen beperkende lijst:
+   {", ".join(SUGGESTED_LIBRARIES)}.
+   Heb je MEERDERE, onderling afhankelijke packages nodig (bv. een deep-
+   learning-framework plus een uitbreiding erop): installeer ze dan ALTIJD
+   SAMEN in ÉÉN pip-aanroep (`pip install torch torchvision`), NOOIT los na
+   elkaar in aparte aanroepen — pip lost dan zelf een onderling COMPATIBELE
+   versiecombinatie op; apart installeren kan later, incompatibele versies
+   opleveren (bv. een torchvision die niet bij de al aanwezige torch-versie
+   past) en een experiment laten crashen dat inhoudelijk prima had gewerkt.
+   Mislukt een install toch (bv. een package bestaat niet of is niet
+   beschikbaar voor dit platform): gebruik dit dan NIET als import, maar
+   print in plaats daarvan een duidelijke waarschuwing ("WAARSCHUWING:
+   [package] is niet beschikbaar, val terug op [alternatieve aanpak]") en
+   implementeer een haalbaar alternatief — crash NOOIT op een ontbrekende
+   import of een mislukte install.
 4. ONBEPERKTE NETWERKTOEGANG, MAAR GEEN VERZONNEN URL'S: de uitvoeringsomgeving
    heeft volledige internettoegang (geen domeinrestrictie meer) — dat lost dus
    NIET het risico op dat een verzonnen URL gewoon niet bestaat. Voor HTTP-
