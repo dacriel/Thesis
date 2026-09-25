@@ -360,7 +360,8 @@ def _run_execution_and_interpretation_with_quality_loop(
 def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = None,
                        max_revision_rounds: int = 2, max_attempts: int = 4,
                        timeout: int = 300, allow_network: bool = True,
-                       max_quality_rounds: int = 2, max_experiments: int = 3) -> dict:
+                       max_quality_rounds: int = 2, max_experiments: int = 3,
+                       skip_literature: bool = False) -> dict:
     pipeline_start = time.time()
     report = {
         "topic": topic,
@@ -371,21 +372,30 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
     print(f"\n{'#' * 80}\nVOLLEDIGE PIPELINE STARTEN VOOR: {topic}\n{'#' * 80}")
 
     # --- Deel 1: literatuurstudie (nooit blokkerend voor het experiment) ---
-    outline = _stage(report, "literature_outline", generate_outline, topic)
-    if outline is not None:
-        outline_path = save_outline(outline)
-        report["stages"]["literature_outline"]["path"] = outline_path
-        report["stages"]["literature_outline"]["num_subsections"] = len(outline["subsections"])
-
-        _stage(report, "literature_papers", run_pipeline_for_outline, outline,
-               max_results=max_results, category=category)
-
-        chapter_path = _stage(report, "literature_chapter", _write_and_save_literature_chapter, outline)
-        if chapter_path:
-            report["stages"]["literature_chapter"]["path"] = chapter_path
-    else:
-        print("\nLiteratuurstudie overgeslagen wegens mislukte outline — het experiment "
+    # skip_literature: bewust, op vraag van de student, voor gerichte hertests
+    # van een onderwerp waar de literatuur al eerder gegenereerd werd en enkel
+    # de latere stages (experiment-ontwerp/-uitvoering) opnieuw getest moeten
+    # worden -- bespaart de literatuurkost zonder die data te verliezen (staat
+    # al in data/outlines, data/papers, data/chapters van eerdere runs).
+    if skip_literature:
+        print("\nLiteratuurstudie overgeslagen (--skip-literature) — het experiment "
               "kan hier zonder literatuurgrond verder (zie formulate_hypothesis.py).")
+    else:
+        outline = _stage(report, "literature_outline", generate_outline, topic)
+        if outline is not None:
+            outline_path = save_outline(outline)
+            report["stages"]["literature_outline"]["path"] = outline_path
+            report["stages"]["literature_outline"]["num_subsections"] = len(outline["subsections"])
+
+            _stage(report, "literature_papers", run_pipeline_for_outline, outline,
+                   max_results=max_results, category=category)
+
+            chapter_path = _stage(report, "literature_chapter", _write_and_save_literature_chapter, outline)
+            if chapter_path:
+                report["stages"]["literature_chapter"]["path"] = chapter_path
+        else:
+            print("\nLiteratuurstudie overgeslagen wegens mislukte outline — het experiment "
+                  "kan hier zonder literatuurgrond verder (zie formulate_hypothesis.py).")
 
     # --- Deel 2: onderzoeksprogramma (WEL blokkerend: zonder programma is er
     # niets om uit te voeren). Vervangt de vroegere "1 hypothese"-stap door een
@@ -583,5 +593,9 @@ def print_pipeline_summary(report: dict):
 # ---------------------------------------------------------
 
 if __name__ == "__main__":
-    topic = sys.argv[1] if len(sys.argv) > 1 else "graph coloring algorithm optimization"
-    run_full_pipeline(topic)
+    args = sys.argv[1:]
+    skip_literature = "--skip-literature" in args
+    if skip_literature:
+        args.remove("--skip-literature")
+    topic = args[0] if args else "graph coloring algorithm optimization"
+    run_full_pipeline(topic, skip_literature=skip_literature)

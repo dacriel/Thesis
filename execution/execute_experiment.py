@@ -265,7 +265,10 @@ Genereer de Python-code die de "steps" hierboven implementeert."""
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=3000,
+                max_completion_tokens=4000,  # max_tokens wordt door nieuwere modellen
+                # (bv. gpt-6-sol, zie llm_providers.py EVALUATION_STAGE_OVERRIDES)
+                # geweigerd -- max_completion_tokens werkt voor zowel deze nieuwere
+                # modellen als voor gpt-4o (geverifieerd), dus universeel veilig hier.
                 messages=[
                     {"role": "system", "content": CODE_GENERATION_SYSTEM_PROMPT},
                     {"role": "user", "content": user_prompt},

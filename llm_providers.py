@@ -154,6 +154,23 @@ PROVIDERS = {
 FORCE_SINGLE_MODEL_FOR_EVALUATION = True
 _FORCED_MODEL = ("openai", "gpt-4o")
 
+# Geïsoleerde uitzondering op FORCE_SINGLE_MODEL_FOR_EVALUATION (25 sep 2026):
+# de architectuur-evaluatie bleef verder single-model, maar `code_generation`
+# is empirisch de zwakke schakel gebleken (retry-lus herhaalt dezelfde fout
+# meermaals) -- een gericht, agentisch-coding-geoptimaliseerd model testen
+# daar, ALLE andere stages blijven op gpt-4o. Dit is bewust een aparte,
+# expliciete override i.p.v. de hoofdschakelaar uit te zetten, zodat de rest
+# van de architectuur-evaluatie methodologisch schoon blijft (1 variabele
+# tegelijk wijzigen). Zet dit terug naar {} om deze uitzondering op te heffen.
+EVALUATION_STAGE_OVERRIDES = {
+    "code_generation": ("openai", "gpt-6-sol"),
+}
+# (gpt-5.3-codex overwogen, maar vereist de nieuwere v1/responses-endpoint --
+# deze hele codebase gebruikt overal client.chat.completions.create(), en
+# gpt-6-sol (het nieuwe algemene vlaggenschip, ook expliciet geschikt voor
+# coding) blijft WEL bruikbaar via die bestaande endpoint zonder de hele
+# aanroep-laag te moeten herschrijven voor 1 stage.)
+
 STAGE_MODELS = {
     # -- Literatuurstudie --
     "literature_outline": ("openai", "gpt-4o"),
@@ -189,7 +206,9 @@ def get_client_and_model(stage: str) -> tuple[OpenAI, str]:
     valt terug op OpenAI/gpt-4o (met een duidelijke waarschuwing op stdout) --
     NOOIT stilzwijgend een lege/ongeldige key gebruiken.
     """
-    if FORCE_SINGLE_MODEL_FOR_EVALUATION:
+    if stage in EVALUATION_STAGE_OVERRIDES:
+        provider_name, model = EVALUATION_STAGE_OVERRIDES[stage]
+    elif FORCE_SINGLE_MODEL_FOR_EVALUATION:
         provider_name, model = _FORCED_MODEL
     else:
         provider_name, model = STAGE_MODELS.get(stage, ("openai", "gpt-4o"))
@@ -212,8 +231,15 @@ def get_client_and_model(stage: str) -> tuple[OpenAI, str]:
 
 if __name__ == "__main__":
     if FORCE_SINGLE_MODEL_FOR_EVALUATION:
-        print(f"FORCE_SINGLE_MODEL_FOR_EVALUATION=True -- elke stage draait op {_FORCED_MODEL}\n")
+        print(f"FORCE_SINGLE_MODEL_FOR_EVALUATION=True -- elke stage draait op {_FORCED_MODEL}")
+    if EVALUATION_STAGE_OVERRIDES:
+        print(f"EVALUATION_STAGE_OVERRIDES actief: {EVALUATION_STAGE_OVERRIDES}\n")
     for stage in STAGE_MODELS:
         client, model = get_client_and_model(stage)
-        provider_name = _FORCED_MODEL[0] if FORCE_SINGLE_MODEL_FOR_EVALUATION else STAGE_MODELS[stage][0]
+        if stage in EVALUATION_STAGE_OVERRIDES:
+            provider_name = EVALUATION_STAGE_OVERRIDES[stage][0]
+        elif FORCE_SINGLE_MODEL_FOR_EVALUATION:
+            provider_name = _FORCED_MODEL[0]
+        else:
+            provider_name = STAGE_MODELS[stage][0]
         print(f"{stage:35s} -> provider={provider_name:10s} model={model}")
