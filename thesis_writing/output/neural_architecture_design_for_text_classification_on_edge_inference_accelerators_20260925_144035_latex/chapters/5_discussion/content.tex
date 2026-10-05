@@ -1,0 +1,39 @@
+\chapter{Discussion}
+
+\section{Answering the Overarching Research Question}
+
+The overarching research question of this study is to determine how neural architectures can be optimized for effective text classification while maximizing efficiency on edge inference accelerators. Across the three experiments, the findings have been inconsistent, complicating the synthesis of a clear answer. Experiment 1, which investigated collaborative caching mechanisms like CoCa and CANS, failed to demonstrate a latency reduction without accuracy loss, leading to a rejection of the hypothesis. Experiments 2 and 3, aimed at assessing Neural Architecture Search (NAS) methods and post-training quantization and pruning strategies respectively, were inconclusive due to execution failures. Thus, the current research does not provide conclusive evidence to fully optimize neural architectures for edge devices, highlighting technical challenges and prompting further investigation.
+
+\section{Linking Results with the Literature Review}
+
+\subsection{a. Experiment Comparisons}
+
+The results from Experiment 1 contradict the literature findings by Liang et al. (2024) and Wu et al. (2026), which reported significant latency reductions with the CoCa and CANS mechanisms, respectively. These studies indicated reductions in latency by up to 50\% with minimal accuracy drops. Our experiment, however, showed no substantial latency decrease and a persistent accuracy problem, likely due to incomplete implementation of the caching strategies.
+
+Experiment 2's goal was to explore the effectiveness of NAS methods, a topic discussed by Chen et al. (2023) and Wang et al. (2019), who found substantial performance improvements using DDNAS and TextNAS. However, due to execution errors, our findings could not validate these claims. This underlines a critical gap in execution and methodology alignment that needs addressing in future studies.
+
+Experiment 3 intended to investigate quantization and pruning strategies that, according to Smith (2025) and Dhahri and Urban (2025), maintain competitive performance while significantly reducing memory requirements. Unfortunately, execution errors inhibited obtaining comparable results to validate or refute these claims.
+
+\subsection{b. Interactions with the Literature}
+
+The experiment outcomes, or lack thereof, suggest a misalignment with existing literature in methodology execution. For example, leveraging accurate and fully operational implementations of CoCa and CANS could generate results more in line with Liang et al. (2024) and Wu et al. (2026). Our work highlights the essential need for precise replication of methodologies outlined in existing studies.
+
+Furthermore, the literature suggests the potential of NAS and quantization methods to enhance efficiency on edge devices, demonstrating theoretical applicability. Our inability to experientially assess these methods calls attention to the necessity of addressing practical barriers such as module dependencies and dataset handling errors.
+
+\section{Limitations}
+
+The primary limitation shared across the experiments is their execution failures, underlining the nascent nature of implementations in edge settings. Specific to Experiment 1, the inability to implement realistic caching mechanisms stands out. This deficiency was compounded by the zero accuracy scores, pointing towards a possible flaw in data processing or model handling.
+
+Experiment 2 faced technical barriers, specifically the ModuleNotFoundError, which point towards software environment issues not aligned with theoretical model capabilities as discussed in the literature. Similarly, Experiment 3 encountered dataset construction issues, demonstrating limitations in practical alignment with the theoretical compression and memory optimization strategies.
+
+Beyond experiment-specific issues, these constraints emphasize a critical need to fortify experimental setups for emerging techniques on edge devices. This includes improved validation of setup configurations and robust error-checking mechanisms.
+
+\section{Recommendations for Future Research}
+
+Given the synthesis of results across these experiments, several concrete recommendations emerge for future research directions. Firstly, Experiment 1 suggests refining and accurately implementing collaborative caching mechanisms; iterative development using real-world constraints is paramount. Next, fixing the dataset and classification pipeline to handle accuracy issues is essential for subsequent validations.
+
+Future studies should prioritize resolving technical execution failures evident in Experiments 2 and 3. Installing necessary modules and ensuring environmental setup correctness are preliminary steps for re-execution. Investigating cross-hardware adaptability and implementing robust error diagnostics during data handling will strengthen reliability.
+
+Extended research could explore integrating advanced implementations of NAS and quantization strategies within varied edge hardware contexts, allowing comparison across diverse configurations. Future research could also benefit from well-documented procedural methodologies to standardize replication and validation efforts for edge inference accelerator optimizations.
+
+Overall, addressing these technical and experimental limitations will improve the validity of subsequent studies, aligning results more closely with theoretical promises indicated in current literature.

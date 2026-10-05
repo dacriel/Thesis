@@ -92,21 +92,37 @@ houden; kies, combineer, of bedenk een eigen variant naargelang wat het beste pa
    onderdeel wegnemen of aanpassen om het effect te meten.
 
 HARDE BEPERKINGEN — dit experiment moet:
-- Uitvoerbaar zijn binnen een paar minuten tot MAXIMAAL een paar uur compute, op een
-  gewone laptop of één losse cloud-omgeving (bv. één notebook-instance of één VM).
+- Uitvoerbaar zijn binnen de REËLE grenzen van de uitvoeringsomgeving, een Docker-sandbox:
+  2 CPU-kernen, 2 GB RAM en GEEN GPU/CUDA. Er is GEEN vaste tijdslimiet: een experiment mag lang
+  duren, en de uitvoerder bewaakt zelf of iets nog vordert. Ontwerp wel REALISTISCH voor CPU-only:
+  kleine tot middelgrote modellen, subsets (honderden tot tienduizenden voorbeelden), een beperkt
+  aantal epochs en seeds. Geschikt voor CPU is bv. een klein CNN op CIFAR-10 over meerdere seeds;
+  niet haalbaar is bv. het pretrainen van een groot model of een training van dagen.
 - GEEN grootschalige training vereisen, en GEEN gespecialiseerde hardware zoals
   meerdere GPU's, TPU's, of clusters. Lijkt het onderwerp op het eerste gezicht zoiets
   te vergen (bv. een nieuw taalmodel trainen), ontwerp dan een KLEINSCHALIGERE variant
   die wél haalbaar is (bv. een klein bestaand model fine-tunen op een kleine subset,
   of het concept demonstreren op een miniversie van het probleem) in plaats van het
   experiment te schrappen.
+- NOOIT ALS STAP OPNEMEN, want onmogelijk in deze omgeving: deployen of meten op echte
+  hardware (microcontroller, telefoon, edge-GPU, echte energiemeting), CUDA/TensorRT/
+  cuDNN, en tools of frameworks zonder pip-package (bv. een onderzoeksmethode uit een
+  paper met enkel een naam, of embedded runtimes zoals tflite-micro). Vervang zulke
+  stappen door iets MEETBAARS: proxies zoals aantal parameters, modelgrootte in bytes,
+  MACs/FLOPs-schatting en CPU-latency in ms, en benoem in "expected_output" en in
+  "potential_risks_or_limitations" expliciet dat het een proxy is. Heeft de hypothese
+  het over een methode zonder pip-package? Neem dan als stap op: "implementeer zelf een
+  getrouwe minimale versie van de kernidee in PyTorch/NumPy", in plaats van te
+  verwijzen naar een pakket dat niet bestaat.
 - Software-tools: __PRE_INSTALLED_LIBRARIES__ staan al klaar (geen install-tijd
   nodig); daarnaast mag de uitvoeringsstap VRIJ elk ander Python-package
   installeren dat het experiment nodig heeft (bv. __INSTALLABLE_LIBRARIES__,
   maar zeker niet beperkt tot deze voorbeelden). Ontwerp dus gerust een
   experiment dat bv. een echt neuraal netwerk traint (torch staat al klaar) of
   een ander gespecialiseerd package gebruikt — de uitvoeringsstap installeert
-  wat nodig is.
+  wat nodig is. UITZONDERING: TensorFlow, Keras en JAX worden NIET geïnstalleerd
+  (te zwaar om te installeren). Ontwerp met PyTorch; voor INT8-quantisatie
+  bestaat torch.ao.quantization, noem dus geen TensorFlow/TFLite als tool.
 - VOLLEDIG uitvoerbaar zijn door een geautomatiseerd systeem, ZONDER enige
   tussenkomst van een mens op enig moment tijdens de uitvoering. Geen stap mag
   steunen op menselijke annotatie, menselijke beoordeling/evaluatie, handmatige
@@ -253,9 +269,16 @@ tegen elk van de volgende criteria.
 CRITERIA:
 1. GEEN MENSELIJKE TUSSENKOMST: bevat een van de "steps" een taak die een mens
    zou moeten uitvoeren (annoteren, handmatig beoordelen, verifiëren, labelen)?
-2. HAALBAARHEID: vereist het experiment grootschalige training, gespecialiseerde
-   hardware (meerdere GPU's/TPU's/clusters), of significant meer dan enkele uren
-   compute op een gewone laptop/losse cloud-omgeving?
+2. HAALBAARHEID IN DE SANDBOX (enkel CATEGORISCHE onmogelijkheden; de omgeving is
+   CPU-only, 2 kernen, 2 GB RAM): FAALT ALLEEN als een stap nodig heeft: echte hardware,
+   deployment of energiemeting op een toestel, CUDA/TensorRT/GPU, een tool of framework
+   zonder pip-package (tenzij de stap zelf zegt dat de kernidee zelf wordt
+   geïmplementeerd), of het trainen van zeer grote of voorgetrainde modellen
+   (honderden miljoenen parameters, LLM's). Er is geen vaste tijdslimiet. Een klein model
+   (MLP/CNN van enkele duizenden parameters) op enkele honderden tot enkele duizenden
+   voorbeelden met enkele herhalingen is WEL haalbaar. Beoordeel NIET of de exacte
+   rekentijd past: dat kan jij niet betrouwbaar schatten; de uitvoerder schat en bewaakt
+   dat zelf.
 3. DATASET-KEUZE ONDERBOUWD EN CONSISTENT: is "dataset_justification" een
    inhoudelijk argument (niet enkel "een dataset is beter") dat past bij
    "requires_external_dataset"? En als "requires_external_dataset" true is:

@@ -1,12 +1,11 @@
+import ast
 import os
 import re
 import sys
 import json
-import time
 from pathlib import Path
 from datetime import datetime
 from dotenv import load_dotenv
-from openai import OpenAI
 
 # sandbox/ en research_design/ zijn buurmappen van execution/ — toevoegen aan
 # sys.path zodat hun functies rechtstreeks hergebruikt kunnen worden, ongeacht
@@ -17,9 +16,8 @@ sys.path.insert(0, str(THESIS_ROOT / "research_design"))
 
 sys.path.insert(0, str(THESIS_ROOT))
 from llm_providers import get_client_and_model  # noqa: E402
-from sandbox_runner import run_in_sandbox, read_output_file  # noqa: E402
+from sandbox_runner import read_output_file  # noqa: E402
 from design_experiment import design_and_validate_experiment  # noqa: E402
-from resolve_dataset import needs_external_dataset, find_real_dataset_file  # noqa: E402
 from allowed_packages import ALLOWED_PACKAGES  # noqa: E402
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
@@ -32,6 +30,11 @@ load_dotenv()
 # Zie llm_providers.py: welke provider/model de "code_generation"-stap
 # gebruikt, staat daar centraal ingesteld.
 client, MODEL = get_client_and_model("code_generation")
+# Optionele override (enkel OpenAI-modellen): CODEGEN_MODEL=gpt-5.3-codex. Modellen
+# met "codex" in de naam gaan via de Responses-API (zie _complete()), de rest via
+# chat.completions. Gebruikt door de testbank (--codegen-model) om modellen te vergelijken.
+if os.getenv("CODEGEN_MODEL"):
+    MODEL = os.getenv("CODEGEN_MODEL")
 
 AVAILABLE_LIBRARIES = ["networkx", "numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pyarrow", "torch", "torchvision"]  # zie sandbox/dockerfile
 # GEEN allowlist (meer) -- zie sandbox/dockerfile voor de geschiedenis
@@ -61,31 +64,33 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    metrieken (bv. {{"average_time_seconds": 0.42, "colors_used": {{...}}}}), geen
    losse tekstuele samenvatting. Dit is VERPLICHT, ook als een stap onderweg
    faalt of moet worden overgeslagen (schrijf dan een output.json met wat wel
-   gelukt is plus een "warnings"-veld).
+   gelukt is plus een "warnings"-veld). De output.json bevat OOK altijd:
+   - "dataset_used": een korte string — wat je gebruikte ("echt: <naam of URL>"
+     of "synthetisch: <hoe gegenereerd>");
+   - "deviations": een lijst met voor elke afwijking van de specificatie een
+     object {{"spec_step": "...", "done_instead": "...", "reason": "..."}}. Lege
+     lijst ([]) ALS EN ENKEL ALS je elke stap exact zoals gespecificeerd hebt
+     uitgevoerd. Wees hier eerlijk: een afwijking die je verzwijgt maar die uit de
+     code blijkt, weegt zwaarder dan een afwijking die je zelf meldt.
 3. LIBRARIES: de standaard Python-library plus {", ".join(AVAILABLE_LIBRARIES)}
-   zijn AL geïnstalleerd (geen install-tijd nodig). GEBRUIK JE ENIG ANDER
-   PACKAGE (bv. transformers, datasets, tqdm, ...): installeer het dan ALTIJD
-   EERST, VOORAF, als allereerste uitvoerbare regels van het script — VOOR
-   de bijhorende import, nooit erna, en nooit "indien nodig" achteraf. Dit is
-   VERPLICHT voor elk niet-standaard package dat ergens in het script
-   geïmporteerd wordt, zonder uitzondering:
-   `subprocess.run(["pip", "install", "<pkg1>", "<pkg2>", ...], check=True)`
-   (of `python -m pip install ...` — beide werken). Enkele veelgebruikte
-   voorbeelden ter inspiratie, geen beperkende lijst:
+   zijn AL geïnstalleerd. Elk ANDER package dat je importeert (bv. transformers,
+   datasets, tqdm, ...) wordt door de omgeving AUTOMATISCH geïnstalleerd, vóór
+   je script start, op basis van je import-regels. Schrijf dus zelf GEEN
+   pip-install-code en geen `subprocess`-aanroepen voor installaties. Enkele
+   veelgebruikte voorbeelden ter inspiratie, geen beperkende lijst:
    {", ".join(SUGGESTED_LIBRARIES)}.
-   Heb je MEERDERE, onderling afhankelijke packages nodig (bv. een deep-
-   learning-framework plus een uitbreiding erop): installeer ze dan ALTIJD
-   SAMEN in ÉÉN pip-aanroep (`pip install torch torchvision`), NOOIT los na
-   elkaar in aparte aanroepen — pip lost dan zelf een onderling COMPATIBELE
-   versiecombinatie op; apart installeren kan later, incompatibele versies
-   opleveren (bv. een torchvision die niet bij de al aanwezige torch-versie
-   past) en een experiment laten crashen dat inhoudelijk prima had gewerkt.
-   Mislukt een install toch (bv. een package bestaat niet of is niet
-   beschikbaar voor dit platform): gebruik dit dan NIET als import, maar
-   print in plaats daarvan een duidelijke waarschuwing ("WAARSCHUWING:
-   [package] is niet beschikbaar, val terug op [alternatieve aanpak]") en
-   implementeer een haalbaar alternatief — crash NOOIT op een ontbrekende
-   import of een mislukte install.
+   TensorFlow, Keras en JAX worden NIET automatisch geïnstalleerd (zware installatie, en PyTorch
+   staat al klaar): schrijf in PyTorch; voor INT8-quantisatie gebruik je torch.ao.quantization
+   (quantize_dynamic, of prepare/convert). Heeft de specificatie een van die frameworks echt nodig,
+   installeer het dan zelf met `subprocess ... pip install` bovenaan je script; dat mag, er is
+   geen tijdslimiet. torchaudio is evenmin beschikbaar via de automatische installatie: bereken
+   spectrogrammen en MFCC's zelf (torch.stft, numpy).
+   Importeer enkel packages die echt op PyPI bestaan. Bestaat er voor een methode
+   uit een paper GEEN pip-package (bv. een onderzoeksmethode zonder publieke
+   bibliotheek): importeer dan niets, maar implementeer de kernidee zelf (zie
+   regel 10). Staat er in je stdout een regel "WAARSCHUWING: package ... is niet
+   installeerbaar", dan bestaat het niet of mislukte de installatie: val terug op
+   een eigen implementatie.
 4. ONBEPERKTE NETWERKTOEGANG, MAAR GEEN VERZONNEN URL'S: de uitvoeringsomgeving
    heeft volledige internettoegang (geen domeinrestrictie meer) — dat lost dus
    NIET het risico op dat een verzonnen URL gewoon niet bestaat. Voor HTTP-
@@ -96,10 +101,10 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
      meegegeven: gebruik EXACT die URL om het bestand op te halen. Verzin ZELF
      GEEN URL — die is al bevestigd te bestaan, jij hoeft ze enkel te gebruiken.
    - Als er GEEN geverifieerde resource wordt meegegeven: verzin dan ook GEEN
-     eigen URL (die bestaat vrijwel zeker niet en zal falen) — gebruik meteen
-     synthetische/gesimuleerde data en vermeld dat expliciet met een print-
-     waarschuwing, in plaats van een placeholder-URL te schrijven die toch nooit
-     gaat werken.
+     eigen URL (die bestaat vrijwel zeker niet en zal falen) — volg regel 11
+     (eerst een ingebouwde echte dataset, anders synthetische data) en vermeld
+     dat expliciet met een print-waarschuwing, in plaats van een placeholder-URL
+     te schrijven die toch nooit gaat werken.
 5. VISUALISATIE: genereer ALTIJD, naast "/app/output.json", ook minstens één
    grafische weergave van de kernresultaten met matplotlib, en sla die op als
    EXACT "/app/plot.png" (bv. een staafdiagram bij een vergelijking tussen
@@ -124,26 +129,42 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    UNIEKE categorienamen (bv. 2 labels) gebruiken als per-voorbeeld-kolom
    (die 1000 rijen moet hebben), wat een cryptische pyarrow-fout geeft i.p.v.
    een duidelijke.
+9. GEEN VASTE TIJDSLIMIET, WEL ZELFBEWAKING: een experiment mag zo lang duren als het nodig
+   heeft; jij schat zelf in wat haalbaar is. Meet in een verkenning hoe lang een stap op een kleine
+   subset duurt en extrapoleer vóór je opschaalt. Voer de specificatie ECHT uit (de gevraagde
+   aantallen klassen, voorbeelden, seeds en epochs) in plaats van te schrappen om snel klaar te zijn.
+   Print geregeld voortgang (elke epoch/seed: tijd + metriek), zodat je aan de stdout kunt zien dat
+   het script leeft en vordert. Schrijf resultaten ook tussentijds weg (werk /app/output.json bij na
+   elke seed of conditie), zodat een gestopt script toch bruikbare tussenresultaten achterlaat. Een
+   script dat hangt (geen output en geen CPU-gebruik, een oneindige lus) of veel langer loopt dan je
+   schatting zonder voortgang te tonen, stop je zelf en herstel je.
+10. GEEN PLACEHOLDERS VOOR WAT DE HYPOTHESE TOETST: de methode, het model of het
+   mechanisme waar de hypothese over gaat moet ECHT geïmplementeerd en gemeten
+   worden. VERBODEN als vervanging daarvan: DummyClassifier, willekeurige of
+   hardgecodeerde voorspellingen/cijfers, "fake"/"mock"/"placeholder"-
+   mechanismen, of "gesimuleerde" resultaten zonder echte berekening. Bestaat er
+   geen pip-package voor een genoemde methode? Implementeer dan zelf een
+   getrouwe, minimale versie van de KERNIDEE in PyTorch/NumPy (bv. een echte
+   cache met een echt gemeten hit-rate, een echte quantisatie met torch, een
+   echte graaflaag met matrixvermenigvuldiging) en meet daarmee écht. Kan iets
+   fysiek niet (echt toestel, GPU, energiemeting)? Meet dan het dichtste
+   MEETBARE equivalent (aantal parameters, modelgrootte in bytes, MACs/FLOPs-
+   schatting, CPU-latency in ms) en meld dit als proxy in "deviations".
+11. DATA: (a) is er een geverifieerde data-resource meegegeven: INSPECTEER ze eerst in een verkenning
+   (aantal rijen, kolommen, aantal klassen, voorbeelden per klasse, afbeeldingsformaat) en vergelijk met wat
+   de specificatie nodig heeft. (b) Is ze groot/geschikt genoeg: gebruik ze. (c) Is ze te klein of ongeschikt
+   (bv. 5 voorbeelden per klasse terwijl de spec er 100 vraagt): gebruik dan een GROTERE echte dataset die
+   wel past -- een standaard benchmark via `torchvision.datasets` (CIFAR-10, MNIST, FashionMNIST, met
+   download=True in een map onder /tmp of /work), een andere Hugging Face-parquet die je zelf eerst met een
+   verkenning verifieert, of een ingebouwde sklearn-dataset (load_digits, ...). Verzin geen URL's zonder ze
+   te testen. (d) Meld altijd in output.json onder "dataset_used" wat je nam en waarom. De geverifieerde
+   resource is enkel een SUGGESTIE van de omgeving, geen onderdeel van de specificatie: een andere dataset
+   gebruiken omdat de resource niet past is GEEN afwijking van de specificatie en hoort dus NIET in
+   "deviations". Dat doe je enkel als je afwijkt van wat de specificatie zelf voorschrijft (bv. de spec
+   noemt CIFAR-10 en jij neemt toch iets anders, of een kleiner aantal klassen/voorbeelden/seeds dan gevraagd).
 
 Antwoord UITSLUITEND met de volledige Python-code, zonder uitleg errond en zonder
 markdown-codeblok-markering (geen ```python)."""
-
-
-def strip_markdown_fences(code: str) -> str:
-    """Defensieve opkuis: soms omringt het model de code alsnog met markdown-
-    codeblok-markering ondanks de instructie dat niet te doen."""
-    code = code.strip()
-    if code.startswith("```"):
-        lines = code.split("\n")
-        lines = lines[1:]
-        if lines and lines[-1].strip() == "```":
-            lines = lines[:-1]
-        code = "\n".join(lines)
-    return code.strip()
-
-
-MAX_PREVIOUS_CODE_CHARS = 6000
-MAX_ERROR_MESSAGE_CHARS = 3000
 
 
 def _truncate(text: str, max_chars: int, keep: str = "end") -> str:
@@ -166,157 +187,277 @@ def _truncate(text: str, max_chars: int, keep: str = "end") -> str:
     return text[:max_chars] + marker
 
 
-def generate_experiment_code(spec: dict, previous_code: str | None = None,
-                              error_message: str | None = None,
-                              fidelity_feedback: str | None = None,
-                              data_resource: dict | None = None,
-                              model: str = MODEL, max_retries: int = 2) -> str:
+# ---------------------------------------------------------
+# Deterministische voorbereiding van gegenereerde code (geen LLM)
+# ---------------------------------------------------------
+# Meting op 262 echte pogingen (4 okt 2026): 32% van alle mislukte pogingen was
+# een ModuleNotFoundError (het model importeert vóór het installeert, of vergeet
+# de install), en 16 van 21 NameErrors waren exact "import subprocess" vergeten.
+# Dat los je niet op door het model strenger toe te spreken, maar door het
+# mechanisch te doen: (1) alle third-party imports in EEN pip-aanroep vooraf
+# installeren, (2) vergeten standaard-imports/aliassen automatisch toevoegen.
+
+# import-naam -> pip-naam, waar die verschillen
+IMPORT_TO_PIP = {
+    "sklearn": "scikit-learn", "cv2": "opencv-python-headless", "PIL": "pillow", "yaml": "pyyaml",
+    "skimage": "scikit-image", "bs4": "beautifulsoup4", "Bio": "biopython", "dateutil": "python-dateutil",
+    "attr": "attrs", "tensorflow": "tensorflow-cpu", "torch_geometric": "torch-geometric",
+    "umap": "umap-learn", "faiss": "faiss-cpu", "sentence_transformers": "sentence-transformers",
+}
+PREINSTALLED_IMPORTS = {"networkx", "numpy", "pandas", "sklearn", "scipy", "matplotlib", "pyarrow", "torch", "torchvision"}
+# stdlib-modules die in de sandbox (Python 3.11) bestaan maar niet in nieuwere hosts
+_EXTRA_STDLIB = {"imp", "distutils", "asyncore", "asynchat", "smtpd", "cgi", "cgitb", "telnetlib", "pipes",
+                 "crypt", "audioop", "aifc", "chunk", "imghdr", "nntplib", "sndhdr", "sunau", "uu", "xdrlib",
+                 "mailcap", "msilib", "nis", "ossaudiodev", "spwd", "lib2to3", "__future__"}
+# veelgebruikte aliassen: onbekende naam -> de import-regel die hem definieert
+ALIAS_IMPORTS = {
+    "np": "import numpy as np", "pd": "import pandas as pd", "plt": "import matplotlib.pyplot as plt",
+    "nn": "import torch.nn as nn", "F": "import torch.nn.functional as F", "optim": "import torch.optim as optim",
+}
+
+
+# Packages die NIET geïnstalleerd worden: zwaar om automatisch te installeren (echt gezien op 4 okt 2026:
+# `tensorflow-cpu` + `tensorflow_model_optimization` installeren duurt minuten en versleept de run,
+# terwijl PyTorch al klaarstaat). Het model krijgt in plaats daarvan meteen een duidelijke
+# melding en moet in PyTorch werken.
+HEAVY_PACKAGES = {
+    "tensorflow", "tensorflow-cpu", "tensorflow-model-optimization", "tensorflow-datasets", "tensorflow-hub",
+    "tf-keras", "keras", "jax", "jaxlib", "flax", "tflite-support",
+}
+TORCH_ALTERNATIVE_HINT = ("gebruik PyTorch (staat klaar); voor INT8-quantisatie: torch.ao.quantization "
+                          "(quantize_dynamic, prepare/convert), voor modellen: torch.nn")
+
+
+def _is_heavy(pip_name: str) -> bool:
+    return pip_name.lower().replace("_", "-") in HEAVY_PACKAGES
+
+
+def _third_party_imports(tree: ast.AST) -> list[str]:
+    top = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            top.update(a.name.split(".")[0] for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            top.add(node.module.split(".")[0])
+    stdlib = set(getattr(sys, "stdlib_module_names", ())) | _EXTRA_STDLIB
+    return sorted(m for m in top if m not in stdlib and m not in PREINSTALLED_IMPORTS)
+
+
+def _bootstrap_block(pip_names: list[str], skipped_heavy: list[str] | None = None) -> str:
+    names = ", ".join(repr(p) for p in pip_names)
+    lines = ["import subprocess as _sp, sys as _sys\n"]
+    for h in skipped_heavy or []:
+        lines.append(f"print({('WAARSCHUWING: ' + h + ' wordt NIET geïnstalleerd (zwaar, wordt niet automatisch geïnstalleerd; installeer het zelf als de spec het echt nodig heeft); ' + TORCH_ALTERNATIVE_HINT)!r}, flush=True)\n")
+    if pip_names:
+        lines += [
+            f"_PKGS = [{names}]\n",
+            "print('[bootstrap] pip install:', ' '.join(_PKGS), flush=True)\n",
+            # torch/torchvision/numpy vastpinnen: een extra package (bv. torchaudio) mag de
+            # voorgeinstalleerde torch niet stilletjes vervangen (ABI-mismatch met torchvision, grote download).
+            "import importlib.metadata as _md\n",
+            "_cons = []\n",
+            "for _n in ('torch', 'torchvision', 'numpy'):\n",
+            "    try: _cons.append(f'{_n}=={_md.version(_n)}')\n",
+            "    except Exception: pass\n",
+            "open('/tmp/_constraints.txt', 'w').write('\\n'.join(_cons))\n",
+            "_cmd = [_sys.executable, '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '-c', '/tmp/_constraints.txt']\n",
+            # torchaudio van PyPI is ABI-incompatibel met de voorgeinstalleerde CPU-torch: dezelfde
+            # versie vanuit dezelfde CPU-index halen als torch zelf (zoals in sandbox/dockerfile).
+            "if 'torchaudio' in _PKGS:\n",
+            "    _PKGS.remove('torchaudio')\n",
+            "    if _sp.run(_cmd + ['torchaudio==' + _md.version('torch').split('+')[0], '--index-url', 'https://download.pytorch.org/whl/cpu']).returncode != 0:\n",
+            "        print('WAARSCHUWING: torchaudio is niet installeerbaar -- bereken spectrogrammen/MFCC zelf met torch.stft of numpy', flush=True)\n",
+            "if _PKGS and _sp.run(_cmd + _PKGS).returncode != 0:\n",
+            "    for _p in _PKGS:\n",
+            "        if _sp.run(_cmd + [_p]).returncode != 0:\n",
+            "            print(f'WAARSCHUWING: package {_p} is niet installeerbaar (bestaat niet op PyPI, conflicteert met de voorgeinstalleerde torch/numpy,"
+            " of de installatie mislukte) -- implementeer de kernidee zelf of kies een alternatief', flush=True)\n",
+            "del _PKGS, _cmd, _cons\n",
+        ]
+    return "".join(lines)
+
+
+def _insert_after_future(code: str, block: str) -> str:
+    """Zet 'block' bovenaan, maar na eventuele `from __future__`-regels (die moeten eerst staan)."""
+    lines = code.split("\n")
+    idx = 0
+    for i, line in enumerate(lines):
+        if line.strip().startswith("from __future__"):
+            idx = i + 1
+    return "\n".join(lines[:idx]) + ("\n" if idx else "") + block + "\n".join(lines[idx:])
+
+
+def prepare_code(code: str) -> tuple[str, list[str], int, str | None]:
     """
-    fidelity_feedback: apart van error_message (een CRASH van de vorige poging) --
-    dit is feedback dat de vorige poging wél zonder crash afliep, maar door de
-    interpretatie-agent als NIET (volledig) trouw aan de specificatie beoordeeld
-    werd (bv. een placeholder i.p.v. een echte implementatie van één van de
-    "steps"). Zie run_pipeline.py, de kwaliteitslus rond uitvoering+interpretatie.
-    Kan samen met previous_code gegeven worden (gericht bijsturen) of alleen.
+    Geeft (voorbereide_code, auto_fixes, line_offset, syntaxfout) terug.
+    line_offset = aantal regels dat bovenaan werd toegevoegd (nodig om regelnummers uit
+    een traceback terug te mappen op de code zoals het model hem schreef).
+    syntaxfout: tekst als de code niet eens parsebaar is (dan heeft draaien geen zin).
     """
-    resource_block = ""
-    if data_resource:
-        resource_block = f"""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as e:
+        return code, [], 0, f"SyntaxError op regel {e.lineno}: {e.msg}"
 
-GEVERIFIEERDE DATA-RESOURCE (bevestigd bestaand en ophaalbaar, gebruik EXACT deze URL):
-- Dataset: {data_resource['dataset_id']}
-- Bestand: {data_resource['filename']}
-- URL: {data_resource['url']}"""
+    fixes: list[str] = []
+    prepared = code
 
-    fidelity_block = ""
-    if fidelity_feedback:
-        fidelity_block = f"""
+    # (2) vergeten stdlib-imports / aliassen: pyflakes zegt welke namen niet gedefinieerd zijn
+    try:
+        from pyflakes import messages as pf_messages
+        from pyflakes.checker import Checker
+        undefined = {m.message_args[0] for m in Checker(tree, filename="script.py").messages
+                     if isinstance(m, pf_messages.UndefinedName)}
+    except ImportError:
+        undefined = set()
+    stdlib = set(getattr(sys, "stdlib_module_names", ())) | _EXTRA_STDLIB
+    header = []
+    for name in sorted(undefined):
+        if name in ALIAS_IMPORTS:
+            header.append(ALIAS_IMPORTS[name])
+        elif name in stdlib:
+            header.append(f"import {name}")
+    if header:
+        fixes.append("auto-import: " + "; ".join(header))
+        prepared = _insert_after_future(prepared, "\n".join(header) + "\n")
 
-LET OP — KWALITEITSFEEDBACK OP EEN VORIGE POGING VOOR DIT EXPERIMENT:
-{fidelity_feedback}
+    # (1) third-party imports in een keer installeren
+    all_pip = sorted({IMPORT_TO_PIP.get(m, m) for m in _third_party_imports(tree)})
+    pip_names = [p for p in all_pip if not _is_heavy(p)]
+    skipped_heavy = [p for p in all_pip if _is_heavy(p)]
+    if skipped_heavy:
+        fixes.append("heavy-overgeslagen: " + " ".join(skipped_heavy))
+    if pip_names:
+        fixes.append("pip-bootstrap: " + " ".join(pip_names))
+    if pip_names or skipped_heavy:
+        prepared = _insert_after_future(prepared, _bootstrap_block(pip_names, skipped_heavy))
 
-Zorg dat DEZE poging dit probleem niet herhaalt: implementeer ECHT elke stap uit
-de specificatie, ook (vooral) het onderdeel dat hierboven als onvoldoende
-beoordeeld werd. Gebruik geen placeholder/vereenvoudigde stand-in voor iets dat
-net het onderwerp van de hypothese is."""
+    offset = len(prepared.split("\n")) - len(code.split("\n"))
+    return prepared, fixes, offset, None
 
-    if previous_code and error_message:
-        previous_code_trunc = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
-        error_message = _truncate(error_message, MAX_ERROR_MESSAGE_CHARS, keep="end")
 
-        # Gerichte, MECHANISCHE instructie per foutcategorie i.p.v. enkel het
-        # generieke "los dit op" -- empirisch gevonden (25 sep 2026, echte
-        # testrun): bij een ModuleNotFoundError herhaalde het model dezelfde
-        # fout 3 herstelpogingen na elkaar, ondanks exact dezelfde foutmelding +
-        # vorige code al meegegeven. Een concrete, stap-voor-stap instructie is
-        # betrouwbaarder voor een LLM dan een open "fix dit probleem".
-        targeted_hint = ""
-        if "ModuleNotFoundError" in error_message or "No module named" in error_message:
-            missing_pkg_match = re.search(r"No module named '([^']+)'", error_message)
-            missing_pkg = missing_pkg_match.group(1) if missing_pkg_match else "<ontbrekend package>"
-            targeted_hint = f"""
+_PROGRESS_LINE = re.compile(r"^\s*\d+(\.\d+)?%\s*$")
 
-DIT IS EEN ONTBREKEND-PACKAGE-FOUT. Concrete, verplichte fix: voeg
-`subprocess.run(["pip", "install", "{missing_pkg}"], check=True)` toe als
-allereerste uitvoerbare regel van het script (VOOR alle imports die dat
-package nodig hebben), en importeer PAS daarna. Verwijder dit niet opnieuw
-en vervang het niet door iets anders -- dit exacte patroon lost dit exacte
-probleem op."""
-        elif "ArrowInvalid" in error_message and "expected length" in error_message:
-            targeted_hint = """
 
-DIT IS EEN LENGTE-MISMATCH BIJ HET BOUWEN VAN EEN DATASET. Concrete,
-verplichte fix: controleer, VOOR je `Dataset.from_dict(...)` (of gelijkaardig)
-aanroept, dat ELKE kolom exact evenveel elementen heeft als het aantal
-voorbeelden (bv. met een `assert len(col) == n_examples` per kolom, of door
-de kolom expliciet te herhalen/uit te breiden tot de juiste lengte i.p.v.
-een lijst van unieke categorienamen te gebruiken als per-voorbeeld-kolom)."""
+def _compact_stderr(stderr: str) -> str:
+    """Haalt voortgangsbalk-spam (regels als '13.0%') en opeenvolgende dubbels weg: bij een
+    traag downloadende dataset vulde dat de HELE foutcontext, zonder enige informatie."""
+    out: list[str] = []
+    for line in (stderr or "").splitlines():
+        if _PROGRESS_LINE.match(line) or (out and out[-1] == line):
+            continue
+        out.append(line)
+    return "\n".join(out)
 
-        user_prompt = f"""Experiment-specificatie:
-{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}{fidelity_block}
 
-Dit is een HERSTELPOGING. Hier is de vorige versie van de code:
+def _focus_excerpt(raw_code: str, stderr: str, line_offset: int, context: int = 4) -> str:
+    """De regel (+ context) uit de EIGEN code van het model waar de traceback eindigt."""
+    frames = re.findall(r'File "/app/script\.py", line (\d+)', stderr or "")
+    if not frames:
+        return ""
+    lineno = int(frames[-1]) - line_offset
+    lines = raw_code.split("\n")
+    if not (1 <= lineno <= len(lines)):
+        return ""
+    lo, hi = max(1, lineno - context), min(len(lines), lineno + context)
+    body = "\n".join(f"{'>>' if i == lineno else '  '} {i:4d}| {lines[i - 1]}" for i in range(lo, hi + 1))
+    return f"FALENDE REGEL (regel {lineno}, gemarkeerd met >>):\n{body}"
 
-{previous_code_trunc}
 
-Deze code faalde met de volgende foutmelding (stderr uit de sandbox):
-{error_message}{targeted_hint}
-
-Los dit SPECIFIEKE probleem op. Behoud de rest van de code zoals die was."""
-    elif previous_code and fidelity_feedback:
-        previous_code_trunc = _truncate(previous_code, MAX_PREVIOUS_CODE_CHARS, keep="start")
-
-        user_prompt = f"""Experiment-specificatie:
-{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}{fidelity_block}
-
-Dit is een NIEUWE poging voor hetzelfde experiment, nadat een vorige poging
-succesvol uitvoerde maar kwalitatief onvoldoende bleek (zie hierboven). Hier is
-de vorige versie van de code, ter referentie (welk deel moet je dit keer ECHT
-implementeren?):
-
-{previous_code_trunc}"""
+def build_error_context(result: dict, raw_code: str, line_offset: int) -> str:
+    """
+    Foutbeschrijving voor de agent. Vervangt het ruwe stderr: (a) voortgangsbalk-spam eruit,
+    (b) bij een crash de falende regel uit de eigen code erbij, (c) altijd de laatste stdout-regels
+    (toont tot waar het kwam / wat het script zelf printte), (d) bij een door de agent gestopt
+    script expliciet WAAR het hing, i.p.v. een stroom percentages.
+    """
+    stderr = _compact_stderr(result.get("stderr") or "")
+    stdout_tail = "\n".join((result.get("stdout") or "").strip().splitlines()[-20:])
+    parts = []
+    if result.get("killed"):
+        raw_stderr = result.get("stderr") or ""
+        download_spam = sum(1 for l in raw_stderr.splitlines() if _PROGRESS_LINE.match(l)) >= 5
+        parts.append(f"[GESTOPT] Het script is na {result.get('elapsed', '?')}s door jou gestopt.")
+        if download_spam:
+            parts.append("Het hing op een TRAGE DOWNLOAD (voortgangsbalk in stderr, honderden regels, nooit klaar).")
     else:
-        user_prompt = f"""Experiment-specificatie:
-{json.dumps(spec, ensure_ascii=False, indent=2)}{resource_block}{fidelity_block}
+        parts.append(_truncate(stderr, 2200, keep="end") or "(geen stderr beschikbaar)")
+        excerpt = _focus_excerpt(raw_code, result.get("stderr") or "", line_offset)
+        if excerpt:
+            parts.append(excerpt)
+    if stdout_tail:
+        parts.append("LAATSTE STDOUT-REGELS:\n" + stdout_tail)
+    if result.get("killed") and stderr:
+        parts.append("LAATSTE STDERR (zonder voortgangsbalken):\n" + _truncate(stderr, 800, keep="end"))
+    return "\n\n".join(parts)
 
-Genereer de Python-code die de "steps" hierboven implementeert."""
 
-    for attempt in range(max_retries + 1):
-        try:
-            response = client.chat.completions.create(
-                model=model,
-                max_completion_tokens=4000,  # max_tokens wordt door nieuwere modellen
-                # (bv. gpt-6-sol, zie llm_providers.py EVALUATION_STAGE_OVERRIDES)
-                # geweigerd -- max_completion_tokens werkt voor zowel deze nieuwere
-                # modellen als voor gpt-4o (geverifieerd), dus universeel veilig hier.
-                messages=[
-                    {"role": "system", "content": CODE_GENERATION_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-            )
-            code = strip_markdown_fences(response.choices[0].message.content)
-            if not code:
-                raise ValueError("Leeg antwoord ontvangen")
-            return code
-        except Exception as e:
-            if attempt < max_retries:
-                wait = 5 * (attempt + 1)
-                print(f"Code-generatie poging {attempt + 1} mislukt ({e}), probeer opnieuw over {wait}s...")
-                time.sleep(wait)
-            else:
-                raise RuntimeError(f"Kon geen code genereren na {max_retries + 1} pogingen: {e}")
+def _targeted_hint(error_message: str) -> str:
+    """Concrete, mechanische instructie per foutcategorie (zie ook de metingen hierboven)."""
+    if "ModuleNotFoundError" in error_message or "No module named" in error_message:
+        m = re.search(r"No module named '([^']+)'", error_message)
+        pkg = m.group(1) if m else "<ontbrekend package>"
+        if _is_heavy(IMPORT_TO_PIP.get(pkg.split(".")[0], pkg.split(".")[0])):
+            return f"""
+
+DIT IS EEN ZWAAR FRAMEWORK ('{pkg}') DAT BEWUST NIET GEÏNSTALLEERD WORDT: zwaar en niet
+automatisch geïnstalleerd. Schrijf dit experiment in PyTorch (tenzij de spec het echt vereist: installeer dan zelf): {TORCH_ALTERNATIVE_HINT}. Importeer
+{pkg.split(".")[0]} nergens meer."""
+        return f"""
+
+DIT IS EEN ONTBREKEND-PACKAGE-FOUT voor '{pkg}'. Installatie gebeurt automatisch op
+basis van je import-regels; dat dit toch faalt betekent meestal dat het package niet
+bestaat onder die naam op PyPI, of dat het een submodule is die er niet in zit. Importeer
+het NIET meer: implementeer de kernidee zelf in PyTorch/NumPy (zie regel 10)."""
+    if "ArrowInvalid" in error_message and "expected length" in error_message:
+        return """
+
+DIT IS EEN LENGTE-MISMATCH BIJ HET BOUWEN VAN EEN DATASET. Concrete, verplichte fix:
+controleer VOOR `Dataset.from_dict(...)` dat ELKE kolom exact evenveel elementen heeft als
+het aantal voorbeelden (`assert len(col) == n_examples`)."""
+    m = re.search(r"NameError: name '([^']+)' is not defined", error_message)
+    if m:
+        return f"""
+
+DIT IS EEN NAMEERROR voor '{m.group(1)}'. Concrete fix: importeer of definieer exact die
+naam VOOR het eerste gebruik (controleer spelling en dat hij in dezelfde scope staat)."""
+    low = error_message.lower()
+    if any(k in low for k in ("batch_size", "size mismatch", "shapes cannot be multiplied", "mat1 and mat2",
+                               "shape", "must match the size", "dimension")):
+        return """
+
+DIT IS EEN TENSOR-VORM-MISMATCH. Concrete, verplichte werkwijze: print de `.shape` van input
+EN target vlak vóór de falende regel. Meest voorkomende oorzaken: (1) augmentatie/flatten/
+permute/view die de batch-dimensie verandert (bv. `.view(-1, k)` met verkeerde k), (2) labels
+niet meegeschaald nadat samples gemixt/toegevoegd/verwijderd werden, (3) NHWC vs NCHW, of
+een verkeerde `in_features` voor de eerste Linear-laag: bepaal die met een dummy forward-pass
+(`model(torch.zeros(1, ...))`) i.p.v. met de hand."""
+    return ""
 
 
 # ---------------------------------------------------------
-# STAP 2: Uitvoeren in de sandbox + resultaat verzamelen
+# Resultaat van een sandbox-run verzamelen
 # ---------------------------------------------------------
 
-def execute_and_collect(code: str, timeout: int = 300, allow_network: bool = True) -> dict:
+def collect_result(sandbox_result: dict, code: str) -> dict:
     """
-    Voert de gegenereerde code uit via run_in_sandbox() en verzamelt het resultaat.
-    Een run die zonder crash afloopt maar geen /app/output.json wegschrijft wordt
-    ook als mislukking behandeld — dat is een harde eis aan de gegenereerde code,
-    dus de herstel-lus moet dit net als een echte fout kunnen oppikken.
-
-    allow_network: standaard True — geeft de sandbox **onbeperkte** internettoegang
-    (geen domeinrestrictie meer, zie sandbox/sandbox_runner.py). Kan expliciet op
-    False gezet worden om een run volledig af te sluiten, bv. voor een experiment
-    waarvan je weet dat het geen externe data nodig heeft.
+    Zet het resultaat van een afgeronde sandbox-run om in het uitvoeringsresultaat. Een run die
+    zonder crash afloopt maar geen /app/output.json wegschrijft telt ook als mislukking: dat is een
+    harde eis aan de code, dus de agent moet dit net als een echte fout kunnen oppikken.
     """
-    sandbox_result = run_in_sandbox(code, timeout=timeout, allow_network=allow_network)
-
     result = {
         "success": sandbox_result["success"],
         "code": code,
         "stdout": sandbox_result["stdout"],
         "stderr": sandbox_result["stderr"],
         "return_code": sandbox_result["return_code"],
-        "timed_out": sandbox_result["timed_out"],
+        "timed_out": False,
+        "killed": sandbox_result.get("killed", False),
+        "elapsed": sandbox_result.get("elapsed"),
         "run_dir": sandbox_result["run_dir"],
         "output": None,
         "plot_path": None,
     }
-
     if sandbox_result["success"]:
         output = read_output_file(sandbox_result["run_dir"])
         if output is None:
@@ -329,7 +470,6 @@ def execute_and_collect(code: str, timeout: int = 300, allow_network: bool = Tru
         else:
             result["output"] = output
             result["plot_path"] = find_plot_file(sandbox_result["run_dir"])
-
     return result
 
 
@@ -348,11 +488,10 @@ def find_plot_file(run_dir: str, filename: str = "plot.png") -> str | None:
 # STAP 3: Herstel-lus — genereren, uitvoeren, bij falen gericht herstellen
 # ---------------------------------------------------------
 
-def classify_error(stderr: str | None, timed_out: bool) -> str:
-    """Korte, leesbare foutcategorie voor de voortgangsprint (geen invloed op de
-    herstel-lus zelf, enkel nuttig als samenvatting)."""
-    if timed_out:
-        return "timeout"
+def classify_error(stderr: str | None, killed: bool = False) -> str:
+    """Korte, leesbare foutcategorie voor de samenvattingen (geen invloed op het gedrag)."""
+    if killed:
+        return "door agent gestopt"
     if not stderr:
         return "onbekende fout (geen stderr)"
     stderr_lower = stderr.lower()
@@ -370,141 +509,25 @@ def classify_error(stderr: str | None, timed_out: bool) -> str:
         return "ValueError"
     if "nameerror" in stderr_lower:
         return "NameError"
+    if "outofmemory" in stderr_lower or "killed" in stderr_lower:
+        return "geheugen"
     return "onbekende fout (zie stderr)"
 
 
-def run_experiment_with_retries(spec: dict, max_attempts: int = 4, timeout: int = 300,
-                                 allow_network: bool = True, fidelity_feedback: str | None = None,
+def run_experiment_with_retries(spec: dict, allow_network: bool = True, fidelity_feedback: str | None = None,
                                  previous_code: str | None = None) -> dict:
     """
-    Genereert en voert de experiment-code uit, met automatisch foutherstel: bij
-    falen wordt de vorige code + exacte foutmelding teruggegeven aan de
-    code-generator om SPECIFIEK dat probleem op te lossen (geen herschrijving vanaf
-    nul). Stopt bij succes of bij max_attempts, en geeft altijd een volledig
-    verslag van elke poging terug.
+    Voert een experiment uit via de agent-lus (execution/agent_executor.py): het model verkent en
+    test in de sandbox, dient een eindscript in, controleert het resultaat tegen de specificatie en
+    bewaakt zelf of iets blijft hangen. Er is geen vaste tijdslimiet.
 
-    allow_network: standaard True — zie execute_and_collect(). Als je hier False
-    zet, moet je ook weten dat de gegenereerde code ten onrechte kan proberen een
-    dataset op te halen die dan (door --network none) geweigerd wordt.
-
-    fidelity_feedback/previous_code: optioneel, gebruikt door de KWALITEITSLUS in
-    run_pipeline.py (niet door deze functie zelf) -- als een vorige uitvoerings-
-    ronde succesvol afliep maar door interpret_results() als onvoldoende trouw aan
-    de specificatie beoordeeld werd, geeft dit de reden + de vorige code mee aan de
-    EERSTE codegeneratie-poging van deze nieuwe ronde (zie generate_experiment_code()).
+    fidelity_feedback/previous_code: gebruikt door de KWALITEITSLUS in run_pipeline.py -- als een
+    vorige ronde succesvol afliep maar door interpret_results() als onvoldoende trouw aan de
+    specificatie beoordeeld werd, gaan reden + vorige code mee in het startbericht van de agent.
     """
-    # Tijd + aantal pogingen zijn zelf een evaluatiemetriek (zie research_design/
-    # design_experiment.py voor dezelfde redenering: wall-clock tijd is ruiserig,
-    # "attempts_made" ernaast is de robuustere metriek voor hoeveel zelfherstel
-    # er echt nodig was).
-    start_time = time.time()
-
-    print(f"Experiment-uitvoering starten voor: {spec['topic']}")
-
-    # Resource-verificatie: EENMALIG, vóór de eerste poging — niet per poging
-    # opnieuw, want dit resultaat blijft geldig ongeacht welke code-fout er
-    # onderweg optreedt. Zie resolve_dataset.py voor waarom dit een aparte stap is.
-    data_resource = None
-    if allow_network:
-        print("\nControleren of dit experiment een externe dataset nodig heeft...")
-        if needs_external_dataset(spec):
-            print("Ja — een echt, geverifieerd databestand zoeken op Hugging Face...")
-            data_resource = find_real_dataset_file(spec)
-            if data_resource:
-                print(f"Gevonden en geverifieerd: {data_resource['url']}")
-            else:
-                print("Geen geschikt, geverifieerd databestand gevonden — de code-generatie "
-                      "zal terugvallen op synthetische data.")
-        else:
-            print("Nee, dit experiment lijkt geen externe dataset nodig te hebben.")
-
-    attempts_log = []
-    code = previous_code  # None, tenzij dit een kwaliteitsronde-herstart is (zie docstring)
-    error_message = None
-    success = False
-    final_result = None
-
-    for attempt_num in range(1, max_attempts + 1):
-        print(f"\n--- Poging {attempt_num}/{max_attempts} ---")
-        if code is None:
-            print("Code genereren...")
-        elif error_message:
-            print("Code herstellen op basis van vorige fout...")
-        else:
-            print("Code herschrijven op basis van kwaliteitsfeedback van een vorige ronde...")
-
-        try:
-            code = generate_experiment_code(
-                spec, previous_code=code, error_message=error_message,
-                fidelity_feedback=fidelity_feedback if attempt_num == 1 else None,
-                data_resource=data_resource,
-            )
-        except Exception as e:
-            # Code-generatie zelf kan mislukken (bv. een niet-tijdelijke rate-limit-
-            # fout die de eigen retry-logica van generate_experiment_code() al
-            # uitgeput heeft). Dit mag de hele pipeline niet ongelogd laten crashen —
-            # registreer het als mislukte poging en stop netjes (zonder nieuwe code
-            # kan de lus niet zinvol verder).
-            print(f"Poging {attempt_num}/{max_attempts}: MISLUKT (code-generatie zelf faalde: {e})")
-            attempts_log.append({
-                "attempt": attempt_num,
-                "code": code,
-                "success": False,
-                "stdout": "",
-                "stderr": f"[CODE-GENERATIE MISLUKT] {e}",
-                "timed_out": False,
-                "output": None,
-            })
-            error_message = f"Code-generatie faalde: {e}"
-            break
-
-        print("Code uitvoeren in de sandbox...")
-        result = execute_and_collect(code, timeout=timeout, allow_network=allow_network)
-        final_result = result
-
-        attempts_log.append({
-            "attempt": attempt_num,
-            "code": code,
-            "success": result["success"],
-            "stdout": result["stdout"],
-            "stderr": result["stderr"],
-            "timed_out": result["timed_out"],
-            "output": result["output"],
-        })
-
-        if result["success"]:
-            print(f"Poging {attempt_num}/{max_attempts}: SUCCES")
-            success = True
-            break
-
-        error_type = classify_error(result["stderr"], result["timed_out"])
-        print(f"Poging {attempt_num}/{max_attempts}: MISLUKT ({error_type})")
-        error_message = result["stderr"] or "(geen stderr beschikbaar)"
-
-    duration = round(time.time() - start_time, 2)
-
-    report = {
-        "topic": spec["topic"],
-        "spec": spec,
-        "max_attempts": max_attempts,
-        "attempts_made": len(attempts_log),
-        "success": success,
-        "data_resource": data_resource,
-        "attempts_log": attempts_log,
-        "final_output": final_result["output"] if success else None,
-        "plot_path": final_result.get("plot_path") if success else None,
-        "final_error": None if success else error_message,
-        "generated_at": datetime.now().isoformat(),
-        "duration_seconds": duration,
-    }
-
-    print(f"\nUitvoeringsfase duurde {duration}s over {len(attempts_log)}/{max_attempts} poging(en).")
-
-    if not success:
-        print(f"WAARSCHUWING: het experiment is mislukt na {len(attempts_log)}/{max_attempts} pogingen.")
-        print(f"Laatste foutmelding:\n{error_message}")
-
-    return report
+    from agent_executor import run_experiment_agentic  # lazy: agent_executor importeert dit module
+    return run_experiment_agentic(spec, allow_network=allow_network, fidelity_feedback=fidelity_feedback,
+                                  previous_code=previous_code)
 
 
 # ---------------------------------------------------------

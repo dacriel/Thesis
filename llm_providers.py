@@ -43,12 +43,42 @@ class _InstrumentedChat:
         self.completions = _InstrumentedCompletions(real_chat.completions, stage)
 
 
+class _InstrumentedResponses:
+    """Zelfde logging voor de Responses-API (nodig voor codex-modellen, die niet via
+    chat.completions bereikbaar zijn -- zie execution/execute_experiment.py::_complete).
+    De usage-velden worden op de chat-namen gemapt zodat summarize_usage_by_stage()
+    ze zonder aanpassing meetelt."""
+
+    def __init__(self, real_responses, stage: str):
+        self._real = real_responses
+        self._stage = stage
+
+    def create(self, *args, **kwargs):
+        start = time.perf_counter()
+        response = self._real.create(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        entry = {"stage": self._stage, "model": kwargs.get("model"), "duration_sec": round(elapsed, 3)}
+        usage = getattr(response, "usage", None)
+        if usage:
+            entry["prompt_tokens"] = usage.input_tokens
+            entry["completion_tokens"] = usage.output_tokens
+            entry["total_tokens"] = usage.total_tokens
+            details = getattr(usage, "output_tokens_details", None)
+            reasoning = getattr(details, "reasoning_tokens", None) if details else None
+            if reasoning:
+                entry["reasoning_tokens"] = reasoning
+        _USAGE_LOG.append(entry)
+        return response
+
+
 class _InstrumentedClient:
-    """Drop-in vervanger voor een OpenAI-client -- enige methode die overal in
-    dit project gebruikt wordt is chat.completions.create (geverifieerd)."""
+    """Drop-in vervanger voor een OpenAI-client: chat.completions.create (bijna overal)
+    en responses.create (enkel voor codex-modellen)."""
 
     def __init__(self, real_client, stage: str):
         self.chat = _InstrumentedChat(real_client.chat, stage)
+        if hasattr(real_client, "responses"):
+            self.responses = _InstrumentedResponses(real_client.responses, stage)
 
 
 def get_usage_log() -> list[dict]:
@@ -154,22 +184,13 @@ PROVIDERS = {
 FORCE_SINGLE_MODEL_FOR_EVALUATION = True
 _FORCED_MODEL = ("openai", "gpt-4o")
 
-# Geïsoleerde uitzondering op FORCE_SINGLE_MODEL_FOR_EVALUATION (25 sep 2026):
-# de architectuur-evaluatie bleef verder single-model, maar `code_generation`
-# is empirisch de zwakke schakel gebleken (retry-lus herhaalt dezelfde fout
-# meermaals) -- een gericht, agentisch-coding-geoptimaliseerd model testen
-# daar, ALLE andere stages blijven op gpt-4o. Dit is bewust een aparte,
-# expliciete override i.p.v. de hoofdschakelaar uit te zetten, zodat de rest
-# van de architectuur-evaluatie methodologisch schoon blijft (1 variabele
-# tegelijk wijzigen). Zet dit terug naar {} om deze uitzondering op te heffen.
-EVALUATION_STAGE_OVERRIDES = {
-    "code_generation": ("openai", "gpt-6-sol"),
-}
-# (gpt-5.3-codex overwogen, maar vereist de nieuwere v1/responses-endpoint --
-# deze hele codebase gebruikt overal client.chat.completions.create(), en
-# gpt-6-sol (het nieuwe algemene vlaggenschip, ook expliciet geschikt voor
-# coding) blijft WEL bruikbaar via die bestaande endpoint zonder de hele
-# aanroep-laag te moeten herschrijven voor 1 stage.)
+# Geïsoleerde uitzondering op FORCE_SINGLE_MODEL_FOR_EVALUATION, getest en
+# weer opgeheven (25 sep 2026): gpt-6-sol voor `code_generation` gaf op 9/9
+# pogingen een leeg antwoord (redeneermodel dat zijn max_completion_tokens-
+# budget volledig aan onzichtbare redeneertokens besteedt, niks overlaat voor
+# de zichtbare code) -- teruggezet naar {} zodat code_generation terug op
+# gpt-4o draait, methodologisch schoon (1 variabele tegelijk).
+EVALUATION_STAGE_OVERRIDES = {}
 
 STAGE_MODELS = {
     # -- Literatuurstudie --

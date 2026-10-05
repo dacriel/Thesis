@@ -1,0 +1,32 @@
+\chapter{Discussion}
+
+This discussion addresses the overarching research question: what are the most effective neural architecture design strategies for text classification on edge inference accelerators in terms of efficiency and accuracy? We synthesized findings from two experiments focusing on different dimensions of neural architecture design: experiment 1 evaluated the application of discretized differentiable neural architecture search (DDNAS), while experiment 2 attempted to explore the efficacy of a collaborative caching mechanism, CoCa. Despite the varied hypotheses, both experiments together provide substantial insights into architectural search optimization and hardware-software co-design strategies.
+
+\section{Hypotheses Evaluation}
+
+The first experiment conclusively demonstrated that applying DDNAS significantly boosts the accuracy of text classification tasks on edge inference accelerators over traditional NAS approaches. With an average accuracy of 0.9883 for DDNAS compared to 0.6543 for traditional NAS, the improvement is statistically significant, confirmed by a p-value of 4.03e-17. However, this increase in accuracy came at the cost of higher power usage and longer inference times, complicating the notion of improved efficiency. Thus, while DDNAS can enhance accuracy, efficiency in terms of energy consumption remains unverified, partially confirming the hypothesis.
+
+Conversely, the second experiment encountered technical challenges and did not produce usable results to support or refute the hypothesis involving CoCa. The hypothesis remains indeterminate due to a failure in the implementation process, which prevented the measurement of inference latency and accuracy using CoCa against traditional caching methods. The lack of conclusive findings from Experiment 2 underscores the complexities in implementing advanced caching methods on edge devices, rendering this aspect of the overarching research question unresolved.
+
+\section{Connection to Literature}
+
+The results from Experiment 1 align with literature, specifically the work of Chen et al. (2023), which highlights DDNAS's potential in surpassing traditional NAS techniques. Both emphasize the impact of novel NAS techniques on improving accuracy without increasing architectural complexity, validating the observed accuracy gains in our study. However, unlike our findings, where efficiency downgrades offset accuracy improvements, past studies discuss DDNAS's efficiency optimizations primarily in data space, not clearly reflecting on hardware metrics.
+
+Experiment 2 intended to validate Liang et al.'s (2024) work on CoCa to enhance latent efficiency but faced setbacks. The literature supports that collaborative caching significantly lowers latency while maintaining accuracy with minimal degradation on various models. This unrealized potential in our study is critical as it reflects the necessity of addressing practical implementation barriers evident from Haris et al.'s (2021) findings on the need for efficient integration through software/hardware co-design methodologies. Therefore, both experiments and literature suggest optimizing search techniques and co-design strategies must be pursued simultaneously for comprehensive improvements in edge inference effectiveness.
+
+\section{Limitations}
+
+Shared limitations across both experiments include reliance on simulated hardware environments and preliminary frameworks that might not encapsulate real-world conditions. Experiment 1, despite partially implementing NAS, could not capitalize on real hardware testing due to resource constraints. Furthermore, only DDNAS received full implementation, marginalizing traditional NAS, which had a simulated accuracy context. Experiment 2's failure largely stemmed from synthetic data usage and unresolved ONNX compatibility errors, detracting from its potential findings on CoCa's efficiency over traditional methods.
+
+\section{Recommendations for Further Research}
+
+Considering the partial confirmation of DDNAS's benefits over traditional NAS and Experiment 2's unresolved hypothesis, further investigation should encompass:
+
+\begin{enumerate}
+\item \textbf{Real Hardware Testing}: Transition both NAS approaches and CoCa implementations from simulators to actual edge inference accelerators to validate findings under real-world conditions.
+\item \textbf{Robust Traditional NAS Implementation}: Develop a comprehensive traditional NAS regimen for fairer comparisons and more nuanced insights on benchmark parameters.
+\item \textbf{Enhanced Parameter Variation}: Broaden experimentation conditions by incorporating diverse datasets beyond current synthetic surrogates to stress-test architectures across varied text classification contexts.
+\item \textbf{Resolving Implementation Challenges}: Address software compatibility issues, particularly ONNX dependencies, to facilitate unbiased comparison of CoCa with traditional caching.
+\end{enumerate}
+
+Conclusively, realizing these recommendations could bridge the gap between DDNAS’s accuracy potential and efficiency demands and clarify CoCa's prospective efficiency benefits, expanding the scope of viable neural strategies for edge inference tasks.

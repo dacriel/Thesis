@@ -250,7 +250,7 @@ def _quality_rank(exec_report: dict, interpretation: dict) -> tuple:
 
 
 def _run_execution_and_interpretation_with_quality_loop(
-    report: dict, topic: str, spec: dict, max_attempts: int, timeout: int,
+    report: dict, topic: str, spec: dict,
     allow_network: bool, max_quality_rounds: int, stage_prefix: str = "experiment_",
 ) -> tuple[dict | None, dict | None, list]:
     """
@@ -291,7 +291,7 @@ def _run_execution_and_interpretation_with_quality_loop(
                   f"vorige poging niet goed genoeg, nieuwe poging met feedback...")
 
         exec_report = _stage(report, exec_name, run_experiment_with_retries, spec,
-                              max_attempts=max_attempts, timeout=timeout, allow_network=allow_network,
+                              allow_network=allow_network,
                               fidelity_feedback=fidelity_feedback, previous_code=previous_code)
         if exec_report is None:
             return None, None, quality_log
@@ -358,8 +358,7 @@ def _run_execution_and_interpretation_with_quality_loop(
 # ---------------------------------------------------------
 
 def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = None,
-                       max_revision_rounds: int = 2, max_attempts: int = 4,
-                       timeout: int = 300, allow_network: bool = True,
+                       max_revision_rounds: int = 2, allow_network: bool = True,
                        max_quality_rounds: int = 2, max_experiments: int = 3,
                        skip_literature: bool = False) -> dict:
     pipeline_start = time.time()
@@ -440,7 +439,7 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
                   f"wordt toch uitgevoerd.")
 
         exec_report, interpretation, quality_log = _run_execution_and_interpretation_with_quality_loop(
-            report, topic, spec, max_attempts=max_attempts, timeout=timeout,
+            report, topic, spec,
             allow_network=allow_network, max_quality_rounds=max_quality_rounds, stage_prefix=prefix,
         )
         if exec_report is None or interpretation is None:

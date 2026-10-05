@@ -86,8 +86,11 @@ literatuurstudie.
 Voor elke deelhypothese gelden dezelfde eisen als voor een losse hypothese:
 - Een SPECIFIEKE, falsifieerbare bewering, geen vage onderzoeksvraag.
 - Beperkt genoeg om binnen een kleinschalig, volledig geautomatiseerd experiment
-  getoetst te kunnen worden (enkele minuten tot enkele uren compute, geen mens,
-  geen gespecialiseerde hardware).
+  getoetst te kunnen worden: haalbaar op een gewone CPU-machine (2 kernen, geen
+  GPU, geen vaste tijdslimiet), geen mens, geen fysieke hardware. Gaat het onderwerp over hardware
+  (microcontroller, edge-GPU, telefoon)? Formuleer de hypothese dan over MEETBARE
+  proxies zoals modelgrootte, aantal parameters, MACs/FLOPs of CPU-latency, niet
+  over een echt toestel of echte energiemeting: die zijn hier niet te meten.
 - Waar mogelijk EXPLICIET gegrond in een concrete bevinding uit de
   literatuurstudie (met "Citeer als"-verwijzing) — niet elke deelhypothese hoeft
   dit, maar minstens één zou het moeten zijn als er literatuur beschikbaar is.

@@ -68,8 +68,10 @@ Een goede hypothese:
   (bv. "X verbetert Y" of "X presteert beter dan Z op metriek W"), GEEN vage
   onderzoeksvraag en GEEN algemene beschrijving van het onderwerp.
 - Is beperkt genoeg om binnen een kleinschalig, VOLLEDIG geautomatiseerd
-  experiment (enkele minuten tot enkele uren compute, geen mens tussenbeide,
-  geen gespecialiseerde hardware) getoetst te kunnen worden.
+  experiment (haalbaar op een gewone CPU-machine: 2 kernen, geen GPU, geen vaste tijdslimiet;
+  geen mens tussenbeide, geen fysieke hardware) getoetst te kunnen worden. Gaat het over
+  hardware, formuleer dan over meetbare proxies (modelgrootte, parameters, MACs,
+  CPU-latency), niet over een echt toestel of echte energiemeting.
 - Is, ALS een literatuurstudie is meegegeven, EXPLICIET geïnspireerd door of
   gebaseerd op een concrete bevinding, spanning, of hiaat uit die literatuur.
   Verwijs naar de specifieke paper(s) met hun "Citeer als"-notatie (bv. "op basis

@@ -82,7 +82,13 @@ Je taak, in deze volgorde:
    uitgevoerde code ECHT deed. Werd alles geïmplementeerd, of werd er iets
    weggelaten/vereenvoudigd (bv. door een ontbrekende library, een timeout, of een
    bewuste keuze van de code-generator)? Baseer dit op de code zelf en de
-   stdout-waarschuwingen, niet op aannames.
+   stdout-waarschuwingen, niet op aannames. De output.json kan de velden
+   "dataset_used" en "deviations" bevatten: de code meldt daarin ZELF waarvan ze
+   afweek (bv. een proxy-meting i.p.v. een echt toestel). Controleer die opgave
+   tegen de code. Een afwijking die in de code zit maar NIET gemeld werd, weegt
+   zwaarder dan een gemelde; een lege lijst bij duidelijke vereenvoudigingen is
+   onbetrouwbaar. Zelf-rapportage verlaagt de eis voor "volledig" NIET: dat vraagt nog
+   steeds dat elke stap uit de specificatie echt is uitgevoerd.
 4. LIJST BEPERKINGEN OP: combineer de expliciete beperkingen uit de oorspronkelijke
    specificatie MET eventuele NIEUWE beperkingen die ontstonden doordat de
    uitvoering vereenvoudigd moest worden (bv. "slechts 1 van de geplande N

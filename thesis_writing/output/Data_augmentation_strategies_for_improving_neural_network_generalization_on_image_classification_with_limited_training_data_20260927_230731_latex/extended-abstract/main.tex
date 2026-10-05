@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Data augmentation strategies for improving neural network generalization on image classification with limited training data --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{September 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+In recent years, image classification using neural networks has advanced significantly. However, achieving robust generalization when training data is limited remains a challenge. Data augmentation artificially expands the training dataset's diversity, circumventing the need for vast amounts of labeled data, which can be impractical or costly to collect. Although data augmentation has shown promise, its comprehensive impact on neural network generalization in scenarios with limited data is underexplored. This study addresses the question: How do different data augmentation strategies impact the generalization capability of neural networks for image classification tasks with limited training data? Two hypotheses are evaluated: the efficacy of traditional methods like rotation, flipping, and cropping as a baseline, and the potential superiority of Generative Adversarial Networks (GANs) in enhancing generalization. This investigation was autonomously conducted by an AI research system to ensure consistency in hypothesis testing, experimental design, and interpretation.
+
+\section{Methodology}
+
+The study designed two experiments to evaluate the impact of data augmentation strategies on neural network generalization in image classification with limited data. Both experiments were autonomously executed by an AI research system, which provided a consistent experimental approach.
+
+\subsection{Experiment 1: Traditional Data Augmentation Techniques}
+
+Hypothesis: Traditional techniques like rotation, flipping, and cropping improve neural network generalization on limited data. This hypothesis was tested using a modified version of the Recursion Cellular Image Classification Dataset, with only 10\% of the dataset utilized to simulate a low-data scenario. PyTorch was used to implement the neural network model with basic augmentations. The dataset was divided into training, validation, and test subsets, with model performance evaluated over 10 trials.
+
+\subsection{Experiment 2: Generative Adversarial Networks for Data Augmentation}
+
+Hypothesis: GANs provide superior generalization performance compared to traditional methods under limited data conditions. However, technical errors prevented the successful execution of this experiment. Despite plans to use GANs to enhance dataset diversity, issues such as a NameError from an unavailable module made this hypothesis untestable.
+
+\section{Results}
+
+\subsection{Results of Experiment 1}
+
+The evaluation of traditional augmentation techniques revealed:
+
+\begin{enumerate}
+\item Baseline Model Performance:
+\end{enumerate}
+
+\begin{itemize}
+\item Validation Accuracy: 10.40\%
+\item Test Accuracy: 9.36\%
+\end{itemize}
+
+\begin{enumerate}
+\item Augmented Model Performance:
+\end{enumerate}
+
+\begin{itemize}
+\item Validation Accuracy: 10.74\%
+\item Test Accuracy: 7.69\%
+\end{itemize}
+
+The results did not support the hypothesis, as the baseline model outperformed the augmented model in test accuracy, contrary to expectations. Statistical tests returned NaN values, rendering the results inconclusive.
+
+\subsection{Results of Experiment 2}
+
+Experiment 2 was not executed due to technical errors, specifically the inaccessibility of necessary software modules. This prevented the hypothesis concerning GANs from being tested and compared to traditional methods.
+
+\section{Discussion and Conclusion}
+
+This study investigated the impact of different data augmentation strategies on neural network generalization in low-data settings. Contrary to expectations, traditional augmentation techniques did not enhance generalization performance, as the baseline model outperformed the models using traditional augmentations in test accuracy. The study highlights a gap in empirical verification for GAN-based augmentation, owing to an inability to conduct Experiment 2 due to technical constraints.
+
+These findings suggest traditional augmentation techniques may not universally improve model robustness in limited-data scenarios. The experiment was hindered by limitations such as the synthetic nature of the dataset, incomplete application of augmentations, and environmental constraints affecting GAN implementation. Future research should focus on addressing these limitations using real-world datasets and ensuring methodological soundness. This includes implementing effective GAN augmentation strategies and resolving technical issues to facilitate comprehensive evaluations of both traditional and advanced augmentation methods.
+
+In conclusion, this research underscores the need for a more detailed understanding of data augmentation strategies suited to limited-data scenarios, emphasizing the importance of methodological refinement and explorations of advanced techniques like GANs for future studies.
+
+\end{document}

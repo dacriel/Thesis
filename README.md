@@ -22,7 +22,7 @@ Thesis/
 ├── data/                       output van de literatuurstudie-pipeline
 ├── research_design/            EXPERIMENT stap 1: ontwerp + validatie
 ├── sandbox/                    EXPERIMENT stap 2: veilige uitvoeringsomgeving (Docker)
-├── execution/                  EXPERIMENT stap 3: code genereren + draaien + herstellen
+├── execution/                  EXPERIMENT stap 3: agent die code schrijft, test, draait en bewaakt
 ├── interpretation/             EXPERIMENT stap 4: resultaten bespreken/duiden
 ├── thesis_writing/             Volledige lay-out schrijven (hoofdstukken + front-/backmatter) + LaTeX-project
 │   └── latex_template/         lokale kopie van het officiële UGent FEA LaTeX-sjabloon (Apache 2.0)
@@ -225,15 +225,18 @@ Output: `research_design/output/`.
 Een geïsoleerde Docker-omgeving om AI-gegenereerde code veilig uit te voeren, zonder
 risico voor de rest van het systeem.
 
-- `sandbox_runner.py` → `run_in_sandbox(code, timeout, allow_network=False)`: schrijft
-  een string met Python-code weg en voert ze uit in de `research-sandbox`-container:
-  memory/cpu/pids-limieten, harde timeout. Standaard **geen netwerktoegang**
-  (`allow_network=False`, `--network none`, ongewijzigd bestaand gedrag). Op
-  `allow_network=True` krijgt de container **onbeperkte** internettoegang (Docker's
-  standaard bridge-netwerk) — sinds 31 augustus 2026 bewust zonder domeinrestrictie
-  meer (zie `NETWORK_ACCESS_PROPOSAL.md` voor de eerdere allowlist-aanpak en waarom
-  die losgelaten is). Geeft `success`, `stdout`, `stderr`, `return_code`, `run_dir`
-  terug.
+- `sandbox_runner.py` → `SandboxJob(code, allow_network, workdir)`: start een script in de
+  `research-sandbox`-container (memory/cpu/pids-limieten) en geeft de aanroeper de
+  controle: `poll()`, `stdout()`, `seconds_since_output()`, `resource_usage()` en `kill()`.
+  Er is **geen vaste tijdslimiet** (sinds 4 oktober 2026, op vraag van de student: het
+  experiment mag zo lang duren als nodig is); wie het script aanstuurt bewaakt het zelf.
+  `run_in_sandbox(code, timeout=None, allow_network=False)` is de blokkerende variant
+  (optionele timeout) voor eenvoudige aanroepen en tests. Standaard **geen
+  netwerktoegang** (`--network none`); op `allow_network=True` **onbeperkte**
+  internettoegang (Docker's bridge-netwerk) — sinds 31 augustus 2026 bewust zonder
+  domeinrestrictie (zie `NETWORK_ACCESS_PROPOSAL.md` voor de eerdere allowlist-aanpak).
+  Een optionele `workdir` wordt als `/work` gemount (enkel voor verkenningen van de
+  agent, zodat die data kan cachen).
 - `read_output_file(run_dir)`: leest het resultaatbestand (`output.json`) terug dat
   de uitgevoerde code zelf moet wegschrijven.
 - `dockerfile`: bouwt de `research-sandbox`-image (Python 3.11-slim + networkx, numpy,
@@ -258,29 +261,34 @@ gekopieerd naar het definitieve thesisdocument (`thesis_writing/output/`, en van
 daaruit naar `final_output/`, zie punt 5). Niets in `sandbox/runs/` is dus de
 enige kopie van iets waardevols.
 
-### Stap 3 — Uitvoering met zelfherstel (`execution/execute_experiment.py`)
+### Stap 3 — Uitvoering door een agent (`execution/agent_executor.py`, `execution/execute_experiment.py`)
 
-Verbindt stap 1 en 2: zet een goedgekeurde specificatie om in effectief draaiende
-code, en herstelt zichzelf bij fouten.
+Verbindt stap 1 en 2: een model voert de goedgekeurde specificatie **interactief** uit in
+de sandbox, in plaats van één blind script te genereren dat bij een fout opnieuw wordt
+geprobeerd (die aanpak crashte in ~75% van de rondes en leverde bij succes zelden een
+trouwe implementatie op). Er is **geen vaste tijdslimiet**: het model schat zelf in wat
+haalbaar is en bewaakt of iets blijft hangen.
 
-- `generate_experiment_code(spec, previous_code=None, error_message=None)`: laat het
-  taalmodel de `steps` van de specificatie omzetten in een zelfstandig Python-script.
-  Harde eisen: geen `input()`/interactie, schrijft altijd concrete resultaten naar
-  `/app/output.json`, gebruikt uitsluitend standaardlibrary + networkx/numpy/pandas
-  (bij een ontbrekende package: waarschuwen en een haalbaar alternatief gebruiken,
-  nooit crashen op een import). Genereert daarnaast standaard ook een visualisatie
-  van de kernresultaten naar `/app/plot.png` (matplotlib) — optioneel, geen harde
-  eis zoals `output.json`, maar wel de standaardverwachting, zodat de uiteindelijke
-  thesistekst een figuur heeft in plaats van enkel proza.
-- `find_plot_file(run_dir)` + `execute_and_collect(code)`: voert de code uit via
-  `run_in_sandbox()`, leest het resultaat, en zoekt de eventuele `plot.png`; een run
-  zonder crash maar zonder `output.json` telt nog steeds als mislukking (een
-  ontbrekende plot niet).
-- `run_experiment_with_retries(spec, max_attempts=4)`: genereert → voert uit → bij
-  falen: genereert opnieuw met de vorige code + exacte foutmelding erbij, zodat het
-  model gericht *dat specifieke probleem* oplost in plaats van alles te herschrijven.
-  Logt elke poging (code, stdout, stderr, resultaat) + `duration_seconds` in het
-  eindverslag.
+- `run_experiment_with_retries(spec, allow_network, fidelity_feedback, previous_code)`
+  (in `execute_experiment.py`) roept `run_experiment_agentic()` aan. `fidelity_feedback` en
+  `previous_code` komen uit de kwaliteitslus van `run_pipeline.py`.
+- De agent heeft vier tools: `run_python` (verkennende run, persistente `/work`),
+  `submit_final` (de officiële, zelfstandige eindrun die `/app/output.json` moet
+  schrijven), `check_job` (status: duur, tijd sinds laatste output, CPU/geheugen, stdout)
+  en `kill_job`. Hoogstens één run tegelijk. Na een geslaagde eindrun controleert het model
+  elke specstap tegen code en output en dient zo nodig opnieuw in. Gpt-5.x/codex-modellen
+  gebruiken de Responses-API, andere modellen chat.completions met tools.
+- Overgebleven grenzen zijn aantallen (`MAX_EXPLORE_CALLS`, `MAX_SUBMITS`,
+  `MAX_TOTAL_CALLS`): een vangnet tegen lussen en onbeperkte kosten, geen tijdslimiet.
+- Deterministische hulp (zonder LLM) in `execute_experiment.py`: `prepare_code()` installeert
+  imports automatisch (één pip-bootstrap, torch/torchvision/numpy vastgepind; TensorFlow/
+  Keras/JAX niet automatisch), vult vergeten imports aan en controleert de syntaxis;
+  `build_error_context()` + `_targeted_hint()` maken van een crash een gerichte
+  foutbeschrijving; `collect_result()` leest `output.json`/`plot.png` (een run zonder
+  `output.json` telt als mislukking).
+- Het uitvoeringsrapport behoudt de vroegere structuur (`attempts_log` met de eindindieningen,
+  `final_output`, `success`, ...) en voegt `agent_trace`, `agent_tool_calls` en
+  `agent_final_message` toe, zodat interpretatie en kwaliteitspoort ongewijzigd werken.
 - `resolve_dataset.py`: leest `spec["requires_external_dataset"]` (de beslissing uit
   stap 1) over — geen aparte, mogelijk inconsistente LLM-check meer. Zoekt en
   verifieert dan een ECHT, bestaand databestand op de Hugging Face Hub API vóór er
@@ -289,6 +297,17 @@ code, en herstelt zichzelf bij fouten.
   factor voor andere bronnen (Zenodo, OpenML, ...) — enkel deze module heeft nog
   geen eigen zoek-/verificatiestap voor die bronnen (blijft nodig, ongeacht de
   netwerkpolicy, om verzonnen URL's te vermijden).
+
+
+**Testbank** (`execution/testbench/`): draait enkel uitvoering → interpretatie → kwaliteitspoort
+vanaf een kant-en-klare specificatie (geen literatuur/ontwerp/thesis), met dezelfde functies als
+de echte pipeline. `python execution/testbench/run_testbench.py --list | --spec NAAM |
+--idea "..." [--repeat N] [--rounds K] [--codegen-model gpt-5.3-codex]`; uitvoer in
+`execution/testbench/runs/`. Testcases staan in `specs/`; `test_prepare_code.py` en
+`test_agent_session.py` testen de hulpfuncties en de job-logica zonder Docker/LLM,
+`test_bootstrap_sandbox.py` de pip-bootstrap in een echte sandbox, `make_v2_specs.py`
+herontwerpt een testcase met het huidige ontwerpproces en `analyze_fidelity.py` analyseert
+waarom rondes de kwaliteitspoort niet halen.
 
 Output: `execution/output/`.
 
