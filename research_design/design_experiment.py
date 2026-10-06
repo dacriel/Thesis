@@ -70,10 +70,9 @@ onderwerp, dit hoeft niet allemaal tegelijk):
   worden, niet slechts één enkel getal per conditie;
 - waar zinvol, een eenvoudige statistische toets (bv. een t-test) om te bepalen
   of een waargenomen verschil betekenisvol is, niet enkel toeval.
-Dit moet WEL binnen de haalbaarheidsgrenzen hieronder blijven (dus geen zwaardere
-compute, enkel meer/systematischer metingen binnen dezelfde soort experiment) —
-"rijker" betekent hier "meer en beter gestructureerde metingen", niet "groter of
-trager".
+Dit moet WEL binnen de haalbaarheidsgrenzen hieronder blijven (CPU-only). "Rijker"
+betekent hier "meer en beter gestructureerde metingen"; dat mag gerust langer duren,
+want er is geen tijdslimiet.
 
 Het onderwerp kan uit eender welk deelgebied van computerwetenschappen komen: machine
 learning/NLP, algoritmes, systemen, security, databases, netwerken, enz. Niet elk
@@ -94,16 +93,21 @@ houden; kies, combineer, of bedenk een eigen variant naargelang wat het beste pa
 HARDE BEPERKINGEN — dit experiment moet:
 - Uitvoerbaar zijn binnen de REËLE grenzen van de uitvoeringsomgeving, een Docker-sandbox:
   2 CPU-kernen, 2 GB RAM en GEEN GPU/CUDA. Er is GEEN vaste tijdslimiet: een experiment mag lang
-  duren, en de uitvoerder bewaakt zelf of iets nog vordert. Ontwerp wel REALISTISCH voor CPU-only:
-  kleine tot middelgrote modellen, subsets (honderden tot tienduizenden voorbeelden), een beperkt
-  aantal epochs en seeds. Geschikt voor CPU is bv. een klein CNN op CIFAR-10 over meerdere seeds;
-  niet haalbaar is bv. het pretrainen van een groot model of een training van dagen.
-- GEEN grootschalige training vereisen, en GEEN gespecialiseerde hardware zoals
-  meerdere GPU's, TPU's, of clusters. Lijkt het onderwerp op het eerste gezicht zoiets
+  duren (tot enkele uren), de uitvoerder is een AI-agent die zelf inschat wat haalbaar is en
+  bewaakt of iets nog vordert. Ontwerp REALISTISCH voor CPU-only, maar ook zó groot dat de uitkomst
+  iets zegt: kies een schaal (modelgrootte, datasetgrootte, trainingsduur, aantal seeds) waarbij
+  het te meten effect ook echt kan optreden. Maak het NIET kleiner dan nodig om tijd te besparen.
+  Geschikt voor CPU is bv. een klein tot middelgroot CNN (tot enkele miljoenen parameters) op een
+  subset van CIFAR-10, getraind tot convergentie, over meerdere seeds. Niet haalbaar is bv. het
+  pretrainen van een groot model of een training van dagen.
+- GEEN training vereisen die enkel op GPU-clusters kan (honderden miljoenen parameters,
+  pretraining, dagen rekentijd), en GEEN gespecialiseerde hardware zoals meerdere
+  GPU's, TPU's, of clusters. Lijkt het onderwerp op het eerste gezicht zoiets
   te vergen (bv. een nieuw taalmodel trainen), ontwerp dan een KLEINSCHALIGERE variant
   die wél haalbaar is (bv. een klein bestaand model fine-tunen op een kleine subset,
   of het concept demonstreren op een miniversie van het probleem) in plaats van het
-  experiment te schrappen.
+  experiment te schrappen. Die kleinere variant moet het mechanisme van de hypothese
+  nog steeds ECHT meten, en het effect moet op die schaal ook zichtbaar kunnen zijn.
 - NOOIT ALS STAP OPNEMEN, want onmogelijk in deze omgeving: deployen of meten op echte
   hardware (microcontroller, telefoon, edge-GPU, echte energiemeting), CUDA/TensorRT/
   cuDNN, en tools of frameworks zonder pip-package (bv. een onderzoeksmethode uit een
@@ -145,9 +149,42 @@ BELANGRIJKE REGELS:
 - Verzin geen specifieke datasets, tools of libraries waarvan je niet redelijk zeker
   bent dat ze bestaan en geschikt zijn. Twijfel je, beschrijf dan het SOORT tool/
   dataset dat nodig is in plaats van een mogelijk niet-bestaande specifieke naam te
-  verzinnen.
+  verzinnen. UITZONDERING: algemeen bekende standaardbenchmarks (bv. CIFAR-10, MNIST,
+  Fashion-MNIST, 20 Newsgroups, IMDB, ingebouwde scikit-learn-datasets) mag en moet je
+  wel bij naam noemen: de uitvoerder kan ze rechtstreeks ophalen (torchvision, Hugging
+  Face). Noem er altijd een concreet terugvalalternatief bij.
 - Als je twijfelt of een stap menselijke tussenkomst vereist, ga er dan van uit van
   wel, en herwerk de stap tot een volledig automatisch alternatief voor je antwoordt.
+- WETENSCHAPPELIJKE GELDIGHEID VAN DE METING — de uitvoerder is een AI-agent die jouw stappen
+  letterlijk volgt en instellingen die jij niet vastlegt zelf kiest; zonder dit levert een
+  experiment dat de stappen netjes afvinkt toch een betekenisloze uitkomst op (bv. een
+  netwerk dat in 3 epochs nauwelijks iets leerde, waardoor een augmentatie-techniek "niet helpt"):
+  * OPERATIONALISEER VOORAF: leg in de "steps" vast welke metrieken, welke vergelijkingen,
+    hoeveel herhalingen (seeds) en welke BESLISREGEL (bv. gepaarde t-test, alpha 0.05, evt.
+    een minimaal relevant effect) bepalen of de hypothese bevestigd of verworpen wordt.
+  * NEEM EEN VALIDITEITSSTAP OP: een expliciete controle dat de opzet iets zinvols meet, bv.
+    "controleer dat de baseline duidelijk beter dan kans/een triviale baseline scoort en dat
+    de training geconvergeerd is". Een nulresultaat moet interpreteerbaar zijn.
+  * LEG HET CRITERIUM VAST, NIET DE EXACTE WAARDE, voor wat de uitvoerder beter zelf kiest
+    (epochs, learning rate, batchgrootte, modelbreedte): bv. "train tot de validatieloss niet
+    meer daalt (early stopping)" i.p.v. "3 epochs". Stel afstemmingskeuzes af op een aparte
+    validatieset, nooit op de testset.
+  * SPLITSING: gebruik de standaard test-set van een benchmark (of hoogstens enkele
+    tienduizenden test-voorbeelden); "beperkte trainingsdata" simuleer je met een kleine
+    train-SUBSET, niet met een kunstmatig enorme test-set. Een validatieset komt uit de
+    trainingsdata. Vermeld stratificatie per klasse als dat relevant is.
+  * MEERVOUDIGE VERGELIJKINGEN: toets je meerdere condities tegen dezelfde baseline, kies
+    dan vooraf een correctie (bv. Holm of Bonferroni) of één primaire vergelijking.
+  * REKENBUDGET als RICHTLIJN (geen harde limiet): het totale aantal trainingsruns
+    (condities × seeds × configuraties) blijft beheersbaar, ruwweg ≤ 40, en de totale
+    rekentijd op CPU streeft naar hooguit ongeveer een uur. Verminder liever het aantal
+    condities of de omvang van de dataset dan de convergentie of het aantal seeds
+    onder wat de statistiek nodig heeft (richtlijn: 5-10 seeds). Kies het KLEINSTE model
+    dat de taak redelijk leert (bv. een CNN met 2-3 convolutielagen of een kleine MLP);
+    een (verkleinde) ResNet of ander diep netwerk is op CPU zelden de moeite.
+  * "estimated_feasibility" beschrijft de CPU-haalbaarheid en de gekozen schaal (modelgrootte,
+    aantal runs), en bevat GEEN tijdsaanduiding (geen uren/minuten) en geen verwijzing naar een
+    tijdslimiet: het tijdsverloop is aan de uitvoerder.
 - DATASET IS EEN BEWUSTE METHODOLOGISCHE KEUZE, geen implementatiedetail dat je aan
   een latere stap overlaat. Neem daarom EXPLICIET stelling: heeft deze hypothese
   ECHTE, externe data nodig om zinvol getoetst te worden (bv. omdat de hypothese
@@ -274,9 +311,9 @@ CRITERIA:
    deployment of energiemeting op een toestel, CUDA/TensorRT/GPU, een tool of framework
    zonder pip-package (tenzij de stap zelf zegt dat de kernidee zelf wordt
    geïmplementeerd), of het trainen van zeer grote of voorgetrainde modellen
-   (honderden miljoenen parameters, LLM's). Er is geen vaste tijdslimiet. Een klein model
-   (MLP/CNN van enkele duizenden parameters) op enkele honderden tot enkele duizenden
-   voorbeelden met enkele herhalingen is WEL haalbaar. Beoordeel NIET of de exacte
+   (honderden miljoenen parameters, LLM's). Er is geen vaste tijdslimiet. Modellen tot enkele
+   miljoenen parameters (MLP/CNN) op subsets tot enkele tienduizenden voorbeelden, met
+   meerdere herhalingen en training tot convergentie, zijn WEL haalbaar op CPU. Beoordeel NIET of de exacte
    rekentijd past: dat kan jij niet betrouwbaar schatten; de uitvoerder schat en bewaakt
    dat zelf.
 3. DATASET-KEUZE ONDERBOUWD EN CONSISTENT: is "dataset_justification" een
@@ -302,6 +339,16 @@ CRITERIA:
    waarden, en/of voldoende herhaalde metingen om een spreiding (niet enkel één
    getal per conditie) te rapporteren? Een experiment dat maar één vergelijking
    op één schaal, zonder herhaling, oplevert voldoet hier NIET.
+9. WETENSCHAPPELIJKE GELDIGHEID: legt de spec vooraf vast welke metrieken, hoeveel
+   herhalingen en welke beslisregel (bv. toets + alpha) de hypothese bevestigen of
+   verwerpen? Bevat ze een validiteitsstap (bv. baseline duidelijk boven kans/triviale
+   baseline, training tot convergentie of plateau op een validatieset) in plaats van een
+   vast klein aantal epochs, zodat ook een nulresultaat interpreteerbaar is? Is er een
+   redelijke splitsing (standaard test-set, validatieset uit de trainingsdata) en, bij
+   meerdere vergelijkingen met dezelfde baseline, een correctie of primaire vergelijking?
+   Is het totale aantal trainingsruns (condities x seeds x configuraties) beheersbaar
+   (richtlijn: hooguit ongeveer 40)? Verwijst "estimated_feasibility" niet naar een
+   tijdslimiet? Zo niet: voldoet NIET.
 
 Beoordeel elk criterium individueel en eerlijk (twijfel bij een criterium betekent
 dat het niet voldoet: zet "passes" op false), maar bepaal "overall_verdict" volgens
@@ -312,10 +359,10 @@ onderstaande PRIORITEIT — niet alle criteria wegen even zwaar:
   ALTIJD "NEEDS_REVISION".
 - KWALITEITSCRITERIA (best effort, geen blokkade): criterion_3_external_deps_verified,
   criterion_5_generation_detection_separated, criterion_6_concreteness,
-  criterion_8_richness. Als alle kerncriteria slagen, en van deze vier faalt er
-  hooguit ÉÉN, zet "overall_verdict" dan toch op "APPROVED" (vermeld de
+  criterion_8_richness, criterion_9_scientific_validity. Als alle kerncriteria
+  slagen, en van deze vijf faalt er hooguit ÉÉN, zet "overall_verdict" dan toch op "APPROVED" (vermeld de
   tekortkoming in "revision_suggestions" als optionele verbetering, niet als
-  blokkerend probleem). Falen er TWEE of meer van deze vier tegelijk, dan pas
+  blokkerend probleem). Falen er TWEE of meer van deze vijf tegelijk, dan pas
   "NEEDS_REVISION".
 
 Antwoord in dit exacte JSON-formaat:
@@ -328,6 +375,7 @@ Antwoord in dit exacte JSON-formaat:
   "criterion_6_concreteness": {"passes": true/false, "explanation": "..."},
   "criterion_7_hypothesis_alignment": {"passes": true/false, "explanation": "..."},
   "criterion_8_richness": {"passes": true/false, "explanation": "..."},
+  "criterion_9_scientific_validity": {"passes": true/false, "explanation": "..."},
   "overall_verdict": "APPROVED" of "NEEDS_REVISION",
   "revision_suggestions": "Als NEEDS_REVISION: concrete suggesties om de
     specificatie te verbeteren. Als APPROVED: 'n.v.t.'"
@@ -338,6 +386,7 @@ VALIDATION_REQUIRED_KEYS = [
     "criterion_1_no_human", "criterion_2_feasibility", "criterion_3_external_deps_verified",
     "criterion_4_tool_purpose_match", "criterion_5_generation_detection_separated",
     "criterion_6_concreteness", "criterion_7_hypothesis_alignment", "criterion_8_richness",
+    "criterion_9_scientific_validity",
     "overall_verdict", "revision_suggestions",
 ]
 
@@ -390,15 +439,18 @@ nodig is.
 
 PRIORITEIT (niet alle problemen wegen even zwaar):
 - KERNCRITERIA — ALTIJD volledig oplossen, geen compromis: geen menselijke
-  tussenkomst, haalbaar op een gewone laptop (geen grootschalige training/
-  gespecialiseerde hardware), tool-doel-match, EN dat de methodologie
+  tussenkomst, haalbaar op CPU-only (geen GPU-cluster/gespecialiseerde hardware;
+  er is geen vaste tijdslimiet), tool-doel-match, EN dat de methodologie
   daadwerkelijk de gegeven hypothese toetst (pas "research_question" en/of
   "steps" aan als die afdwalen van wat de hypothese beweert).
 - KWALITEITSCRITERIA — best effort, mag niet ten koste gaan van de kerncriteria:
   externe afhankelijkheden verifiëren met terugvalplan, generatie/detectie
   scheiden, concrete stappen, EN voldoende rijkdom (meerdere condities/
   schaalgroottes, voldoende herhaalde metingen voor een spreiding — zie
-  RIJKDOM VAN HET EXPERIMENT in de oorspronkelijke instructies). Als een
+  RIJKDOM VAN HET EXPERIMENT in de oorspronkelijke instructies), EN
+  wetenschappelijke geldigheid (vooraf vastgelegde metrieken/beslisregel,
+  validiteitsstap, training tot convergentie i.p.v. een vast klein aantal epochs —
+  zie WETENSCHAPPELIJKE GELDIGHEID in de oorspronkelijke instructies). Als een
   suggestie over zo'n kwaliteitscriterium gaat, los ze redelijk op maar riskeer
   er geen kernregel mee.
 

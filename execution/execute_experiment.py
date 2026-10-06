@@ -150,9 +150,11 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    fysiek niet (echt toestel, GPU, energiemeting)? Meet dan het dichtste
    MEETBARE equivalent (aantal parameters, modelgrootte in bytes, MACs/FLOPs-
    schatting, CPU-latency in ms) en meld dit als proxy in "deviations".
-11. DATA: (a) is er een geverifieerde data-resource meegegeven: INSPECTEER ze eerst in een verkenning
+11. DATA: (a) is er een data-resource meegegeven als suggestie: INSPECTEER ze eerst in een verkenning
    (aantal rijen, kolommen, aantal klassen, voorbeelden per klasse, afbeeldingsformaat) en vergelijk met wat
-   de specificatie nodig heeft. (b) Is ze groot/geschikt genoeg: gebruik ze. (c) Is ze te klein of ongeschikt
+   de specificatie nodig heeft. Is er GEEN resource meegegeven, zoek dan zelf de dataset die de specificatie
+   noemt (een standaardbenchmark zoals hieronder, of een Hugging Face-dataset die je eerst verifieert).
+   (b) Is ze groot/geschikt genoeg: gebruik ze. (c) Is ze te klein of ongeschikt
    (bv. 5 voorbeelden per klasse terwijl de spec er 100 vraagt): gebruik dan een GROTERE echte dataset die
    wel past -- een standaard benchmark via `torchvision.datasets` (CIFAR-10, MNIST, FashionMNIST, met
    download=True in een map onder /tmp of /work), een andere Hugging Face-parquet die je zelf eerst met een

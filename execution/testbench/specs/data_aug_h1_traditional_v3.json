@@ -1,0 +1,30 @@
+{
+  "topic": "Data augmentation strategies for improving neural network generalization on image classification with limited training data",
+  "experiment_type": "Comparative benchmarking with ablation/variation experiment",
+  "research_question": "Do traditional data augmentation techniques (rotation, flipping, and cropping) significantly improve the generalization performance of neural networks on image classification tasks with limited training data?",
+  "rationale": "The hypothesis suggests that traditional data augmentation techniques improve neural network generalization when training data is limited. By comparing a baseline model trained without these augmentations to models trained with different combinations of these augmentations, we can directly measure their impact on performance.",
+  "requires_external_dataset": true,
+  "dataset_justification": "A real-world image classification dataset is needed to provide a realistic task to evaluate generalization. Traditional data augmentations are commonly used in real-world applications, and their effects need to be measured on genuine image datasets where these augmentations are expected to be effective.",
+  "required_tools_or_libraries": [
+    "torch",
+    "torchvision",
+    "numpy",
+    "matplotlib"
+  ],
+  "steps": [
+    "1. Verifieer dat een dataset zoals CIFAR-10 of Fashion-MNIST beschikbaar is via torchvision.datasets; indien niet gevonden, val terug op de ingebouwde MNIST.",
+    "2. Splits de dataset in een beperkte trainset (10% van de originele trainingsdata) en een testset (gebruik de originele testset) voor evaluatie.",
+    "3. Implementeer een klein CNN-model met 2-3 convolutielagen, passend voor CPU-training.",
+    "4. Definieer vijf verschillende trainingscondities: (a) zonder augmentatie, (b) met rotatie, (c) met flipping, (d) met cropping, (e) met gecombineerde augmentaties (rotatie, flipping en cropping).",
+    "5. Voor elke conditie, train het model 10 keer gebruikmakend van een subset van de trainingsdata, met dat specifieke augmentatieplan toegepast. Gebruik een validatieset afgeleid van de trainingsdata voor hyperparameter-optimalisatie en early stopping.",
+    "6. Evalueer de trained modellen op de testset en verzamel metriekgegevens zoals nauwkeurigheid en F1-score.",
+    "7. Gebruik een gepaarde t-test met alpha 0.05 om de statistische significantie van het verschil in prestaties tussen de baseline en elke augmentatieconditie te testen, met correctie voor meervoudige vergelijkingen (bv. gebruik Bonferroni-correctie).",
+    "8. Controleer dat de baseline zonder augmentatie beter presteert dan toeval (d.w.z. duidelijk beter dan een triviale baseline).",
+    "9. Analyseer de spreiding (standaardafwijking) van resultaten over de verschillende trials om de stabiliteit van augmentatie-effecten te beoordelen.",
+    "10. Rapporteer of de hypothese wordt bevestigd door statistisch significante verbeteringen bij minstens één van de augmentatiecondities."
+  ],
+  "expected_output": "Statistisch geanalyseerde resultaten die de effecten van traditionele data augmentatie technieken op de generalisatieprestaties van een klein CNN met beperkte trainingsdata tonen, inclusief gemiddeldes, standaardafwijkingen en significatietoetsen van de condities.",
+  "estimated_feasibility": "Uitvoerbaar met beschikbaar CPU-capaciteit doordat CIFAR-10 en soortgelijke datasets, gecombineerd met een klein CNN-model, binnen redelijke tijd geanalyseerd kunnen worden, ook met meerdere conditietrainingen.",
+  "potential_risks_or_limitations": "De resultaten zijn beperkt tot de emulatie van een beperkte datasetgrootte en een specifiek modelarchitectuur; effectiviteit kan variëren met complexere modellen of grotere datadiversiteit. Externe datasets moeten daadwerkelijk beschikbaar zijn; anders is terugvallen op synthetisch gegenereerde data noodzakelijk.",
+  "hypothesis": "Traditional data augmentation techniques, such as rotation, flipping, and cropping, significantly improve the generalization performance of neural networks on image classification tasks with limited training data."
+}

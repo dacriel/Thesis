@@ -289,7 +289,8 @@ haalbaar is en bewaakt of iets blijft hangen.
 - Het uitvoeringsrapport behoudt de vroegere structuur (`attempts_log` met de eindindieningen,
   `final_output`, `success`, ...) en voegt `agent_trace`, `agent_tool_calls` en
   `agent_final_message` toe, zodat interpretatie en kwaliteitspoort ongewijzigd werken.
-- `resolve_dataset.py`: leest `spec["requires_external_dataset"]` (de beslissing uit
+- `resolve_dataset.py` (sinds 5 okt 2026 standaard UIT voor de agent; aan te zetten met
+  `AGENT_DATASET_RESOLVER=1` — de agent zoekt en verifieert zelf een dataset): leest `spec["requires_external_dataset"]` (de beslissing uit
   stap 1) over — geen aparte, mogelijk inconsistente LLM-check meer. Zoekt en
   verifieert dan een ECHT, bestaand databestand op de Hugging Face Hub API vóór er
   ooit code geschreven wordt. Sinds de sandbox onbeperkte internettoegang heeft (zie

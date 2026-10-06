@@ -67,8 +67,14 @@ Een goede hypothese:
 - Is een SPECIFIEKE, falsifieerbare bewering over een verwacht effect of verband
   (bv. "X verbetert Y" of "X presteert beter dan Z op metriek W"), GEEN vage
   onderzoeksvraag en GEEN algemene beschrijving van het onderwerp.
-- Is beperkt genoeg om binnen een kleinschalig, VOLLEDIG geautomatiseerd
-  experiment (haalbaar op een gewone CPU-machine: 2 kernen, geen GPU, geen vaste tijdslimiet;
+- Is OPERATIONALISEERBAAR: noem de te meten grootheid (metriek) en de vergelijking, zodat
+  duidelijk is wat als bevestiging of verwerping telt (bv. "significant hogere nauwkeurigheid
+  over meerdere seeds"), niet enkel "X verbetert Y".
+- Is toetsbaar op CPU-schaal: het beweerde effect moet ook bij een realistisch op CPU
+  uitvoerbaar experiment kunnen optreden en meetbaar zijn. Een effect dat pas bij zeer grote
+  modellen of datasets verschijnt, is hier NIET toetsbaar.
+- Is beperkt genoeg om binnen een VOLLEDIG geautomatiseerd experiment
+  (haalbaar op een gewone CPU-machine: 2 kernen, geen GPU, geen vaste tijdslimiet;
   geen mens tussenbeide, geen fysieke hardware) getoetst te kunnen worden. Gaat het over
   hardware, formuleer dan over meetbare proxies (modelgrootte, parameters, MACs,
   CPU-latency), niet over een echt toestel of echte energiemeting.
@@ -87,7 +93,7 @@ BELANGRIJKE REGELS:
 - De hypothese moet concreet en toetsbaar genoeg zijn dat een volgend systeem
   er zonder verdere verduidelijking een methodologie voor kan ontwerpen.
 - Als de literatuurstudie meerdere mogelijke hypotheses suggereert, kies de
-  hypothese die het meest concreet en het makkelijkst kleinschalig toetsbaar is.
+  hypothese die het meest concreet en het best op CPU-schaal toetsbaar is.
 
 Antwoord UITSLUITEND met geldige JSON, zonder extra tekst of markdown-codeblok,
 in dit exacte formaat:

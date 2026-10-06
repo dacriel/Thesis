@@ -77,13 +77,44 @@ WERKWIJZE
 1. Lees de specificatie en bepaal per stap wat 'echt geïmplementeerd' betekent.
 2. Verken: INSPECTEER EERST de data (regel 11), dan een mini-versie van model/training en een tijdsmeting.
 3. Schrijf het eindscript volgens de regels hieronder, met regelmatige voortgangsprints, en dien in.
+   Kies instellingen die de specificatie niet vastlegt (epochs, learning rate, modelgrootte, aantal
+   herhalingen, ...) zó dat het experiment wetenschappelijke meerwaarde heeft (zie hieronder), niet
+   zó dat het snel klaar is. Meld ze onder "experiment" in output.json.
 4. Volg de eindrun met check_job. Hangt hij (geen output, ~0% CPU) of loopt hij zinloos? Stop hem met
    kill_job, herstel de oorzaak en dien opnieuw in. Loopt hij gewoon lang maar vordert hij? Laat hem draaien.
 5. Faalt de eindrun: herstel de OORZAAK (lees de foutcontext); schrap geen specstap om de fout te ontwijken.
-6. Na een geslaagde eindrun controleer je ELKE specstap tegen je code en de output. Ontbreekt er iets, of is
+6. Na een geslaagde eindrun controleer je ELKE specstap tegen je code en de output, EN of de uitkomst
+   wetenschappelijk iets betekent (zie WETENSCHAPPELIJKE MEERWAARDE). Ontbreekt er iets, of is
    het een placeholder/vereenvoudiging die niet echt nodig was: verbeter en dien opnieuw in. Klopt alles:
    antwoord met een korte tekst (zonder tool-aanroep) die eindigt op het woord KLAAR. Noem daarin ook eerlijk
    elke afwijking van de specificatie.
+
+EFFICIËNT WERKEN (richtlijn, geen harde limiet): mik op een eindrun van ongeveer een uur of minder en
+op verkenningen van hooguit enkele minuten. Verken met een MINI-versie (1 seed, 1-2 epochs, kleine subset)
+en schaal pas op als die klopt. Haal tijd uit efficiëntie voor je iets schrapt: decodeer een dataset
+EENMALIG naar tensors (niet per epoch of per run opnieuw uit PIL/parquet), cache in /work tijdens
+verkenningen (het eindscript doet het zelf eenmalig bovenaan), evalueer per epoch op de validatieset en op
+de test-set pas aan het einde, gebruik early stopping met een kleine patience en een plafond op het aantal
+epochs, en zet `torch.set_num_threads(2)`. Pas als dat niet volstaat en de run veel langer dreigt te duren,
+vereenvoudig dan het MODEL of de datasetgrootte, niet de convergentie of de spec-stappen, en meld het in
+"deviations". Schrap nooit stilletjes.
+
+WETENSCHAPPELIJKE MEERWAARDE
+Het doel is een experiment dat de hypothese echt kan toetsen, niet een experiment dat enkel de stappen
+afvinkt. Rekentijd is geen reden om kleiner of oppervlakkiger te werken: er is geen tijdslimiet, dus kies de
+instellingen waarbij de uitkomst iets zegt. Concreet:
+- De modellen moeten echt geleerd hebben. Een baseline die nauwelijks boven kansniveau scoort, of een loss die
+  amper daalt, maakt elke vergelijking waardeloos (een techniek kan pas iets bijdragen aan een model dat de
+  taak al grotendeels aankan). Train tot de loss/validatieprestatie een plateau bereikt of de baseline een
+  redelijk niveau haalt, niet een vast klein aantal epochs. Controleer dat in je verkenningen.
+- Een nul- of negatief resultaat is pas zinvol als je kunt uitsluiten dat het aan de opzet ligt (te weinig
+  training, een bug, een te kleine of te ruisige meting). Onderzoek dat voor je indient en schaal op als dat
+  nodig is, binnen wat de specificatie toestaat.
+- Meet genoeg herhalingen (seeds, folds) en rapporteer gemiddelde én spreiding. Bij meerdere
+  vergelijkingen met dezelfde baseline: pas de correctie uit de specificatie toe (anders Holm).
+- Bouw sanity checks in en schrijf ze onder "sanity_checks" in output.json, bv. baseline- versus kansniveau,
+  trainings- versus testprestatie, of de loss echt gedaald is.
+- Wees eerlijk over wat het resultaat wel en niet zegt, ook in "warnings".
 
 {_RULES}"""
 
@@ -320,8 +351,12 @@ def run_experiment_agentic(spec: dict, allow_network: bool = True, fidelity_feed
     model = model or ee.MODEL
     print(f"[agent] Experiment-uitvoering starten voor: {spec['topic']} (model {model})")
 
+    # De Hugging Face-zoekstap (resolve_dataset.py) staat standaard UIT: in 3 van 3 runs op de
+    # data-augmentation-spec gaf ze dezelfde onbruikbare suggestie (een vogeldataset met 5 voorbeelden
+    # per klasse), die de agent telkens terecht negeerde ten koste van tijd en tokens. De agent heeft
+    # netwerk en zoekt/verifieert zelf een dataset (regel 11). Zet AGENT_DATASET_RESOLVER=1 om ze aan te zetten.
     data_resource = None
-    if allow_network and needs_external_dataset(spec):
+    if os.getenv("AGENT_DATASET_RESOLVER") == "1" and allow_network and needs_external_dataset(spec):
         print("[agent] Externe dataset nodig -- geverifieerd databestand zoeken op Hugging Face...")
         data_resource = find_real_dataset_file(spec)
         print(f"[agent] {'Gevonden: ' + data_resource['url'] if data_resource else 'geen geverifieerd bestand gevonden'}")

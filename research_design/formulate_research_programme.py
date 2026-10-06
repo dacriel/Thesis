@@ -85,7 +85,12 @@ literatuurstudie.
 
 Voor elke deelhypothese gelden dezelfde eisen als voor een losse hypothese:
 - Een SPECIFIEKE, falsifieerbare bewering, geen vage onderzoeksvraag.
-- Beperkt genoeg om binnen een kleinschalig, volledig geautomatiseerd experiment
+- OPERATIONALISEERBAAR: noem de te meten grootheid (metriek) en de vergelijking, zodat
+  duidelijk is wat als bevestiging of verwerping telt, niet enkel "X verbetert Y".
+- Toetsbaar op CPU-schaal: het beweerde effect moet ook bij een realistisch op CPU
+  uitvoerbaar experiment kunnen optreden en meetbaar zijn (een effect dat pas bij zeer
+  grote modellen of datasets verschijnt is hier NIET toetsbaar).
+- Beperkt genoeg om binnen een volledig geautomatiseerd experiment
   getoetst te kunnen worden: haalbaar op een gewone CPU-machine (2 kernen, geen
   GPU, geen vaste tijdslimiet), geen mens, geen fysieke hardware. Gaat het onderwerp over hardware
   (microcontroller, edge-GPU, telefoon)? Formuleer de hypothese dan over MEETBARE
