@@ -6,7 +6,7 @@ import glob
 from pathlib import Path
 from datetime import datetime
 
-from llm_providers import get_usage_log, summarize_usage_by_stage
+from llm_providers import get_usage_log, summarize_usage_by_stage, resolved_stage_models
 
 # ---------------------------------------------------------
 # Orchestrator: topic -> literatuurstudie + experiment -> thesishoofdstukken,
@@ -78,13 +78,89 @@ import shutil                                                                   
 # rest van de pipeline mee te laten crashen
 # ---------------------------------------------------------
 
+# ---------------------------------------------------------
+# Hervatten (checkpoints). Elke GESLAAGDE stage schrijft zijn resultaat weg in
+# pipeline_runs/checkpoints/<run_id>/<stage>.json. Crasht of stopt een run (bv. na een
+# agent-uitvoering van een uur), dan hervat `python run_pipeline.py --resume <run_id>` en worden
+# geslaagde stages overgeslagen: hun opgeslagen resultaat wordt hergebruikt en de beslissingen
+# daaruit (kwaliteitspoort, volgende deelexperiment) lopen opnieuw hetzelfde. Mislukte stages
+# worden gewoon opnieuw geprobeerd. Granulariteit = stage: crasht de agent MIDDEN in een uitvoering,
+# dan begint enkel dat deelexperiment opnieuw (een agent-crash NA een geslaagde eindrun levert al
+# een geslaagd rapport op, zie agent_executor.py). Zonder 'run_id' in het rapport (bv. de
+# testbank) doet dit niets.
+# ---------------------------------------------------------
+
+CHECKPOINT_ROOT = os.path.join("pipeline_runs", "checkpoints")
+
+
+def _ckpt_file(report: dict, name: str) -> str | None:
+    if not report.get("run_id"):
+        return None
+    return os.path.join(CHECKPOINT_ROOT, report["run_id"], f"{name}.json")
+
+
+def _ckpt_load(report: dict, name: str) -> dict | None:
+    path = _ckpt_file(report, name)
+    if path and os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return None
+    return None
+
+
+def _ckpt_save(report: dict, name: str, result) -> None:
+    path = _ckpt_file(report, name)
+    if not path:
+        return
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"stage_info": report["stages"][name], "result": result}, f, ensure_ascii=False)
+    except (TypeError, OSError) as e:
+        print(f"  (checkpoint voor '{name}' niet opgeslagen: {e}; deze stage wordt bij hervatten opnieuw uitgevoerd)")
+
+
+def _finalize(report: dict, name: str, **extras) -> None:
+    """Zet extra velden (paden, samenvattende cijfers) op de stage-info en werk het checkpoint bij."""
+    report["stages"][name].update(extras)
+    path = _ckpt_file(report, name)
+    if path and os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            data["stage_info"] = {k: v for k, v in report["stages"][name].items() if k != "resumed"}
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+        except (OSError, json.JSONDecodeError):
+            pass
+
+
+def _save_once(report: dict, name: str, save_fn):
+    """Slaat een resultaat op via save_fn(), tenzij de stage uit een checkpoint kwam (dan bestaat het
+    bestand al: hergebruik het opgeslagen pad i.p.v. een duplicaat te schrijven)."""
+    info = report["stages"].get(name, {})
+    if info.get("resumed") and info.get("path"):
+        return info["path"]
+    return save_fn()
+
+
 def _stage(report: dict, name: str, fn, *args, **kwargs):
+    ck = _ckpt_load(report, name)
+    if ck is not None:
+        print(f"\n{'=' * 80}\nSTAGE: {name}\n{'=' * 80}\n-> HERVAT uit checkpoint (niet opnieuw uitgevoerd)")
+        info = dict(ck["stage_info"])
+        info["resumed"] = True
+        report["stages"][name] = info
+        return ck["result"]
     print(f"\n{'=' * 80}\nSTAGE: {name}\n{'=' * 80}")
     start = time.time()
     try:
         result = fn(*args, **kwargs)
         duration = round(time.time() - start, 2)
         report["stages"][name] = {"status": "ok", "duration_seconds": duration}
+        _ckpt_save(report, name, result)
         print(f"-> OK ({duration}s)")
         return result
     except Exception as e:
@@ -214,18 +290,37 @@ def _quality_gate_passed(interpretation: dict) -> bool:
 
 
 def _build_fidelity_feedback(interpretation: dict) -> str:
+    """Feedback voor de volgende kwaliteitsronde: waarom de gate niet gehaald werd (trouw aan de spec
+    en/of een niet-geldige meting), zo concreet mogelijk."""
     fidelity = interpretation["fidelity_to_specification"]
+    verdict = interpretation["hypothesis_verdict"]
     limitations = interpretation.get("limitations") or []
-    return (
-        f"Een vorige poging voor dit experiment werd door de interpretatie-agent "
-        f"beoordeeld als NIET volledig trouw aan de specificatie "
-        f"(beoordeling: '{fidelity['assessment']}'): {fidelity['explanation']} "
-        + (f"Gerapporteerde beperkingen: {'; '.join(limitations)}. " if limitations else "")
-        + "Deze nieuwe poging MOET elke stap uit de specificatie ECHT implementeren "
-          "-- vooral het onderdeel dat hierboven als vereenvoudigd/onvolledig "
-          "beoordeeld werd. Gebruik geen kortere weg of placeholder enkel om "
-          "output.json te kunnen wegschrijven."
-    )
+    gaps = [f"stap {c.get('step')} ({c.get('status')}): {c.get('evidence', '')}"
+            for c in (interpretation.get("step_checklist") or [])
+            if isinstance(c, dict) and c.get("status") != "geimplementeerd"]
+    undeclared = [u for u in (interpretation.get("undeclared_deviations") or []) if u]
+    mv = interpretation.get("measurement_validity") or {}
+
+    parts = [f"Een vorige poging voor dit experiment haalde de kwaliteitspoort niet "
+             f"(trouw aan de specificatie: '{fidelity['assessment']}', hypothese-oordeel: "
+             f"'{verdict['verdict']}'). {fidelity['explanation']}"]
+    if gaps:
+        parts.append(f"Niet (volledig) uitgevoerde stappen: {' | '.join(gaps)}.")
+    if undeclared:
+        parts.append(f"Niet-gemelde afwijkingen in de code: {'; '.join(undeclared)}.")
+    if mv.get("valid") is False:
+        bad = [f"{c.get('check')}: {c.get('observed')}" for c in (mv.get("checks") or [])
+               if isinstance(c, dict) and c.get("ok") is False]
+        parts.append(f"De METING was niet geldig genoeg voor een conclusie ({mv.get('explanation', '')}"
+                     + (f"; mislukte controles: {'; '.join(bad)}" if bad else "")
+                     + "). Zorg dat de modellen echt geleerd hebben (baseline duidelijk boven kans, "
+                       "training tot convergentie) en voeg sanity checks toe.")
+    if limitations:
+        parts.append(f"Gerapporteerde beperkingen: {'; '.join(limitations)}.")
+    parts.append("Deze nieuwe poging MOET elke stap uit de specificatie ECHT implementeren en een "
+                 "geldige meting opleveren. Gebruik geen kortere weg of placeholder enkel om "
+                 "output.json te kunnen wegschrijven.")
+    return " ".join(parts)
 
 
 _FIDELITY_RANK = {"volledig": 3, "gedeeltelijk": 2, "sterk_vereenvoudigd": 1, "n.v.t._mislukt": 0}
@@ -296,19 +391,19 @@ def _run_execution_and_interpretation_with_quality_loop(
         if exec_report is None:
             return None, None, quality_log
 
-        exec_path = save_execution_report(exec_report)
-        report["stages"][exec_name]["path"] = exec_path
-        report["stages"][exec_name]["experiment_succeeded"] = exec_report["success"]
-        report["stages"][exec_name]["attempts_made"] = exec_report["attempts_made"]
+        exec_path = _save_once(report, exec_name, lambda: save_execution_report(exec_report))
+        _finalize(report, exec_name, path=exec_path, experiment_succeeded=exec_report["success"],
+                  attempts_made=exec_report["attempts_made"])
 
         interpretation = _stage(report, interp_name, interpret_results, exec_report)
         if interpretation is None:
             return exec_report, None, quality_log
 
-        interp_path = save_interpretation(topic, exec_report, interpretation)
-        report["stages"][interp_name]["path"] = interp_path
-        report["stages"][interp_name]["hypothesis_verdict"] = interpretation["hypothesis_verdict"]["verdict"]
-        report["stages"][interp_name]["fidelity"] = interpretation["fidelity_to_specification"]["assessment"]
+        interp_path = _save_once(report, interp_name,
+                                 lambda: save_interpretation(topic, exec_report, interpretation))
+        _finalize(report, interp_name, path=interp_path,
+                  hypothesis_verdict=interpretation["hypothesis_verdict"]["verdict"],
+                  fidelity=interpretation["fidelity_to_specification"]["assessment"])
 
         quality_log.append({
             "round": quality_round,
@@ -360,13 +455,26 @@ def _run_execution_and_interpretation_with_quality_loop(
 def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = None,
                        max_revision_rounds: int = 2, allow_network: bool = True,
                        max_quality_rounds: int = 2, max_experiments: int = 3,
-                       skip_literature: bool = False) -> dict:
+                       skip_literature: bool = False, resume_run_id: str | None = None) -> dict:
     pipeline_start = time.time()
+    if resume_run_id:
+        run_id = resume_run_id
+        print(f"\nHERVATTEN van run {run_id}: geslaagde stages worden overgeslagen.")
+    else:
+        run_id = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{topic.replace(' ', '_').replace('/', '_')[:60]}"
     report = {
         "topic": topic,
+        "run_id": run_id,
         "started_at": datetime.now().isoformat(),
         "stages": {},
     }
+    os.makedirs(os.path.join(CHECKPOINT_ROOT, run_id), exist_ok=True)
+    with open(os.path.join(CHECKPOINT_ROOT, run_id, "_run.json"), "w", encoding="utf-8") as _f:
+        json.dump({"topic": topic, "max_results": max_results, "category": category,
+                   "max_revision_rounds": max_revision_rounds, "allow_network": allow_network,
+                   "max_quality_rounds": max_quality_rounds, "max_experiments": max_experiments,
+                   "skip_literature": skip_literature}, _f)
+    print(f"Run-id: {run_id}  (hervatten kan met: python run_pipeline.py --resume {run_id})")
 
     print(f"\n{'#' * 80}\nVOLLEDIGE PIPELINE STARTEN VOOR: {topic}\n{'#' * 80}")
 
@@ -382,16 +490,16 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
     else:
         outline = _stage(report, "literature_outline", generate_outline, topic)
         if outline is not None:
-            outline_path = save_outline(outline)
-            report["stages"]["literature_outline"]["path"] = outline_path
-            report["stages"]["literature_outline"]["num_subsections"] = len(outline["subsections"])
+            outline_path = _save_once(report, "literature_outline", lambda: save_outline(outline))
+            _finalize(report, "literature_outline", path=outline_path,
+                      num_subsections=len(outline["subsections"]))
 
             _stage(report, "literature_papers", run_pipeline_for_outline, outline,
                    max_results=max_results, category=category)
 
             chapter_path = _stage(report, "literature_chapter", _write_and_save_literature_chapter, outline)
             if chapter_path:
-                report["stages"]["literature_chapter"]["path"] = chapter_path
+                _finalize(report, "literature_chapter", path=chapter_path)
         else:
             print("\nLiteratuurstudie overgeslagen wegens mislukte outline — het experiment "
                   "kan hier zonder literatuurgrond verder (zie formulate_hypothesis.py).")
@@ -411,9 +519,9 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
         return _finish(report, pipeline_start,
                         note="Geen onderzoeksprogramma kunnen genereren — pipeline stopt hier.")
 
-    programme_path = save_research_programme(programme)
-    report["stages"]["research_programme"]["path"] = programme_path
-    report["stages"]["research_programme"]["overarching_question"] = programme["overarching_question"]
+    programme_path = _save_once(report, "research_programme", lambda: save_research_programme(programme))
+    _finalize(report, "research_programme", path=programme_path,
+              overarching_question=programme["overarching_question"])
 
     # --- Deel 3+4: per deelhypothese, ontwerp + kwaliteitslus (uitvoering +
     # interpretatie). Eén mislukt deelexperiment stopt de andere NIET -- zelfde
@@ -430,8 +538,8 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
             print(f"Deelexperiment {i} overgeslagen: geen specificatie kunnen genereren.")
             continue
 
-        report["stages"][f"{prefix}design"]["rounds_needed"] = design_result["rounds_needed"]
-        report["stages"][f"{prefix}design"]["fully_approved"] = design_result["fully_approved"]
+        _finalize(report, f"{prefix}design", rounds_needed=design_result["rounds_needed"],
+                  fully_approved=design_result["fully_approved"])
         spec = design_result["final_spec"]
 
         if not design_result["fully_approved"]:
@@ -482,10 +590,13 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
     chapters = _stage(report, "thesis_chapters", write_thesis_chapters, topic,
                        programme=programme, experiments=experiments)
     if chapters is not None:
-        md_path, json_path, latex_zip_path = save_thesis_chapters(chapters)
-        report["stages"]["thesis_chapters"]["md_path"] = md_path
-        report["stages"]["thesis_chapters"]["json_path"] = json_path
-        report["stages"]["thesis_chapters"]["latex_zip_path"] = latex_zip_path
+        info = report["stages"]["thesis_chapters"]
+        if info.get("resumed") and info.get("md_path"):
+            md_path, json_path, latex_zip_path = info["md_path"], info.get("json_path"), info.get("latex_zip_path")
+        else:
+            md_path, json_path, latex_zip_path = save_thesis_chapters(chapters)
+        _finalize(report, "thesis_chapters", md_path=md_path, json_path=json_path,
+                  latex_zip_path=latex_zip_path)
 
     # --- Deel 6: beoordeling — de LAATSTE agent van de architectuur (promotor-
     # feedback 8 september 2026), beoordeelt het gegenereerde document tegen de
@@ -493,14 +604,14 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
     if md_path is not None:
         grading = _stage(report, "thesis_grading", _grade_generated_thesis, topic, md_path)
         if grading is not None:
-            grading_path = save_grading_report(topic, grading)
-            report["stages"]["thesis_grading"]["path"] = grading_path
+            grading_path = _save_once(report, "thesis_grading", lambda: save_grading_report(topic, grading))
+            _finalize(report, "thesis_grading", path=grading_path)
 
             # --- Deel 7: eindpakket — thesis + beoordeling samengebundeld in één map ---
             package_dir = _stage(report, "final_package", _build_final_package,
                                   topic, md_path, grading, latex_zip_path)
             if package_dir is not None:
-                report["stages"]["final_package"]["path"] = package_dir
+                _finalize(report, "final_package", path=package_dir)
     else:
         print("\nBeoordeling overgeslagen: geen gegenereerd thesisdocument beschikbaar.")
         report["stages"]["thesis_grading"] = {
@@ -514,6 +625,16 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
 # ---------------------------------------------------------
 # Afronding: eindstatus bepalen + opslaan + samenvatting tonen
 # ---------------------------------------------------------
+
+def _git_info() -> tuple[str | None, bool | None]:
+    import subprocess
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, timeout=15).stdout.strip() or None
+        dirty = bool(subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, timeout=30).stdout.strip())
+        return commit, dirty
+    except (OSError, subprocess.SubprocessError):
+        return None, None
+
 
 def _determine_final_status(report: dict) -> str:
     stages = report["stages"]
@@ -544,6 +665,13 @@ def _finish(report: dict, pipeline_start: float, note: str | None = None) -> dic
     # transparante client-wrapper in llm_providers.py, hier enkel opgehaald
     # en meegenomen in het verslag; geen impact op de pipeline zelf.
     report["stage_usage"] = summarize_usage_by_stage(get_usage_log())
+    # Reproduceerbaarheid: welke modellen/omgeving deze run gebruikte (LLM-aanroepen zelf zijn niet
+    # deterministisch; de sandbox-pakketten per uitvoering staan in elk uitvoeringsrapport).
+    report["reproducibility"] = {
+        "models_per_stage": resolved_stage_models(),
+        "git_commit": _git_info()[0], "git_dirty": _git_info()[1],
+        "python": sys.version.split()[0],
+    }
     if note:
         report["note"] = note
         print(f"\n{note}")
@@ -551,6 +679,9 @@ def _finish(report: dict, pipeline_start: float, note: str | None = None) -> dic
     path = save_pipeline_report(report)
     report["report_path"] = path
     print_pipeline_summary(report)
+    if report.get("run_id") and not report["final_status"].startswith("compleet"):
+        print(f"\nNiet compleet. Hervatten (geslaagde stages worden overgeslagen): "
+              f"python run_pipeline.py --resume {report['run_id']}")
     return report
 
 
@@ -593,6 +724,19 @@ def print_pipeline_summary(report: dict):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--resume" in args:
+        i = args.index("--resume")
+        rid = args[i + 1] if i + 1 < len(args) else None
+        if not rid:
+            sys.exit("Gebruik: python run_pipeline.py --resume <run_id>   (het run-id staat bij de start van elke run)")
+        meta_path = os.path.join(CHECKPOINT_ROOT, rid, "_run.json")
+        if not os.path.isfile(meta_path):
+            sys.exit(f"Geen checkpoints gevonden voor run-id '{rid}' ({meta_path}). "
+                     f"Beschikbaar: {sorted(os.listdir(CHECKPOINT_ROOT)) if os.path.isdir(CHECKPOINT_ROOT) else '(geen)'}")
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        run_full_pipeline(meta.pop("topic"), resume_run_id=rid, **meta)
+        sys.exit(0)
     skip_literature = "--skip-literature" in args
     if skip_literature:
         args.remove("--skip-literature")

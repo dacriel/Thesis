@@ -289,6 +289,18 @@ def _insert_after_future(code: str, block: str) -> str:
     return "\n".join(lines[:idx]) + ("\n" if idx else "") + block + "\n".join(lines[idx:])
 
 
+_FREEZE_BLOCK = (
+    "import atexit as _atx\n"
+    "def _dump_pkgs():\n"
+    "    try:\n"
+    "        import importlib.metadata as _m\n"
+    "        open('/app/pip_freeze.txt', 'w').write('\\n'.join(sorted(f\"{d.metadata['Name']}=={d.version}\" for d in _m.distributions())))\n"
+    "    except Exception:\n"
+    "        pass\n"
+    "_atx.register(_dump_pkgs)\n"
+)
+
+
 def prepare_code(code: str) -> tuple[str, list[str], int, str | None]:
     """
     Geeft (voorbereide_code, auto_fixes, line_offset, syntaxfout) terug.
@@ -333,6 +345,10 @@ def prepare_code(code: str) -> tuple[str, list[str], int, str | None]:
         fixes.append("pip-bootstrap: " + " ".join(pip_names))
     if pip_names or skipped_heavy:
         prepared = _insert_after_future(prepared, _bootstrap_block(pip_names, skipped_heavy))
+
+    # (3) reproduceerbaarheid: bij het afsluiten van het script (ook na een crash) de exacte pakketversies
+    # in de sandbox naar /app/pip_freeze.txt schrijven (collect_result leest dat in).
+    prepared = _insert_after_future(prepared, _FREEZE_BLOCK)
 
     offset = len(prepared.split("\n")) - len(code.split("\n"))
     return prepared, fixes, offset, None
@@ -441,6 +457,17 @@ een verkeerde `in_features` voor de eerste Linear-laag: bepaal die met een dummy
 # Resultaat van een sandbox-run verzamelen
 # ---------------------------------------------------------
 
+def _read_pip_freeze(run_dir: str | None) -> list[str] | None:
+    if not run_dir:
+        return None
+    path = os.path.join(run_dir, "pip_freeze.txt")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return [l for l in f.read().splitlines() if l.strip()]
+    except OSError:
+        return None
+
+
 def collect_result(sandbox_result: dict, code: str) -> dict:
     """
     Zet het resultaat van een afgeronde sandbox-run om in het uitvoeringsresultaat. Een run die
@@ -459,6 +486,7 @@ def collect_result(sandbox_result: dict, code: str) -> dict:
         "run_dir": sandbox_result["run_dir"],
         "output": None,
         "plot_path": None,
+        "pip_freeze": _read_pip_freeze(sandbox_result["run_dir"]),
     }
     if sandbox_result["success"]:
         output = read_output_file(sandbox_result["run_dir"])

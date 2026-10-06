@@ -190,7 +190,18 @@ _FORCED_MODEL = ("openai", "gpt-4o")
 # budget volledig aan onzichtbare redeneertokens besteedt, niks overlaat voor
 # de zichtbare code) -- teruggezet naar {} zodat code_generation terug op
 # gpt-4o draait, methodologisch schoon (1 variabele tegelijk).
-EVALUATION_STAGE_OVERRIDES = {}
+#
+# Huidige uitzondering (5 okt 2026): de uitvoering is een AGENT-lus (execution/agent_executor.py) en
+# draait op gpt-5.3-codex via de Responses-API. Alle metingen en succesvolle runs gebeurden daarmee;
+# gpt-4o is NIET als agent getest en zou het chat-pad zonder die ervaring nemen. Alle ANDERE stages
+# blijven op gpt-4o (FORCE_SINGLE_MODEL_FOR_EVALUATION). Valt gpt-5.3-codex weg: zet hier een ander
+# agent-geschikt model (bv. Anthropic; dan moet _loop_chat in agent_executor.py getest worden).
+# Zelfde reden voor "interpretation": de rechter (kwaliteitspoort) beoordeelt het werk van de agent en
+# mag niet zwakker zijn dan de agent zelf (interpret_results._call_judge gebruikt dan ook de Responses-API).
+EVALUATION_STAGE_OVERRIDES = {
+    "code_generation": ("openai", "gpt-5.3-codex"),
+    "interpretation": ("openai", "gpt-5.3-codex"),
+}
 
 STAGE_MODELS = {
     # -- Literatuurstudie --
@@ -207,12 +218,28 @@ STAGE_MODELS = {
     "experiment_validation": ("deepseek", "deepseek-chat"),     # zwaar
     # -- Uitvoering --
     "dataset_resolution": ("openai", "gpt-4o"),                  # licht -- kandidaat: glm (flash)
-    "code_generation": ("openai", "gpt-4o"),                     # middelmatig -- kandidaat: glm (nog geen key)
+    # De agent-lus (execution/agent_executor.py) draait op een Codex-model via de Responses-API.
+    # Viel dit weg: zet hier een ander model (Anthropic o.i.d.); gpt-4o werd NIET als agent getest.
+    "code_generation": ("openai", "gpt-5.3-codex"),              # zwaar -- agent-lus
     "interpretation": ("openai", "gpt-4o"),                      # middelmatig -- kandidaat: glm (nog geen key)
     # -- Synthese + beoordeling --
     "thesis_writing": ("openai", "gpt-4o"),                      # NOG op OpenAI -- zie toelichting hierboven
     "grading": ("deepseek", "deepseek-chat"),                    # zwaar
 }
+
+
+def resolved_stage_models() -> dict:
+    """Welk (provider, model) elke stage EFFECTIEF gebruikt, na FORCE_SINGLE_MODEL_FOR_EVALUATION en
+    EVALUATION_STAGE_OVERRIDES (reproduceerbaarheid: wordt in elk pipeline-verslag gelogd)."""
+    out = {}
+    for stage in STAGE_MODELS:
+        if stage in EVALUATION_STAGE_OVERRIDES:
+            out[stage] = list(EVALUATION_STAGE_OVERRIDES[stage])
+        elif FORCE_SINGLE_MODEL_FOR_EVALUATION:
+            out[stage] = list(_FORCED_MODEL)
+        else:
+            out[stage] = list(STAGE_MODELS[stage])
+    return out
 
 
 def get_client_and_model(stage: str) -> tuple[OpenAI, str]:
@@ -241,7 +268,7 @@ def get_client_and_model(stage: str) -> tuple[OpenAI, str]:
               f"provider '{provider_name}', maar {provider['api_key_env']} ontbreekt in "
               f".env -- val terug op OpenAI/gpt-4o voor deze aanroep.")
         provider_name, model = "openai", STAGE_MODELS.get(stage, ("openai", "gpt-4o"))[1]
-        if provider_name == "openai" and model not in ("gpt-4o", "gpt-4o-mini"):
+        if provider_name == "openai" and model not in ("gpt-4o", "gpt-4o-mini", "gpt-5.3-codex"):
             model = "gpt-4o"  # veiligheidsnet: nooit een niet-OpenAI modelnaam op de OpenAI-API afvuren
         provider = PROVIDERS["openai"]
         api_key = os.getenv(provider["api_key_env"])

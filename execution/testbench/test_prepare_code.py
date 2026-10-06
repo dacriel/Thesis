@@ -40,7 +40,7 @@ check("voorbereide code compileert", True)
 
 # 2. enkel stdlib/preinstalled -> geen bootstrap
 p2, f2, o2, e2 = ee.prepare_code("import json, numpy as np\nprint(json.dumps({}))\n")
-check("geen bootstrap bij enkel stdlib/preinstalled", "pip" not in p2 and o2 == 0, f2)
+check("geen bootstrap bij enkel stdlib/preinstalled (wel de pip-freeze-afsluiter)", "pip install" not in p2 and "pip_freeze.txt" in p2 and f2 == [], f2)
 
 # 3. syntaxfout
 _, _, _, e3 = ee.prepare_code("def f(:\n  pass\n")

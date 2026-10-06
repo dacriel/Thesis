@@ -312,6 +312,17 @@ waarom rondes de kwaliteitspoort niet halen.
 
 Output: `execution/output/`.
 
+**Hervatten van een run:** elke geslaagde stage van `run_pipeline.py` schrijft een checkpoint naar
+`pipeline_runs/checkpoints/<run_id>/`. Het run-id staat bij de start van elke run. Na een crash of
+onderbreking (bv. na een uur agent-uitvoering): `python run_pipeline.py --resume <run_id>`. Geslaagde stages
+(inclusief elke uitvoering en interpretatie) worden dan overgeslagen en hun opgeslagen resultaat hergebruikt;
+mislukte stages worden opnieuw geprobeerd. Granulariteit is de stage: crasht de agent midden in een
+uitvoering, dan begint enkel dat deelexperiment opnieuw. Testen: `execution/testbench/test_resume.py`.
+
+**Model van de agent:** `code_generation` draait via `EVALUATION_STAGE_OVERRIDES` in `llm_providers.py` op
+`gpt-5.3-codex` (Responses-API); alle andere stages blijven op gpt-4o zolang
+`FORCE_SINGLE_MODEL_FOR_EVALUATION` aan staat.
+
 ### Stap 4 — Interpretatie (`interpretation/interpret_results.py`)
 
 Bespreekt en duidt het uitvoeringsverslag achteraf — grondig, niet enkel een
@@ -334,6 +345,25 @@ samenvatting.
   resultaten verzinnen — bespreekt in plaats daarvan wat er misging.
 
 Output: `interpretation/output/`.
+
+**De rechter (sinds 5 oktober 2026, `interpret_results.py`):** de kwaliteitspoort blijft ongewijzigd
+(fidelity `volledig` én verdict niet `niet_conclusief`), maar het oordeel is nu onderbouwd en consistent:
+- `step_checklist`: per specstap een status (`geimplementeerd`/`gedeeltelijk`/`ontbreekt`) mét bewijs uit
+  code of output, plus `undeclared_deviations`. `enforce_consistency()` leidt de fidelity DETERMINISTISCH
+  uit die checklist af (`volledig` ⇔ alle stappen geïmplementeerd en geen niet-gemelde afwijkingen); het
+  oorspronkelijke LLM-oordeel blijft bewaard als `assessment_llm`.
+- `measurement_validity`: kan de meting de hypothese echt toetsen? Concrete drempels: baseline ≥ ~2× kansniveau,
+  trainingsloss ≥ ~25 % gedaald (of early stopping/plateau), voldoende seeds, geen mislukte sanity check. Is de
+  meting ongeldig, dan wordt het verdict `niet_conclusief` (origineel verdict bewaard) — dit gaat over de
+  meting, niet over of de hypothese bevestigd werd, dus geen p-hacking. De kwaliteitslus geeft deze
+  tekortkomingen mee als feedback aan de volgende ronde.
+- De rechter draait op `gpt-5.3-codex` (Responses-API, via `EVALUATION_STAGE_OVERRIDES`).
+
+**Reproduceerbaarheid:** `requirements.txt` pint de Python-pakketten van het project. Elk uitvoeringsrapport bevat een
+blok `reproducibility` (agentmodel, git-commit en of de werkmap vuil was, sandbox-image-id en de exacte
+pakketversies in de sandbox, via een `atexit`-dump naar `/app/pip_freeze.txt`); elk pipeline-verslag bevat
+`reproducibility.models_per_stage`. LLM-aanroepen blijven niet-deterministisch; de seeds van het experiment zelf
+staan in de code en in `output.json`. Offline tests: `execution/testbench/test_judge.py`.
 
 ### De volledige experiment-pipeline draaien
 

@@ -344,6 +344,28 @@ def _loop_chat(model, user_msg, session: _Session):
             return f"[VANGNET] {why}"
 
 
+def _reproducibility(model: str, pip_freeze: list[str] | None) -> dict:
+    """Wat nodig is om een uitvoering te herhalen: model, code-versie, sandbox-image en exacte pakketversies."""
+    import platform
+    import subprocess
+
+    def run(cmd):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=30, cwd=str(THESIS_ROOT)).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    return {
+        "agent_model": model,
+        "git_commit": run(["git", "rev-parse", "HEAD"]) or None,
+        "git_dirty": bool(run(["git", "status", "--porcelain"])),
+        "python_host": platform.python_version(),
+        "sandbox_image_id": run(["docker", "image", "inspect", "research-sandbox", "--format", "{{.Id}}"]) or None,
+        "sandbox_packages": pip_freeze,
+        "note": ("LLM-aanroepen zijn niet deterministisch: dezelfde invoer geeft niet exact hetzelfde antwoord. "
+                 "De seeds van het experiment zelf staan in de code (attempts_log) en in output.json."),
+    }
+
+
 def run_experiment_agentic(spec: dict, allow_network: bool = True, fidelity_feedback: str | None = None,
                            previous_code: str | None = None, model: str | None = None) -> dict:
     """Voert het experiment uit via de agent-lus en geeft het uitvoeringsrapport terug."""
@@ -400,6 +422,7 @@ def run_experiment_agentic(spec: dict, allow_network: bool = True, fidelity_feed
         "plot_path": session.best_success.get("plot_path") if success else None,
         "final_error": None if success else (session.last_final_error or error or "geen enkele eindrun ingediend"),
         "generated_at": datetime.now().isoformat(), "duration_seconds": duration,
+        "reproducibility": _reproducibility(model, (session.best_success or {}).get("pip_freeze")),
     }
     print(f"[agent] klaar: succes={success}, {session.tool_calls} tool-aanroepen, {session.submits} indiening(en), {duration}s")
     return report

@@ -78,17 +78,44 @@ Je taak, in deze volgorde:
    of is het niet conclusief (bv. omdat het verschil te klein is, of de uitvoering te
    sterk vereenvoudigd werd om hierover uitspraak te doen)? Baseer dit STRIKT op de
    concrete cijfers, niet op wat "verwacht" was.
-3. BEOORDEEL DE TROUW AAN DE SPECIFICATIE: vergelijk de geplande "steps" met wat de
-   uitgevoerde code ECHT deed. Werd alles geïmplementeerd, of werd er iets
-   weggelaten/vereenvoudigd (bv. door een ontbrekende library, een timeout, of een
-   bewuste keuze van de code-generator)? Baseer dit op de code zelf en de
-   stdout-waarschuwingen, niet op aannames. De output.json kan de velden
+3. BEOORDEEL DE TROUW AAN DE SPECIFICATIE MET EEN CHECKLIST: loop ELKE geplande stap
+   (elk item in "Geplande stappen") af en geef in "step_checklist" per stap een status:
+   "geimplementeerd" (de code doet echt wat de stap zegt), "gedeeltelijk" (deels, of op
+   kleinere schaal/met een proxy dan gevraagd) of "ontbreekt" (niet gedaan of enkel een
+   placeholder). Geef bij ELKE stap het BEWIJS: een korte, letterlijke verwijzing naar de
+   code (functie/regel) of een veld uit de output of stdout. Geen bewijs = geen
+   "geimplementeerd". Noteer afwijkingen die uit de code blijken maar NIET in
+   "deviations" van de output staan in "undeclared_deviations". Baseer je op de code zelf en
+   de stdout-waarschuwingen, niet op aannames. Het eindoordeel "assessment" volgt uit de
+   checklist: "volledig" ALS EN ENKEL ALS elke stap "geimplementeerd" is en
+   "undeclared_deviations" leeg is; "gedeeltelijk" als minstens de helft "geimplementeerd" is;
+   anders "sterk_vereenvoudigd". Een andere dataset gebruiken dan een door de omgeving
+   gesuggereerde resource is GEEN afwijking, tenzij de specificatie zelf die dataset voorschrijft. De output.json kan de velden
    "dataset_used" en "deviations" bevatten: de code meldt daarin ZELF waarvan ze
    afweek (bv. een proxy-meting i.p.v. een echt toestel). Controleer die opgave
    tegen de code. Een afwijking die in de code zit maar NIET gemeld werd, weegt
    zwaarder dan een gemelde; een lege lijst bij duidelijke vereenvoudigingen is
    onbetrouwbaar. Zelf-rapportage verlaagt de eis voor "volledig" NIET: dat vraagt nog
    steeds dat elke stap uit de specificatie echt is uitgevoerd.
+3b. BEOORDEEL DE GELDIGHEID VAN DE METING ("measurement_validity"): kan deze meting de
+   hypothese ECHT toetsen, los van of de stappen gevolgd werden? Een technisch correct
+   uitgevoerde vergelijking op een model dat niets (of nauwelijks) leerde zegt NIETS over de
+   hypothese. Voer deze controles uit op de output en stdout, en noteer elke in "checks"
+   (met de gemeten waarde en "ok"):
+   (a) BASELINE BOVEN KANS: scoort de baseline duidelijk boven kansniveau of een triviale
+       baseline? Bij classificatie met K klassen: minstens ~2x het kansniveau (1/K).
+   (b) ECHT GELEERD / GECONVERGEERD: de trainingsloss is aan het einde minstens ~25 % lager
+       dan aan het begin (bij classificatie begint die rond ln(K)), OF het script meldt dat
+       early stopping/een plateau bereikt werd. Een loss die in een paar epochs maar enkele
+       procenten zakt (bv. 2,30 -> 2,17) is NIET geleerd, ook al ligt de accuracy iets boven kans.
+   (c) HERHALINGEN: genoeg seeds/herhalingen voor de gebruikte statistiek, met spreiding.
+   (d) SANITY CHECKS: staat er een veld "sanity_checks" in de output en zijn ze in orde? Het
+       ONTBREKEN van dit veld alleen maakt de meting NIET ongeldig (oudere specificaties vroegen
+       er niet om), een MISLUKTE sanity check wel.
+   Zet "valid" op false ALS (a) of (b) faalt, of als een aanwezige sanity check mislukt, of (c)
+   de gebruikte toets onbetrouwbaar maakt. Is "valid" false, dan MOET
+   "hypothesis_verdict.verdict" "niet_conclusief" zijn (dit gaat over de meting, niet over of de
+   hypothese bevestigd werd). Wees consistent: pas dezelfde drempels op elk experiment toe.
 4. LIJST BEPERKINGEN OP: combineer de expliciete beperkingen uit de oorspronkelijke
    specificatie MET eventuele NIEUWE beperkingen die ontstonden doordat de
    uitvoering vereenvoudigd moest worden (bv. "slechts 1 van de geplande N
@@ -125,8 +152,17 @@ dit exacte formaat:
     "explanation": "..."
   },
   "key_findings": ["...", "..."],
+  "step_checklist": [
+    {"step": "1", "status": "geimplementeerd" of "gedeeltelijk" of "ontbreekt", "evidence": "..."}
+  ],
+  "undeclared_deviations": ["... (leeg als er geen zijn)"],
   "fidelity_to_specification": {
     "assessment": "volledig" of "gedeeltelijk" of "sterk_vereenvoudigd" of "n.v.t._mislukt",
+    "explanation": "..."
+  },
+  "measurement_validity": {
+    "valid": true/false,
+    "checks": [{"check": "...", "observed": "...", "ok": true/false}],
     "explanation": "..."
   },
   "limitations": ["...", "..."],
@@ -142,6 +178,111 @@ INTERPRETATION_REQUIRED_KEYS = [
 ]
 
 VALID_HYPOTHESIS_VERDICTS = ("bevestigd", "verworpen", "gedeeltelijk_bevestigd", "niet_conclusief", "n.v.t.")
+
+
+def _call_judge(model: str, system_prompt: str, user_prompt: str, attempt: int) -> dict:
+    """Eén rechter-aanroep -> geparste JSON. Codex-modellen vereisen de Responses-API (zelfde als de
+    agent in execution/agent_executor.py); de rest gebruikt chat.completions met JSON-modus."""
+    if "codex" in model.lower():
+        resp = client.responses.create(
+            model=model, instructions=system_prompt, input=user_prompt,
+            reasoning={"effort": "medium"}, max_output_tokens=16000 + attempt * 8000,
+        )
+        if getattr(resp, "status", None) == "incomplete":
+            raise ValueError(f"Responses-API antwoord onvolledig: {getattr(resp, 'incomplete_details', None)}")
+        text = (resp.output_text or "").strip()
+        if text.startswith("```"):
+            text = text.strip("`").removeprefix("json").strip()
+        start, end = text.find("{"), text.rfind("}")
+        if start < 0 or end < start:
+            raise ValueError("geen JSON in het antwoord van de rechter")
+        return json.loads(text[start:end + 1])
+    response = client.chat.completions.create(
+        model=model,
+        max_tokens=3500,
+        response_format={"type": "json_object"},
+        messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+    )
+    return json.loads(response.choices[0].message.content)
+
+
+def _sanity_failed(output) -> bool:
+    """True als de output zelf een mislukte sanity check meldt (sleutel 'sanity_checks' met een False/
+    passed-False/ok-False erin, op eender welk niveau)."""
+    def bad(v):
+        if v is False:
+            return True
+        if isinstance(v, dict):
+            if v.get("passed") is False or v.get("ok") is False or v.get("pass") is False:
+                return True
+            return any(bad(x) for x in v.values())
+        if isinstance(v, list):
+            return any(bad(x) for x in v)
+        return False
+
+    def walk(o):
+        if isinstance(o, dict):
+            return any((k == "sanity_checks" and bad(v)) or walk(v) for k, v in o.items())
+        if isinstance(o, list):
+            return any(walk(x) for x in o)
+        return False
+    return walk(output)
+
+
+_FIDELITY_ORDER = {"sterk_vereenvoudigd": 1, "gedeeltelijk": 2, "volledig": 3}
+_CONCLUSIVE = ("bevestigd", "verworpen", "gedeeltelijk_bevestigd")
+
+
+def enforce_consistency(interpretation: dict, report: dict) -> dict:
+    """
+    Maakt de uitkomst van de rechter CONSISTENT met zijn eigen onderbouwing (deterministisch, zonder LLM):
+    - Fidelity volgt uit de checklist (volledig <=> alle stappen 'geimplementeerd' en geen niet-gemelde
+      afwijkingen), zodat het oordeel niet afhangt van een vage algemene indruk. Het oorspronkelijke
+      oordeel van de rechter blijft bewaard als 'assessment_llm'.
+    - Is de meting ongeldig (rechter zegt valid=false, of de output meldt zelf een mislukte
+      sanity check), dan wordt een conclusief verdict 'niet_conclusief' ('verdict_original' bewaard).
+      Dit raakt de GATE niet inhoudelijk: die blijft fidelity == volledig en verdict != niet_conclusief.
+    """
+    notes = []
+    fid = interpretation["fidelity_to_specification"]
+    checklist = [c for c in (interpretation.get("step_checklist") or []) if isinstance(c, dict)]
+    undeclared = [u for u in (interpretation.get("undeclared_deviations") or []) if u]
+
+    if report.get("success") and checklist:
+        n = len(checklist)
+        done = sum(1 for c in checklist if c.get("status") == "geimplementeerd")
+        if done == n and not undeclared:
+            derived = "volledig"
+        elif done / n >= 0.5:
+            derived = "gedeeltelijk"
+        else:
+            derived = "sterk_vereenvoudigd"
+        if fid["assessment"] != derived:
+            fid["assessment_llm"] = fid["assessment"]
+            notes.append(f"fidelity '{fid['assessment']}' -> '{derived}' (checklist: {done}/{n} geimplementeerd, "
+                         f"{len(undeclared)} niet-gemelde afwijking(en))")
+            fid["assessment"] = derived
+
+    mv = interpretation.get("measurement_validity")
+    if not isinstance(mv, dict):
+        mv = {"valid": True, "checks": [], "explanation": "(niet beoordeeld)"}
+        interpretation["measurement_validity"] = mv
+    if report.get("success") and _sanity_failed(report.get("final_output")) and mv.get("valid", True):
+        mv["valid"] = False
+        mv["explanation"] = ("De output meldt zelf een mislukte sanity check. " + str(mv.get("explanation", ""))).strip()
+        notes.append("meting ongeldig: sanity check in output.json mislukt")
+    verdict = interpretation["hypothesis_verdict"]
+    if report.get("success") and not mv.get("valid", True) and verdict["verdict"] in _CONCLUSIVE:
+        verdict["verdict_original"] = verdict["verdict"]
+        verdict["verdict"] = "niet_conclusief"
+        verdict["explanation"] = ("Meting niet geldig genoeg voor een conclusie: " + str(mv.get("explanation", ""))
+                                  + " | Oorspronkelijke uitleg: " + str(verdict.get("explanation", "")))
+        notes.append("verdict -> niet_conclusief (ongeldige meting)")
+    if notes:
+        interpretation["consistency_notes"] = notes
+        for n_ in notes:
+            print(f"  [consistentie] {n_}")
+    return interpretation
 
 
 def interpret_results(report: dict, model: str = MODEL, max_retries: int = 2) -> dict:
@@ -178,16 +319,7 @@ Stdout van de uitvoering:
 
     for attempt in range(max_retries + 1):
         try:
-            response = client.chat.completions.create(
-                model=model,
-                max_tokens=1500,
-                response_format={"type": "json_object"},
-                messages=[
-                    {"role": "system", "content": INTERPRETATION_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-            )
-            interpretation = json.loads(response.choices[0].message.content)
+            interpretation = _call_judge(model, INTERPRETATION_SYSTEM_PROMPT, user_prompt, attempt)
 
             missing = [k for k in INTERPRETATION_REQUIRED_KEYS if k not in interpretation]
             if missing:
@@ -205,6 +337,7 @@ Stdout van de uitvoering:
                     f"{interpretation['hypothesis_verdict'].get('verdict')!r}"
                 )
 
+            enforce_consistency(interpretation, report)
             interpretation["duration_seconds"] = round(time.time() - start_time, 2)
             return interpretation
         except Exception as e:
@@ -256,6 +389,10 @@ def print_interpretation_summary(interpretation: dict):
     fidelity = interpretation["fidelity_to_specification"]
     print(f"\nTrouw aan specificatie: {fidelity['assessment']}")
     print(f"  {fidelity['explanation']}")
+    for c in interpretation.get("step_checklist") or []:
+        print(f"    stap {c.get('step')}: {c.get('status')} -- {str(c.get('evidence', ''))[:110]}")
+    mv = interpretation.get("measurement_validity") or {}
+    print(f"\nGeldigheid van de meting: {'ja' if mv.get('valid', True) else 'NEE'} -- {mv.get('explanation', '')}")
     print("\nBeperkingen:")
     for limitation in interpretation["limitations"]:
         print(f"  - {limitation}")
