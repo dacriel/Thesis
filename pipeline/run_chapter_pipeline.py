@@ -1,25 +1,49 @@
+import json
+import math
 import os
 import sys
 import time
+from datetime import datetime
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
+import openalex
 from literature_study import (
     search_arxiv,
-    is_relevant,
-    get_full_text,
-    extract_deep_summary,
-    check_hallucination,
     save_results,
+    candidate_from_arxiv,
+    candidate_from_openalex,
+    get_candidate_full_text,
+    extract_with_verification,
+    render_extraction,
+    extraction_word_count,
+    client_relevance,
+    MODEL_RELEVANCE,
+    _json_call,
+    PaperCandidate,
 )
 from generate_outline import find_latest_outline, load_outline
 from check_publication_status import check_publication_status
 
+# ---------------------------------------------------------
+# Versie 2 van het zoeken en selecteren (26 okt 2026) -- zie de toelichting bij "VERSIE 2" in
+# literature_study.py. Kort: breed zoeken (meerdere zoekopdrachten, arXiv EN OpenAlex), elke
+# kandidaat een relevantiescore 1-5 geven, en pas daarna streng selecteren. Vroeger: de top-4 van
+# één arXiv-zoekopdracht, met een JA/NEE-check -- 9 papers in totaal en een leeg subonderwerp.
+# ---------------------------------------------------------
+
+ARXIV_PER_QUERY = 8              # kandidaten per zoekopdracht per bron
+OPENALEX_PER_QUERY = 8
+MAX_CANDIDATES_SCORED = 30       # bovengrens op het aantal relevantie-aanroepen per subonderwerp
+RELEVANCE_MIN = 4                # score 1-5; enkel 4 en 5 komen in aanmerking
+MIN_PAPERS_PER_SUBSECTION = 2    # minder -> eerst extra zoekopdrachten; nog steeds 0 -> subonderwerp vervalt
+
+
 class SubsectionSearchError(Exception):
-    """De arXiv-zoekopdracht voor één subonderwerp mislukte definitief."""
+    """Alle zoekopdrachten (arXiv EN OpenAlex) voor één subonderwerp mislukten definitief."""
 
 
 # ---------------------------------------------------------
@@ -41,86 +65,6 @@ def call_with_retry(fn, *args, max_retries: int = 2, **kwargs):
                 time.sleep(wait)
             else:
                 raise
-
-
-# ---------------------------------------------------------
-# Eén paper volledig verwerken, met hergebruik via de gedeelde cache
-# ---------------------------------------------------------
-
-def build_paper_result(paper, relevant: bool, full_text_extracted: bool = False,
-                        summary=None, hallucination_check=None, publication_check=None) -> dict:
-    return {
-        "title": paper.title,
-        "arxiv_id": paper.entry_id,
-        "categories": paper.categories,
-        "published_year": paper.published.year,
-        "authors": [a.name for a in paper.authors],
-        "abstract": paper.summary,
-        "relevant": relevant,
-        "full_text_extracted": full_text_extracted,
-        "summary": summary,
-        "hallucination_check": hallucination_check,
-        "publication_check": publication_check,
-    }
-
-
-def process_paper(paper, cache: dict) -> dict:
-    """
-    Verwerkt één paper volledig (full text -> deep summary -> hallucinatie-check),
-    of hergebruikt een eerder verwerkt resultaat uit de GEDEELDE cache als dit
-    paper al in een vorig subonderwerp aan bod kwam. Dit voorkomt dubbele kosten
-    en zorgt dat hetzelfde paper consistent behandeld wordt over subsecties heen.
-    """
-    arxiv_id = paper.entry_id
-
-    if arxiv_id in cache:
-        print(f"  -> Al eerder verwerkt in een andere subsectie, hergebruik extractie: {paper.title}")
-        result = dict(cache[arxiv_id])
-        result["relevant"] = True
-        return result
-
-    print(f"  Volledige tekst ophalen voor: {paper.title}")
-    full_text = get_full_text(paper)
-
-    print("  Publicatiestatus controleren via OpenAlex...")
-    # Mag de pipeline nooit laten crashen (zie check_publication_status.py) --
-    # dit is een verrijking van de literatuurstudie, geen harde vereiste. Zelfs
-    # als de retries in check_publication_status() zelf uitgeput raken (bv. een
-    # herhaaldelijk falende LLM-titelmatch-call), moet de rest van dit paper
-    # (samenvatting, hallucinatiecheck) toch gewoon doorgaan.
-    try:
-        publication_check = call_with_retry(
-            check_publication_status, paper.title,
-            authors=[a.name for a in paper.authors], year=paper.published.year,
-        )
-    except Exception as e:
-        print(f"    Publicatiestatus-check definitief mislukt ({e}), blijft onbekend.")
-        publication_check = {
-            "status": "fout", "venue": None, "publication_types": None,
-            "is_likely_peer_reviewed": None, "openalex_id": None,
-        }
-    print(f"    -> {publication_check['status']}"
-          + (f", venue: {publication_check['venue']}" if publication_check.get("venue") else ""))
-
-    if full_text is None:
-        print("  Val terug op extractie op basis van abstract...")
-        summary = call_with_retry(
-            extract_deep_summary, paper.title,
-            paper.abstract if hasattr(paper, "abstract") else paper.summary
-        )
-        check = call_with_retry(check_hallucination, paper.summary, summary)
-        result = build_paper_result(paper, relevant=True, full_text_extracted=False,
-                                     summary=summary, hallucination_check=check,
-                                     publication_check=publication_check)
-    else:
-        summary = call_with_retry(extract_deep_summary, paper.title, full_text)
-        check = call_with_retry(check_hallucination, full_text, summary)
-        result = build_paper_result(paper, relevant=True, full_text_extracted=True,
-                                     summary=summary, hallucination_check=check,
-                                     publication_check=publication_check)
-
-    cache[arxiv_id] = result
-    return result
 
 
 # ---------------------------------------------------------
@@ -153,48 +97,270 @@ def search_with_fallback(terms: list[str], max_results: int, category: str | Non
 
 
 # ---------------------------------------------------------
+# Kandidaten verzamelen uit arXiv EN OpenAlex
+# ---------------------------------------------------------
+
+def gather_candidates(queries: list[list[str]], category: str | None,
+                      seen: dict[str, PaperCandidate] | None = None) -> tuple[list[PaperCandidate], list[str]]:
+    """Alle kandidaten voor een reeks zoekopdrachten, ontdubbeld op (genormaliseerde) titel. Staat
+    eenzelfde paper zowel op arXiv als in OpenAlex, dan wordt de arXiv-versie gehouden (betrouwbare
+    PDF) en krijgt die de publicatiegegevens van OpenAlex mee. Geeft (nieuwe kandidaten, fouten)."""
+    seen = {} if seen is None else seen
+    new, errors = [], []
+    for terms in queries:
+        found: list[PaperCandidate] = []
+        try:
+            found += [candidate_from_arxiv(r) for r in search_with_fallback(terms, ARXIV_PER_QUERY, category)]
+        except Exception as e:
+            errors.append(f"arXiv {terms}: {e}")
+        try:
+            found += [candidate_from_openalex(w) for w in openalex.search_works(" ".join(terms), OPENALEX_PER_QUERY)]
+        except Exception as e:
+            errors.append(f"OpenAlex {terms}: {e}")
+        for cand in found:
+            key = openalex.normalize(cand.title)
+            if not key or not cand.abstract:
+                continue
+            if key in seen:
+                existing = seen[key]
+                if existing.publication is None and cand.publication is not None:
+                    existing.publication = cand.publication
+                continue
+            seen[key] = cand
+            new.append(cand)
+    return new, errors
+
+
+# ---------------------------------------------------------
+# Relevantiescore 1-5 (i.p.v. JA/NEE)
+# ---------------------------------------------------------
+
+RELEVANCE_PROMPT = """Je beoordeelt of een wetenschappelijk paper bruikbaar is als bron voor één
+subsectie van een literatuurstudie. Je krijgt het hoofdonderwerp, het subonderwerp, en de titel +
+abstract van het paper. Geef een score:
+5 = behandelt precies dit subonderwerp binnen het hoofdonderwerp (zelfde taak/probleem EN relevante
+    methode); sterke, directe bron.
+4 = duidelijk relevant: zelfde taak of probleemsoort, levert bruikbaar bewijs voor dit subonderwerp.
+3 = verwant maar zijdelings: ander toepassingsdomein (bv. medische beelden of hyperspectrale data
+    terwijl het hoofdonderwerp algemene beeldclassificatie is), of raakt het subonderwerp maar
+    terloops.
+2 = zwak verband (deelt enkel een algemene term).
+1 = niet relevant.
+Wees streng: een paper uit een ander domein dat toevallig dezelfde techniek gebruikt, is hooguit 3,
+tenzij het subonderwerp net over die techniek in het algemeen gaat.
+Antwoord UITSLUITEND met JSON: {"score": <1-5>, "reason": "<één zin>"}"""
+
+
+def score_relevance(main_topic: str, subsection_title: str, cand: PaperCandidate) -> dict:
+    user = (f"Hoofdonderwerp: {main_topic}\nSubonderwerp: {subsection_title}\n\n"
+            f"Titel: {cand.title}\nAbstract: {cand.abstract[:3000]}")
+    try:
+        raw = _json_call(client_relevance, MODEL_RELEVANCE, RELEVANCE_PROMPT, user, base_tokens=150)
+        score = int(raw.get("score"))
+        return {"score": max(1, min(5, score)), "reason": str(raw.get("reason", ""))}
+    except Exception as e:
+        return {"score": 0, "reason": f"(beoordeling mislukt: {e})"}
+
+
+# ---------------------------------------------------------
+# Selectie: relevantie eerst, dan kwaliteitssignalen
+# ---------------------------------------------------------
+
+def _ensure_publication(cand: PaperCandidate):
+    if cand.publication is None:
+        cand.publication = check_publication_status(cand.title, authors=cand.authors, year=cand.year)
+
+
+def _selection_key(item: tuple[PaperCandidate, dict]):
+    cand, rel = item
+    pub = cand.publication or {}
+    return (rel["score"], 1 if pub.get("is_likely_peer_reviewed") else 0,
+            math.log1p(pub.get("cited_by_count") or 0), 1 if cand.pdf_url else 0, cand.year or 0)
+
+
+def select_papers(scored: list[tuple[PaperCandidate, dict]], n: int) -> list[tuple[PaperCandidate, dict]]:
+    eligible = [(c, r) for c, r in scored if r["score"] >= RELEVANCE_MIN]
+    for cand, _ in eligible:
+        _ensure_publication(cand)   # deterministisch (OpenAlex), geen LLM
+    return sorted(eligible, key=_selection_key, reverse=True)[:n]
+
+
+ALT_QUERIES_PROMPT = """De arXiv/OpenAlex-zoekopdrachten voor een subonderwerp van een literatuurstudie
+leverden te weinig relevante papers op. Stel 3 NIEUWE zoekopdrachten voor, elk een lijst van 2-3 korte
+vaktermen die samen met AND gecombineerd worden: gebruik ANDERE terminologie dan de mislukte
+opdrachten (synoniemen, de gangbare namen van methodes of benchmarks binnen dit subonderwerp), en houd
+ze breed genoeg om papers op te leveren.
+Antwoord UITSLUITEND met JSON: {"search_queries": [["...", "..."], ...]}"""
+
+
+def generate_alternative_queries(main_topic: str, subsection_title: str, used: list[list[str]]) -> list[list[str]]:
+    from generate_outline import client as outline_client, MODEL as OUTLINE_MODEL
+    try:
+        raw = _json_call(outline_client, OUTLINE_MODEL, ALT_QUERIES_PROMPT,
+                         f"Hoofdonderwerp: {main_topic}\nSubonderwerp: {subsection_title}\n"
+                         f"Gebruikte zoekopdrachten: {json.dumps(used, ensure_ascii=False)}", base_tokens=400)
+        return [[str(t) for t in q] for q in (raw.get("search_queries") or []) if isinstance(q, list) and q][:3]
+    except Exception as e:
+        print(f"  Alternatieve zoekopdrachten konden niet gegenereerd worden ({e}).")
+        return []
+
+
+# ---------------------------------------------------------
+# Eén paper volledig verwerken, met hergebruik via de gedeelde cache
+# ---------------------------------------------------------
+
+def build_paper_result(cand: PaperCandidate, relevant: bool, relevance: dict | None = None,
+                       full_text_extracted: bool = False, extraction: dict | None = None,
+                       reliability: dict | None = None) -> dict:
+    return {
+        "title": cand.title,
+        "paper_id": cand.paper_id,
+        # Achterwaarts compatibel: oudere code en eerdere runs gebruiken "arxiv_id" als sleutel van
+        # een paper. Voor papers die enkel via OpenAlex gevonden werden is dit de DOI-/OpenAlex-link.
+        "arxiv_id": cand.paper_id,
+        "source": cand.source,
+        "categories": cand.categories,
+        "published_year": cand.year,
+        "authors": cand.authors,
+        "abstract": cand.abstract,
+        "relevant": relevant,
+        "relevance": relevance,
+        "full_text_extracted": full_text_extracted,
+        "extraction": extraction,
+        "reliability": reliability,
+        "summary": render_extraction(extraction) if extraction else None,
+        "hallucination_check": None,  # oud vrije-tekstformaat; vervangen door "reliability"
+        "publication_check": cand.publication,
+    }
+
+
+def process_paper(cand: PaperCandidate, relevance: dict, cache: dict) -> dict:
+    """
+    Verwerkt één geselecteerd paper volledig (volledige tekst -> geverifieerde extractie met
+    herstellus), of hergebruikt een eerder verwerkt resultaat uit de GEDEELDE cache als dit paper al
+    in een vorig subonderwerp aan bod kwam. Dit voorkomt dubbele kosten en zorgt dat hetzelfde paper
+    consistent behandeld wordt over subsecties heen.
+    """
+    if cand.paper_id in cache:
+        print(f"  -> Al eerder verwerkt in een andere subsectie, hergebruik extractie: {cand.title}")
+        result = dict(cache[cand.paper_id])
+        result["relevant"], result["relevance"] = True, relevance
+        return result
+
+    print(f"  Verwerken ({relevance['score']}/5): {cand.title}")
+    full_text = get_candidate_full_text(cand)
+    source_text = full_text or f"[ENKEL DE ABSTRACT BESCHIKBAAR]\n{cand.abstract}"
+    try:
+        out = extract_with_verification(cand.title, source_text)
+    except Exception as e:  # één paper mag de rest van de literatuurstudie niet laten falen
+        print(f"    Extractie definitief mislukt ({e}); paper wordt niet gebruikt.")
+        result = build_paper_result(cand, relevant=False, relevance=relevance)
+        result["error"] = str(e)
+        return result
+    rel = out["reliability"]
+    print(f"    -> {extraction_word_count(out['extraction'])} woorden, "
+          f"{'betrouwbaar' if rel['reliable'] else 'NIET betrouwbaar'}"
+          + (f" (na {rel['repair_rounds']} herstelronde(s))" if rel["repair_rounds"] else "")
+          + (f", {len(rel['quotes_removed'])} citaat/citaten geschrapt" if rel["quotes_removed"] else ""))
+    result = build_paper_result(cand, relevant=True, relevance=relevance, full_text_extracted=full_text is not None,
+                                extraction=out["extraction"], reliability=rel)
+    cache[cand.paper_id] = result
+    return result
+
+
+# ---------------------------------------------------------
 # Eén subonderwerp doorlopen
 # ---------------------------------------------------------
 
-def run_subsection(subsection: dict, main_topic: str, cache: dict,
-                    max_results: int = 5, category: str | None = None) -> list[dict]:
+def run_subsection(subsection: dict, main_topic: str, cache: dict, papers_per_subsection: int = 5,
+                   category: str | None = None) -> tuple[list[dict], dict]:
+    """Zoeken -> scoren -> selecteren (-> extra zoekopdrachten als er te weinig zijn) -> verwerken.
+    Geeft (resultaten, statistieken). Resultaten bevatten OOK de niet-geselecteerde kandidaten (met
+    hun score en reden), zodat de selectie achteraf na te gaan is."""
     title = subsection["title"]
-    terms = subsection["search_terms"]
-    # Geef is_relevant() zowel het hoofdonderwerp als het specifieke subonderwerp
-    # mee, zodat relevantie beoordeeld wordt binnen de context van het hoofdstuk.
-    relevance_topic = f"{main_topic} (specifiek subonderwerp: {title})"
+    queries = subsection.get("search_queries") or [subsection["search_terms"]]
 
     print("=" * 80)
     print(f"SUBONDERWERP {subsection['order']}: {title}")
-    print(f"Zoektermen: {terms}")
+    print(f"Zoekopdrachten: {queries}")
 
-    # Eén subonderwerp waarvoor arXiv onbereikbaar blijft, mag de andere niet
-    # meesleuren: vroeger liet zo'n fout de VOLLEDIGE literatuurstudie falen.
-    # De aanroeper (run_pipeline_for_outline) houdt bij welke subonderwerpen
-    # mislukten en geeft pas op als ze ALLEMAAL mislukten.
-    try:
-        papers = search_with_fallback(terms, max_results, category)
-    except Exception as e:
-        print(f"arXiv-zoekopdracht voor dit subonderwerp definitief mislukt ({e}) -- "
-              f"subonderwerp wordt zonder papers verdergezet.")
-        raise SubsectionSearchError(str(e)) from e
-    if not papers:
-        print("Geen papers gevonden voor dit subonderwerp, zelfs niet na het verbreden van de query.")
-        return []
+    # Eén subonderwerp waarvoor ALLE zoekopdrachten mislukken, mag de andere niet meesleuren: de
+    # aanroeper (run_pipeline_for_outline) geeft pas op als ze ALLEMAAL mislukten.
+    seen: dict = {}
+    candidates, errors = gather_candidates(queries, category, seen)
+    if not candidates and errors:
+        print(f"Alle zoekopdrachten voor dit subonderwerp mislukten ({errors[0]}) -- verder zonder papers.")
+        raise SubsectionSearchError("; ".join(errors))
+    for err in errors:
+        print(f"  (deels mislukt: {err})")
+
+    scored = [(c, score_relevance(main_topic, title, c)) for c in candidates[:MAX_CANDIDATES_SCORED]]
+    selected = select_papers(scored, papers_per_subsection)
+    print(f"  {len(candidates)} kandidaten, {sum(r['score'] >= RELEVANCE_MIN for _, r in scored)} met score "
+          f">= {RELEVANCE_MIN}, {len(selected)} geselecteerd")
+
+    alt_queries = []
+    if len(selected) < MIN_PAPERS_PER_SUBSECTION:
+        alt_queries = generate_alternative_queries(main_topic, title, queries)
+        print(f"  Te weinig relevante papers -- extra zoekopdrachten: {alt_queries}")
+        extra, extra_errors = gather_candidates(alt_queries, category, seen)
+        errors += extra_errors
+        scored += [(c, score_relevance(main_topic, title, c)) for c in extra[:MAX_CANDIDATES_SCORED]]
+        selected = select_papers(scored, papers_per_subsection)
+        print(f"  Na extra zoekopdrachten: {len(selected)} geselecteerd")
 
     results = []
-    for paper in papers:
-        print(f"\nTitel: {paper.title}")
-        relevant = call_with_retry(is_relevant, relevance_topic, paper.title, paper.summary)
-        print("Relevant volgens model:", "JA" if relevant else "NEE")
+    selected_ids = {c.paper_id for c, _ in selected}
+    for cand, rel in selected:
+        results.append(process_paper(cand, rel, cache))
+    for cand, rel in scored:
+        if cand.paper_id not in selected_ids:
+            results.append(build_paper_result(cand, relevant=False, relevance=rel))
 
-        if not relevant:
-            results.append(build_paper_result(paper, relevant=False))
-            continue
+    usable = [r for r in results if r["relevant"] and r.get("summary")]
+    stats = {
+        "queries": queries, "alternative_queries": alt_queries, "search_errors": errors,
+        "n_candidates": len(scored), "n_relevant": sum(r["score"] >= RELEVANCE_MIN for _, r in scored),
+        "n_selected": len(usable), "dropped": not usable,
+    }
+    if not usable:
+        print("  Geen enkel bruikbaar paper -- dit subonderwerp vervalt in het hoofdstuk.")
+    return results, stats
 
-        results.append(process_paper(paper, cache))
 
-    return results
+# ---------------------------------------------------------
+# Meetbare kwaliteit van de literatuurstap (voor de evaluatie)
+# ---------------------------------------------------------
+
+def compute_literature_metrics(papers: list[dict], subsection_stats: dict) -> dict:
+    """Mechanische cijfers over de literatuurstap (geen LLM): zelfde soort procesmetrieken als het
+    experimentdeel al had (zie evaluation/evaluate_pipeline_runs.py)."""
+    n = len(papers)
+
+    def pct(k):
+        return round(100 * k / n, 1) if n else None
+
+    rel = [p["reliability"] for p in papers]
+    words = [extraction_word_count(p["extraction"]) for p in papers]
+    return {
+        "n_papers": n,
+        "n_subsections": len(subsection_stats),
+        "n_subsections_dropped": sum(s["dropped"] for s in subsection_stats.values()),
+        "papers_per_subsection": {t: s["n_selected"] for t, s in subsection_stats.items()},
+        "n_candidates_scored": sum(s["n_candidates"] for s in subsection_stats.values()),
+        "pct_full_text": pct(sum(p["full_text_extracted"] for p in papers)),
+        "pct_peer_reviewed": pct(sum(bool((p.get("publication_check") or {}).get("is_likely_peer_reviewed"))
+                                     for p in papers)),
+        "pct_initially_flagged": pct(sum((r["initial_issues"] or 0) > 0 for r in rel)),
+        "n_repaired": sum((r["initial_issues"] or 0) > 0 and r["reliable"] for r in rel),
+        "pct_unreliable": pct(sum(not r["reliable"] for r in rel)),
+        "extraction_words_mean": round(sum(words) / n) if n else None,
+        "extraction_words_min": min(words) if words else None,
+        "quotes_kept": sum(len(p["extraction"]["quotes"]) for p in papers),
+        "quotes_removed": sum(len(r["quotes_removed"]) for r in rel),
+        "key_numbers_kept": sum(len(p["extraction"]["key_numbers"]) for p in papers),
+        "key_numbers_removed": sum(len(r["numbers_removed"]) for r in rel),
+    }
 
 
 # ---------------------------------------------------------
@@ -202,10 +368,8 @@ def run_subsection(subsection: dict, main_topic: str, cache: dict,
 # ---------------------------------------------------------
 
 def save_paper_index(main_topic: str, paper_subsections: dict, folder: str,
-                     failed_searches: dict | None = None) -> str:
-    import json
-    from datetime import datetime
-
+                     failed_searches: dict | None = None, subsection_stats: dict | None = None,
+                     metrics: dict | None = None) -> str:
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"{folder}/paper_index_{timestamp}.json"
@@ -214,9 +378,11 @@ def save_paper_index(main_topic: str, paper_subsections: dict, folder: str,
         "main_topic": main_topic,
         "generated_at": timestamp,
         "papers": paper_subsections,
-        # Subonderwerpen waarvoor arXiv onbereikbaar bleef (geen papers wegens een
-        # fout, niet omdat er geen literatuur bestaat) -- belangrijk voor de evaluatie.
+        # Subonderwerpen waarvoor alle zoekopdrachten mislukten (geen papers wegens een fout, niet
+        # omdat er geen literatuur bestaat) -- belangrijk voor de evaluatie.
         "failed_searches": failed_searches or {},
+        "subsections": subsection_stats or {},
+        "metrics": metrics or {},
     }
 
     with open(filename, "w", encoding="utf-8") as f:
@@ -229,48 +395,58 @@ def save_paper_index(main_topic: str, paper_subsections: dict, folder: str,
 def run_pipeline_for_outline(outline: dict, max_results: int = 5,
                               category: str | None = None,
                               base_output_folder: str = "data/papers") -> str:
+    """max_results = aantal papers dat per subonderwerp geselecteerd wordt (uit een veel bredere
+    kandidatenpool, zie run_subsection())."""
     main_topic = outline["main_topic"]
     safe_main_topic = main_topic.replace(" ", "_").replace("/", "_")
     output_folder = os.path.join(base_output_folder, safe_main_topic)
 
-    cache: dict = {}               # arxiv_id -> volledig resultaat, gedeeld over ALLE subonderwerpen
-    paper_subsections: dict = {}   # arxiv_id -> {"title": ..., "used_in": [subsectie-titels]}
-    failed_searches: dict = {}     # subsectie-titel -> foutmelding (arXiv onbereikbaar)
+    cache: dict = {}               # paper_id -> volledig resultaat, gedeeld over ALLE subonderwerpen
+    paper_subsections: dict = {}   # paper_id -> {"title": ..., "used_in": [subsectie-titels]}
+    failed_searches: dict = {}     # subsectie-titel -> foutmelding (alle bronnen onbereikbaar)
+    subsection_stats: dict = {}
 
     subsections = sorted(outline["subsections"], key=lambda s: s["order"])
 
     for subsection in subsections:
         try:
-            sub_results = run_subsection(subsection, main_topic, cache,
-                                          max_results=max_results, category=category)
+            sub_results, stats = run_subsection(subsection, main_topic, cache,
+                                                papers_per_subsection=max_results, category=category)
         except SubsectionSearchError as e:
             failed_searches[subsection["title"]] = str(e)
             sub_results = []
+            stats = {"queries": subsection.get("search_queries"), "alternative_queries": [],
+                     "search_errors": [str(e)], "n_candidates": 0, "n_relevant": 0, "n_selected": 0,
+                     "dropped": True}
+        subsection_stats[subsection["title"]] = stats
 
         for r in sub_results:
             if not r["relevant"]:
                 continue
             entry = paper_subsections.setdefault(
-                r["arxiv_id"], {"title": r["title"], "used_in": []}
+                r["paper_id"], {"title": r["title"], "used_in": []}
             )
             entry["used_in"].append(subsection["title"])
 
-        # Ook bij een mislukte zoekopdracht een (leeg) bestand wegschrijven:
-        # generate_chapter.py verwacht er één per subonderwerp en schrijft voor
-        # een leeg subonderwerp gewoon een eerlijke "geen papers"-zin.
+        # Ook bij een mislukte zoekopdracht een (leeg) bestand wegschrijven: generate_chapter.py
+        # verwacht er één per subonderwerp (en slaat een subonderwerp zonder papers over).
         save_results(subsection["title"], sub_results, folder=output_folder)
 
     if failed_searches and len(failed_searches) == len(subsections):
         raise RuntimeError(
-            f"arXiv-zoekopdracht mislukte voor ALLE {len(subsections)} subonderwerpen "
+            f"Zoeken mislukte voor ALLE {len(subsections)} subonderwerpen "
             f"(eerste fout: {next(iter(failed_searches.values()))})."
         )
     if failed_searches:
-        print(f"\nWAARSCHUWING: arXiv-zoekopdracht mislukte voor {len(failed_searches)}/"
+        print(f"\nWAARSCHUWING: zoeken mislukte voor {len(failed_searches)}/"
               f"{len(subsections)} subonderwerp(en): {', '.join(failed_searches)}")
 
+    metrics = compute_literature_metrics(list(c for c in cache.values() if c.get("extraction")), subsection_stats)
+    print(f"\nLiteratuurstap: {metrics['n_papers']} papers, {metrics['n_subsections_dropped']} subonderwerp(en) "
+          f"vervallen, {metrics['pct_peer_reviewed']}% peer reviewed, {metrics['pct_unreliable']}% niet "
+          f"betrouwbaar, gemiddeld {metrics['extraction_words_mean']} woorden per extractie.")
     return save_paper_index(main_topic, paper_subsections, folder=output_folder,
-                            failed_searches=failed_searches)
+                            failed_searches=failed_searches, subsection_stats=subsection_stats, metrics=metrics)
 
 
 # ---------------------------------------------------------
@@ -285,4 +461,4 @@ if __name__ == "__main__":
     print(f"Hoofdonderwerp: {outline['main_topic']}")
     print(f"{len(outline['subsections'])} subonderwerpen gevonden.\n")
 
-    run_pipeline_for_outline(outline, max_results=4, category=None)
+    run_pipeline_for_outline(outline, max_results=5, category=None)

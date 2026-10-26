@@ -285,6 +285,14 @@ def _load_process_context(topic: str) -> str:
                 f"leverden een bruikbaar resultaat op."
                 + (" LET OP: niet elk gepland deelexperiment slaagde." if mismatch else "")
             )
+            # Adaptief programma (sinds 26 okt 2026): minder experimenten dan het maximum is een bewuste,
+            # gemotiveerde keuze van de onderzoeksdirecteur, GEEN tekortkoming op zich.
+            decisions = run_report.get("director_decisions") or []
+            if run_report.get("experiments_max"):
+                lines.append(f"Adaptief programma: {experiments_planned} van maximaal {run_report['experiments_max']} "
+                             f"experiment(en) uitgevoerd. Beslissingen: "
+                             + ("; ".join(f"na experiment {d.get('after_experiment')}: {d.get('decision')} "
+                                          f"({d.get('rationale', '')[:200]})" for d in decisions) or "geen"))
         for design_key in design_stage_keys:
             i = design_key.split("_")[1]
             design_stage = stages.get(design_key, {})

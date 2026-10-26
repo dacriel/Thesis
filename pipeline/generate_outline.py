@@ -48,16 +48,19 @@ Elk subonderwerp moet:
 Voor elk subonderwerp geef je:
 - "title": een korte, leesbare titel (3-8 woorden) die als sectiekop in het
   uiteindelijke hoofdstuk gebruikt kan worden.
-- "search_terms": een lijst van een aantal korte trefwoorden/vaktermen die samen met AND
-  gecombineerd worden bij het zoeken op arXiv (dus: geen volledige zin, wel de
-  kernbegrippen die samen het subonderwerp scherp afbakenen).
+- "search_queries": 2 of 3 ALTERNATIEVE zoekopdrachten voor hetzelfde subonderwerp, elk een
+  lijst van 2-3 korte trefwoorden/vaktermen die samen met AND gecombineerd worden (geen
+  volledige zin, wel de kernbegrippen). Varieer echt: andere synoniemen of vaktermen die
+  auteurs in titels/abstracts gebruiken (bv. ["data augmentation", "few-shot"] en
+  ["synthetic training data", "small datasets"]), zodat ook papers gevonden worden die een
+  andere terminologie gebruiken.
 
 Antwoord UITSLUITEND met geldige JSON in dit exacte formaat, zonder extra tekst of
 markdown-codeblok eromheen:
 
 {
   "subsections": [
-    {"title": "...", "search_terms": ["...", "..."]},
+    {"title": "...", "search_queries": [["...", "..."], ["...", "..."]]},
     ...
   ]
 }
@@ -74,7 +77,7 @@ systeemprompt."""
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=800,
+                max_tokens=1200,
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": OUTLINE_SYSTEM_PROMPT},
@@ -89,14 +92,18 @@ systeemprompt."""
                     f"Verwacht 4-6 subonderwerpen, kreeg er {len(subsections_raw)}"
                 )
 
-            subsections = [
-                {
+            subsections = []
+            for i, item in enumerate(subsections_raw, start=1):
+                queries = [[str(t) for t in q] for q in (item.get("search_queries") or [])
+                           if isinstance(q, list) and q]
+                if not queries:
+                    raise ValueError(f"Subonderwerp {i} heeft geen geldige search_queries")
+                subsections.append({
                     "title": item["title"],
-                    "search_terms": item["search_terms"],
+                    "search_queries": queries[:3],
+                    "search_terms": queries[0],  # achterwaarts compatibel (oudere code/outlines)
                     "order": i,
-                }
-                for i, item in enumerate(subsections_raw, start=1)
-            ]
+                })
             return {"main_topic": main_topic, "subsections": subsections}
 
         except Exception as e:
@@ -155,6 +162,6 @@ if __name__ == "__main__":
     print("\n=== GEGENEREERDE OUTLINE ===")
     for sub in outline["subsections"]:
         print(f"{sub['order']}. {sub['title']}")
-        print(f"   search_terms: {sub['search_terms']}")
+        print(f"   search_queries: {sub['search_queries']}")
 
     save_outline(outline)

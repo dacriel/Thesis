@@ -60,12 +60,15 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from generate_outline import generate_outline, save_outline                          # noqa: E402
 from run_chapter_pipeline import run_pipeline_for_outline                            # noqa: E402
-from generate_chapter import load_chapter_data, build_paper_registry, write_full_chapter  # noqa: E402
+from generate_chapter import (                                                       # noqa: E402
+    load_chapter_data, build_paper_registry, write_full_chapter, build_evidence_table, save_evidence_table,
+)
 from literature_chapter import format_references, save_chapter                       # noqa: E402
 from formulate_research_programme import (                                           # noqa: E402
     formulate_research_programme, save_research_programme,
 )
 from design_experiment import design_experiment, validate_experiment_design, revise_experiment_design  # noqa: E402
+from research_director import decide_next_step, apply_decision, summarize_attempt  # noqa: E402
 from execute_experiment import run_experiment_with_retries, save_execution_report    # noqa: E402
 from interpret_results import interpret_results, save_interpretation                 # noqa: E402
 from write_thesis_chapters import write_thesis_chapters, save_thesis_chapters        # noqa: E402
@@ -181,7 +184,10 @@ def _write_and_save_literature_chapter(outline: dict) -> str:
     unique_papers = [entry["paper"] for entry in registry.values()]
     references = format_references(unique_papers)
     full_chapter = f"{chapter_text}\n\n{references}\n"
-    return save_chapter(outline["main_topic"], full_chapter, folder="data/chapters")
+    chapter_path = save_chapter(outline["main_topic"], full_chapter, folder="data/chapters")
+    # Bewijstabel naast het hoofdstuk: daarop steunt het onderzoeksprogramma (zie generate_chapter.py).
+    save_evidence_table(chapter_path, build_evidence_table(registry))
+    return chapter_path
 
 
 def _grade_generated_thesis(topic: str, md_path: str) -> dict:
@@ -244,7 +250,8 @@ def _build_final_package(topic: str, thesis_md_path: str, grading: dict,
     return package_dir
 
 
-def _design_and_validate_from_hypothesis(topic: str, hypothesis: str, max_revision_rounds: int) -> dict:
+def _design_and_validate_from_hypothesis(topic: str, hypothesis: str, max_revision_rounds: int,
+                                         design_context: str | None = None) -> dict:
     """
     Zelfde ontwerp-en-hervalideer-lus als design_and_validate_experiment() in
     design_experiment.py, maar vertrekkend van een AL GEGEVEN hypothese i.p.v.
@@ -252,8 +259,10 @@ def _design_and_validate_from_hypothesis(topic: str, hypothesis: str, max_revisi
     onderzoeksprogramma (zie formulate_research_programme.py) is de hypothese
     al bepaald, als onderdeel van een SAMENHANGEND setje deelhypotheses; die
     mag hier niet vervangen worden door een nieuwe, ongerelateerde hypothese.
+
+    design_context: bij een "redesign" (zie research_director.py) wat er aan de vorige opzet misging.
     """
-    spec = design_experiment(topic, hypothesis)
+    spec = design_experiment(topic, hypothesis, context=design_context)
     process_log = []
     round_num = 0
 
@@ -271,6 +280,21 @@ def _design_and_validate_from_hypothesis(topic: str, hypothesis: str, max_revisi
 
         spec = revise_experiment_design(topic, spec, validation)
         round_num += 1
+
+
+def _redesign_context(previous_attempt: dict, current: dict) -> str:
+    """Wat er aan de vorige opzet misging, voor een "redesign" van dezelfde hypothese."""
+    parts = ["Dit is een HERONTWERP. Een vorig experiment voor exact deze hypothese leverde GEEN geldige "
+             "meting op, dus er is nog geen resultaat. Ontwerp een opzet die de volgende problemen oplost:"]
+    for key, label in (("fidelity_explanation", "Trouw aan de specificatie"),
+                       ("measurement_validity", "Geldigheid van de meting"), ("outcome", "Uitkomst")):
+        if previous_attempt.get(key):
+            parts.append(f"- {label}: {previous_attempt[key]}")
+    if previous_attempt.get("limitations"):
+        parts.append("- Beperkingen: " + "; ".join(previous_attempt["limitations"]))
+    if current.get("redesign_guidance"):
+        parts.append(f"- Richtlijn van de onderzoeksdirecteur: {current['redesign_guidance']}")
+    return "\n".join(parts)
 
 
 # ---------------------------------------------------------
@@ -472,7 +496,7 @@ def _run_execution_and_interpretation_with_quality_loop(
 # De volledige pipeline
 # ---------------------------------------------------------
 
-def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = None,
+def run_full_pipeline(topic: str, max_results: int = 5, category: str | None = None,
                        max_revision_rounds: int = 2, allow_network: bool = True,
                        max_quality_rounds: int = 2, max_experiments: int = 3,
                        skip_literature: bool = False, resume_run_id: str | None = None) -> dict:
@@ -482,6 +506,11 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
         print(f"\nHERVATTEN van run {run_id}: geslaagde stages worden overgeslagen.")
     else:
         run_id = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{topic.replace(' ', '_').replace('/', '_')[:60]}"
+        # Een NIEUWE run mag nooit per ongeluk de checkpoints van een andere run hergebruiken (twee runs
+        # op hetzelfde onderwerp binnen dezelfde seconde kregen vroeger hetzelfde run-id).
+        base_id, n = run_id, 2
+        while os.path.exists(os.path.join(CHECKPOINT_ROOT, run_id)):
+            run_id, n = f"{base_id}_{n}", n + 1
     report = {
         "topic": topic,
         "run_id": run_id,
@@ -514,8 +543,17 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
             _finalize(report, "literature_outline", path=outline_path,
                       num_subsections=len(outline["subsections"]))
 
-            _stage(report, "literature_papers", run_pipeline_for_outline, outline,
-                   max_results=max_results, category=category)
+            index_path = _stage(report, "literature_papers", run_pipeline_for_outline, outline,
+                                max_results=max_results, category=category)
+            if index_path:
+                # Mechanische kwaliteitscijfers van de literatuurstap (zie run_chapter_pipeline.py,
+                # compute_literature_metrics()) mee in het run-verslag, voor de procesevaluatie.
+                try:
+                    with open(index_path, encoding="utf-8") as f:
+                        lit_metrics = json.load(f).get("metrics")
+                except (OSError, json.JSONDecodeError):
+                    lit_metrics = None
+                _finalize(report, "literature_papers", path=index_path, metrics=lit_metrics)
 
             chapter_path = _stage(report, "literature_chapter", _write_and_save_literature_chapter, outline)
             if chapter_path:
@@ -543,59 +581,87 @@ def run_full_pipeline(topic: str, max_results: int = 4, category: str | None = N
     _finalize(report, "research_programme", path=programme_path,
               overarching_question=programme["overarching_question"])
 
-    # --- Deel 3+4: per deelhypothese, ontwerp + kwaliteitslus (uitvoering +
-    # interpretatie). Eén mislukt deelexperiment stopt de andere NIET -- zelfde
-    # "geen enkel single point of failure"-filosofie als de rest van deze
-    # pipeline. Pas als ALLE deelexperimenten mislukken, stopt de pipeline. ---
-    experiments = []
-    for i, h_entry in enumerate(programme["hypotheses"], start=1):
+    # --- Deel 3+4: ADAPTIEF onderzoeksprogramma (sinds 26 okt 2026). De deelhypotheses van het
+    # programma zijn een PLAN: de deelexperimenten draaien na elkaar, en na elk experiment beslist de
+    # onderzoeksdirecteur (research_director.py) of er gestopt wordt, de volgende geplande hypothese
+    # volgt, die vervangen wordt door een vervolghypothese op basis van de resultaten, of -- enkel bij
+    # een ONGELDIGE meting -- dezelfde hypothese met een nieuwe opzet herdaan wordt. Het aantal
+    # experimenten overschrijdt NOOIT het aantal geplande deelhypotheses. Eén mislukt deelexperiment
+    # stopt het programma niet; pas als ER GEEN ENKEL geslaagd is, stopt de pipeline. ---
+    planned = [dict(h, origin="planned") for h in programme["hypotheses"]]
+    remaining = planned[1:]
+    current = planned[0]
+    experiments, attempts, decisions = [], [], []
+    i = 0
+    while current is not None:
+        i += 1
         prefix = f"experiment_{i}_"
-        print(f"\n{'#' * 80}\nDEELEXPERIMENT {i}/{len(programme['hypotheses'])}: {h_entry['hypothesis']}\n{'#' * 80}")
+        print(f"\n{'#' * 80}\nDEELEXPERIMENT {i} (hoogstens {len(planned)}, {current['origin']}): "
+              f"{current['hypothesis']}\n{'#' * 80}")
 
+        exec_report, interpretation, gate_passed = None, None, False
+        design_context = _redesign_context(attempts[-1], current) if current["origin"] == "redesign" else None
         design_result = _stage(report, f"{prefix}design", _design_and_validate_from_hypothesis,
-                                topic, h_entry["hypothesis"], max_revision_rounds)
+                               topic, current["hypothesis"], max_revision_rounds, design_context)
         if design_result is None:
-            print(f"Deelexperiment {i} overgeslagen: geen specificatie kunnen genereren.")
-            continue
+            print(f"Deelexperiment {i}: geen specificatie kunnen genereren.")
+        else:
+            _finalize(report, f"{prefix}design", rounds_needed=design_result["rounds_needed"],
+                      fully_approved=design_result["fully_approved"], origin=current["origin"])
+            spec = design_result["final_spec"]
+            if not design_result["fully_approved"]:
+                print(f"WAARSCHUWING: specificatie voor deelexperiment {i} niet volledig goedgekeurd, "
+                      f"wordt toch uitgevoerd.")
 
-        _finalize(report, f"{prefix}design", rounds_needed=design_result["rounds_needed"],
-                  fully_approved=design_result["fully_approved"])
-        spec = design_result["final_spec"]
+            exec_report, interpretation, quality_log = _run_execution_and_interpretation_with_quality_loop(
+                report, topic, spec,
+                allow_network=allow_network, max_quality_rounds=max_quality_rounds, stage_prefix=prefix,
+            )
+            if exec_report is None or interpretation is None:
+                print(f"Deelexperiment {i}: geen bruikbaar uitvoerings-/interpretatieverslag.")
+            else:
+                gate_passed = _quality_gate_passed(interpretation)
+                # Aparte, ééndelige samenvattings-stage per deelexperiment (naast de
+                # per-kwaliteitsronde "{prefix}execution"/"{prefix}interpretation"-stages
+                # die _run_execution_and_interpretation_with_quality_loop() al zet) --
+                # zodat grade_thesis.py's _load_process_context() niet zelf door alle
+                # rondes hoeft te zoeken om "hoeveel rondes waren er nodig" te weten.
+                report["stages"][f"{prefix}quality_loop"] = {
+                    "status": "ok",
+                    "rounds_needed": quality_log[-1]["round"] if quality_log else 0,
+                    "quality_log": quality_log,
+                }
+                experiments.append({
+                    "index": i,
+                    "hypothesis_entry": current,
+                    "spec": spec,
+                    "exec_report": exec_report,
+                    "interpretation": interpretation,
+                    "quality_rounds_needed": quality_log[-1]["round"] if quality_log else 0,
+                })
 
-        if not design_result["fully_approved"]:
-            print(f"WAARSCHUWING: specificatie voor deelexperiment {i} niet volledig goedgekeurd, "
-                  f"wordt toch uitgevoerd.")
-
-        exec_report, interpretation, quality_log = _run_execution_and_interpretation_with_quality_loop(
-            report, topic, spec,
-            allow_network=allow_network, max_quality_rounds=max_quality_rounds, stage_prefix=prefix,
-        )
-        if exec_report is None or interpretation is None:
-            print(f"Deelexperiment {i} overgeslagen: geen bruikbaar uitvoerings-/interpretatieverslag.")
-            continue
-
-        # Aparte, ééndelige samenvattings-stage per deelexperiment (naast de
-        # per-kwaliteitsronde "{prefix}execution"/"{prefix}interpretation"-stages
-        # die _run_execution_and_interpretation_with_quality_loop() al zet) --
-        # zodat grade_thesis.py's _load_process_context() niet zelf door alle
-        # rondes hoeft te zoeken om "hoeveel rondes waren er nodig" te weten.
-        report["stages"][f"{prefix}quality_loop"] = {
-            "status": "ok",
-            "rounds_needed": quality_log[-1]["round"] if quality_log else 0,
-            "quality_log": quality_log,
-        }
-
-        experiments.append({
-            "index": i,
-            "hypothesis_entry": h_entry,
-            "spec": spec,
-            "exec_report": exec_report,
-            "interpretation": interpretation,
-            "quality_rounds_needed": quality_log[-1]["round"] if quality_log else 0,
-        })
+        attempts.append(summarize_attempt(i, current, exec_report, interpretation, gate_passed))
+        if not remaining:
+            break
+        decision = _stage(report, f"research_director_after_{i}", decide_next_step, programme, attempts, remaining)
+        if decision is None:  # de directeur-stage zelf crashte: veilig het plan volgen
+            decision = {"decision": "next_planned", "rationale": "Directeur-stage mislukte; het plan wordt gevolgd.",
+                        "fallback": True}
+        decision = dict(decision, after_experiment=i)
+        decisions.append(decision)
+        _finalize(report, f"research_director_after_{i}", decision=decision["decision"])
+        print(f"\nONDERZOEKSDIRECTEUR na experiment {i}: {decision['decision']} -- {decision.get('rationale', '')}")
+        current = apply_decision(decision, current, i, remaining)
 
     report["experiments_succeeded"] = len(experiments)
-    report["experiments_planned"] = len(programme["hypotheses"])
+    # "planned" = effectief gestarte experimenten: minder dan het maximum is sinds het adaptieve programma
+    # een bewuste keuze van de directeur, geen mislukking (zie _determine_final_status()).
+    report["experiments_planned"] = i
+    report["experiments_max"] = len(planned)
+    report["director_decisions"] = decisions
+    programme["director_decisions"] = decisions
+    programme["executed_hypotheses"] = [{"index": a["index"], "hypothesis": a["hypothesis"], "origin": a["origin"]}
+                                        for a in attempts]
 
     if not experiments:
         return _finish(report, pipeline_start,
@@ -723,7 +789,10 @@ def print_pipeline_summary(report: dict):
     print(f"Eindstatus: {report['final_status']}")
     print(f"Totale duur: {report['total_duration_seconds']}s")
     if "experiments_planned" in report:
-        print(f"Deelexperimenten geslaagd: {report['experiments_succeeded']}/{report['experiments_planned']}")
+        print(f"Deelexperimenten geslaagd: {report['experiments_succeeded']}/{report['experiments_planned']}"
+              + (f" (maximum {report['experiments_max']})" if report.get("experiments_max") else ""))
+        for d in report.get("director_decisions") or []:
+            print(f"  Directeur na experiment {d['after_experiment']}: {d['decision']}")
     print("\nPer stage:")
     for name, info in report["stages"].items():
         status = info.get("status", "?")

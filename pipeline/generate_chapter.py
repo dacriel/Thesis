@@ -66,6 +66,12 @@ def load_chapter_data(outline: dict, base_output_folder: str = "data/papers") ->
         filepath = find_subsection_file(folder, sub["title"])
         results = load_results(filepath)
         papers = usable_papers(results)
+        if not papers:
+            # Sinds 26 okt 2026: geen sectie "no usable papers were found" meer in het hoofdstuk; een
+            # subonderwerp zonder bruikbare papers (ook na extra zoekopdrachten) vervalt gewoon. Dit
+            # staat geregistreerd in de paper-index ("subsections" -> "dropped").
+            print(f"  Subonderwerp '{sub['title']}' vervalt: geen bruikbare papers.")
+            continue
         chapter_data.append({"order": sub["order"], "title": sub["title"], "papers": papers})
 
     return chapter_data
@@ -85,8 +91,8 @@ def build_paper_registry(chapter_data: list[dict]) -> dict:
     registry: dict = {}
     for sub in chapter_data:
         for paper in sub["papers"]:
-            arxiv_id = paper["arxiv_id"]
-            entry = registry.setdefault(arxiv_id, {"paper": paper, "sections": []})
+            paper_id = paper.get("paper_id") or paper["arxiv_id"]
+            entry = registry.setdefault(paper_id, {"paper": paper, "sections": []})
             entry["sections"].append(sub["title"])
     return registry
 
@@ -116,11 +122,23 @@ def extract_content_warning(hallucination_check: str | None) -> str | None:
     return details or None
 
 
+def remaining_issues_warning(reliability: dict | None) -> str | None:
+    """Sinds 26 okt 2026: problemen die NA de herstellus van de extractie overbleven (zie
+    literature_study.extract_with_verification()). Opgeloste problemen geven geen waarschuwing meer."""
+    if not reliability or reliability.get("reliable", True):
+        return None
+    issues = reliability.get("issues_remaining") or []
+    return "; ".join(f"\"{i.get('claim')}\" ({i.get('problem', '')})" for i in issues) or None
+
+
 def format_papers_block(papers: list[dict]) -> str:
     blocks = []
     for i, paper in enumerate(papers, start=1):
         block = format_paper_block(i, paper)
-        warning = extract_content_warning(paper.get("hallucination_check"))
+        if paper.get("reliability") is not None:
+            warning = remaining_issues_warning(paper["reliability"])
+        else:  # papers uit runs van vóór 26 okt 2026 (vrije-tekst-hallucinatiecheck)
+            warning = extract_content_warning(paper.get("hallucination_check"))
         if warning:
             block += (
                 f"\nLET OP — de kwaliteitscontrole van de pipeline vond mogelijke "
@@ -158,8 +176,10 @@ SUBSECTION_SYSTEM_PROMPT = """Je bent een academische onderzoeksassistent die é
 subsectie schrijft van een groter literatuurstudie-hoofdstuk voor een masterproef/thesis.
 
 Je krijgt een breed hoofdonderwerp, de titel van dit specifieke subonderwerp, en de
-gestructureerde extracties (onderzoeksvraag, methodologie, resultaten, beperkingen,
-citaten) van de papers die voor dit subonderwerp relevant bevonden zijn.
+gestructureerde extracties (onderzoeksvraag, methodologie, experimentele opzet, resultaten,
+kerncijfers, beperkingen, citaten) van de papers die voor dit subonderwerp relevant bevonden
+zijn. De KEY NUMBERS en QUOTES zijn automatisch gecontroleerd: ze staan letterlijk in het paper
+en zijn dus de meest betrouwbare cijfers om te gebruiken.
 
 Je taak: schrijf een korte, kwalitatieve literatuurbespreking van DEZE ENE subsectie
 (niet van het volledige hoofdstuk):
@@ -181,9 +201,9 @@ BELANGRIJKE REGELS:
   aanhalingstekens, met bronvermelding.
 - Als er geen bruikbare papers gegeven zijn, schrijf dan enkel één eerlijke zin die
   dat vermeldt — verzin geen inhoud.
-- Als bij een paper een "LET OP"-waarschuwing staat over mogelijke onnauwkeurigheden
-  in de extractie: gebruik voor die specifieke betwiste claim(s)/cijfer(s)
-  voorzichtigere formuleringen (bv. "de auteurs rapporteren...", "volgens deze
+- Als bij een paper een "LET OP"-waarschuwing staat over onnauwkeurigheden die na een
+  herstelpoging in de extractie overbleven: laat die specifieke betwiste claim(s)/cijfer(s)
+  bij voorkeur weg, of gebruik er voorzichtigere formuleringen voor (bv. "de auteurs rapporteren...", "volgens deze
   extractie...") in plaats van ze als onbetwist feit te brengen. De rest van dat
   paper mag je gewoon met normale stelligheid bespreken.
 - Schrijf in het Engels, in academische, vloeiende stijl: doorlopende tekst in
@@ -337,6 +357,54 @@ def assemble_chapter(subsection_texts: list[dict], meta: dict) -> str:
 
 
 # ---------------------------------------------------------
+# Bewijstabel voor het onderzoeksprogramma (26 okt 2026)
+# ---------------------------------------------------------
+# Het onderzoeksprogramma kreeg vroeger enkel de hoofdstuktekst, en bouwde zo een deelhypothese op
+# een niet-peer-reviewed preprint waarvan de extractie door de hallucinatiecheck gemarkeerd was.
+# De bewijstabel geeft per paper expliciet de signalen die nodig zijn om een bron te wegen; het
+# programma mag enkel op "reliable" papers steunen (deterministisch gecontroleerd, zie
+# research_design/formulate_research_programme.py).
+
+def build_evidence_table(registry: dict) -> list[dict]:
+    table = []
+    for paper_id, entry in registry.items():
+        paper = entry["paper"]
+        pub = paper.get("publication_check") or {}
+        rel = paper.get("reliability")
+        extraction = paper.get("extraction") or {}
+        table.append({
+            "cite_as": format_authoryear(paper.get("authors", []), paper.get("published_year")),
+            "title": paper["title"],
+            "year": paper.get("published_year"),
+            "paper_id": paper_id,
+            "subsections": entry["sections"],
+            "peer_reviewed": bool(pub.get("is_likely_peer_reviewed")),
+            "venue": pub.get("venue"),
+            "cited_by_count": pub.get("cited_by_count"),
+            "full_text_read": paper.get("full_text_extracted", False),
+            # Papers uit runs van vóór 26 okt 2026 hebben geen reliability-label: niet betrouwbaar
+            # verklaard, dus ook niet als betrouwbaar gebruikt.
+            "reliable": bool(rel and rel.get("reliable")),
+            "unresolved_issues": [i.get("claim") for i in ((rel or {}).get("issues_remaining") or [])],
+            "relevance": (paper.get("relevance") or {}).get("score"),
+            "methodology": extraction.get("methodology"),
+            "results": extraction.get("results"),
+            "key_numbers": extraction.get("key_numbers", []),
+            "limitations": extraction.get("limitations"),
+        })
+    return table
+
+
+def save_evidence_table(chapter_path: str, table: list[dict]) -> str:
+    """Naast het hoofdstuk: <hoofdstuk>_evidence.json (wordt NIET opgepikt als hoofdstuk, want .json)."""
+    path = os.path.splitext(chapter_path)[0] + "_evidence.json"
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(table, f, indent=2, ensure_ascii=False)
+    print(f"Bewijstabel opgeslagen in: {path}")
+    return path
+
+
+# ---------------------------------------------------------
 # Beide passes samen
 # ---------------------------------------------------------
 
@@ -387,4 +455,5 @@ if __name__ == "__main__":
         print("\n" + "=" * 80)
         print(full_chapter)
 
-        save_chapter(outline["main_topic"], full_chapter, folder="data/chapters")
+        chapter_path = save_chapter(outline["main_topic"], full_chapter, folder="data/chapters")
+        save_evidence_table(chapter_path, build_evidence_table(registry))

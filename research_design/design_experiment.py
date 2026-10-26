@@ -251,13 +251,21 @@ REQUIRED_KEYS = [
 ]
 
 
-def design_experiment(topic: str, hypothesis: str, model: str = MODEL, max_retries: int = 2) -> dict:
+def design_experiment(topic: str, hypothesis: str, model: str = MODEL, max_retries: int = 2,
+                      context: str | None = None) -> dict:
+    """context: extra informatie voor het ontwerp -- bij een "redesign" van de onderzoeksdirecteur
+    (research_director.py) wat er aan de vorige opzet misging, zodat het nieuwe ontwerp dat oplost."""
     user_prompt = f"""Onderzoeksonderwerp: {topic}
 
 Hypothese om te toetsen: {hypothesis}
 
 Ontwerp een concrete, haalbare methodologie om SPECIFIEK deze hypothese te toetsen,
 volgens de instructies uit de systeemprompt."""
+    if context:
+        user_prompt += f"""
+
+BELANGRIJKE CONTEXT VOOR DIT ONTWERP:
+{context}"""
 
     for attempt in range(max_retries + 1):
         try:

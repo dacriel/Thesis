@@ -216,6 +216,7 @@ STAGE_MODELS = {
     "research_programme": ("deepseek", "deepseek-chat"),        # zwaar
     "experiment_design": ("deepseek", "deepseek-chat"),         # zwaar
     "experiment_validation": ("deepseek", "deepseek-chat"),     # zwaar
+    "research_director": ("deepseek", "deepseek-chat"),         # zwaar -- beslist na elk deelexperiment (26 okt 2026)
     # -- Uitvoering --
     "dataset_resolution": ("openai", "gpt-4o"),                  # licht -- kandidaat: glm (flash)
     # De agent-lus (execution/agent_executor.py) draait op een Codex-model via de Responses-API.

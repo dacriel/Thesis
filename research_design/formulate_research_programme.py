@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import json
 import time
@@ -37,6 +38,10 @@ client, MODEL = get_client_and_model("research_programme")
 # VRIJHEID IN VORM (toegevoegd 8 september 2026, na expliciete feedback van de
 # student: "het hoeven niet per se aparte experimenten te zijn, het kan ook een
 # groter experiment zijn... anders gaat alles dezelfde vorm aannemen"):
+# [Sinds 26 okt 2026 vervangen door het ADAPTIEVE programma: het model plant altijd PRECIES
+# max_hypotheses deelhypotheses in volgorde van prioriteit, en de onderzoeksdirecteur
+# (research_director.py) beslist na elk experiment hoeveel daarvan effectief uitgevoerd
+# worden -- de vrijheid in vorm zit nu daar. Oorspronkelijke toelichting:]
 # "max_hypotheses" is een BOVENGRENS, geen verplicht aantal. Het model kiest
 # zelf hoeveel deelhypotheses het formuleert (1 tot max_hypotheses) op basis
 # van wat het onderwerp ECHT vraagt. Eén enkele, rijkere deelhypothese die via
@@ -50,27 +55,22 @@ PROGRAMME_SYSTEM_PROMPT = """Je bent een onderzoeksmethodoloog die een onderzoek
 programma opzet rond een breed CS-onderzoeksonderwerp: één overkoepelende
 onderzoeksvraag, uitgewerkt in deelhypotheses.
 
-BELANGRIJK — VRIJHEID IN VORM: jij bepaalt zelf HOEVEEL deelhypotheses hier nodig
-zijn, van 1 tot maximaal {max_hypotheses}. Er is GEEN verplicht aantal, en meer is
-NIET automatisch beter. Kies wat het onderwerp en de overkoepelende vraag echt
-vereisen:
-- Leent de vraag zich tot één enkele, maar dan wel RIJKERE hypothese — bv. een
-  methode systematisch getoetst over meerdere condities/schaalgroottes/varianten
-  binnen één groter experiment — formuleer dan gewoon 1 hypothese. Dat is een
-  volwaardig, vaak zelfs sterker programma dan kunstmatig opsplitsen in meerdere
-  losse deelhypotheses enkel om een aantal te halen.
-- Zijn er ECHT meerdere, apart te ontwerpen/uit te voeren invalshoeken nodig om de
-  overkoepelende vraag te beantwoorden (bv. twee wezenlijk verschillende methodes
-  die elk hun eigen experiment vergen, of dezelfde claim op duidelijk gescheiden
-  deelaspecten), formuleer dan meerdere deelhypotheses (tot het maximum).
-- Splits NOOIT enkel op om aan een getal te komen. Als het onderwerp het niet
-  natuurlijk vraagt, is 1 (goed uitgewerkte) hypothese beter dan 2 of 3
-  kunstmatig uit elkaar getrokken varianten.
+BELANGRIJK — DIT IS EEN PLAN, GEEN VERPLICHTE LIJST (sinds 26 okt 2026): formuleer
+PRECIES {max_hypotheses} deelhypotheses, GERANGSCHIKT VAN HOOGSTE NAAR LAAGSTE PRIORITEIT.
+De experimenten worden NA ELKAAR uitgevoerd, en na elk experiment beslist een aparte
+onderzoeksdirecteur op basis van de resultaten of er gestopt wordt, de volgende geplande
+hypothese volgt, of die vervangen wordt door een vervolghypothese. Vaak wordt dus niet het
+hele plan uitgevoerd. Daarom:
+- Deelhypothese 1 is de STERKSTE en belangrijkste: ze moet op zichzelf al een zinvol,
+  rijk antwoord op de overkoepelende vraag kunnen geven (bv. een methode systematisch
+  getoetst over meerdere condities/schaalgroottes binnen één groter experiment).
+- De volgende deelhypotheses bouwen voort op de eerste en zijn zinvolle VERVOLGSTAPPEN
+  (een ander facet, een andere schaal, een concurrerende methode, ...), in de volgorde
+  waarin je ze zou uitvoeren.
 
-ALS je WEL voor meerdere deelhypotheses kiest, geldt: dit is GEEN verzameling van
-LOSSE, ONGERELATEERDE experimenten die toevallig hetzelfde onderwerp delen. De
-deelhypotheses moeten dan expliciet met elkaar te maken hebben, zodat een latere
-discussie ze zinvol kan vergelijken en verbinden. Denk aan patronen zoals:
+De deelhypotheses vormen GEEN verzameling van LOSSE, ONGERELATEERDE experimenten die
+toevallig hetzelfde onderwerp delen. Ze moeten expliciet met elkaar te maken hebben,
+zodat een latere discussie ze zinvol kan vergelijken en verbinden. Denk aan patronen zoals:
 - dezelfde aanpak/methode testen op verschillende schaalgroottes, condities, of
   datasets, om te zien of een effect standhoudt;
 - dezelfde onderzoeksvraag benaderen met verschillende, concurrerende methodes;
@@ -100,19 +100,28 @@ Voor elke deelhypothese gelden dezelfde eisen als voor een losse hypothese:
   literatuurstudie (met "Citeer als"-verwijzing) — niet elke deelhypothese hoeft
   dit, maar minstens één zou het moeten zijn als er literatuur beschikbaar is.
 
+BRONNEN WEGEN — je krijgt naast de literatuurstudie een BEWIJSTABEL met per paper of het
+peer reviewed is, hoe vaak het geciteerd wordt, of de volledige tekst gelezen werd, en of de
+extractie BETROUWBAAR is ("reliable": een automatische controle vond geen onopgeloste fouten).
+- Steun een deelhypothese ENKEL op papers met "reliable": true. Een paper met "reliable": false
+  mag je NIET citeren in "literature_papers_cited" en er geen hypothese op bouwen, ook al
+  staat het in de literatuurstudie.
+- Geef de voorkeur aan peer-reviewed en vaker geciteerde papers. Bouw een deelhypothese niet op
+  één enkel niet-peer-reviewed preprint als er een sterkere bron voor hetzelfde punt is.
+- Citeer in "literature_papers_cited" EXACT de "cite_as"-tekst uit de bewijstabel (bv.
+  "(Sun et al., 2023)"); dit wordt automatisch gecontroleerd.
+- Is er geen enkel betrouwbaar paper, formuleer dan op basis van algemene domeinkennis en zet
+  "based_on_literature" op false.
+
 BELANGRIJKE REGELS:
 - Verzin GEEN specifieke bevindingen, cijfers, of paper-namen uit de literatuur
   die niet letterlijk in de gegeven tekst staan.
-- "relation_to_other_hypotheses": bij MEER dan 1 deelhypothese is dit VERPLICHT
-  en moet CONCREET zijn: leg exact uit hoe deze deelhypothese zich verhoudt tot
-  de andere (bv. "test dezelfde optimalisatie als hypothese 1, maar nu op de
-  nauwkeurigheid i.p.v. de snelheid"). "Ze gaan allebei over onderwerp X" is
-  NIET voldoende. Kies je voor precies 1 hypothese, vul dit veld dan in met
-  "n.v.t. — dit programma bestaat uit één (rijkere) hypothese" of vergelijkbaar.
-- "programme_rationale" legt uit waarom dit specifieke aantal en deze
-  deelhypothese(s) SAMEN een zinvol, coherent geheel vormen dat de
-  overkoepelende vraag dekt — inclusief, bij 1 hypothese, waarom 1 hypothese
-  hier volstaat/beter past dan opsplitsen.
+- "relation_to_other_hypotheses" is VERPLICHT en moet CONCREET zijn: leg exact uit
+  hoe deze deelhypothese zich verhoudt tot de andere (bv. "test dezelfde optimalisatie
+  als hypothese 1, maar nu op de nauwkeurigheid i.p.v. de snelheid"). "Ze gaan allebei
+  over onderwerp X" is NIET voldoende.
+- "programme_rationale" legt uit waarom deze deelhypotheses, in DEZE volgorde, SAMEN een
+  zinvol, coherent plan vormen voor de overkoepelende vraag.
 
 Antwoord UITSLUITEND met geldige JSON, zonder extra tekst of markdown-codeblok,
 in dit exacte formaat:
@@ -128,11 +137,69 @@ in dit exacte formaat:
       "literature_papers_cited": ["...", "..."],
       "relation_to_other_hypotheses": "..."
     }},
-    ... (minstens 1, hoogstens {max_hypotheses} stuks — zoveel als het onderwerp
-    ECHT vereist, niet meer)
+    ... (PRECIES {max_hypotheses} stuks, van hoogste naar laagste prioriteit)
   ]
 }}
 """
+
+def find_evidence_table(topic: str, folder: str = "data/chapters") -> str | None:
+    """Nieuwste bewijstabel (<hoofdstuk>_evidence.json) voor dit onderwerp, of None (runs van vóór
+    26 okt 2026 of geen literatuurstudie)."""
+    import glob
+    safe_topic = topic.replace(" ", "_").replace("/", "_")
+    files = glob.glob(os.path.join(folder, f"{safe_topic}_*_evidence.json"))
+    return max(files, key=os.path.getmtime) if files else None
+
+
+def _format_evidence_table(table: list[dict]) -> str:
+    rows = []
+    for e in table:
+        numbers = "; ".join(f"{k.get('metric')}: {k.get('value')} ({k.get('condition', '')})"
+                            for k in (e.get("key_numbers") or [])[:5])
+        rows.append(
+            f"- cite_as: {e['cite_as']} | \"{e['title']}\" | reliable: {str(e['reliable']).lower()} | "
+            f"peer_reviewed: {str(e['peer_reviewed']).lower()}"
+            + (f" ({e['venue']})" if e.get("venue") else "")
+            + f" | citations: {e.get('cited_by_count') if e.get('cited_by_count') is not None else 'unknown'}"
+            + f" | full_text_read: {str(e.get('full_text_read')).lower()}"
+            + (f"\n  key numbers: {numbers}" if numbers else "")
+            + (f"\n  UNRESOLVED ISSUES (do not rely on): {e['unresolved_issues']}" if e.get("unresolved_issues") else ""))
+    return "\n".join(rows)
+
+
+def _norm_cite(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower().replace("et al", ""))
+
+
+def check_citations_against_evidence(programme: dict, table: list[dict]) -> list[str]:
+    """Deterministische controle: elk geciteerd paper moet in de bewijstabel staan EN betrouwbaar zijn.
+    Geeft een lijst problemen (leeg = in orde)."""
+    reliable = {_norm_cite(e["cite_as"]) for e in table if e["reliable"]}
+    known = {_norm_cite(e["cite_as"]) for e in table}
+    problems = []
+    for i, h in enumerate(programme["hypotheses"], start=1):
+        cited = [c for c in (h.get("literature_papers_cited") or []) if str(c).strip()]
+        if h.get("based_on_literature") and not cited:
+            problems.append(f"deelhypothese {i} heeft based_on_literature=true maar citeert geen enkel paper")
+        for c in cited:
+            n = _norm_cite(str(c))
+            if n not in known:
+                problems.append(f"deelhypothese {i} citeert {c!r}, dat niet (exact) in de bewijstabel staat")
+            elif n not in reliable:
+                problems.append(f"deelhypothese {i} citeert {c!r}, een paper met reliable=false")
+    return problems
+
+
+def _drop_invalid_citations(programme: dict, table: list[dict]):
+    """Schrapt citaties die niet naar een betrouwbaar paper in de bewijstabel verwijzen. Blijft er
+    voor een deelhypothese niets over, dan steunt ze niet (meer) op literatuur."""
+    reliable = {_norm_cite(e["cite_as"]) for e in table if e["reliable"]}
+    for h in programme["hypotheses"]:
+        h["literature_papers_cited"] = [c for c in (h.get("literature_papers_cited") or [])
+                                        if _norm_cite(str(c)) in reliable]
+        if not h["literature_papers_cited"]:
+            h["based_on_literature"] = False
+
 
 PROGRAMME_REQUIRED_KEYS = ["topic", "overarching_question", "programme_rationale", "hypotheses"]
 HYPOTHESIS_ENTRY_KEYS = [
@@ -144,8 +211,22 @@ HYPOTHESIS_ENTRY_KEYS = [
 def formulate_research_programme(topic: str, max_hypotheses: int = 3, model: str = MODEL,
                                   max_retries: int = 2) -> dict:
     literature_text, literature_path = load_literature_text(topic)
+    evidence_path = find_evidence_table(topic) if literature_text else None
+    evidence = None
+    if evidence_path:
+        with open(evidence_path, encoding="utf-8") as f:
+            evidence = json.load(f)
 
-    if literature_text:
+    if literature_text and evidence:
+        n_reliable = sum(e["reliable"] for e in evidence)
+        context_block = f"""
+
+BEWIJSTABEL ({len(evidence)} papers, waarvan {n_reliable} betrouwbaar -- enkel die mag je citeren):
+{_format_evidence_table(evidence)}
+
+LITERATUURSTUDIE voor dit onderwerp (context; citeer enkel papers die in de bewijstabel betrouwbaar zijn):
+{literature_text}"""
+    elif literature_text:
         context_block = f"""
 
 LITERATUURSTUDIE voor dit onderwerp (gebruik dit als basis voor de hypotheses):
@@ -160,11 +241,12 @@ op false met een lege "literature_papers_cited"-lijst voor elke deelhypothese.""
     system_prompt = PROGRAMME_SYSTEM_PROMPT.format(max_hypotheses=max_hypotheses)
     user_prompt = f"""Onderzoeksonderwerp: {topic}{context_block}
 
-Werk een onderzoeksprogramma uit met zoveel deelhypotheses als dit onderwerp ECHT
-vereist (minstens 1, hoogstens {max_hypotheses}) — volgens de instructies uit de
-systeemprompt. Kies vrij: één rijkere hypothese en één groter experiment is een
-even geldige keuze als meerdere kleinere, samenhangende deelhypotheses."""
+Werk een onderzoeksprogramma uit met PRECIES {max_hypotheses} deelhypotheses, gerangschikt
+van hoogste naar laagste prioriteit — volgens de instructies uit de systeemprompt. De eerste
+moet op zichzelf al een rijk, zinvol experiment opleveren; de volgende zijn het plan voor
+eventuele vervolgexperimenten."""
 
+    feedback = ""  # gevuld als de citatiecontrole een vorige poging afkeurde
     for attempt in range(max_retries + 1):
         try:
             response = client.chat.completions.create(
@@ -173,7 +255,7 @@ even geldige keuze als meerdere kleinere, samenhangende deelhypotheses."""
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
+                    {"role": "user", "content": user_prompt + feedback},
                 ],
             )
             result = json.loads(response.choices[0].message.content)
@@ -181,18 +263,34 @@ even geldige keuze als meerdere kleinere, samenhangende deelhypotheses."""
             missing = [k for k in PROGRAMME_REQUIRED_KEYS if k not in result]
             if missing:
                 raise ValueError(f"Ontbrekende velden in programma-output: {missing}")
-            if not (1 <= len(result["hypotheses"]) <= max_hypotheses):
+            if len(result["hypotheses"]) > max_hypotheses:
+                result["hypotheses"] = result["hypotheses"][:max_hypotheses]  # hoogste prioriteit eerst
+            if len(result["hypotheses"]) < max_hypotheses and attempt < max_retries:
                 raise ValueError(
-                    f"Verwacht 1 t/m {max_hypotheses} deelhypotheses, kreeg er "
+                    f"Verwacht precies {max_hypotheses} deelhypotheses (een plan), kreeg er "
                     f"{len(result['hypotheses'])}"
                 )
+            if not result["hypotheses"]:
+                raise ValueError("Geen enkele deelhypothese in het programma")
             for i, h in enumerate(result["hypotheses"]):
                 missing_h = [k for k in HYPOTHESIS_ENTRY_KEYS if k not in h]
                 if missing_h:
                     raise ValueError(f"Deelhypothese {i + 1}: ontbrekende velden {missing_h}")
 
+            citation_problems = check_citations_against_evidence(result, evidence) if evidence else []
+            if citation_problems and attempt < max_retries:
+                feedback = ("\n\nEEN VORIGE POGING WERD AUTOMATISCH AFGEKEURD omdat ze bronnen citeerde die "
+                            "niet (betrouwbaar) in de bewijstabel staan:\n- " + "\n- ".join(citation_problems)
+                            + "\nCiteer enkel papers met reliable: true, met exact hun cite_as.")
+                raise ValueError(f"citatiecontrole: {citation_problems}")
+            if citation_problems:
+                # Laatste poging: het programma is blokkerend voor de hele run, dus niet laten falen op
+                # citaties -- wel de ongeldige citaties schrappen en dat zichtbaar registreren.
+                _drop_invalid_citations(result, evidence)
             result["topic"] = topic
             result["literature_source_path"] = literature_path
+            result["evidence_table_path"] = evidence_path
+            result["citation_check"] = {"problems": citation_problems, "invalid_citations_removed": bool(citation_problems)}
             return result
         except Exception as e:
             if attempt < max_retries:

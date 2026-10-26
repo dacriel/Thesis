@@ -164,6 +164,12 @@ def _experiment_context_block(exp: dict, total: int) -> str:
     data_resource = exec_report.get("data_resource")
     successful_attempt = next((a for a in exec_report["attempts_log"] if a["success"]), None)
     relation = (exp.get("hypothesis_entry") or {}).get("relation_to_other_hypotheses")
+    origin = (exp.get("hypothesis_entry") or {}).get("origin")
+    if origin == "adapted":
+        relation = f"Vervolgexperiment, gemotiveerd door experiment {exp['hypothesis_entry'].get('motivated_by_experiment')}: {relation}"
+    elif origin == "redesign":
+        relation = (f"Herontwerp van experiment {exp['hypothesis_entry'].get('redesign_of_experiment')} (die meting was "
+                    f"ongeldig): {exp['hypothesis_entry'].get('redesign_guidance', '')}")
 
     # hypothesis_verdict/fidelity_to_specification zijn zelf dicts ({"verdict"/
     # "assessment": ..., "explanation": ...}, zie interpretation/interpret_
@@ -203,8 +209,21 @@ def _programme_header(materials: dict) -> str:
     n = len(materials["experiments"])
     if not programme:
         return f"Dit onderzoek bestaat uit {n} experiment (geen apart onderzoeksprogramma, ouder/enkelvoudig ontwerp)."
-    return f"""Overkoepelende onderzoeksvraag: {programme['overarching_question']}
+    header = f"""Overkoepelende onderzoeksvraag: {programme['overarching_question']}
 Programma-rationale (waarom deze {n} deelhypotheses samen een zinvol geheel vormen): {programme['programme_rationale']}"""
+    # Adaptief programma (sinds 26 okt 2026, zie research_design/research_director.py): de experimenten
+    # liepen NA elkaar en na elk experiment besliste het systeem wat er volgde.
+    if programme.get("executed_hypotheses"):
+        lines = [f"\nADAPTIEF VERLOOP: het programma plande {len(programme['hypotheses'])} deelhypothese(s) als "
+                 f"bovengrens; de experimenten werden NA ELKAAR uitgevoerd en na elk experiment besliste het "
+                 f"systeem (de 'onderzoeksdirecteur') of het stopte, de volgende geplande hypothese volgde, die "
+                 f"verving door een vervolghypothese op basis van de resultaten, of -- enkel bij een ongeldige "
+                 f"meting -- dezelfde hypothese met een nieuwe opzet herdeed. Uitgevoerd:"]
+        lines += [f"- Experiment {h['index']} ({h['origin']}): {h['hypothesis']}" for h in programme["executed_hypotheses"]]
+        for d in programme.get("director_decisions") or []:
+            lines.append(f"- Beslissing na experiment {d['after_experiment']}: {d['decision']} -- {d.get('rationale', '')}")
+        header += "\n".join(lines)
+    return header
 
 
 # ---------------------------------------------------------
@@ -308,6 +327,11 @@ STRUCTUUR — DIT IS BELANGRIJK:
 4. Sluit af met ÉÉN gedeelde paragraaf over de autonome uitvoering als geheel
    (AI-gegenereerde code, sandbox, automatisch foutherstel) — dit hoeft niet
    herhaald te worden per experiment.
+5. Staat er een ADAPTIEF VERLOOP in de gegeven informatie: beschrijf in de inleidende
+   alinea dat de experimenten na elkaar liepen en dat na elk experiment op basis van
+   de resultaten beslist werd wat volgde, en leg per vervolgexperiment uit WAAROM het
+   kwam (de gegeven beslissing en motivering). Een herontwerp ("redesign") eerlijk
+   benoemen als een nieuwe poging omdat de vorige meting ongeldig was.
 
 DIEPGANG EN LENGTE — DIT IS BELANGRIJK:
 - Elke experiment-sectie verdient minstens 250-350 woorden eigen diepgang, met

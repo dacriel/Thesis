@@ -69,12 +69,15 @@ def format_authoryear(authors: list[str], year) -> str:
 
 def format_publication_status(paper: dict) -> str:
     check = paper.get("publication_check")
+    # Sinds 26 okt 2026 kunnen papers ook enkel via OpenAlex gevonden zijn (niet op arXiv).
+    kind = "arXiv preprint" if paper.get("source", "arxiv") == "arxiv" or "arxiv.org" in str(paper.get("paper_id", "")) \
+        else "preprint/unreviewed publication"
     if not check or check.get("status") != "gevonden":
-        return "arXiv preprint (no peer-reviewed publication found via OpenAlex)"
+        return f"{kind} (no peer-reviewed publication found via OpenAlex)"
     if check.get("is_likely_peer_reviewed"):
         venue = check.get("venue") or "a journal/conference"
         return f"peer reviewed, published in {venue}"
-    return "arXiv preprint (found on OpenAlex, but no peer-reviewed venue)"
+    return f"{kind} (found on OpenAlex, but no peer-reviewed venue)"
 
 
 def format_paper_block(index: int, paper: dict) -> str:
@@ -94,9 +97,10 @@ def format_references(papers: list[dict]) -> str:
     lines = ["## References", ""]
     for paper in papers:
         authors = ", ".join(paper.get("authors", [])) or "Unknown"
+        # Eén link zonder spaties: write_latex_project.py parst deze regel terug naar BibTeX.
         lines.append(
             f"- {authors} ({paper.get('published_year')}). *{paper['title']}*. "
-            f"{paper.get('arxiv_id')} — {format_publication_status(paper)}."
+            f"{paper.get('paper_id') or paper.get('arxiv_id')} — {format_publication_status(paper)}."
         )
     return "\n".join(lines)
 

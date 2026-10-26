@@ -20,6 +20,11 @@ import arxiv  # noqa: E402
 # arXiv-blokkade waardoor de literatuurstudie van de pipeline daarna dagenlang faalde.
 sys.path.insert(0, os.path.join(THESIS_ROOT, "pipeline"))
 from literature_study import arxiv_results  # noqa: E402
+# Zelfde deterministische OpenAlex-matching als de literatuurstudie zelf (pipeline/openalex.py).
+from openalex import (  # noqa: E402
+    normalize as _normalize, fetch_by_title as _fetch_openalex_by_title, match_work, mismatch_fields,
+    TITLE_SIMILARITY_THRESHOLD,
+)
 
 # ---------------------------------------------------------
 # Evaluatiepunt B (23 september 2026): pipeline vs. een naive GPT-prompt.
@@ -139,9 +144,6 @@ def extract_quantitative_claims(text: str) -> list[str]:
 #   unverifiable      OpenAlex-fout; telt NIET als verzonnen
 # ---------------------------------------------------------
 
-OPENALEX_WORKS_URL = "https://api.openalex.org/works"
-OPENALEX_MAILTO = os.getenv("OPENALEX_MAILTO")
-TITLE_SIMILARITY_THRESHOLD = 0.85
 YEAR_TOLERANCE = 1
 
 _REFERENCES_HEADING_RE = re.compile(r"(?im)^[#*\s]*(references|bibliography|works cited)\b[*:\s]*$")
@@ -149,12 +151,6 @@ _REFERENCES_HEADING_RE = re.compile(r"(?im)^[#*\s]*(references|bibliography|work
 _REFERENCE_ENTRY_RE = re.compile(
     r"^\s*(?:[-*•]|\d+[.)])?\s*(?P<authors>[^()]+?)\s*\((?P<year>\d{4})[a-z]?\)\.?\s*(?P<title>.+)$"
 )
-
-
-def _normalize(text: str) -> str:
-    import unicodedata
-    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
 
 
 def _clean_title(raw: str) -> str:
@@ -192,51 +188,8 @@ def extract_reference_entries(text: str) -> list[dict]:
     return entries
 
 
-def _fetch_openalex_by_title(title: str, limit: int = 5, max_retries: int = 2) -> list[dict]:
-    """Zoekt werken op titel. Gooit een exceptie bij een definitieve fout (anders zou 'API faalde'
-    niet te onderscheiden zijn van 'bestaat niet' -- precies de fout die de 406-bug maakte)."""
-    import time
-    import urllib.parse
-    import urllib.request
-    params = {"filter": f"title.search:{title.replace(',', ' ')}", "per_page": limit}
-    if OPENALEX_MAILTO:
-        params["mailto"] = OPENALEX_MAILTO
-    url = f"{OPENALEX_WORKS_URL}?{urllib.parse.urlencode(params)}"
-    for attempt in range(max_retries + 1):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "thesis-research-agent/1.0"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return json.loads(resp.read().decode("utf-8")).get("results") or []
-        except Exception:
-            if attempt == max_retries:
-                raise
-            time.sleep(5 * (attempt + 1))
-    return []
-
-
-def _candidate_authors(work: dict) -> list[str]:
-    return [(a.get("author") or {}).get("display_name") or "" for a in work.get("authorships") or []]
-
-
-_ARXIV_NEW_ID_RE = re.compile(r"arxiv[^0-9]*(\d{2})(\d{2})\.\d{4,5}", re.IGNORECASE)
-
-
-def _candidate_years(work: dict) -> set[int]:
-    """Aanvaardbare jaren voor een werk: publication_year, plus het jaar uit een arXiv-ID in de
-    locaties (YYMM.NNNNN). Nodig omdat OpenAlex' publication_year soms fout is: "Attention Is All
-    You Need" (arXiv 1706.03762) staat er als 2025. created_date wordt bewust NIET gebruikt: voor
-    oudere papers is dat vaak de importdatum van de databank, wat foute jaren zou goedkeuren."""
-    years = {work["publication_year"]} if work.get("publication_year") else set()
-    for loc in work.get("locations") or []:
-        m = _ARXIV_NEW_ID_RE.search(loc.get("landing_page_url") or "")
-        if m and 1 <= int(m.group(2)) <= 12:
-            years.add(2000 + int(m.group(1)))
-    return years
-
-
 def verify_reference(entry: dict) -> dict:
     """Strenge check van één referentie (zie toelichting hierboven)."""
-    from difflib import SequenceMatcher
     title_n = _normalize(entry["title"])
     # first_author is "Chen" (uit "Chen, T., ...") of "Tianqi Chen": de familienaam is het laatste woord.
     surname_n = (_normalize(entry["first_author"]).split() or [""])[-1]
@@ -245,28 +198,13 @@ def verify_reference(entry: dict) -> dict:
     except Exception as e:
         return {"status": "unverifiable", "error": str(e)}
 
-    best, best_sim = None, 0.0
-    for work in candidates:
-        cand_n = _normalize(work.get("title") or work.get("display_name") or "")
-        if not cand_n:
-            continue
-        sim = SequenceMatcher(None, title_n, cand_n).ratio()
-        if cand_n.startswith(title_n) or title_n.startswith(cand_n):  # (sub)titel weggelaten
-            sim = max(sim, 0.9 if min(len(title_n), len(cand_n)) >= 20 else sim)
-        title_ok = sim >= TITLE_SIMILARITY_THRESHOLD
-        author_ok = any(surname_n and surname_n in _normalize(a).split() for a in _candidate_authors(work))
-        years = _candidate_years(work)
-        year_ok = any(abs(y - entry["year"]) <= YEAR_TOLERANCE for y in years)
-        match = {"title": work.get("title"), "years": sorted(years), "authors": _candidate_authors(work)[:4],
-                 "openalex_id": work.get("id"), "title_similarity": round(sim, 3),
-                 "author_ok": author_ok, "year_ok": year_ok}
-        if title_ok and author_ok and year_ok:
-            return {"status": "verified", "match": match}
-        if title_ok and (best is None or sim > best_sim):
-            best, best_sim = match, sim
-    if best is not None:
-        wrong = [w for w, ok in (("eerste auteur", best["author_ok"]), ("jaar", best["year_ok"])) if not ok]
-        return {"status": "metadata_mismatch", "match": best, "mismatch": wrong}
+    status, match = match_work(entry["title"], surname_n, entry["year"], candidates, year_tolerance=YEAR_TOLERANCE)
+    if match is not None:
+        match.pop("work", None)  # het volledige OpenAlex-record hoort niet in het rapport
+    if status == "verified":
+        return {"status": "verified", "match": match}
+    if status == "metadata_mismatch":
+        return {"status": "metadata_mismatch", "match": match, "mismatch": mismatch_fields(match)}
 
     # Tweede bron voor wat OpenAlex niet kent: OpenAlex mist sommige bekende arXiv-preprints (bv.
     # Warden 2018, "Speech Commands", arXiv 1804.03209 -- 0 resultaten). Enkel "not_found" als
@@ -302,8 +240,7 @@ def _verify_on_arxiv(entry: dict, title_n: str, surname_n: str) -> dict | None:
             return {"status": "verified", "match": match}
         best = best or match
     if best is not None:
-        wrong = [w for w, ok in (("eerste auteur", best["author_ok"]), ("jaar", best["year_ok"])) if not ok]
-        return {"status": "metadata_mismatch", "match": best, "mismatch": wrong}
+        return {"status": "metadata_mismatch", "match": best, "mismatch": mismatch_fields(best)}
     return None
 
 

@@ -51,7 +51,8 @@ Zo opnieuw opgezet op 26 oktober 2026, nadat de vorige pc kapot ging:
 5. **`.env`** in de rootmap met minstens `OPENAI_API_KEY=...` (het account moet toegang hebben tot
    `gpt-5.3-codex`); optioneel `DEEPSEEK_API_KEY`, `KIMI_API_KEY`, `GLM_API_KEY`, `OPENALEX_MAILTO`.
 6. Snelle controle zonder API-kosten: de offline tests in `execution/testbench/` (`test_prepare_code.py`,
-   `test_agent_session.py`, `test_judge.py`, `test_resume.py`; `test_bootstrap_sandbox.py` gebruikt Docker).
+   `test_agent_session.py`, `test_judge.py`, `test_resume.py`, `test_literature.py`, `test_director.py`;
+   `test_bootstrap_sandbox.py` gebruikt Docker).
 
 ## -1. Meerdere LLM-providers per pipeline-stap (`llm_providers.py`, nieuw)
 
@@ -124,6 +125,19 @@ de belangrijkste ontwerpregels:
   vallen (`_keep_best_after_crash()`, sinds 26 oktober 2026: een ontbrekende constante
   `MAX_PREVIOUS_CODE_CHARS` liet elke kwaliteitsronde met de agent meteen crashen, en daardoor
   verdween ook een geslaagde eerste ronde van 50 minuten uit de thesis).
+- **Adaptief onderzoeksprogramma (sinds 26 oktober 2026, `research_design/research_director.py`)**:
+  het programma plant altijd PRECIES `max_experiments` (standaard 3) deelhypotheses, gerangschikt
+  op prioriteit (de eerste moet op zichzelf al een rijk experiment opleveren) — een PLAN, geen lijst
+  die volledig uitgevoerd moet worden. (Dit vervangt de vroegere "vrijheid in vorm" van 1-3
+  hypotheses: die keuze maakt nu de directeur, op basis van echte resultaten.) De deelexperimenten lopen na elkaar; na elk experiment kiest een
+  **onderzoeksdirecteur** `stop` (vraag voldoende beantwoord), `next_planned` (volgende geplande
+  hypothese), `adapted` (de volgende geplande hypothese VERVANGEN door een vervolghypothese die
+  voortbouwt op de resultaten) of `redesign` (dezelfde hypothese met een nieuwe opzet). Harde regels in
+  code: nooit meer experimenten dan geplande deelhypotheses; `redesign` enkel na een ONGELDIGE meting
+  (nooit omdat een hypothese verworpen werd — dat zou p-hacking zijn) en hoogstens één keer per
+  hypothese; een vervolghypothese moet echt nieuw zijn. Elke beslissing staat in het run-verslag
+  (`director_decisions`, checkpoint `research_director_after_<i>`) en wordt in Method beschreven.
+  `experiments_planned` = effectief gestarte experimenten, `experiments_max` = de bovengrens.
 - **Beoordeling (sinds 8 september 2026)**: de laatste stage van de architectuur —
   zie punt 5 hieronder.
 
@@ -143,18 +157,43 @@ de gedetailleerde output van elke stage zelf blijft ook gewoon op zijn eigen ple
 
 ## 1. Literatuurstudie-pipeline (`pipeline/` + `data/`)
 
-Zoekt papers op arXiv rond een breed onderwerp, verdeeld over subonderwerpen, en
-schrijft er een samenhangend hoofdstuk over — elk paper wordt samengevat mét een
-aparte hallucinatiecheck op die samenvatting.
+Zoekt papers op arXiv EN OpenAlex rond een breed onderwerp, verdeeld over subonderwerpen,
+selecteert er streng de beste uit, maakt per paper een gecontroleerde extractie, en schrijft er
+een samenhangend hoofdstuk over — plus een **bewijstabel** waarop het onderzoeksprogramma steunt.
+
+**Versie 2 (26 oktober 2026).** De eerste volledige run op de nieuwe pc toonde vier zwaktes: dunne
+extracties (223-321 woorden per paper), weinig papers (9 in totaal, één subonderwerp met 0), een
+milde JA/NEE-relevantiecheck, en een hallucinatiecheck die problemen enkel signaleerde — waarna een
+deelhypothese toch op een gemarkeerd, niet-peer-reviewed preprint gebouwd werd. Nu, per stap:
+1. **Breed zoeken, streng selecteren:** de outline geeft 2-3 alternatieve zoekopdrachten per
+   subonderwerp; per opdracht kandidaten uit arXiv én OpenAlex (dat ook tijdschrift-/conferentie-
+   papers en citatieaantallen kent); elke kandidaat krijgt een **relevantiescore 1-5** met reden
+   (enkel 4-5 komen in aanmerking); selectie op score, dan peer review, citaties, beschikbare PDF.
+   Minder dan 2 papers → extra zoekopdrachten met andere terminologie; nog steeds 0 → het
+   subonderwerp vervalt (geen "no papers found"-sectie meer).
+2. **Gestructureerde extractie:** JSON-velden (onderzoeksvraag, methode, experimentele opzet,
+   resultaten, beperkingen) + een lijst **kerncijfers** (metriek, waarde, conditie) + citaten; te
+   korte velden worden apart opnieuw gevraagd.
+3. **Controles die ingrijpen:** citaten en kerncijfers worden **deterministisch** tegen de PDF-tekst
+   gecontroleerd (wat er niet letterlijk in staat, wordt geschrapt); een gestructureerde
+   hallucinatiecheck + **herstellus** (max. 2 rondes, met de gevonden problemen als feedback);
+   blijft er iets over, dan is het paper **niet betrouwbaar**.
+4. **Bewijstabel** (`data/chapters/<hoofdstuk>_evidence.json`): per paper cite-as, peer review,
+   citaties, betrouwbaarheid, kerncijfers. Het onderzoeksprogramma mag enkel betrouwbare papers
+   citeren — **deterministisch gecontroleerd**, met een nieuwe poging bij een fout.
+5. **Metrieken** (paper-index → `metrics`, en in het run-verslag bij `literature_papers`): papers per
+   subonderwerp, % volledige tekst, % peer reviewed, % gemarkeerd/hersteld/onbetrouwbaar, lengte
+   van de extracties, geschrapte citaten en cijfers.
 
 | Script | Doet wat |
 |---|---|
-| `literature_study.py` | Kernmodule: arXiv doorzoeken, PDF's ophalen, per paper een gestructureerde extractie maken, en die extractie controleren op verzonnen claims (`check_hallucination`). Ook los draaibaar voor één smal onderwerp. |
-| `literature_chapter.py` | Hulpfuncties (referenties opmaken, hoofdstuk opslaan) die door `generate_chapter.py` hergebruikt worden — inclusief de publicatiestatus (peer reviewed of nog preprint) per paper, zowel in de brontekst voor het model als in de referentielijst. Het hoofdstuk zelf wordt geïnstrueerd hier transparant over te zijn bij kernclaims. Ook los draaibaar voor één smal onderwerp. |
-| `generate_outline.py` | **Stap 1**: breed onderwerp → 4-6 subonderwerpen met arXiv-zoektermen, in logische leesvolgorde. |
-| `check_publication_status.py` | Bevraagt **OpenAlex** (een tweede, onafhankelijke, volledig open databron naast arXiv — geen API-key nodig, in tegenstelling tot Semantic Scholar, waarvoor een aangevraagde key nooit bevestigd raakte) om per paper te bepalen of het ondertussen peer reviewed gepubliceerd is — arXiv-preprints zijn dat op zich niet. Feitelijke, API-gebaseerde check; het taalmodel bevestigt enkel of een gevonden kandidaat echt hetzelfde paper is. Claimt bewust GEEN peer review bij onduidelijke data (OpenAlex' venue-koppeling is niet altijd volledig) — dat is de veilige kant om op te vergissen. Faalt nooit hard — valt bij een API-fout terug op "onbekend" i.p.v. de pipeline te laten crashen. |
-| `run_chapter_pipeline.py` | **Stap 2**: doorloopt elk subonderwerp met de kernpipeline uit `literature_study.py` + `check_publication_status.py`, met een gedeelde cache zodat eenzelfde paper in meerdere subsecties niet dubbel verwerkt wordt. |
-| `generate_chapter.py` | **Stap 3**: schrijft eerst elke subsectie apart (eigen tokenbudget → meer diepgang), en voegt dan pas titel/inleiding/synthese toe — met expliciete hints voor het model wanneer de hallucinatiecheck van stap 2 al iets verdachts vond. |
+| `literature_study.py` | Kernmodule: zoeken (gedeelde, beleefde arXiv-client), kandidaten uit arXiv/OpenAlex, PDF's ophalen, **geverifieerde extractie** (`extract_with_verification()`). De oude functies (`extract_deep_summary`, `check_hallucination`) blijven voor de modelvergelijking. |
+| `openalex.py` | Gedeelde, **deterministische** OpenAlex-functies: zoeken, abstracts, jaren (ook uit het arXiv-ID), venue/peer review, en `match_work()` (titel + eerste auteur + jaar). Ook gebruikt door de baseline-vergelijking. |
+| `literature_chapter.py` | Hulpfuncties (referenties opmaken, hoofdstuk opslaan) die door `generate_chapter.py` hergebruikt worden — inclusief de publicatiestatus (peer reviewed of nog preprint) per paper, zowel in de brontekst voor het model als in de referentielijst. |
+| `generate_outline.py` | **Stap 1**: breed onderwerp → 4-6 subonderwerpen met elk 2-3 alternatieve zoekopdrachten, in logische leesvolgorde. |
+| `check_publication_status.py` | Bepaalt via **OpenAlex** of een arXiv-paper ondertussen peer reviewed gepubliceerd is, en hoe vaak het geciteerd wordt. Sinds 26 oktober 2026 zonder taalmodel: hetzelfde paper = titel + eerste auteur + jaar (±3) (het Asik/Matula-geval blijft correct afgewezen). Claimt bewust GEEN peer review bij onduidelijke data. Faalt nooit hard. |
+| `run_chapter_pipeline.py` | **Stap 2**: per subonderwerp zoeken → scoren → selecteren → verwerken, met een gedeelde cache zodat eenzelfde paper in meerdere subsecties niet dubbel verwerkt wordt; schrijft ook de niet-geselecteerde kandidaten (met score en reden) weg, zodat de selectie na te gaan is. |
+| `generate_chapter.py` | **Stap 3**: schrijft eerst elke subsectie apart (eigen tokenbudget → meer diepgang), en voegt dan pas titel/inleiding/synthese toe — met een waarschuwing voor het model bij problemen die na de herstellus overbleven. Bouwt ook de bewijstabel. |
 
 **arXiv-rate-limiting (fix 26 oktober 2026):** van 23 tot 27 september faalde de literatuurstudie in
 elke run met `HTTP 406`: arXiv blokkeert tijdelijk een IP dat te snel vraagt (eerst 429, dan 406). De
