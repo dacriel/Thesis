@@ -37,9 +37,28 @@ def build_and_query(terms: list[str], field: str = "all") -> str:
     return " AND ".join(quoted_terms)
 
 
-def search_arxiv(terms: list[str], max_results=5, category: str | None = None):
-    client_arxiv = arxiv.Client()
+# ---------------------------------------------------------
+# Beleefd omgaan met de arXiv-API (26 okt 2026). Vanaf 23 sep 2026 faalde de
+# literatuurstudie in ELKE run met "HTTP 406" (4 van de 5 laatste volledige runs,
+# telkens al bij het eerste subonderwerp). Oorzaak: arXiv blokkeert tijdelijk een
+# IP dat te snel na elkaar vraagt (eerst HTTP 429, daarna een tijd HTTP 406) --
+# zichtbaar in compare_baseline van 23 sep, vol 429's. Deze code maakte dat
+# makkelijk: per zoekopdracht een NIEUWE arxiv.Client() (dus de ingebouwde 3s
+# wachttijd gold nooit tussen opdrachten), de client zelf probeerde 3x opnieuw
+# met slechts 3s ertussen, en call_with_retry() deed dat nog eens 3x na 5/10s:
+# tot 12 verzoeken in ~30s, precies wat een blokkade uitlokt. Bovendien vroeg
+# elke opdracht 100 resultaten (page_size-standaard) terwijl er 4 nodig zijn.
+# Nu: één gedeelde client (de 3s-regel van de arXiv-gebruiksvoorwaarden geldt
+# over ALLE zoekopdrachten heen), kleine pagina's, en bij rate limiting/
+# serverfouten een LANGE oplopende wachttijd i.p.v. snel opnieuw proberen.
+# ---------------------------------------------------------
 
+_ARXIV_CLIENT = arxiv.Client(page_size=10, delay_seconds=3.0, num_retries=0)
+ARXIV_RETRY_STATUSES = {406, 429, 500, 502, 503, 504}
+ARXIV_BACKOFF_SECONDS = (30, 60, 120, 240)  # samen ~7,5 min voor we het opgeven
+
+
+def search_arxiv(terms: list[str], max_results=5, category: str | None = None):
     query = build_and_query(terms, field="all")
     if category:
         query = f"({query}) AND cat:{category}"
@@ -49,7 +68,24 @@ def search_arxiv(terms: list[str], max_results=5, category: str | None = None):
         max_results=max_results,
         sort_by=arxiv.SortCriterion.Relevance
     )
-    return list(client_arxiv.results(search))
+    return arxiv_results(search)
+
+
+def arxiv_results(search: arxiv.Search) -> list:
+    """Voert een arxiv.Search uit via de gedeelde, beleefde client (zie hierboven). Ook bruikbaar
+    buiten de pipeline (bv. evaluation/baseline_comparison), zodat ALLE arXiv-verkeer van dit
+    project dezelfde 3s-regel en dezelfde lange backoff volgt."""
+    for attempt in range(len(ARXIV_BACKOFF_SECONDS) + 1):
+        try:
+            return list(_ARXIV_CLIENT.results(search))
+        except (arxiv.HTTPError, arxiv.UnexpectedEmptyPageError, requests.exceptions.ConnectionError) as e:
+            retryable = not isinstance(e, arxiv.HTTPError) or e.status in ARXIV_RETRY_STATUSES
+            if not retryable or attempt == len(ARXIV_BACKOFF_SECONDS):
+                raise
+            wait = ARXIV_BACKOFF_SECONDS[attempt]
+            print(f"  arXiv weigert/faalt ({e}); waarschijnlijk rate limiting -- wacht {wait}s "
+                  f"(poging {attempt + 1}/{len(ARXIV_BACKOFF_SECONDS) + 1})...")
+            time.sleep(wait)
 
 
 # ---------------------------------------------------------
@@ -81,13 +117,20 @@ def extract_text_from_pdf(pdf_path: str, max_chars: int = 60000) -> str:
     return full_text
 
 
+_last_pdf_request = 0.0
+PDF_DELAY_SECONDS = 3.0  # zelfde beleefdheidsregel als voor de API (zie search_arxiv)
+
+
 def get_full_text(paper, folder: str = "data/pdfs", max_retries: int = 2, timeout: int = 60) -> str | None:
+    global _last_pdf_request
     os.makedirs(folder, exist_ok=True)
     safe_id = paper.entry_id.split("/")[-1]
     pdf_path = f"{folder}/{safe_id}.pdf"
 
     for attempt in range(max_retries + 1):
         try:
+            time.sleep(max(0.0, PDF_DELAY_SECONDS - (time.time() - _last_pdf_request)))
+            _last_pdf_request = time.time()
             response = requests.get(paper.pdf_url, timeout=timeout)
             response.raise_for_status()
             with open(pdf_path, "wb") as f:

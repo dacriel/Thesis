@@ -18,6 +18,7 @@ vier tot één commando.
 ```
 Thesis/
 ├── run_pipeline.py             ORCHESTRATOR: topic -> volledige, beoordeelde thesis
+├── run_awake.py                start run_pipeline.py en houdt Windows wakker (lange runs), met log
 ├── pipeline/                   LITERATUURSTUDIE — scripts, draai vanuit de rootmap
 ├── data/                       output van de literatuurstudie-pipeline
 ├── research_design/            EXPERIMENT stap 1: ontwerp + validatie
@@ -30,10 +31,27 @@ Thesis/
 ├── evaluation/                 procesevaluatie van de pipeline-stappen zelf (geen LLM, mechanisch)
 ├── pipeline_runs/              geconsolideerde verslagen van run_pipeline.py
 ├── archive/                    oude/overbodige code, bewaard als documentatie
+├── my_thesis/                  de eigen masterproef OVER dit systeem (LaTeX-hoofdstukken + figuren)
 ├── .env                        bevat OPENAI_API_KEY (+ optioneel DEEPSEEK/KIMI/GLM_API_KEY)
 ├── llm_providers.py            centrale model-/providerkeuze per pipeline-stap
 └── venv/                       Python virtual environment
 ```
+
+## -2. Opzetten op een nieuwe pc (Windows)
+
+Zo opnieuw opgezet op 26 oktober 2026, nadat de vorige pc kapot ging:
+
+1. **Python 3.12** (python.org of `winget install Python.Python.3.12`) en de **Microsoft Visual C++
+   Redistributable x64** (`winget install Microsoft.VCRedist.2015+.x64`) — zonder die laatste laadt
+   PyMuPDF (`fitz`) niet ("DLL load failed").
+2. **Git** + de repo klonen. Zet `git config core.longpaths true`: sommige outputbestanden hebben
+   paden van meer dan 260 tekens (de bestandsnaam bevat het volledige onderwerp).
+3. `python -m venv venv` en `venv\Scripts\python.exe -m pip install -r requirements.txt`.
+4. **Docker Desktop**, daarna de sandbox-image bouwen (zie Stap 2 hieronder).
+5. **`.env`** in de rootmap met minstens `OPENAI_API_KEY=...` (het account moet toegang hebben tot
+   `gpt-5.3-codex`); optioneel `DEEPSEEK_API_KEY`, `KIMI_API_KEY`, `GLM_API_KEY`, `OPENALEX_MAILTO`.
+6. Snelle controle zonder API-kosten: de offline tests in `execution/testbench/` (`test_prepare_code.py`,
+   `test_agent_session.py`, `test_judge.py`, `test_resume.py`; `test_bootstrap_sandbox.py` gebruikt Docker).
 
 ## -1. Meerdere LLM-providers per pipeline-stap (`llm_providers.py`, nieuw)
 
@@ -65,6 +83,14 @@ commentaar klaar in `STAGE_MODELS`.
 python run_pipeline.py "graph coloring algorithm optimization"
 ```
 
+Voor een volledige run (uren) beter via `run_awake.py`, met exact dezelfde argumenten: dat houdt
+Windows wakker zolang de run loopt (zonder instellingen te wijzigen; een dichtgeklapte laptop slaapt
+wel) en schrijft alle output ook naar `pipeline_runs/console_logs/<timestamp>.log`:
+```bash
+python run_awake.py "graph coloring algorithm optimization"
+python run_awake.py --resume <run_id>
+```
+
 Doorloopt, in volgorde: outline → papers zoeken/verifiëren → literatuurhoofdstuk →
 **onderzoeksprogramma** (1 tot N samenhangende deelhypotheses) → per deelhypothese:
 methodologie + validatie → **kwaliteitslus** (dataset-resolutie + code + sandbox met
@@ -93,7 +119,11 @@ de belangrijkste ontwerpregels:
   `max_quality_rounds`, standaard 2 extra pogingen). **Bewust NOOIT** omdat de
   hypothese verworpen werd — dat is een geldig resultaat, opnieuw proberen tot een
   gewenst antwoord zou p-hacking zijn. Zie de uitgebreide toelichting bovenaan
-  `run_pipeline.py`.
+  `run_pipeline.py`. **Crasht een stage in een latere ronde** (een exceptie, geen mislukt
+  experiment), dan wordt de beste eerdere ronde gebruikt i.p.v. het hele deelexperiment te laten
+  vallen (`_keep_best_after_crash()`, sinds 26 oktober 2026: een ontbrekende constante
+  `MAX_PREVIOUS_CODE_CHARS` liet elke kwaliteitsronde met de agent meteen crashen, en daardoor
+  verdween ook een geslaagde eerste ronde van 50 minuten uit de thesis).
 - **Beoordeling (sinds 8 september 2026)**: de laatste stage van de architectuur —
   zie punt 5 hieronder.
 
@@ -125,6 +155,15 @@ aparte hallucinatiecheck op die samenvatting.
 | `check_publication_status.py` | Bevraagt **OpenAlex** (een tweede, onafhankelijke, volledig open databron naast arXiv — geen API-key nodig, in tegenstelling tot Semantic Scholar, waarvoor een aangevraagde key nooit bevestigd raakte) om per paper te bepalen of het ondertussen peer reviewed gepubliceerd is — arXiv-preprints zijn dat op zich niet. Feitelijke, API-gebaseerde check; het taalmodel bevestigt enkel of een gevonden kandidaat echt hetzelfde paper is. Claimt bewust GEEN peer review bij onduidelijke data (OpenAlex' venue-koppeling is niet altijd volledig) — dat is de veilige kant om op te vergissen. Faalt nooit hard — valt bij een API-fout terug op "onbekend" i.p.v. de pipeline te laten crashen. |
 | `run_chapter_pipeline.py` | **Stap 2**: doorloopt elk subonderwerp met de kernpipeline uit `literature_study.py` + `check_publication_status.py`, met een gedeelde cache zodat eenzelfde paper in meerdere subsecties niet dubbel verwerkt wordt. |
 | `generate_chapter.py` | **Stap 3**: schrijft eerst elke subsectie apart (eigen tokenbudget → meer diepgang), en voegt dan pas titel/inleiding/synthese toe — met expliciete hints voor het model wanneer de hallucinatiecheck van stap 2 al iets verdachts vond. |
+
+**arXiv-rate-limiting (fix 26 oktober 2026):** van 23 tot 27 september faalde de literatuurstudie in
+elke run met `HTTP 406`: arXiv blokkeert tijdelijk een IP dat te snel vraagt (eerst 429, dan 406). De
+code lokte dat uit (per zoekopdracht een nieuwe `arxiv.Client()`, dus geen 3s-regel over opdrachten
+heen, plus twee lagen snelle retries en `page_size=100`). Nu: één gedeelde client met 3s tussen
+alle verzoeken (ook de PDF-downloads), kleine pagina's, een lange oplopende wachttijd bij 406/429/5xx
+(30/60/120/240s), en één mislukt subonderwerp laat de rest niet meer falen — enkel als ALLE
+subonderwerpen mislukken faalt de stage. Mislukte zoekopdrachten staan in `failed_searches` in de
+paper-index.
 
 Draaien (vanuit de Thesis-rootmap):
 ```bash
@@ -198,14 +237,14 @@ deelhypotheses.
   spreiding (gemiddelde ± standaardafwijking) — dit was het grootste knelpunt
   voor een volwaardige gegenereerde thesis: te weinig gemeten data om een rijk
   Results/Discussion-hoofdstuk over te schrijven.
-- `validate_experiment_design(spec)`: een **aparte**, strenge check op 8 criteria
+- `validate_experiment_design(spec)`: een **aparte**, strenge check op 9 criteria
   (zelfde principe als `check_hallucination()` los van de extractie zelf — apart
   controleren werkt beter dan alles in 1 prompt proppen). De criteria zijn verdeeld
   in **kerncriteria** (geen mens, haalbaarheid, tool-doel-match, **hypothese-
   alignment** — nooit onderhandelbaar) en **kwaliteitscriteria** (dataset-keuze
   onderbouwd + geverifieerd, generatie/detectie-scheiding, concreetheid,
-  **rijkdom** — best effort, blokkeert de goedkeuring niet als er maar 1 van de 4
-  niet perfect is).
+  **rijkdom**, **wetenschappelijke geldigheid** — best effort, blokkeert de goedkeuring
+  niet als er maar 1 van de 5 niet perfect is).
 - `revise_experiment_design(...)` + `design_and_validate_experiment(topic,
   max_revision_rounds)`: roept eerst `formulate_hypothesis()` aan, dan de
   herzien-en-hervalideren-lus die tot `max_revision_rounds` keer probeert een
@@ -241,7 +280,17 @@ risico voor de rest van het systeem.
   de uitgevoerde code zelf moet wegschrijven.
 - `dockerfile`: bouwt de `research-sandbox`-image (Python 3.11-slim + networkx, numpy,
   pandas, scikit-learn, scipy, matplotlib, pyarrow — nodig om `.parquet`-bestanden
-  te lezen, het formaat van veel Hugging Face-datasets).
+  te lezen, het formaat van veel Hugging Face-datasets — en de CPU-versies van torch +
+  torchvision). **Alle versies vastgezet** (sinds 26 oktober 2026; voorheen nam elke rebuild de
+  dan nieuwste versies, reproduceerbaarheid).
+- **Voorgeïnstalleerde datasets** (`build_datasets.py`, sinds 26 oktober 2026): CIFAR-10, MNIST
+  en Fashion-MNIST staan als NumPy-arrays in `/datasets/<naam>.npz` (`x_train`, `y_train`,
+  `x_test`, `y_test`, `classes`), opgehaald van Hugging Face op een vaste revisie, met harde
+  controles op aantallen en klassen tijdens de build. Reden: torchvision haalt CIFAR-10 van de
+  server van de University of Toronto, die vanaf onze verbinding 30-45 minuten per download
+  nodig had — en elke (zelfstandige) eindrun van de agent downloadde opnieuw. De agent-, ontwerp-
+  en rechter-prompts weten dat deze bestanden er staan; ze gebruiken is geen afwijking van de
+  specificatie.
 - `NETWORK_ACCESS_PROPOSAL.md`: het ontwerpdocument achter deze aanpak — welke opties
   overwogen zijn, wat uiteindelijk gekozen is (onbeperkt, optie 1), en wat nog een
   bewuste vervolgstap is (o.a. een aparte, strengere beslissing over
@@ -678,6 +727,29 @@ python evaluation/evaluate_pipeline_runs.py
 ```
 
 Output: `evaluation/output/` (leesbare `.md` + volledige `.json`).
+
+---
+
+## 5c. Vergelijking met een naïeve baseline (`evaluation/baseline_comparison/compare_baseline.py`)
+
+Evaluatiepunt B: dezelfde onderwerpen aan GPT-4o gevraagd met één simpele prompt, zonder tools of
+code-uitvoering. Gemeten, zonder LLM: het aantal kwantitatieve claims in de baseline-tekst (per
+constructie verzonnen, er draaide geen code) en de juistheid van elke referentie.
+
+- **Strenge citatiecheck (sinds 26 oktober 2026)**: elke referentie uit de eigen referentielijst
+  van de baseline wordt op TITEL opgezocht in OpenAlex en, als die het niet kent, op arXiv.
+  `verified` enkel als titel + eerste auteur + jaar (±1) kloppen; `metadata_mismatch` als het werk
+  bestaat maar auteur of jaar fout is; `not_found` als geen van beide bronnen het kent;
+  `unverifiable` bij een API-fout (telt NOOIT als verzonnen). De vorige versie zocht enkel op
+  familienaam en gaf zo voor elke veelvoorkomende naam een "plausibele match" — betekenisloos.
+- Al het arXiv-verkeer loopt via de gedeelde, beleefde client van `pipeline/literature_study.py`
+  (zie "arXiv-rate-limiting" hierboven); HTTP 406/429 telt als onverifieerbaar, niet als "bestaat niet".
+- `reanalyze_saved(pad)` analyseert al bewaarde baseline-teksten opnieuw (0 LLM-aanroepen) en gebruikt
+  daarbij enkel uitvoeringsrapporten van vóór de oorspronkelijke vergelijking, zodat het resultaat niet
+  afhangt van wanneer de her-analyse draait.
+- Resultaat 23 september (herberekend 26 oktober, `output/compare_baseline_20261026_155036.json`):
+  42/47 referenties geverifieerd, 1 fout jaar, 4 bestaan niet (ook manueel bevestigd); 27
+  kwantitatieve claims, 0 uitgevoerde code. Rapport: `baseline_and_cost_report_en.html` (+ PDF).
 
 ---
 

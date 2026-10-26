@@ -152,7 +152,9 @@ BELANGRIJKE REGELS:
   verzinnen. UITZONDERING: algemeen bekende standaardbenchmarks (bv. CIFAR-10, MNIST,
   Fashion-MNIST, 20 Newsgroups, IMDB, ingebouwde scikit-learn-datasets) mag en moet je
   wel bij naam noemen: de uitvoerder kan ze rechtstreeks ophalen (torchvision, Hugging
-  Face). Noem er altijd een concreet terugvalalternatief bij.
+  Face). CIFAR-10, MNIST en Fashion-MNIST staan zelfs al voorgeïnstalleerd in de sandbox
+  (geen download, geen beschikbaarheidsrisico). Noem bij andere datasets altijd een
+  concreet terugvalalternatief.
 - Als je twijfelt of een stap menselijke tussenkomst vereist, ga er dan van uit van
   wel, en herwerk de stap tot een volledig automatisch alternatief voor je antwoordt.
 - WETENSCHAPPELIJKE GELDIGHEID VAN DE METING — de uitvoerder is een AI-agent die jouw stappen

@@ -90,7 +90,10 @@ Je taak, in deze volgorde:
    checklist: "volledig" ALS EN ENKEL ALS elke stap "geimplementeerd" is en
    "undeclared_deviations" leeg is; "gedeeltelijk" als minstens de helft "geimplementeerd" is;
    anders "sterk_vereenvoudigd". Een andere dataset gebruiken dan een door de omgeving
-   gesuggereerde resource is GEEN afwijking, tenzij de specificatie zelf die dataset voorschrijft. De output.json kan de velden
+   gesuggereerde resource is GEEN afwijking, tenzij de specificatie zelf die dataset voorschrijft.
+   CIFAR-10, MNIST of Fashion-MNIST laden uit de voorgeïnstalleerde kopie in /datasets (np.load)
+   i.p.v. via een torchvision-download is GEEN afwijking: het is exact dezelfde dataset en
+   train/test-splitsing, ook als een stap "via torchvision" vermeldt. De output.json kan de velden
    "dataset_used" en "deviations" bevatten: de code meldt daarin ZELF waarvan ze
    afweek (bv. een proxy-meting i.p.v. een echt toestel). Controleer die opgave
    tegen de code. Een afwijking die in de code zit maar NIET gemeld werd, weegt

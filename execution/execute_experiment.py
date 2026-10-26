@@ -150,14 +150,22 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
    fysiek niet (echt toestel, GPU, energiemeting)? Meet dan het dichtste
    MEETBARE equivalent (aantal parameters, modelgrootte in bytes, MACs/FLOPs-
    schatting, CPU-latency in ms) en meld dit als proxy in "deviations".
-11. DATA: (a) is er een data-resource meegegeven als suggestie: INSPECTEER ze eerst in een verkenning
+11. DATA: (0) VOORGEÏNSTALLEERDE BENCHMARKS -- CIFAR-10, MNIST en Fashion-MNIST staan AL in de sandbox,
+   geen download nodig: /datasets/cifar10.npz, /datasets/mnist.npz, /datasets/fashion_mnist.npz (laden met
+   np.load; sleutels x_train, y_train, x_test, y_test (uint8 / int64, de officiële train/test-splitsing) en
+   classes; CIFAR-10 (N, 32, 32, 3) RGB, (Fashion-)MNIST (N, 28, 28)). Gebruik ALTIJD deze bestanden voor die
+   drie datasets, ook als de specificatie "torchvision" noemt: het is exact dezelfde dataset, enkel zonder
+   download (torchvision haalt CIFAR-10 van een server die 30-45 minuten nodig heeft). Dit is GEEN afwijking van
+   de specificatie en hoort niet in "deviations"; vermeld in "dataset_used" bv. "echt: CIFAR-10
+   (voorgeïnstalleerd, /datasets/cifar10.npz)". Voor andere datasets geldt het onderstaande.
+   (a) is er een data-resource meegegeven als suggestie: INSPECTEER ze eerst in een verkenning
    (aantal rijen, kolommen, aantal klassen, voorbeelden per klasse, afbeeldingsformaat) en vergelijk met wat
    de specificatie nodig heeft. Is er GEEN resource meegegeven, zoek dan zelf de dataset die de specificatie
    noemt (een standaardbenchmark zoals hieronder, of een Hugging Face-dataset die je eerst verifieert).
    (b) Is ze groot/geschikt genoeg: gebruik ze. (c) Is ze te klein of ongeschikt
    (bv. 5 voorbeelden per klasse terwijl de spec er 100 vraagt): gebruik dan een GROTERE echte dataset die
-   wel past -- een standaard benchmark via `torchvision.datasets` (CIFAR-10, MNIST, FashionMNIST, met
-   download=True in een map onder /tmp of /work), een andere Hugging Face-parquet die je zelf eerst met een
+   wel past -- een voorgeïnstalleerde benchmark uit /datasets (zie (0)), een andere `torchvision.datasets`-
+   dataset (met download=True in een map onder /tmp of /work), een andere Hugging Face-parquet die je zelf eerst met een
    verkenning verifieert, of een ingebouwde sklearn-dataset (load_digits, ...). Verzin geen URL's zonder ze
    te testen. (d) Meld altijd in output.json onder "dataset_used" wat je nam en waarom. De geverifieerde
    resource is enkel een SUGGESTIE van de omgeving, geen onderdeel van de specificatie: een andere dataset
@@ -167,6 +175,15 @@ BELANGRIJKE EISEN AAN DE GEGENEREERDE CODE:
 
 Antwoord UITSLUITEND met de volledige Python-code, zonder uitleg errond en zonder
 markdown-codeblok-markering (geen ```python)."""
+
+
+# Hoeveel tekens van het vorige script maximaal meegaan in het startbericht van een
+# kwaliteitsronde (agent_executor.py). Ontbrak sinds de omschakeling naar de agent (4-5 okt
+# 2026), waardoor ELKE kwaliteitsronde meteen crashte (AttributeError) -- de testbank draaide
+# zonder extra rondes en zag dit dus nooit. Ruim gekozen: het eindscript van de eerste
+# echte agent-run (26 okt 2026) was al 21.7k tekens (~6k tokens), en een afgekapt script als
+# referentie zou net het deel missen dat de feedback bekritiseert.
+MAX_PREVIOUS_CODE_CHARS = 40000
 
 
 def _truncate(text: str, max_chars: int, keep: str = "end") -> str:

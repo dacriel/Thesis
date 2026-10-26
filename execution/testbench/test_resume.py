@@ -69,7 +69,12 @@ rp._build_fidelity_feedback = lambda i: "feedback"
 
 rep = {"run_id": "t3", "stages": {}}
 e, i, log = rp._run_execution_and_interpretation_with_quality_loop(rep, "topic", {"topic": "t"}, allow_network=False, max_quality_rounds=2, stage_prefix="experiment_1_")
-check("eerste poging: crash in interpretatie ronde 1 geeft geen resultaat", i is None and counts == {"exec": 2, "interp": 2, "save_exec": 2, "save_interp": 1}, counts)
+# Sinds 26 okt 2026: een crash in een LATERE ronde laat het deelexperiment niet meer vallen, maar
+# behoudt de beste eerdere ronde (hier ronde 0, 'gedeeltelijk'), met een notitie in de log.
+check("eerste poging: crash in interpretatie ronde 1 behoudt ronde 0",
+      i is not None and i["fidelity_to_specification"]["assessment"] == "gedeeltelijk"
+      and "crashte" in log[-1].get("note", "")
+      and counts == {"exec": 2, "interp": 2, "save_exec": 2, "save_interp": 1}, (counts, log))
 
 state["crash_round1"] = False
 rep2 = {"run_id": "t3", "stages": {}}

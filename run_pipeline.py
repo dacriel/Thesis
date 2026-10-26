@@ -344,6 +344,18 @@ def _quality_rank(exec_report: dict, interpretation: dict) -> tuple:
     return (1, _FIDELITY_RANK.get(fidelity, 0), int(verdict_conclusive))
 
 
+def _keep_best_after_crash(quality_log: list, best_exec_report: dict | None,
+                           best_interpretation: dict | None, why: str) -> tuple:
+    """Een stage crashte midden in de kwaliteitslus. Is er al een eerdere, volledig geïnterpreteerde
+    ronde, dan wordt die gebruikt (zelfde logica als 'beste ronde' na de laatste poging); anders
+    is er niets bruikbaars en valt het deelexperiment weg, zoals voorheen."""
+    if best_exec_report is None or best_interpretation is None:
+        return None, None, quality_log
+    print(f"\nWAARSCHUWING: {why} -- de beste eerdere ronde wordt gebruikt voor de thesishoofdstukken.")
+    quality_log[-1]["note"] = f"{why}; de beste eerdere ronde werd gebruikt"
+    return best_exec_report, best_interpretation, quality_log
+
+
 def _run_execution_and_interpretation_with_quality_loop(
     report: dict, topic: str, spec: dict,
     allow_network: bool, max_quality_rounds: int, stage_prefix: str = "experiment_",
@@ -389,7 +401,12 @@ def _run_execution_and_interpretation_with_quality_loop(
                               allow_network=allow_network,
                               fidelity_feedback=fidelity_feedback, previous_code=previous_code)
         if exec_report is None:
-            return None, None, quality_log
+            # Een CRASH van de stage zelf (geen mislukt experiment -- dat levert gewoon een rapport
+            # op). In een latere ronde: de beste eerdere ronde behouden i.p.v. het hele
+            # deelexperiment te laten vallen. Vóór 26 okt 2026 gooide dit een geslaagde eerste ronde
+            # van 50 minuten weg toen kwaliteitsronde 1 crashte (zie MAX_PREVIOUS_CODE_CHARS).
+            return _keep_best_after_crash(quality_log, best_exec_report, best_interpretation,
+                                          f"uitvoering van ronde {quality_round} crashte")
 
         exec_path = _save_once(report, exec_name, lambda: save_execution_report(exec_report))
         _finalize(report, exec_name, path=exec_path, experiment_succeeded=exec_report["success"],
@@ -397,6 +414,9 @@ def _run_execution_and_interpretation_with_quality_loop(
 
         interpretation = _stage(report, interp_name, interpret_results, exec_report)
         if interpretation is None:
+            if best_exec_report is not None:
+                return _keep_best_after_crash(quality_log, best_exec_report, best_interpretation,
+                                              f"interpretatie van ronde {quality_round} crashte")
             return exec_report, None, quality_log
 
         interp_path = _save_once(report, interp_name,

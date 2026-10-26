@@ -18,6 +18,10 @@ from literature_study import (
 from generate_outline import find_latest_outline, load_outline
 from check_publication_status import check_publication_status
 
+class SubsectionSearchError(Exception):
+    """De arXiv-zoekopdracht voor één subonderwerp mislukte definitief."""
+
+
 # ---------------------------------------------------------
 # Kleine retry-wrapper rond model-calls
 # ---------------------------------------------------------
@@ -132,8 +136,10 @@ def search_with_fallback(terms: list[str], max_results: int, category: str | Non
     current_terms = list(terms)
 
     while current_terms:
-        papers = call_with_retry(search_arxiv, terms=current_terms,
-                                  max_results=max_results, category=category)
+        # Bewust GEEN call_with_retry() hier: search_arxiv() wacht zelf lang bij
+        # rate limiting (zie literature_study.py). Een extra snelle retry-laag
+        # erbovenop was net wat arXiv deed blokkeren (HTTP 406).
+        papers = search_arxiv(terms=current_terms, max_results=max_results, category=category)
         if papers:
             if len(current_terms) < len(terms):
                 print(f"  (Query verbreed: {terms} gaf 0 resultaten, "
@@ -162,7 +168,16 @@ def run_subsection(subsection: dict, main_topic: str, cache: dict,
     print(f"SUBONDERWERP {subsection['order']}: {title}")
     print(f"Zoektermen: {terms}")
 
-    papers = search_with_fallback(terms, max_results, category)
+    # Eén subonderwerp waarvoor arXiv onbereikbaar blijft, mag de andere niet
+    # meesleuren: vroeger liet zo'n fout de VOLLEDIGE literatuurstudie falen.
+    # De aanroeper (run_pipeline_for_outline) houdt bij welke subonderwerpen
+    # mislukten en geeft pas op als ze ALLEMAAL mislukten.
+    try:
+        papers = search_with_fallback(terms, max_results, category)
+    except Exception as e:
+        print(f"arXiv-zoekopdracht voor dit subonderwerp definitief mislukt ({e}) -- "
+              f"subonderwerp wordt zonder papers verdergezet.")
+        raise SubsectionSearchError(str(e)) from e
     if not papers:
         print("Geen papers gevonden voor dit subonderwerp, zelfs niet na het verbreden van de query.")
         return []
@@ -186,7 +201,8 @@ def run_subsection(subsection: dict, main_topic: str, cache: dict,
 # Volledige outline doorlopen + overkoepelende paper-index bijhouden
 # ---------------------------------------------------------
 
-def save_paper_index(main_topic: str, paper_subsections: dict, folder: str) -> str:
+def save_paper_index(main_topic: str, paper_subsections: dict, folder: str,
+                     failed_searches: dict | None = None) -> str:
     import json
     from datetime import datetime
 
@@ -198,6 +214,9 @@ def save_paper_index(main_topic: str, paper_subsections: dict, folder: str) -> s
         "main_topic": main_topic,
         "generated_at": timestamp,
         "papers": paper_subsections,
+        # Subonderwerpen waarvoor arXiv onbereikbaar bleef (geen papers wegens een
+        # fout, niet omdat er geen literatuur bestaat) -- belangrijk voor de evaluatie.
+        "failed_searches": failed_searches or {},
     }
 
     with open(filename, "w", encoding="utf-8") as f:
@@ -216,12 +235,17 @@ def run_pipeline_for_outline(outline: dict, max_results: int = 5,
 
     cache: dict = {}               # arxiv_id -> volledig resultaat, gedeeld over ALLE subonderwerpen
     paper_subsections: dict = {}   # arxiv_id -> {"title": ..., "used_in": [subsectie-titels]}
+    failed_searches: dict = {}     # subsectie-titel -> foutmelding (arXiv onbereikbaar)
 
     subsections = sorted(outline["subsections"], key=lambda s: s["order"])
 
     for subsection in subsections:
-        sub_results = run_subsection(subsection, main_topic, cache,
-                                      max_results=max_results, category=category)
+        try:
+            sub_results = run_subsection(subsection, main_topic, cache,
+                                          max_results=max_results, category=category)
+        except SubsectionSearchError as e:
+            failed_searches[subsection["title"]] = str(e)
+            sub_results = []
 
         for r in sub_results:
             if not r["relevant"]:
@@ -231,9 +255,22 @@ def run_pipeline_for_outline(outline: dict, max_results: int = 5,
             )
             entry["used_in"].append(subsection["title"])
 
+        # Ook bij een mislukte zoekopdracht een (leeg) bestand wegschrijven:
+        # generate_chapter.py verwacht er één per subonderwerp en schrijft voor
+        # een leeg subonderwerp gewoon een eerlijke "geen papers"-zin.
         save_results(subsection["title"], sub_results, folder=output_folder)
 
-    return save_paper_index(main_topic, paper_subsections, folder=output_folder)
+    if failed_searches and len(failed_searches) == len(subsections):
+        raise RuntimeError(
+            f"arXiv-zoekopdracht mislukte voor ALLE {len(subsections)} subonderwerpen "
+            f"(eerste fout: {next(iter(failed_searches.values()))})."
+        )
+    if failed_searches:
+        print(f"\nWAARSCHUWING: arXiv-zoekopdracht mislukte voor {len(failed_searches)}/"
+              f"{len(subsections)} subonderwerp(en): {', '.join(failed_searches)}")
+
+    return save_paper_index(main_topic, paper_subsections, folder=output_folder,
+                            failed_searches=failed_searches)
 
 
 # ---------------------------------------------------------

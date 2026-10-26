@@ -1,4 +1,8 @@
-FROM python:3.11-slim
+# Versies VASTGEZET (26 okt 2026, reproduceerbaarheid): vroeger stond hier enkel "python:3.11-slim"
+# en "pip install torch" zonder versie, zodat elke rebuild de dan nieuwste versies nam (een rebuild
+# op een nieuwe pc gaf zo torch 2.14.1). De versies hieronder zijn exact die van de image waarmee
+# de agent-runs van 26 okt draaiden. Bijwerken = bewust hier aanpassen en opnieuw bouwen.
+FROM python:3.11.17-slim
 
 WORKDIR /app
 
@@ -9,7 +13,8 @@ WORKDIR /app
 # (gezien tijdens een echte run: een correct gevonden en geverifieerd
 # dataset-bestand kon niet gelezen worden, waardoor de code alsnog op
 # synthetische data terugviel).
-RUN pip install --no-cache-dir networkx numpy pandas scikit-learn scipy matplotlib pyarrow
+RUN pip install --no-cache-dir networkx==3.6.1 numpy==2.4.6 pandas==3.1.0 scikit-learn==1.9.1 \
+    scipy==1.17.1 matplotlib==3.11.2 pyarrow==26.0.0 pillow==13.0.0
 
 # PyTorch (CPU-only wheel -- geen GPU beschikbaar in deze sandbox sowieso,
 # zie sandbox_runner.py, geen '--gpus' op de docker-run-aanroep) VOORAF
@@ -21,7 +26,7 @@ RUN pip install --no-cache-dir networkx numpy pandas scikit-learn scipy matplotl
 # kwaliteitslus hetzelfde experiment tot een paar keer herprobeert, en de
 # ~200MB CPU-wheel-download anders elke keer opnieuw het (krappe) timeout-
 # budget opeet.
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir torch==2.14.1+cpu --index-url https://download.pytorch.org/whl/cpu
 
 # torchvision VOORAF geinstalleerd (zelfde CPU-index, dus GEGARANDEERD
 # compatibel met de torch-versie hierboven) -- ontdekt bij het echt testen
@@ -32,7 +37,7 @@ RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh
 # vision-experiment crashte daardoor volledig i.p.v. gewoon trager te zijn.
 # Vision is een groot deel van de vaakst geteste onderwerpen (edge devices),
 # dus dit vooraf vastzetten i.p.v. aan de uitvoering overlaten.
-RUN pip install --no-cache-dir torchvision --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir torchvision==0.29.1+cpu --index-url https://download.pytorch.org/whl/cpu
 
 # ---------------------------------------------------------
 # GEEN pip-allowlist (meer). Eerst gebouwd op 25 september 2026 als een
@@ -49,5 +54,12 @@ RUN pip install --no-cache-dir torchvision --index-url https://download.pytorch.
 # NETWORK_ACCESS_PROPOSAL.md): een technische grens is veiliger, maar de
 # student koos bewust voor flexibiliteit.
 # ---------------------------------------------------------
+
+# Standaard-benchmarks (CIFAR-10, MNIST, Fashion-MNIST) VOORAF in de image, als NumPy-arrays in
+# /datasets (26 okt 2026). torchvision haalt CIFAR-10 van een server die vanaf onze verbinding
+# 30-45 minuten per download nodig had, en elke (zelfstandige) eindrun van de agent downloadde
+# opnieuw. Zie build_datasets.py: vaste Hugging Face-revisies + harde controles op de aantallen.
+COPY build_datasets.py /tmp/build_datasets.py
+RUN python /tmp/build_datasets.py && rm /tmp/build_datasets.py
 
 # Geen COPY van experiment-code hier -- die geven we per run mee

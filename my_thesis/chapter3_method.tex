@@ -1,0 +1,862 @@
+% =====================================================================
+% Chapter 3 - Method
+% Drafted with AI assistance (see the AI-use statement in the preface).
+% Every number and design choice below comes from the code base and the
+% design log (README.md) as of 26 October 2026. Lines marked TODO still
+% need your input (citations, figures, or a fact to double-check).
+% Packages used: none beyond a standard UGent template (no tikz/booktabs).
+% =====================================================================
+
+\chapter{Method}
+\label{ch:method}
+
+This chapter describes the system I built and how I evaluate it. The first
+part (Sections~\ref{sec:requirements}--\ref{sec:evolution}) explains what the
+system does, stage by stage, and why it is designed the way it is. The second
+part (Section~\ref{sec:evaluation-method}) explains how I measure whether it
+actually works. I try to justify each design choice with something that went
+wrong in an earlier version, because most of the design came about that way:
+a first version was built, tested on real topics, and changed when a test run
+showed a concrete problem.
+
+% ---------------------------------------------------------------------
+\section{Goal and requirements}
+\label{sec:requirements}
+
+The input of the system is a single string describing a computer science
+research topic, for example \textit{``graph coloring algorithm
+optimization''} or \textit{``neural architecture design for keyword spotting
+on battery-powered microcontrollers''}. The output is a complete thesis-style
+document about that topic: a literature review based on real papers, one or
+more experiments that were actually designed and executed, a discussion of the
+results, and a grading report that scores the document against the official
+UGent rubric for the master's dissertation. Nobody intervenes between the
+moment the topic is given and the moment the document is finished.
+
+From this goal I derived six requirements. I refer back to them throughout
+the chapter.
+
+\begin{description}
+  \item[R1 -- Autonomy.] No step may depend on a human during a run: no
+  manual annotation, no manual checking, no choosing between options.
+  \item[R2 -- Grounding.] Every claim in the output has to come from a source
+  the system actually has: a paper it downloaded, code it executed, or an
+  output file that code produced. Inventing papers, numbers or results is the
+  main failure mode of a language model writing research text, and the system
+  has to be built so that this is structurally hard.
+  \item[R3 -- Executable experiments.] Experiments are not described but run,
+  inside an isolated environment with realistic limits: 2 CPU cores, 2\,GB of
+  memory and no GPU.
+  \item[R4 -- Robustness.] A failure in one step should not throw away the
+  work of the others. There is no single point of failure, except where it is
+  logically unavoidable.
+  \item[R5 -- Traceability.] Every intermediate result is stored, so that a
+  reader (or an examiner) can follow how a sentence in the final document
+  came about.
+  \item[R6 -- Honest reporting.] A rejected hypothesis or a failed experiment
+  is a valid outcome and has to be reported as such. The system may never
+  retry until it gets a result it ``likes''.
+\end{description}
+
+Requirement R3 also sets the scope of the system. It targets topics that can
+be tested with a CPU-scale experiment: algorithms, small neural networks,
+data processing, and so on. Topics that need large models or real hardware are
+handled through smaller variants or measurable proxies (for example, model
+size or CPU latency instead of energy use on a microcontroller); this is
+explained in Section~\ref{sec:design}.
+
+% ---------------------------------------------------------------------
+\section{System overview}
+\label{sec:overview}
+
+Figure~\ref{fig:pipeline} shows the full pipeline. A single orchestrator
+script, \texttt{run\_pipeline.py}, runs the stages in a fixed order:
+
+\begin{enumerate}
+  \item \textbf{Literature review}: split the topic into subtopics, find and
+  read papers on arXiv, and write a literature chapter
+  (Section~\ref{sec:literature}).
+  \item \textbf{Research programme}: formulate one overarching research
+  question and one to three related sub-hypotheses
+  (Section~\ref{sec:programme}).
+  \item For each sub-hypothesis:
+  \begin{enumerate}
+    \item \textbf{Experiment design and validation}: turn the hypothesis into
+    a concrete, checked experiment specification (Section~\ref{sec:design}).
+    \item \textbf{Quality loop}: an agent implements and runs the experiment
+    in a sandbox (Sections~\ref{sec:sandbox} and~\ref{sec:agent}), after which
+    a separate judge checks the result. If the result is not good enough, the
+    experiment is run again with feedback (Section~\ref{sec:judge}).
+  \end{enumerate}
+  \item \textbf{Thesis writing}: write all chapters, front matter and
+  appendices, and build a LaTeX project on the UGent template
+  (Section~\ref{sec:writing}).
+  \item \textbf{Grading}: score the document against the official rubric
+  (Section~\ref{sec:grading}).
+  \item \textbf{Final package}: copy the thesis, the LaTeX project and the
+  grading report into one output folder.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  % Generated by figures/make_pipeline_figure.py (needs \usepackage{graphicx}).
+  \includegraphics[width=\textwidth]{figures/pipeline_overview.pdf}
+  \caption{Overview of the pipeline. The stages inside the dashed box are
+  repeated for every sub-hypothesis in the research programme; the quality
+  loop repeats execution and judging until the quality gate is passed, with at
+  most two extra rounds.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{How the orchestrator handles failure}
+
+Every stage is wrapped in the same helper function (\texttt{\_stage()}). It
+times the stage, catches any exception, and records the outcome (status,
+duration, error message) in a run report. A crash in one stage therefore never
+crashes the whole program. What happens next depends on which stage failed,
+and this is where requirement R4 is made concrete:
+
+\begin{itemize}
+  \item The \textbf{literature review is never blocking}. If it fails or finds
+  no usable papers, the run continues and the research programme is
+  formulated from general domain knowledge instead. This is not hidden: every
+  hypothesis then carries the flag \texttt{based\_on\_literature: false}.
+  \item The \textbf{research programme is blocking}. Without at least one
+  hypothesis there is nothing to execute, so the run stops with the status
+  \texttt{mislukt} (failed).
+  \item \textbf{A failed sub-experiment does not stop the others.} Each
+  sub-experiment is designed, executed and interpreted on its own. Only if all
+  of them fail does the run stop before the writing stage.
+  \item A sub-experiment whose execution failed is \textbf{still written
+  about}. The judge explicitly supports failed runs: it then describes what
+  went wrong instead of reporting results (Section~\ref{sec:judge}).
+\end{itemize}
+
+At the end, the run report gets one final status that summarises what was
+produced, from \texttt{compleet} (everything succeeded) through intermediate
+states such as \texttt{compleet\_zonder\_literatuur} (complete, but without a
+literature review) to \texttt{mislukt}. These statuses are used directly in the
+process evaluation (Section~\ref{sec:evaluation-method}).
+
+\subsection{Checkpoints}
+
+Because a single experiment can run for close to an hour, a crash late in a
+run is expensive. After each successful stage, the orchestrator therefore
+writes the stage result to a checkpoint file. A run that stopped (because of a
+crash, a lost network connection or a laptop going to sleep) can be resumed
+with \texttt{python run\_pipeline.py --resume <run\_id>}. Successful stages
+are then skipped and their stored result is reused, so the decisions that
+follow from them (for example, whether the quality gate passed) are made in
+exactly the same way. Failed stages are simply tried again.
+
+% ---------------------------------------------------------------------
+\section{Literature review}
+\label{sec:literature}
+
+The literature stage turns the topic into a literature chapter in three
+steps: an outline, a paper search per subtopic, and the writing itself.
+
+\paragraph{Outline.} A language model splits the topic into four to six
+subtopics, in a logical reading order (for example from general to specific).
+For each subtopic it gives a section title and a few short search terms. The
+prompt explicitly asks for terms that appear in paper titles and abstracts,
+because they are used directly as an arXiv query.
+
+\paragraph{Paper search.} For each subtopic the search terms are combined into
+an arXiv query in which every term must appear as an exact phrase (\texttt{AND}
+of quoted terms). With three terms this often returns no results at all, so
+the query is widened step by step: the last term is dropped until the search
+returns something. The system takes the top four results per subtopic. For
+each paper:
+
+\begin{enumerate}
+  \item A cheap yes/no relevance check is done on the title and abstract.
+  Irrelevant papers are dropped at this point, before any expensive step.
+  \item The full PDF is downloaded and converted to text with PyMuPDF (capped
+  at 60\,000 characters to keep the cost per paper under control).
+  \item A model writes a structured extraction with five parts: research
+  question, methodology, results (with exact numbers where the paper gives
+  them), limitations, and one to three verbatim quotes. The prompt tells the
+  model to write ``not mentioned in the text'' instead of filling gaps.
+  \item A \textbf{separate} hallucination check compares the extraction with
+  the full text. It checks the content claims and, separately, whether each
+  quote appears word for word in the source.
+  \item The publication status is checked on OpenAlex (see below).
+\end{enumerate}
+
+Papers that show up under more than one subtopic are processed only once,
+through a cache shared by all subtopics.
+
+The separate hallucination check is the first example of a pattern that comes
+back throughout the system: instead of putting every rule into one big prompt,
+one model produces something and a second, focused call checks it. In my
+tests this worked better than adding more instructions to the extraction
+prompt. % TODO: cite related work on self-verification / LLM-as-judge.
+
+\paragraph{Publication status.} Papers on arXiv are preprints and are not
+necessarily peer reviewed, which my promotors pointed out early on. For every
+paper, the system therefore searches OpenAlex, an open bibliographic database
+that needs no API key, to see whether a peer-reviewed version has been
+published since. Matching on title alone turned out to be unreliable: a test
+paper on vertex ordering for graph coloring (Asik et al., 2020) was matched to
+an unrelated, much older paper on the same theme by different authors. The
+match is therefore confirmed by a model that sees the title, the authors and
+the year of both papers. When the data is unclear, the system does not claim
+that a paper is peer reviewed. The status ends up in the reference list and in
+the information the writing model gets, so the chapter can say when a key
+claim comes from a preprint.
+
+\paragraph{Writing the chapter.} A first version let one model write the whole
+chapter in a single call. The subsections came out short, because the model
+had to spread one output budget over all of them. A second version wrote the
+subsections separately and then let an ``editor'' call merge them, but the
+editor shortened them again (in one case a subsection went from 253 to 83
+words) despite explicit instructions not to. The current version therefore
+works in two passes:
+
+\begin{enumerate}
+  \item Every subsection is written in its own call, with its own output
+  budget, using only the extractions of the papers for that subsection. If the
+  hallucination check flagged a content problem for a paper, the writing model
+  gets that warning and is told to phrase the disputed claim more carefully
+  (``the authors report\ldots'').
+  \item A second call writes only the chapter title, the introduction and a
+  closing synthesis. It sees the subsections as context, but does not rewrite
+  them.
+\end{enumerate}
+
+The chapter is then put together in Python: title, introduction, the
+subsections unchanged, and the synthesis. No language model ever touches the
+subsection text after it was written. A reference list is generated from the
+paper metadata, not by a model.
+
+\paragraph{Rate limiting.} The arXiv API asks clients to wait three seconds
+between requests. Until October 2026 the system did not respect this across
+searches, which led to arXiv temporarily blocking the machine (HTTP 429 and
+later HTTP 406) and made the literature stage fail in every run for several
+days. All arXiv traffic now goes through one shared client that waits at least
+three seconds between requests, uses small result pages, and backs off for
+increasingly long periods (30 to 240 seconds) when arXiv refuses a request. A
+subtopic whose search keeps failing no longer stops the others; it is recorded
+as a failed search and the chapter says that no papers were found.
+
+% ---------------------------------------------------------------------
+\section{Research programme}
+\label{sec:programme}
+
+Before any experiment is designed, the system formulates what it wants to
+find out. My promotors asked for this order explicitly: first a hypothesis,
+then a method to test it, as in the normal scientific process. A first version
+formulated a single hypothesis. The current version formulates a small
+\textbf{research programme}: one overarching research question and one to
+three sub-hypotheses.
+
+All sub-hypotheses are formulated in \textbf{one} model call. If they were
+generated independently, the result would often be a few unrelated
+experiments that happen to share a topic, and the thesis would read as a set
+of loose mini-reports. In one call, the model can align them on purpose, for
+example by testing the same method at a different scale, or on accuracy as
+well as speed. For each sub-hypothesis it has to fill in a field
+\texttt{relation\_to\_other\_hypotheses} that states concretely how it relates
+to the others. That field is reused later when the Introduction and
+Discussion are written.
+
+Three is a maximum, not a target. The prompt states that one richer hypothesis,
+tested in one larger experiment with several conditions, is just as valid as
+three smaller ones, and that the model should never split a hypothesis just
+to reach a number. Without this, every generated thesis ended up with the same
+structure regardless of the topic.
+
+Each hypothesis has to be falsifiable, name the metric and the comparison that
+decide whether it holds, and be testable at CPU scale. For hardware topics the
+model is told to formulate the hypothesis in terms of measurable proxies (number
+of parameters, model size, multiply-accumulate operations or CPU latency), since
+real devices and energy measurements are not available. If a literature review
+exists, at least one hypothesis should build on a concrete finding from it,
+cited in the same way as in the chapter.
+
+% ---------------------------------------------------------------------
+\section{Experiment design and validation}
+\label{sec:design}
+
+For each sub-hypothesis, a model designs an experiment and writes it down as a
+structured specification. The specification contains, among other things, the
+research question, the experiment type, a numbered list of steps, the required
+libraries, the expected output, a feasibility estimate and known risks. It
+also contains an explicit decision on whether real external data is needed
+(\texttt{requires\_external\_dataset}) together with a justification. I made
+that decision part of the design on purpose: in earlier versions it was left to
+the code-writing step, which then quietly fell back to synthetic data.
+
+The design prompt contains three groups of rules:
+
+\begin{itemize}
+  \item \textbf{Hard constraints}: no human involvement (R1), CPU only with
+  2~cores and 2\,GB of memory, no real hardware, and no tools without a pip
+  package. When a method from a paper has no public implementation, the step
+  has to say that a minimal version of its core idea will be implemented in
+  PyTorch or NumPy.
+  \item \textbf{Richness}: a single A/B comparison with one number per
+  condition is too thin for a results chapter and says nothing about noise.
+  The design has to vary something systematically (methods, scales or
+  parameter values) and repeat each condition enough times to report a mean
+  with a standard deviation.
+  \item \textbf{Scientific validity}: the specification has to fix in advance
+  which metric, which number of seeds and which decision rule (for example a
+  paired t-test at $\alpha = 0.05$, with a Holm or Bonferroni correction for
+  multiple comparisons) decide the outcome. It has to include a validity step,
+  such as checking that the baseline scores clearly above chance. It has to
+  say ``train until the validation loss stops improving'' rather than ``train
+  for 3 epochs'', because the executing agent follows the steps literally. As
+  a guideline, the total number of training runs stays at about 40 or fewer.
+\end{itemize}
+
+The validity rules were added after several runs that followed every step
+correctly but still produced a meaningless result: for example, a network
+trained for so few epochs that it had barely learned anything, so that a data
+augmentation technique ``did not help''.
+
+\paragraph{Validation.} A separate model call then checks the specification
+against nine criteria and returns a verdict per criterion. The criteria are
+split into two groups. The \textbf{core criteria} are: no human involvement,
+feasibility in the sandbox, tools that fit their purpose, and alignment with
+the hypothesis. If any of these fails, the verdict is always
+\texttt{NEEDS\_REVISION}. The \textbf{quality criteria} are: a justified and
+verified dataset choice, separation between generating and judging (when an
+experiment does both), concrete steps, richness, and scientific validity. If
+all core criteria pass and at most one quality criterion fails, the
+specification is approved anyway, with the remaining issue noted as a
+suggestion. The core criteria protect requirements R1 and R3 and the link with
+the hypothesis, which are never negotiable; the quality criteria improve the
+design but should not block it on their own.
+% TODO: if you remember a concrete test run that motivated this split, mention it here.
+
+\paragraph{Revision.} If the specification is not approved, a revision call
+gets the specification and the validator's suggestions and changes only what
+was criticised. This is repeated up to two times. The hypothesis itself is
+copied over literally and can never be changed during revision. If a design is
+still not approved after two revisions, it is executed anyway, and this is
+recorded in the run report.
+
+% ---------------------------------------------------------------------
+\section{Sandbox}
+\label{sec:sandbox}
+
+All generated code runs inside a Docker container, built from a Python 3.11
+image with the most common scientific packages preinstalled (NumPy, pandas,
+scikit-learn, SciPy, NetworkX, Matplotlib, PyArrow, and the CPU versions of
+PyTorch and torchvision). Each run gets a fresh container with a memory limit
+of 2\,GB, a limit of 2 CPUs and a limit of 100 processes, and the container is
+removed when the run ends.
+
+PyTorch was not preinstalled at first. As a result, almost every neural
+network experiment fell back to a scikit-learn surrogate, which was one of the
+main reasons why the quality gate was almost never passed. Installing
+torchvision separately later caused version mismatches with the preinstalled
+torch, so both are now part of the image.
+
+Two choices about access deserve a mention, because I first built the stricter
+version and then deliberately dropped it:
+
+\begin{itemize}
+  \item \textbf{Network.} I first built a domain allowlist (a Squid proxy on a
+  closed Docker network), so that code could only reach approved sites. Every
+  allowlist turned out to be too narrow for some experiment, so the sandbox
+  now has unrestricted internet access when an experiment needs it, and no
+  network at all otherwise. The design notes are kept in
+  \texttt{sandbox/NETWORK\_ACCESS\_PROPOSAL.md}.
+  \item \textbf{Packages.} In the same way, I built a pip allowlist and
+  dropped it on the same day, after a test failed on a nested dependency that
+  nobody had foreseen. Any package can now be installed.
+\end{itemize}
+
+The trade-off is clear: a stricter sandbox is safer, but every restriction
+limits which experiments the system can do. Since the container is isolated
+from the host and limited in resources, I chose flexibility. Installed packages
+are cached in a folder shared between runs, so a package that was downloaded
+once is available immediately in later runs, for any topic.
+
+The contract between the generated code and the rest of the system is
+simple: the code has to write its results to \texttt{/app/output.json}, and
+should also write a figure to \texttt{/app/plot.png}. A run that finishes
+without errors but writes no \texttt{output.json} counts as a failure.
+
+% ---------------------------------------------------------------------
+\section{Execution agent}
+\label{sec:agent}
+
+The execution stage is where the design changed the most, and it is the part
+of the system I consider my main technical contribution.
+
+\subsection{Why the first approach did not work}
+
+The first version used a one-shot approach: a model got the specification and
+wrote one complete script. That script was run in the sandbox; if it crashed,
+the model got the error message and the previous code and wrote a new
+version, for up to four attempts with a time limit of 300 seconds per run.
+
+Measurements on 4 October 2026 over 109 quality rounds showed that this does
+not work for realistic experiments. About 75\% of the rounds crashed. An
+analysis of 262 individual attempts showed that 32\% of all failures were a
+\texttt{ModuleNotFoundError} (the code imported a package before installing
+it, or never installed it), and that 16 of the 21 \texttt{NameError}s were
+caused by a forgotten \texttt{import subprocess}. The runs that did succeed
+were rarely faithful to the specification, because when the model got stuck it
+tended to quietly replace the difficult part with a placeholder, so that at
+least an \texttt{output.json} was written. A specification of around ten steps
+turned out to be too much to get right blindly, with only an error message as
+feedback.
+
+\subsection{The agent loop}
+
+The current version replaces the one-shot generator with an \textbf{agent}: a
+model that works in the sandbox interactively, through four tools.
+
+\begin{description}
+  \item[\texttt{run\_python}] starts an exploratory run. The agent uses it to
+  inspect data, measure how long one epoch takes on a small subset, or test a
+  single step. Files in \texttt{/work} are kept between exploratory runs, so
+  that a downloaded dataset does not have to be downloaded again.
+  \item[\texttt{submit\_final}] starts the official final run. This script has
+  to be self-contained (it gets no \texttt{/work} folder) and has to write
+  \texttt{output.json}.
+  \item[\texttt{check\_job}] waits for a while and reports the status of the
+  running script: how long it has been running, how long ago it last printed
+  something, its CPU and memory use, and its last output lines.
+  \item[\texttt{kill\_job}] stops the running script.
+\end{description}
+
+There is \textbf{no fixed time limit} on a run. The experiment is the most
+important part of a generated thesis, and a fixed limit forced earlier versions
+to make experiments smaller than they should be. Instead, the agent itself
+judges whether a run is still making progress. A script that has printed
+nothing for a long time and uses almost no CPU is probably stuck (for example
+on a slow download) and can be stopped; a script that is slow but keeps
+printing progress can be left to run. The system prompt also gives the agent
+efficiency guidelines, such as converting a dataset to tensors once instead of
+every epoch, using early stopping with a maximum number of epochs, and aiming
+for a final run of about an hour.
+
+Only one script runs at a time. The only hard limits are counts: at most 60
+exploratory runs, 6 final submissions and 600 tool calls in total. These are a
+safety net against an agent stuck in a loop and against unlimited API costs,
+not a limit on computation time.
+
+After a successful final run, the agent gets the output and has to check every
+step of the specification against its own code and results. If something is
+missing, or if a simplification was not really necessary, it improves the
+script and submits again. Only when it is satisfied does it finish, with a short
+message that lists every deviation from the specification. If the agent stops
+calling tools before there is a successful final run, it is reminded up to
+three times that text alone does not produce a result.
+
+The agent runs on \texttt{gpt-5.3-codex} through OpenAI's Responses API. I did
+not test GPT-4o as an agent; all agent measurements in
+Chapter~\ref{ch:results} use this model. % TODO: check chapter label
+
+\subsection{Deterministic support}
+
+Some problems are better solved by plain code than by more instructions. Before
+any script is run, a function \texttt{prepare\_code()} processes it without a
+language model:
+
+\begin{itemize}
+  \item it reads all imports and installs every third-party package in one pip
+  call at the top of the script, with torch, torchvision and NumPy pinned to the
+  preinstalled versions so that an extra package cannot replace them;
+  \item it adds standard-library imports and common aliases (\texttt{np},
+  \texttt{pd}, \texttt{plt}, \ldots) that the script uses but forgot to import;
+  \item it skips very heavy frameworks (TensorFlow, Keras, JAX) and prints a
+  message that points to the PyTorch alternative;
+  \item it checks the syntax, so that a script that cannot even be parsed is not
+  run at all;
+  \item it registers a hook that writes the exact package versions in the
+  container to a file when the script ends, for reproducibility.
+\end{itemize}
+
+These fixes directly target the two largest error categories from the
+measurements above. When a script does crash, the agent does not get the raw
+error output, but a cleaned-up version: progress bars are removed (a slow
+download once filled the entire error message with percentages), the failing
+line of the agent's own code is shown with some context, and for common error
+types a concrete hint is added (for example, ``print the shape of the input and
+the target just before the failing line'' for a tensor shape mismatch).
+
+\subsection{What the agent has to report}
+
+Besides the results themselves, the \texttt{output.json} has to contain three
+fields that make the judge's work possible: \texttt{dataset\_used} (which data
+was actually used), \texttt{deviations} (every deviation from the
+specification, with what was done instead and why) and \texttt{sanity\_checks}
+(for example, baseline accuracy versus chance level). The prompt makes clear
+that a deviation that shows in the code but was not reported counts more
+heavily than one that was reported.
+
+The execution report that the agent stage produces keeps the same structure as
+the report of the old one-shot executor (the attempts, the final output,
+success or failure), extended with the agent's full trace and its final
+message. It also contains a reproducibility block with the agent model, the git
+commit of the code, the ID of the sandbox image and the exact package
+versions inside the sandbox.
+
+% ---------------------------------------------------------------------
+\section{Judge and quality loop}
+\label{sec:judge}
+
+\subsection{The judge}
+
+After execution, a separate model (the judge) evaluates the result. It gets the
+original specification, the executed code, the console output and the
+\texttt{output.json}, and has to:
+
+\begin{enumerate}
+  \item answer the research question with the concrete numbers from the output;
+  \item give a verdict on the hypothesis: confirmed, rejected, partially
+  confirmed, or inconclusive, based only on the numbers;
+  \item go through every step of the specification and mark it as implemented,
+  partially implemented or missing, each time with evidence from the code or
+  the output (``no evidence'' means ``not implemented'');
+  \item list deviations that appear in the code but were not reported by the
+  agent;
+  \item judge whether the measurement is valid at all (see below);
+  \item list limitations, give a caveat on how much weight the result deserves,
+  and suggest next steps.
+\end{enumerate}
+
+If the execution failed, the judge does not answer the research question and
+does not invent results; it explains what went wrong, and the verdict is
+always \textit{inconclusive}.
+
+Two parts of the judge's output are made consistent by plain code afterwards
+(\texttt{enforce\_consistency()}), because an earlier version gave an overall
+fidelity score that did not match its own step-by-step checklist:
+
+\begin{itemize}
+  \item The \textbf{fidelity} score is derived from the checklist: it is
+  \textit{full} if and only if every step is implemented and there are no
+  unreported deviations; \textit{partial} if at least half of the steps are
+  implemented; and \textit{strongly simplified} otherwise. The judge's own
+  score is kept next to it, so the difference stays visible.
+  \item If the \textbf{measurement is not valid}, a conclusive verdict is
+  changed to \textit{inconclusive} (the original verdict is kept as well).
+\end{itemize}
+
+The measurement validity check exists because a technically correct comparison
+on a model that learned nothing says nothing about the hypothesis. The judge
+checks, among other things, that the baseline scores at least about twice the
+chance level, that the training loss dropped by at least about 25\% (or that
+early stopping or a plateau was reached), that enough seeds were used for the
+statistical test, and that none of the sanity checks in the output failed.
+The same thresholds are used for every experiment.
+
+The judge runs on the same model as the agent (\texttt{gpt-5.3-codex}). My
+reasoning is that the model that checks the work should not be weaker than the
+model that did it.
+
+\subsection{The quality gate}
+
+A result passes the \textbf{quality gate} when the fidelity is \textit{full}
+and the verdict is not \textit{inconclusive}. If it does not pass, the
+execution is repeated, up to two extra rounds. The new round gets concrete
+feedback: which steps were missing or incomplete (with the judge's evidence),
+which deviations were not reported, and, if the measurement was invalid, which
+checks failed. It also gets the previous version of the script for reference.
+
+The gate deliberately does \textbf{not} look at whether the hypothesis was
+confirmed. A rejected hypothesis is a valid scientific result. Repeating the
+experiment until the hypothesis is confirmed would amount to p-hacking and
+would go directly against requirement R6. The gate only checks whether the
+experiment did what the specification said, and whether the measurement can
+support a conclusion at all.
+
+If no round passes the gate, the system uses the \textbf{best} round instead of
+the last one. A test run on 8 September 2026 showed why: the first round had a
+successful but partially faithful result, while the second round got stuck
+completely and produced no output, and the old code used that empty second
+round simply because it came last. Rounds are now ranked first on whether the
+execution succeeded, then on fidelity, and then on whether the verdict was
+conclusive.
+
+% ---------------------------------------------------------------------
+\section{Thesis writing}
+\label{sec:writing}
+
+The writing stage combines the literature chapter, the research programme and
+the results of all sub-experiments into one document. The structure follows
+the official FEA guidelines for the layout of the master's dissertation.
+% TODO: cite the FEA lay-out note.
+
+Each chapter (Introduction, Method, Results, Discussion, Conclusion and
+Societal Reflection) is written by its own model call, with its own prompt. All
+prompts contain a target word count that grows with the number of
+sub-experiments. Without one, the model tends to compress rich source material
+into a few sentences, which is the same problem I ran into with the literature
+chapter.
+
+The main design requirement for the writing stage was that a thesis with three
+sub-experiments should not read like three reports glued together. This is
+handled in the prompts:
+
+\begin{itemize}
+  \item the Introduction states the overarching question and explains how the
+  sub-hypotheses address it together, based on the programme's rationale;
+  \item the Method and Results chapters get a shared introduction, followed by
+  a subsection per experiment only when there is more than one;
+  \item the Discussion is written as \textbf{one} synthesis that weighs the
+  verdicts of all experiments together, links them to specific papers from the
+  literature chapter, and discusses where the experiments confirm or
+  contradict each other;
+  \item the Conclusion summarises the combined answer and adds no new claims.
+\end{itemize}
+
+The Abstract and the Extended Abstract are written last, as condensations of
+the chapters that already exist, so that they cannot introduce new claims.
+
+A number of parts are built in plain Python without a language model, because
+they are factual and complete already: the title page, the table of contents,
+the list of figures, the figures themselves (the \texttt{plot.png} of each
+experiment, inserted after the Results), the reference list, and the
+appendices with the executed code and the raw \texttt{output.json} of every
+experiment. The list of abbreviations is the only front-matter part that uses a
+model, and it may only list abbreviations that literally appear in the text.
+
+The title page replaces the parts of the official layout that assume a human
+author (the confidentiality statement, the preface and the permission for
+loan) with a short note stating that the document was generated autonomously
+and is not a real submission. Inventing those parts would go against
+requirement R2.
+
+Finally, the document is converted to a LaTeX project based on the official
+UGent thesis template, ready to upload to Overleaf. The conversion is
+deterministic: a small converter handles exactly the Markdown constructions
+that the writing prompts produce (headings, emphasis, code blocks, lists,
+simple tables and the inserted figures) and escapes LaTeX special characters.
+Because it is a change of format and not a new generation step, it cannot add
+content. References are kept as plain author--year text; all references are
+included in a \texttt{.bib} file and listed with \texttt{\textbackslash
+nocite\{*\}}.
+
+% ---------------------------------------------------------------------
+\section{Grading}
+\label{sec:grading}
+
+The last stage grades the generated document against the official UGent rubric
+for the master's dissertation in engineering. The rubric is copied literally
+from the document provided by my promotors: 20 criteria, each with four levels
+(Excellent, Good or Very Good, Sufficient, Insufficient or Weak).
+
+Four of the 20 criteria cannot be applied to a generated document: organisation
+and time management, attitude, handling feedback, and a critical view of one's
+own performance. They assess how a human student behaves over the course of a
+project, and there is no such process to observe here. These criteria are
+marked as not applicable and the grading model is not allowed to score them.
+
+Grading happens in two passes, following the same check-in-a-separate-step
+pattern as elsewhere in the system. The first pass grades each of the 16
+applicable criteria with a justification that has to point to concrete
+evidence in the document. The second pass is a strict second reader that looks
+for two specific errors and lowers scores where needed: \textbf{inconsistency}
+(the same fact counted as a weakness for one criterion and as a strength for
+another) and \textbf{unjustified leniency} (a high level with a vague
+justification). This second pass was added after a first version of the grader
+scored the same fallback to synthetic data low for one criterion and high for
+another (as ``dealing with uncertainty well''). The grading prompt also contains
+calibration rules, for example that \textit{Excellent} should be rare and that
+needing more quality rounds is not a sign of good organisation.
+
+The grader gets some process information from the run report, such as the
+number of design and quality rounds per experiment. These numbers are
+annotated in Python before they are passed on (for example: ``2 quality rounds
+means that two earlier attempts were not faithful to the specification''), so
+that the model does not have to interpret raw numbers itself.
+
+The grader does not compute a total score. The rubric does not define how the
+16 levels should be combined into one mark; that is the examiner's decision,
+and a computed percentage would suggest a precision the rubric does not have.
+
+% ---------------------------------------------------------------------
+\section{Model configuration}
+\label{sec:models}
+
+All model calls go through one module, \texttt{llm\_providers.py}, which
+decides which provider and model each stage uses. All supported providers
+(OpenAI, DeepSeek, Kimi and GLM) offer an OpenAI-compatible API, so changing the
+model of a stage is a one-line change. If the API key for a configured provider
+is missing, the stage falls back to OpenAI with a visible warning instead of
+failing in an unclear way.
+
+The module also wraps every client so that each call is logged with its stage,
+model, duration and token counts. Every run report contains the totals per
+stage, which is what the cost analysis in Section~\ref{sec:evaluation-method}
+is based on.
+
+For the evaluation of the architecture, I fixed the model of every stage to
+GPT-4o (\texttt{FORCE\_SINGLE\_MODEL\_FOR\_EVALUATION}), with two exceptions:
+the execution agent and the judge run on \texttt{gpt-5.3-codex}. Without this
+choice, a difference between two runs could be caused by the architecture or
+by the models, and the two effects could not be separated. The per-stage model
+comparison is a separate experiment (Section~\ref{sec:evaluation-method}).
+
+% ---------------------------------------------------------------------
+\section{Design evolution}
+\label{sec:evolution}
+
+Table~\ref{tab:evolution} summarises the most important changes to the design,
+and what prompted each of them. I include it because most design choices in
+this chapter only make sense in light of the problem they solved.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{|p{2.2cm}|p{5.4cm}|p{5.4cm}|}
+    \hline
+    \textbf{Date (2026)} & \textbf{Change} & \textbf{Reason} \\
+    \hline
+    early Aug & Literature pipeline with full-text extraction and a separate hallucination check & First working proof of concept \\
+    \hline
+    12 Aug & First complete run on one topic (literature + one experiment + three chapters) & Demonstration for the promotors \\
+    \hline
+    31 Aug & Hypothesis formulated before the design; richness required in the design; network allowlist dropped & Promotor feedback; experiments too thin to write about; allowlist too restrictive \\
+    \hline
+    8 Sep & Research programme of 1--3 hypotheses; quality loop instead of a linear pipeline; grading agent & Promotor feedback (``loop it, not linear''); need to evaluate the end product \\
+    \hline
+    9 Sep & Full FEA layout, Societal Reflection chapter, LaTeX output & Rubric flagged the missing reflection chapter \\
+    \hline
+    18--22 Sep & Central model configuration; process evaluation; usage logging per stage & Promotor feedback (test other models, evaluate the steps themselves) \\
+    \hline
+    25 Sep & PyTorch preinstalled in the sandbox; pip allowlist built and dropped & Neural network experiments fell back to scikit-learn \\
+    \hline
+    4--5 Oct & Agent-based execution without a time limit; judge with step checklist and measurement validity & One-shot generation crashed in about 75\% of the rounds \\
+    \hline
+    26 Oct & Shared, rate-limited arXiv client; strict citation verification in the baseline comparison & arXiv blocked the machine; old citation check was not discriminative \\
+    \hline
+  \end{tabular}
+  \caption{Main design changes and their motivation.}
+  \label{tab:evolution}
+\end{table}
+% TODO: check the date of the checkpoint/resume feature and add it if relevant.
+
+% ---------------------------------------------------------------------
+\section{Evaluation methodology}
+\label{sec:evaluation-method}
+
+The grading stage in Section~\ref{sec:grading} only looks at the final
+document of a single run. To evaluate the system itself, I use five
+complementary evaluations. Where possible they are mechanical, meaning that the
+numbers are computed directly from the logged reports and not judged by
+another language model. Otherwise, the evaluation of an AI system would itself
+depend on AI judgement.
+
+\subsection{Process evaluation of the pipeline}
+
+The script \texttt{evaluate\_pipeline\_runs.py} goes through all stored run
+reports and computes, without any model call:
+
+\begin{itemize}
+  \item the success rate, using the final statuses from
+  Section~\ref{sec:overview}, so that it is clear \emph{how} a run ended and
+  not just whether it ended;
+  \item the effect of the design loop: the share of designs approved at the
+  first attempt versus after revision;
+  \item the effect of the quality loop: how often the gate is passed at the
+  first attempt, how often after extra rounds, and how often the best-round
+  fallback is used;
+  \item the distribution of hypothesis verdicts (a system that confirms every
+  hypothesis would be suspicious);
+  \item the duration and token use per stage, to find the bottleneck.
+\end{itemize}
+
+Reports from older versions of the architecture are recognised and included
+as far as possible; a metric that cannot be derived for an older version is
+reported as not applicable instead of being guessed.
+
+On the advice of my promotors, the topics for this evaluation stay within one
+direction, the design of efficient neural architectures for edge devices, but
+vary the application and the target device. I use six specified topics: image
+classification on microcontrollers, object detection on edge GPUs, keyword
+spotting on battery-powered microcontrollers, time-series anomaly detection on
+IoT sensor nodes, semantic segmentation on mobile devices, and text
+classification on edge inference accelerators. Four earlier runs on the generic
+topic \textit{``architecture design of neural networks''} serve as a contrast
+group, which makes it possible to test whether a more specific topic improves
+the results.
+
+\subsection{Comparison of execution strategies}
+
+To compare the one-shot executor with the agent, I built a test bench that runs
+only the execution, judge and quality gate, starting from a fixed experiment
+specification. It uses exactly the same functions as the full pipeline, but
+skips the literature review, the design and the writing, so that a test takes
+minutes to an hour instead of hours. Both executors are run on the same
+specifications, and I compare whether the execution succeeds, the fidelity
+score and whether the quality gate is passed. % TODO: list the specifications and the number of repetitions per executor.
+
+\subsection{Comparison with a naive baseline}
+
+To show what the pipeline adds over simply asking a language model, I compare
+it with a naive baseline: GPT-4o gets a short prompt asking for a complete
+thesis chapter with a literature review, citations to real papers, a method and
+``concrete, specific quantitative results''. The baseline has no tools and
+cannot run code. For the six specified topics, I measure:
+
+\begin{itemize}
+  \item the number of quantitative claims (percentages, latencies, sizes) in
+  the baseline text. Since the baseline ran no code, none of them come from an
+  actual measurement;
+  \item the correctness of every reference in the baseline's reference list.
+  Each reference is looked up by title on OpenAlex and, if it is not found
+  there, on arXiv. It only counts as verified when the title, the first author
+  and the year (within one year) all match. A reference whose title exists but
+  whose author or year is wrong is counted separately, and a reference that
+  could not be checked because of an API error is never counted as invented.
+\end{itemize}
+
+The papers in the pipeline's own literature review do not need this check:
+they were retrieved from arXiv by the system itself and were never written
+from memory by a model.
+
+\subsection{Model comparison per stage}
+
+Following my promotors' question whether other models than GPT-4o perform
+better, I compared models per stage, using a metric that fits the stage:
+
+\begin{itemize}
+  \item experiment design: the number of revision rounds and whether the design
+  was approved (DeepSeek versus GPT-4o, repeated three times);
+  \item literature extraction: the number of problems found by the existing
+  hallucination check, which stays the same for both models so that only the
+  extraction model varies (Kimi versus GPT-4o);
+  \item grading: a regression test on a thesis whose grading problems I already
+  knew and had fixed;
+  \item more subjective tasks (hypothesis quality, writing quality): a pairwise
+  comparison by a third model that is not one of the two being compared, with
+  the order of the two texts randomised to avoid position bias.
+\end{itemize}
+
+The LLM-as-judge comparisons ran once per pair and are therefore an indication,
+not a statistically strong result.
+
+\subsection{Grading of the generated documents}
+
+Finally, every complete run produces a grading report
+(Section~\ref{sec:grading}). I use these reports as a measure of the quality of
+the end product, while keeping two limitations in mind. First, the grader is a
+language model judging text written by language models, possibly of the same
+family, which may make it more lenient than a human examiner. Second, a high
+rubric score says that the document looks like a good thesis, not that its
+experiment is scientifically sound; that is what the judge and the quality gate
+are for. % TODO: mention the planned expert evaluation (item D) if it happens.
+
+\subsection{Experimental setup and reproducibility}
+
+All runs use the configuration of Section~\ref{sec:models}. The Python packages
+of the project are pinned in \texttt{requirements.txt}, and every execution
+report stores the agent model, the git commit, the sandbox image and the exact
+package versions inside the sandbox. The seeds of the experiments themselves are
+fixed in the generated code and stored in the output.
+
+Language model calls are not deterministic, however: the same input does not
+always give the same output. Two runs on the same topic can therefore lead to
+different hypotheses, designs and results. The evaluation in
+Chapter~\ref{ch:results} should be read with this in mind, and most numbers are
+based on a small number of runs per topic. % TODO: update when the reproducibility runs (item F) are done.
