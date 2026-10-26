@@ -112,7 +112,8 @@ instellingen waarbij de uitkomst iets zegt. Concreet:
   nodig is, binnen wat de specificatie toestaat.
 - Meet genoeg herhalingen (seeds, folds) en rapporteer gemiddelde én spreiding. Bij meerdere
   vergelijkingen met dezelfde baseline: pas de correctie uit de specificatie toe (anders Holm).
-- Bouw sanity checks in en schrijf ze onder "sanity_checks" in output.json, bv. baseline- versus kansniveau,
+- Bouw sanity checks in en schrijf ze onder "sanity_checks" in output.json, elk als object met een expliciet
+  veld "passes": true/false (dat wordt automatisch gelezen; andere velden zijn toelichting), bv. baseline- versus kansniveau,
   trainings- versus testprestatie, of de loss echt gedaald is.
 - Wees eerlijk over wat het resultaat wel en niet zegt, ook in "warnings".
 

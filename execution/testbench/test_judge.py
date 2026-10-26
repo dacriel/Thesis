@@ -49,6 +49,16 @@ i = ir.enforce_consistency(base(), {"success": True, "final_output": {"sanity_ch
 check("mislukte sanity_check in output -> niet_conclusief", i["hypothesis_verdict"]["verdict"] == "niet_conclusief", i["hypothesis_verdict"])
 check("_sanity_failed herkent geneste/passed-vormen", ir._sanity_failed({"a": {"sanity_checks": [{"passed": False}]}})
       and not ir._sanity_failed({"sanity_checks": {"x": True, "y": {"passed": True}}}) and not ir._sanity_failed({"acc": False}))
+# 26 okt 2026, echte run: een geneste OBSERVATIE (false = goed nieuws) mag geen mislukte check zijn
+real = {"sanity_checks": {
+    "baseline_above_chance": {"chance_level": 0.1, "baseline_mean_accuracy": 0.57, "passes": True},
+    "loss_decrease_per_condition": {"no_aug": {"fraction_runs_loss_decreased": 1.0, "passes": True}},
+    "augmentation_degradation_check": {"rotation": {"mean_accuracy_difference_vs_baseline": -0.017,
+                                                    "strong_degradation_lt_minus_0_02": False},
+                                       "combined": {"strong_degradation_lt_minus_0_02": True}}}}
+check("geneste observatie-boolean (false = geen degradatie) is GEEN mislukte check", not ir._sanity_failed(real))
+real["sanity_checks"]["loss_decrease_per_condition"]["no_aug"]["passes"] = False
+check("maar een geneste passes=false wel", ir._sanity_failed(real))
 
 # 7. mislukt experiment: niets aanpassen
 f = base(fid="n.v.t._mislukt", verdict="niet_conclusief", steps=())

@@ -209,23 +209,35 @@ def _call_judge(model: str, system_prompt: str, user_prompt: str, attempt: int) 
     return json.loads(response.choices[0].message.content)
 
 
+_PASS_KEYS = ("passes", "passed", "pass", "ok")
+
+
 def _sanity_failed(output) -> bool:
-    """True als de output zelf een mislukte sanity check meldt (sleutel 'sanity_checks' met een False/
-    passed-False/ok-False erin, op eender welk niveau)."""
-    def bad(v):
-        if v is False:
-            return True
+    """True als de output zelf een mislukte sanity check meldt. Een check is mislukt als (a) een
+    true/false-waarde RECHTSTREEKS onder 'sanity_checks' (of in een lijst daaronder) false is, of (b) een
+    expliciet veld passes/passed/pass/ok ergens daaronder false is. Andere booleans DIEPER in een check zijn
+    observaties, geen resultaat. (26 okt 2026: vroeger telde ELKE false als mislukt, zodat
+    "strong_degradation_lt_minus_0_02": false -- 'geen sterke degradatie', goed nieuws -- een geldige meting
+    ongeldig verklaarde en een verworpen hypothese als niet_conclusief liet herdoen.)"""
+    def bad(v, top: bool):
+        if isinstance(v, bool):
+            return top and v is False
         if isinstance(v, dict):
-            if v.get("passed") is False or v.get("ok") is False or v.get("pass") is False:
+            if any(v.get(k) is False for k in _PASS_KEYS):
                 return True
-            return any(bad(x) for x in v.values())
+            return any(bad(x, False) for k, x in v.items() if k not in _PASS_KEYS)
         if isinstance(v, list):
-            return any(bad(x) for x in v)
+            return any(bad(x, top) for x in v)
         return False
+
+    def bad_checks(checks):
+        if isinstance(checks, dict):
+            return any(bad(v, True) for v in checks.values())
+        return bad(checks, True)
 
     def walk(o):
         if isinstance(o, dict):
-            return any((k == "sanity_checks" and bad(v)) or walk(v) for k, v in o.items())
+            return any((k == "sanity_checks" and bad_checks(v)) or walk(v) for k, v in o.items())
         if isinstance(o, list):
             return any(walk(x) for x in o)
         return False
