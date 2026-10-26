@@ -132,7 +132,29 @@ waits = []
 openalex.urllib.request.urlopen = fake_urlopen
 openalex.time.sleep = lambda s: waits.append(s)
 res = openalex.fetch_works({"search": "x"})
-check("OpenAlex 429 twee keer -> wacht (Retry-After, dan backoff) en lukt", res == [{"id": "W1"}] and 1 in waits and 30 in waits, waits)
+check("OpenAlex 429 per seconde twee keer -> kort wachten (Retry-After, dan backoff) en lukt",
+      res == [{"id": "W1"}] and 1 in waits and 5 in waits and max(waits) < 60, waits)
+
+# Het scenario van 26 okt: dagbudget op, OpenAlex zegt "wacht 29218 s" -> NIET wachten, meteen een fout,
+# en volgende aanroepen falen meteen zonder aanvraag (tot de reset).
+requests_made = {"n": 0}
+def budget_gone(req, timeout=30):
+    requests_made["n"] += 1
+    raise urllib.error.HTTPError("u", 429, "Too Many", {"X-RateLimit-Reset": "29218", "X-RateLimit-Remaining": "0"}, None)
+openalex.urllib.request.urlopen = budget_gone
+waits.clear()
+try:
+    openalex.fetch_works({"search": "y"}); got = None
+except openalex.OpenAlexUnavailable as e:
+    got = e
+try:
+    openalex.fetch_works({"search": "z"}); got2 = None
+except openalex.OpenAlexUnavailable as e:
+    got2 = e
+check("dagbudget op -> meteen OpenAlexUnavailable, geen urenlange wachttijd",
+      got is not None and max(waits or [0]) < 60, (got, waits))
+check("daarna geen nieuwe aanvragen meer tot de reset", got2 is not None and requests_made["n"] == 1, requests_made)
+openalex._unavailable_until = 0.0
 
 print("\nALLES OK" if not fails else f"\n{len(fails)} MISLUKT: {fails}")
 sys.exit(1 if fails else 0)

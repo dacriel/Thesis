@@ -47,20 +47,44 @@ def normalize(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
 
 
-# Beleefd tempo (26 okt 2026): de eerste literatuurrun met versie 2 kreeg 31 keer HTTP 429 van OpenAlex
-# (tientallen zoek- en statusaanvragen kort na elkaar, zonder e-mailadres in de "polite pool"), waardoor
-# publicatiestatus en citaties voor een deel van de papers onbekend bleven. Daarom: minstens
-# MIN_INTERVAL tussen aanvragen, en bij 429 een LANGE wachttijd (Retry-After indien gegeven).
-MIN_INTERVAL = 0.5 if not OPENALEX_MAILTO else 0.15
-RATE_LIMIT_BACKOFF = (10, 30, 60, 120)
+# Limieten van OpenAlex (2026): een DAGBUDGET (zonder key ~$0,10/dag, met een gratis API-key $1/dag =
+# 10x) en een maximum aantal aanvragen per seconde (10 zonder key, 30 met). Beide geven HTTP 429; het
+# dagbudget wordt pas om middernacht UTC hersteld (header X-RateLimit-Reset = seconden tot dan).
+# Geschiedenis (26 okt 2026): eerst 31x 429 in één run (te snel na elkaar) -> tempo + backoff
+# toegevoegd; daarna, met het dagbudget op, stuurde OpenAlex "wacht 29218 s" en de run wachtte braaf 8 uur.
+# Nu: een korte 429 (per seconde) -> kort wachten en opnieuw; een OP DAGBUDGET (lange reset of 0
+# resterend) -> OpenAlex tot de reset als onbeschikbaar markeren en METEEN een fout geven, zodat de
+# pipeline zonder OpenAlex verder kan (arXiv-kandidaten, publicatiestatus "fout"/onbekend).
+OPENALEX_API_KEY = os.getenv("OPENALEX_API_KEY")
+MIN_INTERVAL = 0.05 if OPENALEX_API_KEY else 0.15
+SHORT_BACKOFF = (2, 5, 15)          # voor een 429 op het per-seconde-maximum
+MAX_WAIT_SECONDS = 60               # een langere opgelegde wachttijd = dagbudget op
 _last_request = 0.0
+_unavailable_until = 0.0
+
+
+class OpenAlexUnavailable(RuntimeError):
+    """Het dagbudget van OpenAlex is op; pas na de reset (middernacht UTC) weer beschikbaar."""
+
+
+def _reset_seconds(headers) -> int | None:
+    for name in ("X-RateLimit-Reset", "Retry-After"):
+        value = headers.get(name) if headers else None
+        if value and str(value).strip().isdigit():
+            return int(str(value).strip())
+    return None
 
 
 def fetch_works(params: dict, max_retries: int = 2) -> list[dict]:
-    """Eén /works-aanvraag. Gooit een exceptie bij een definitieve fout."""
-    global _last_request
+    """Eén /works-aanvraag. Gooit een exceptie bij een definitieve fout (OpenAlexUnavailable als het
+    dagbudget op is)."""
+    global _last_request, _unavailable_until
     import urllib.error
+    if time.time() < _unavailable_until:
+        raise OpenAlexUnavailable(f"dagbudget op, nog {int(_unavailable_until - time.time())} s tot de reset")
     params = dict(params)
+    if OPENALEX_API_KEY:
+        params["api_key"] = OPENALEX_API_KEY
     if OPENALEX_MAILTO:
         params["mailto"] = OPENALEX_MAILTO
     url = f"{OPENALEX_WORKS_URL}?{urllib.parse.urlencode(params)}"
@@ -73,11 +97,18 @@ def fetch_works(params: dict, max_retries: int = 2) -> list[dict]:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return json.loads(resp.read().decode("utf-8")).get("results") or []
         except urllib.error.HTTPError as e:
-            if e.code == 429 and rate_limited < len(RATE_LIMIT_BACKOFF):
-                retry_after = e.headers.get("Retry-After") if e.headers else None
-                wait = int(retry_after) if retry_after and retry_after.isdigit() else RATE_LIMIT_BACKOFF[rate_limited]
+            if e.code == 429:
+                reset = _reset_seconds(e.headers)
+                remaining = (e.headers or {}).get("X-RateLimit-Remaining")
+                budget_gone = (reset is not None and reset > MAX_WAIT_SECONDS) or str(remaining).strip() in ("0", "0.0")
+                if budget_gone or rate_limited >= len(SHORT_BACKOFF):
+                    _unavailable_until = time.time() + (reset if reset else 3600)
+                    print(f"    OpenAlex: dagbudget op (reset over {reset if reset else '?'} s) -- verder ZONDER "
+                          f"OpenAlex tot dan. Tip: zet een gratis OPENALEX_API_KEY in .env (10x zoveel budget).")
+                    raise OpenAlexUnavailable("dagbudget op") from e
+                wait = reset if reset else SHORT_BACKOFF[rate_limited]
                 rate_limited += 1
-                print(f"    OpenAlex: te veel aanvragen (429), wacht {wait}s...")
+                print(f"    OpenAlex: te veel aanvragen per seconde (429), wacht {wait}s...")
                 time.sleep(wait)
                 continue
             if attempt >= max_retries:

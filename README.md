@@ -49,7 +49,12 @@ Zo opnieuw opgezet op 26 oktober 2026, nadat de vorige pc kapot ging:
 3. `python -m venv venv` en `venv\Scripts\python.exe -m pip install -r requirements.txt`.
 4. **Docker Desktop**, daarna de sandbox-image bouwen (zie Stap 2 hieronder).
 5. **`.env`** in de rootmap met minstens `OPENAI_API_KEY=...` (het account moet toegang hebben tot
-   `gpt-5.3-codex`); optioneel `DEEPSEEK_API_KEY`, `KIMI_API_KEY`, `GLM_API_KEY`, `OPENALEX_MAILTO`.
+   `gpt-5.3-codex`) en **`OPENALEX_API_KEY=...`** (gratis via openalex.org/signup → Settings → API key:
+   zonder key heeft OpenAlex een dagbudget van ~$0,10, op na een paar runs/tests; met key $1 per dag =
+   10.000 credits, een zoekaanvraag kost er 10). Optioneel `DEEPSEEK_API_KEY`, `KIMI_API_KEY`,
+   `GLM_API_KEY`, `OPENALEX_MAILTO`. Is het OpenAlex-dagbudget toch op (HTTP 429 met een reset van uren),
+   dan gaat de literatuurstap verder ZONDER OpenAlex tot middernacht UTC (`openalex.OpenAlexUnavailable`)
+   i.p.v. te wachten.
 6. Snelle controle zonder API-kosten: de offline tests in `execution/testbench/` (`test_prepare_code.py`,
    `test_agent_session.py`, `test_judge.py`, `test_resume.py`, `test_literature.py`, `test_director.py`;
    `test_bootstrap_sandbox.py` gebruikt Docker).
