@@ -69,7 +69,7 @@ def run_scenario(n_planned, director_answers, interps, run_id=None):
         return {"final_spec": {"topic": topic, "hypothesis": hyp}, "rounds_needed": 0, "fully_approved": True}
     rp._design_and_validate_from_hypothesis = fake_design
     seq = iter(interps)
-    def fake_quality_loop(report, topic, spec, allow_network, max_quality_rounds, stage_prefix):
+    def fake_quality_loop(report, topic, spec, allow_network, max_quality_rounds, stage_prefix, reference_code=None):
         return {"success": True, "attempts_log": [{"success": True, "code": "c"}]}, next(seq), [{"round": 0}]
     rp._run_execution_and_interpretation_with_quality_loop = fake_quality_loop
     answers = iter(director_answers)

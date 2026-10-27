@@ -158,6 +158,10 @@ def pipeline_facts(exp: dict, programme: dict | None) -> dict:
         "rationale": spec.get("rationale"),
         "planned_steps": spec.get("steps"),
         "dataset_justification": spec.get("dataset_justification"),
+        # Gedeeld protocol (27 okt 2026, run_pipeline._protocol_context): op welk experiment deze opzet voortbouwt
+        # en wat er bewust aan veranderd werd.
+        "protocol_reference_experiment": spec.get("protocol_reference_experiment"),
+        "protocol_changes": spec.get("protocol_changes"),
         # Gezaghebbend over de gebruikte data: wat de code zelf rapporteert. data_resource is enkel gevuld als
         # er iets gedownload werd; sinds de datasets in de sandbox-image zitten is het meestal leeg.
         "dataset_used": out.get("dataset_used") or (rep.get("data_resource") or {}).get("name"),
@@ -256,6 +260,10 @@ def format_facts(sheet: dict, sections: list[str] | None = None, include_pipelin
             d = p["director_decision_before"]
             lines.append(f"Why this experiment was run (research-director decision '{d['decision']}' after the "
                          f"previous experiment): {d.get('rationale')}")
+        if p.get("protocol_reference_experiment"):
+            lines.append(f"Shared protocol: this experiment reused the data, model, training procedure and statistics "
+                         f"of Experiment {p['protocol_reference_experiment']}, changing only: "
+                         f"{p.get('protocol_changes') or 'the factor under study'}")
         lines.append(f"Data actually used (as reported by the experiment code): {p.get('dataset_used')}")
         lines.append(f"Execution attempts: {p['execution_attempts']}")
         if p["quality_rounds"]:

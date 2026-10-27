@@ -203,6 +203,16 @@ BELANGRIJKE REGELS:
     val terug op [concreet automatisch alternatief]"). Neem het bestaan of de
     geschiktheid van een externe bron NOOIT zomaar aan zonder dit expliciet als
     stap te benoemen.
+  - UITZONDERING: CIFAR-10, MNIST en Fashion-MNIST staan voorgeïnstalleerd in de sandbox
+    (/datasets/cifar10.npz, /datasets/mnist.npz, /datasets/fashion_mnist.npz). Gebruik je een
+    van die drie, schrijf dan als stap enkel "Laad <naam> uit de voorgeïnstalleerde kopie
+    (/datasets/<bestand>.npz)", ZONDER verificatie- of terugvalstap en zonder torchvision- of
+    Hugging Face-download: die is overbodig en een niet-uitgewerkt terugvalpad wordt anders
+    onterecht als afwijking aangerekend.
+  - Traint het experiment modellen: leg in de stappen vast dat elke run traint tot convergentie
+    (early stopping op de validatieset met een ruim epoch-plafond) en dat per conditie de beste
+    validatie-epoch van elke run gerapporteerd wordt, zodat controleerbaar is dat geen model nog
+    aan het leren was toen de training stopte.
 - Controleer of elke tool die je noemt ook echt het beoogde doel dient. Een tool
   bedoeld om een kwetsbaarheid actief te misbruiken/aan te vallen (bv. een
   penetratietesttool) is NIET hetzelfde als een tool om iets te detecteren of te
@@ -331,7 +341,9 @@ CRITERIA:
    "requires_external_dataset"? En als "requires_external_dataset" true is:
    bevat de eerste stap een expliciete verificatie of de externe dataset/tool/
    library bestaat/geschikt is, met een concreet automatisch terugvalplan
-   indien niet?
+   indien niet? UITZONDERING: CIFAR-10, MNIST en Fashion-MNIST staan voorgeïnstalleerd
+   (/datasets/*.npz); voor die drie is een verificatie- of terugvalstap OVERBODIG en
+   vraag je er ook niet om.
 4. TOOL-DOEL-MATCH: dient elke genoemde tool ook echt het beoogde doel (bv. geen
    aanvalstool ingezet als detectietool)?
 5. GENERATIE VS. DETECTIE GESCHEIDEN: als het experiment zowel iets moet
@@ -470,7 +482,9 @@ TWEE VEELVOORKOMENDE VALKUILEN:
    die je in deze of een vorige ronde zelf toevoegde), zorg dat
    "dataset_justification" een inhoudelijk argument geeft dat consistent is met
    "requires_external_dataset", en dat bij true ook STAP 1 verificatie +
-   terugvalplan bevat — niet enkel de ene uit de suggestie.
+   terugvalplan bevat — niet enkel de ene uit de suggestie. Uitzondering: voor de
+   voorgeïnstalleerde CIFAR-10, MNIST en Fashion-MNIST volstaat "laad uit /datasets/...",
+   zonder terugvalplan.
 2. Controleer na je wijziging dat je geen kerncriterium hebt laten regresseren.
 
 Antwoord UITSLUITEND met geldige JSON in exact hetzelfde formaat als de originele

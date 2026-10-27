@@ -38,6 +38,8 @@ sys.path.insert(0, str(THESIS_ROOT))
 import execute_experiment as ee  # noqa: E402
 from sandbox_runner import SandboxJob, RUNS_DIR  # noqa: E402
 from resolve_dataset import needs_external_dataset, find_real_dataset_file  # noqa: E402
+from convergence import (AGENT_FEEDBACK as CONV_AGENT_FEEDBACK, MISSING_FEEDBACK as CONV_MISSING_FEEDBACK,  # noqa: E402
+                         convergence_problems, trains_iteratively)
 
 # Vangnetten (aantallen, geen tijd); overschrijfbaar via omgevingsvariabelen.
 MAX_EXPLORE_CALLS = int(os.getenv("AGENT_MAX_EXPLORE_CALLS", "60"))
@@ -94,10 +96,12 @@ op verkenningen van hooguit enkele minuten. Verken met een MINI-versie (1 seed, 
 en schaal pas op als die klopt. Haal tijd uit efficiëntie voor je iets schrapt: decodeer een dataset
 EENMALIG naar tensors (niet per epoch of per run opnieuw uit PIL/parquet), cache in /work tijdens
 verkenningen (het eindscript doet het zelf eenmalig bovenaan), evalueer per epoch op de validatieset en op
-de test-set pas aan het einde, gebruik early stopping met een kleine patience en een plafond op het aantal
-epochs, en zet `torch.set_num_threads(2)`. Pas als dat niet volstaat en de run veel langer dreigt te duren,
-vereenvoudig dan het MODEL of de datasetgrootte, niet de convergentie of de spec-stappen, en meld het in
-"deviations". Schrap nooit stilletjes.
+de test-set pas aan het einde, gebruik early stopping (patience minstens 5 epochs of 10 % van het plafond)
+met een epoch-plafond dat RUIM genoeg is om zelden bereikt te worden, en zet `torch.set_num_threads(2)`. Tijd
+besparen gebeurt NOOIT door het epoch-plafond te verlagen: een model dat nog leert wanneer de training stopt,
+maakt elke vergelijking waardeloos (zie de convergentiecontrole hieronder). Dreigt de run veel te lang te duren,
+verminder dan het aantal condities, de datasetgrootte of de modelgrootte binnen wat de specificatie toelaat,
+niet de convergentie of de spec-stappen, en meld het in "deviations". Schrap nooit stilletjes.
 
 WETENSCHAPPELIJKE MEERWAARDE
 Het doel is een experiment dat de hypothese echt kan toetsen, niet een experiment dat enkel de stappen
@@ -115,6 +119,12 @@ instellingen waarbij de uitkomst iets zegt. Concreet:
 - Bouw sanity checks in en schrijf ze onder "sanity_checks" in output.json, elk als object met een expliciet
   veld "passes": true/false (dat wordt automatisch gelezen; andere velden zijn toelichting), bv. baseline- versus kansniveau,
   trainings- versus testprestatie, of de loss echt gedaald is.
+- Traint het experiment modellen over epochs, schrijf dan ook "training_convergence" in output.json: per conditie
+  (mag genest, bv. per datagrootte) {{"max_epochs": <plafond>, "patience": <early-stopping-patience>,
+  "best_epochs": [<beste validatie-epoch van elke run, 1-gebaseerd>]}}. Dit wordt automatisch gecontroleerd: valt bij
+  meer dan 30 % van de runs van een conditie de beste epoch in de laatste max(patience, 10 % van het plafond, 2)
+  epochs, dan kon early stopping nooit afgaan, leerde het model mogelijk nog en is de meting ONGELDIG. Controleer dit al in je
+  verkenning (train de baseline één keer met een ruim plafond en kijk waar de beste epoch valt).
 - Wees eerlijk over wat het resultaat wel en niet zegt, ook in "warnings".
 
 {_RULES}"""
@@ -259,8 +269,17 @@ class _Session:
             self.best_success = result
             out = json.dumps(result["output"], ensure_ascii=False, indent=1)
             stdout_tail = ee._truncate("\n".join((result["stdout"] or "").strip().splitlines()[-25:]), 2000, "end")
+            # Deterministische convergentiecontrole (convergence.py) VOOR de rechter: een ondergetraind experiment
+            # nu al laten herstellen kost één eindrun, een kwaliteitsronde achteraf een volledige agent-lus.
+            conv = convergence_problems(result["output"])
+            conv_block = ""
+            if conv:
+                conv_block = "\n\n" + CONV_AGENT_FEEDBACK.format(problems="; ".join(conv))
+            elif trains_iteratively(code) and not (result["output"] or {}).get("training_convergence"):
+                conv_block = "\n\n" + CONV_MISSING_FEEDBACK
+            self.trace.append({"kind": "convergence_check", "problems": conv, "missing_field": bool(conv_block and not conv)})
             return (f"[EINDRUN GESLAAGD in {elapsed:.0f}s]\noutput.json:\n{ee._truncate(out, 3500, 'start')}\n\n"
-                    f"STDOUT (laatste regels):\n{stdout_tail}\n\n"
+                    f"STDOUT (laatste regels):\n{stdout_tail}{conv_block}\n\n"
                     "CONTROLE (verplicht): loop nu ELKE stap van de specificatie na tegen je code en deze output. "
                     "Ontbreekt een stap, is iets een placeholder/vereenvoudiging die niet echt nodig was, of klopt "
                     "'deviations' niet? Verbeter en roep submit_final opnieuw aan. Klopt alles? Antwoord dan met een "
@@ -368,7 +387,8 @@ def _reproducibility(model: str, pip_freeze: list[str] | None) -> dict:
 
 
 def run_experiment_agentic(spec: dict, allow_network: bool = True, fidelity_feedback: str | None = None,
-                           previous_code: str | None = None, model: str | None = None) -> dict:
+                           previous_code: str | None = None, model: str | None = None,
+                           reference_code: str | None = None) -> dict:
     """Voert het experiment uit via de agent-lus en geeft het uitvoeringsrapport terug."""
     start_time = time.time()
     model = model or ee.MODEL
@@ -390,8 +410,17 @@ def run_experiment_agentic(spec: dict, allow_network: bool = True, fidelity_feed
                      "elke stap, vooral het onderdeel dat hierboven onvoldoende bleek.")
         if previous_code:
             fid_block += f"\n\nVORIGE VERSIE VAN HET SCRIPT (ter referentie):\n{ee._truncate(previous_code, ee.MAX_PREVIOUS_CODE_CHARS, 'start')}"
+    ref_block = ""
+    if reference_code and not previous_code:
+        # Gedeeld protocol (27 okt 2026): de code van het referentie-experiment als vertrekpunt, zodat data,
+        # model en training identiek blijven en de agent niet alles opnieuw hoeft te verkennen.
+        ref_block = (f"\n\nREFERENTIECODE van experiment {spec.get('protocol_reference_experiment')} (geldige meting). "
+                     "Hergebruik daaruit het laden en splitsen van de data, het model, de trainingslus (incl. early "
+                     "stopping en het epoch-plafond), de seeds en de statistiek, zodat dit experiment vergelijkbaar "
+                     "blijft; wijzig enkel wat de specificatie anders vraagt (zie ook 'protocol_changes'). Controleer "
+                     "ook hier de convergentie.\n" + ee._truncate(reference_code, ee.MAX_PREVIOUS_CODE_CHARS, 'start'))
     user_msg = (f"Experiment-specificatie:\n{json.dumps(spec, ensure_ascii=False, indent=2)}"
-                f"{_resource_block(data_resource)}{fid_block}\n\nStart met verkennen en lever een geslaagde eindrun af.")
+                f"{_resource_block(data_resource)}{fid_block}{ref_block}\n\nStart met verkennen en lever een geslaagde eindrun af.")
 
     workdir = str(RUNS_DIR / f"agent_{uuid.uuid4().hex[:8]}")
     session = _Session(allow_network, workdir)

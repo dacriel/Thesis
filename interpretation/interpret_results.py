@@ -7,7 +7,9 @@ from datetime import datetime
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "execution"))
 from llm_providers import get_client_and_model  # noqa: E402
+from convergence import convergence_problems  # noqa: E402
 
 # Op Windows kan de console-encoding (cp1252) crashen op bepaalde Unicode-tekens
 # in AI-gegenereerde tekst (bv. accenten buiten West-Europese talen). Dit zorgt
@@ -81,13 +83,17 @@ Je taak, in deze volgorde:
 3. BEOORDEEL DE TROUW AAN DE SPECIFICATIE MET EEN CHECKLIST: loop ELKE geplande stap
    (elk item in "Geplande stappen") af en geef in "step_checklist" per stap een status:
    "geimplementeerd" (de code doet echt wat de stap zegt), "gedeeltelijk" (deels, of op
-   kleinere schaal/met een proxy dan gevraagd) of "ontbreekt" (niet gedaan of enkel een
-   placeholder). Geef bij ELKE stap het BEWIJS: een korte, letterlijke verwijzing naar de
+   kleinere schaal/met een proxy dan gevraagd), "ontbreekt" (niet gedaan of enkel een
+   placeholder) of "niet_nodig": een VOORWAARDELIJK (deel van een) stap waarvan de voorwaarde
+   zich niet voordeed, bv. "val terug op X als Y niet beschikbaar is" terwijl Y wel beschikbaar
+   was. Bewijs bij "niet_nodig" dat het primaire pad werkte; een niet-uitgewerkt terugvalpad dat
+   niet nodig was, is dan GEEN afwijking en hoort niet in "undeclared_deviations". Een stap die de
+   kern van het experiment is, is nooit "niet_nodig". Geef bij ELKE stap het BEWIJS: een korte, letterlijke verwijzing naar de
    code (functie/regel) of een veld uit de output of stdout. Geen bewijs = geen
    "geimplementeerd". Noteer afwijkingen die uit de code blijken maar NIET in
    "deviations" van de output staan in "undeclared_deviations". Baseer je op de code zelf en
    de stdout-waarschuwingen, niet op aannames. Het eindoordeel "assessment" volgt uit de
-   checklist: "volledig" ALS EN ENKEL ALS elke stap "geimplementeerd" is en
+   checklist: "volledig" ALS EN ENKEL ALS elke stap "geimplementeerd" of "niet_nodig" is en
    "undeclared_deviations" leeg is; "gedeeltelijk" als minstens de helft "geimplementeerd" is;
    anders "sterk_vereenvoudigd". Een andere dataset gebruiken dan een door de omgeving
    gesuggereerde resource is GEEN afwijking, tenzij de specificatie zelf die dataset voorschrijft.
@@ -111,6 +117,11 @@ Je taak, in deze volgorde:
        dan aan het begin (bij classificatie begint die rond ln(K)), OF het script meldt dat
        early stopping/een plateau bereikt werd. Een loss die in een paar epochs maar enkele
        procenten zakt (bv. 2,30 -> 2,17) is NIET geleerd, ook al ligt de accuracy iets boven kans.
+       Bevat de output "training_convergence" (per conditie max_epochs, patience en de beste epoch per
+       run): valt bij meer dan 30 % van de runs van een conditie de beste epoch in de laatste
+       max(patience, 10 % van max_epochs, 2) epochs, dan kon early stopping nooit afgaan en leerde het
+       model mogelijk nog toen de training stopte -> NIET geconvergeerd. Ontbreekt
+       dat veld, kijk dan in de output/stdout naar de beste epoch per run t.o.v. het plafond.
    (c) HERHALINGEN: genoeg seeds/herhalingen voor de gebruikte statistiek, met spreiding.
    (d) SANITY CHECKS: staat er een veld "sanity_checks" in de output en zijn ze in orde? Het
        ONTBREKEN van dit veld alleen maakt de meting NIET ongeldig (oudere specificaties vroegen
@@ -156,7 +167,7 @@ dit exacte formaat:
   },
   "key_findings": ["...", "..."],
   "step_checklist": [
-    {"step": "1", "status": "geimplementeerd" of "gedeeltelijk" of "ontbreekt", "evidence": "..."}
+    {"step": "1", "status": "geimplementeerd" of "gedeeltelijk" of "ontbreekt" of "niet_nodig", "evidence": "..."}
   ],
   "undeclared_deviations": ["... (leeg als er geen zijn)"],
   "fidelity_to_specification": {
@@ -245,6 +256,7 @@ def _sanity_failed(output) -> bool:
 
 
 _FIDELITY_ORDER = {"sterk_vereenvoudigd": 1, "gedeeltelijk": 2, "volledig": 3}
+DONE_STATUSES = ("geimplementeerd", "niet_nodig")
 _CONCLUSIVE = ("bevestigd", "verworpen", "gedeeltelijk_bevestigd")
 
 
@@ -265,7 +277,10 @@ def enforce_consistency(interpretation: dict, report: dict) -> dict:
 
     if report.get("success") and checklist:
         n = len(checklist)
-        done = sum(1 for c in checklist if c.get("status") == "geimplementeerd")
+        # "niet_nodig" (27 okt 2026): een voorwaardelijke stap waarvan de voorwaarde zich niet voordeed, bv. een
+        # terugvalpad voor een dataset die gewoon beschikbaar was. Vroeger telde dat als "gedeeltelijk" en kostte
+        # het een volledige kwaliteitsronde (experiment 2 van de run van 26 okt: ~65 minuten).
+        done = sum(1 for c in checklist if c.get("status") in DONE_STATUSES)
         if done == n and not undeclared:
             derived = "volledig"
         elif done / n >= 0.5:
@@ -274,7 +289,7 @@ def enforce_consistency(interpretation: dict, report: dict) -> dict:
             derived = "sterk_vereenvoudigd"
         if fid["assessment"] != derived:
             fid["assessment_llm"] = fid["assessment"]
-            notes.append(f"fidelity '{fid['assessment']}' -> '{derived}' (checklist: {done}/{n} geimplementeerd, "
+            notes.append(f"fidelity '{fid['assessment']}' -> '{derived}' (checklist: {done}/{n} geimplementeerd of niet nodig, "
                          f"{len(undeclared)} niet-gemelde afwijking(en))")
             fid["assessment"] = derived
 
@@ -286,6 +301,15 @@ def enforce_consistency(interpretation: dict, report: dict) -> dict:
         mv["valid"] = False
         mv["explanation"] = ("De output meldt zelf een mislukte sanity check. " + str(mv.get("explanation", ""))).strip()
         notes.append("meting ongeldig: sanity check in output.json mislukt")
+    conv = convergence_problems(report.get("final_output")) if report.get("success") else []
+    if conv:
+        # Deterministisch, ongeacht het oordeel van de rechter: ondergetrainde modellen toetsen de hypothese niet.
+        mv.setdefault("checks", []).append({"check": "convergentie (training_convergence)", "observed": "; ".join(conv),
+                                            "ok": False})
+        if mv.get("valid", True):
+            mv["valid"] = False
+            mv["explanation"] = ("Niet geconvergeerd: " + "; ".join(conv) + ". " + str(mv.get("explanation", ""))).strip()
+            notes.append("meting ongeldig: modellen niet geconvergeerd (training_convergence)")
     verdict = interpretation["hypothesis_verdict"]
     if report.get("success") and not mv.get("valid", True) and verdict["verdict"] in _CONCLUSIVE:
         verdict["verdict_original"] = verdict["verdict"]

@@ -68,6 +68,12 @@ hele plan uitgevoerd. Daarom:
   (een ander facet, een andere schaal, een concurrerende methode, ...), in de volgorde
   waarin je ze zou uitvoeren.
 
+GEDEELD PROTOCOL: de experimenten bouwen op ÉÉN basisopzet (dezelfde dataset en subsetgrootte, hetzelfde
+model, dezelfde trainingsprocedure en statistiek). Het eerste experiment legt die opzet vast; latere
+experimenten hergebruiken ze en variëren enkel de factor die hun hypothese onderzoekt. Formuleer de
+deelhypotheses daarom zo dat elk één factor t.o.v. die basisopzet verandert, zodat hun resultaten
+rechtstreeks vergelijkbaar zijn.
+
 De deelhypotheses vormen GEEN verzameling van LOSSE, ONGERELATEERDE experimenten die
 toevallig hetzelfde onderwerp delen. Ze moeten expliciet met elkaar te maken hebben,
 zodat een latere discussie ze zinvol kan vergelijken en verbinden. Denk aan patronen zoals:

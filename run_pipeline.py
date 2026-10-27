@@ -282,6 +282,49 @@ def _design_and_validate_from_hypothesis(topic: str, hypothesis: str, max_revisi
         round_num += 1
 
 
+def _protocol_reference(experiments: list[dict]) -> dict | None:
+    """Het meest recente experiment met een GELDIGE meting: zijn opzet is het referentieprotocol voor het
+    volgende (27 okt 2026). In de eerste adaptieve run ontwierp elk experiment alles opnieuw (5000 vs 3000
+    beelden, een ander CNN, 8 vs 30 epochs), waardoor de resultaten niet naast elkaar te leggen waren."""
+    for exp in reversed(experiments):
+        interp = exp.get("interpretation") or {}
+        valid = (interp.get("measurement_validity") or {}).get("valid", True)
+        if valid and interp.get("hypothesis_verdict", {}).get("verdict") != "niet_conclusief":
+            return exp
+    return None
+
+
+def _successful_code(exec_report: dict) -> str | None:
+    attempt = next((a for a in reversed(exec_report.get("attempts_log") or []) if a.get("success")), None)
+    return attempt["code"] if attempt else None
+
+
+def _protocol_context(ref: dict) -> str:
+    """Ontwerpcontext: hergebruik de opzet van experiment ref en varieer enkel de factor van de hypothese."""
+    from convergence import convergence_summary
+    from llm_text import compact_output
+    spec, out = ref["spec"], (ref["exec_report"].get("final_output") or {})
+    settings = {k: out[k] for k in ("experiment", "config", "settings", "setup") if k in out}
+    conv = convergence_summary(out)
+    lines = [
+        f"REFERENTIEPROTOCOL: dit programma bouwt voort op experiment {ref['index']} (geldige meting). Om de "
+        f"experimenten vergelijkbaar te houden, HERGEBRUIK je zijn opzet: dezelfde dataset en subsetgrootte(s), "
+        f"dezelfde splitsing, hetzelfde model, dezelfde trainingsprocedure (optimizer, learning rate, early "
+        f"stopping, epoch-plafond), hetzelfde aantal seeds en dezelfde statistische aanpak. Wijzig ENKEL wat de "
+        f"nieuwe hypothese zelf onderzoekt. Moet er toch meer veranderen, zet dan in de specificatie een veld "
+        f"\"protocol_changes\": een lijst met elke wijziging t.o.v. experiment {ref['index']} en waarom die nodig is.",
+        f"Hypothese van experiment {ref['index']}: {spec.get('hypothesis')}",
+        f"Gebruikte data (zoals gerapporteerd): {out.get('dataset_used')}",
+        "Stappen van experiment {0}:\n{1}".format(ref["index"], "\n".join(spec.get("steps") or [])),
+    ]
+    if settings:
+        lines.append(f"Effectieve instellingen (uit de output): {compact_output(settings, max_chars=3000)}")
+    if conv:
+        lines.append("Convergentie: " + "; ".join(f"{r['condition']}: plafond {r['max_epochs']}, {r['at_cap']}/"
+                                                  f"{r['runs']} runs tegen het plafond" for r in conv))
+    return "\n".join(lines)
+
+
 def _redesign_context(previous_attempt: dict, current: dict) -> str:
     """Wat er aan de vorige opzet misging, voor een "redesign" van dezelfde hypothese."""
     parts = ["Dit is een HERONTWERP. Een vorig experiment voor exact deze hypothese leverde GEEN geldige "
@@ -321,7 +364,7 @@ def _build_fidelity_feedback(interpretation: dict) -> str:
     limitations = interpretation.get("limitations") or []
     gaps = [f"stap {c.get('step')} ({c.get('status')}): {c.get('evidence', '')}"
             for c in (interpretation.get("step_checklist") or [])
-            if isinstance(c, dict) and c.get("status") != "geimplementeerd"]
+            if isinstance(c, dict) and c.get("status") not in ("geimplementeerd", "niet_nodig")]
     undeclared = [u for u in (interpretation.get("undeclared_deviations") or []) if u]
     mv = interpretation.get("measurement_validity") or {}
 
@@ -383,6 +426,7 @@ def _keep_best_after_crash(quality_log: list, best_exec_report: dict | None,
 def _run_execution_and_interpretation_with_quality_loop(
     report: dict, topic: str, spec: dict,
     allow_network: bool, max_quality_rounds: int, stage_prefix: str = "experiment_",
+    reference_code: str | None = None,
 ) -> tuple[dict | None, dict | None, list]:
     """
     Draait uitvoering + interpretatie samen, en herhaalt (met feedback) zolang
@@ -423,7 +467,8 @@ def _run_execution_and_interpretation_with_quality_loop(
 
         exec_report = _stage(report, exec_name, run_experiment_with_retries, spec,
                               allow_network=allow_network,
-                              fidelity_feedback=fidelity_feedback, previous_code=previous_code)
+                              fidelity_feedback=fidelity_feedback, previous_code=previous_code,
+                              reference_code=reference_code)
         if exec_report is None:
             # Een CRASH van de stage zelf (geen mislukt experiment -- dat levert gewoon een rapport
             # op). In een latere ronde: de beste eerdere ronde behouden i.p.v. het hele
@@ -603,7 +648,11 @@ def run_full_pipeline(topic: str, max_results: int = 5, category: str | None = N
               f"{current['hypothesis']}\n{'#' * 80}")
 
         exec_report, interpretation, gate_passed = None, None, False
-        design_context = _redesign_context(attempts[-1], current) if current["origin"] == "redesign" else None
+        reference = _protocol_reference(experiments)
+        contexts = [_redesign_context(attempts[-1], current)] if current["origin"] == "redesign" else []
+        if reference is not None:
+            contexts.append(_protocol_context(reference))
+        design_context = "\n\n".join(contexts) or None
         design_result = _stage(report, f"{prefix}design", _design_and_validate_from_hypothesis,
                                topic, current["hypothesis"], max_revision_rounds, design_context)
         if design_result is None:
@@ -612,6 +661,10 @@ def run_full_pipeline(topic: str, max_results: int = 5, category: str | None = N
             _finalize(report, f"{prefix}design", rounds_needed=design_result["rounds_needed"],
                       fully_approved=design_result["fully_approved"], origin=current["origin"])
             spec = design_result["final_spec"]
+            reference_code = None
+            if reference is not None:
+                spec["protocol_reference_experiment"] = reference["index"]
+                reference_code = _successful_code(reference["exec_report"])
             if not design_result["fully_approved"]:
                 print(f"WAARSCHUWING: specificatie voor deelexperiment {i} niet volledig goedgekeurd, "
                       f"wordt toch uitgevoerd.")
@@ -619,6 +672,7 @@ def run_full_pipeline(topic: str, max_results: int = 5, category: str | None = N
             exec_report, interpretation, quality_log = _run_execution_and_interpretation_with_quality_loop(
                 report, topic, spec,
                 allow_network=allow_network, max_quality_rounds=max_quality_rounds, stage_prefix=prefix,
+                reference_code=reference_code,
             )
             if exec_report is None or interpretation is None:
                 print(f"Deelexperiment {i}: geen bruikbaar uitvoerings-/interpretatieverslag.")

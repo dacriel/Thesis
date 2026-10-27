@@ -562,7 +562,7 @@ def classify_error(stderr: str | None, killed: bool = False) -> str:
 
 
 def run_experiment_with_retries(spec: dict, allow_network: bool = True, fidelity_feedback: str | None = None,
-                                 previous_code: str | None = None) -> dict:
+                                 previous_code: str | None = None, reference_code: str | None = None) -> dict:
     """
     Voert een experiment uit via de agent-lus (execution/agent_executor.py): het model verkent en
     test in de sandbox, dient een eindscript in, controleert het resultaat tegen de specificatie en
@@ -574,7 +574,7 @@ def run_experiment_with_retries(spec: dict, allow_network: bool = True, fidelity
     """
     from agent_executor import run_experiment_agentic  # lazy: agent_executor importeert dit module
     return run_experiment_agentic(spec, allow_network=allow_network, fidelity_feedback=fidelity_feedback,
-                                  previous_code=previous_code)
+                                  previous_code=previous_code, reference_code=reference_code)
 
 
 # ---------------------------------------------------------

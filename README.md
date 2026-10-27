@@ -362,7 +362,32 @@ geprobeerd (die aanpak crashte in ~75% van de rondes en leverde bij succes zelde
 trouwe implementatie op). Er is **geen vaste tijdslimiet**: het model schat zelf in wat
 haalbaar is en bewaakt of iets blijft hangen.
 
-- `run_experiment_with_retries(spec, allow_network, fidelity_feedback, previous_code)`
+**Convergentie, kwaliteitspoort en gedeeld protocol (sinds 27 oktober 2026).** Analyse van de run van 26 oktober
+(offline, op de bestaande output) toonde dat **alle drie de experimenten ondergetraind** waren: bij 37/50 runs van
+experiment 1 (plafond 8, patience 2), 18/20 van experiment 2 (plafond 30, patience 6) en de meeste 5%-runs van
+experiment 3 lag de beste validatie-epoch zo dicht bij het plafond dat early stopping nooit kon afgaan. De
+conclusie "augmentatie helpt niet" was dus niet te scheiden van "te kort getraind". Daarom:
+
+- `execution/convergence.py`: de agent schrijft per conditie `training_convergence`
+  (`{"max_epochs", "patience", "best_epochs": [...]}`, mag genest). Een run is "door het plafond gestopt" als zijn
+  beste epoch in de laatste `max(patience, 10 % van het plafond, 2)` epochs valt; bij meer dan 30 % van de runs van
+  een conditie is de meting **ongeldig**. De agent krijgt die controle meteen na een geslaagde eindrun te zien (zo
+  herstelt hij het vóór de rechter, zonder kwaliteitsronde), en `enforce_consistency()` past ze deterministisch toe.
+  De agent-prompt verbiedt tijdwinst via een lager epoch-plafond (eerder minder condities of een kleinere subset).
+- Kwaliteitspoort: stapstatus **`niet_nodig`** voor een voorwaardelijke stap waarvan de voorwaarde zich niet
+  voordeed (bv. een terugvalpad voor een dataset die gewoon beschikbaar was); telt als uitgevoerd. Ontwerp, validatie
+  en revisie vragen voor de voorgeïnstalleerde CIFAR-10/MNIST/Fashion-MNIST geen verificatie- of terugvalstap meer.
+  Aanleiding: de kwaliteitsronde van experiment 2 (~65 min) kwam enkel door een niet-uitgewerkte HF-fallback.
+  Live gecontroleerd (1 rechter-aanroep op die ronde-0-output): trouw nu "volledig"; de meting wordt wel ongeldig
+  verklaard, nu om de juiste reden (niet geconvergeerd).
+- **Gedeeld protocol**: het meest recente experiment met een geldige meting is het referentieprotocol voor het
+  volgende (`run_pipeline._protocol_reference/_protocol_context`). Het ontwerp krijgt zijn opzet als context
+  (hergebruik data, model, training, seeds en statistiek; wijzigingen in `protocol_changes`), de agent krijgt zijn
+  code als vertrekpunt, en de spec bewaart `protocol_reference_experiment` (de Method-tekst vermeldt het). Het
+  programma-ontwerp vraagt deelhypotheses die elk één factor t.o.v. die basisopzet veranderen.
+- Tests: `execution/testbench/test_convergence.py` (op de echte output van 26 okt).
+
+- `run_experiment_with_retries(spec, allow_network, fidelity_feedback, previous_code, reference_code)`
   (in `execute_experiment.py`) roept `run_experiment_agentic()` aan. `fidelity_feedback` en
   `previous_code` komen uit de kwaliteitslus van `run_pipeline.py`.
 - De agent heeft vier tools: `run_python` (verkennende run, persistente `/work`),
