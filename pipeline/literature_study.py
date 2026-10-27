@@ -395,6 +395,8 @@ class PaperCandidate:
     arxiv_id: str | None = None      # kort arXiv-ID (bv. "1706.03762"), indien op arXiv
     categories: list[str] = field(default_factory=list)
     publication: dict | None = None  # publicatiestatus + citaties (check_publication_status-formaat)
+    work_type: str | None = None     # OpenAlex-type (article, preprint, dataset, ...), indien bekend
+    seminal: bool = False            # voorgesteld als standaardwerk EN geverifieerd in OpenAlex (27 okt 2026)
 
 
 def candidate_from_arxiv(result) -> PaperCandidate:
@@ -414,7 +416,7 @@ def candidate_from_openalex(work: dict) -> PaperCandidate:
         paper_id=paper_id, title=openalex.work_title(work), authors=openalex.work_authors(work),
         year=work.get("publication_year"), abstract=openalex.work_abstract(work),
         pdf_url=openalex.work_pdf_url(work), source="openalex", arxiv_id=arxiv_id,
-        publication=publication_info_from_work(work),
+        publication=publication_info_from_work(work), work_type=work.get("type"),
     )
 
 

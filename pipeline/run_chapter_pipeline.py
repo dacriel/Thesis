@@ -40,6 +40,45 @@ OPENALEX_PER_QUERY = 8
 MAX_CANDIDATES_SCORED = 30       # bovengrens op het aantal relevantie-aanroepen per subonderwerp
 RELEVANCE_MIN = 4                # score 1-5; enkel 4 en 5 komen in aanmerking
 MIN_PAPERS_PER_SUBSECTION = 2    # minder -> eerst extra zoekopdrachten; nog steeds 0 -> subonderwerp vervalt
+MOST_CITED_PER_SUBSECTION = 5    # extra kandidaten uit een op citaties gesorteerde OpenAlex-zoekopdracht
+
+
+# ---------------------------------------------------------
+# Standaardwerken (27 okt 2026): de outline stelt ze voor, OpenAlex verifieert ze
+# ---------------------------------------------------------
+# In de run van 26 okt ontbraken de standaardwerken van het onderwerp (AutoAugment, RandAugment, Cutout,
+# Mixup, het overzichtsartikel van Shorten & Khoshgoftaar), terwijl experiment 3 Cutout en Mixup gebruikte.
+# Een trefwoordzoekopdracht tussen recente papers vindt ze zelden. Een taalmodel kent ze wel, maar kan
+# titels verzinnen: daarom telt een voorstel enkel als OpenAlex het op titel, eerste auteur en jaar vindt.
+
+def verify_seminal_works(outline: dict) -> tuple[dict[int, list[PaperCandidate]], list[dict]]:
+    """Geeft ({subonderwerp-order: [geverifieerde kandidaten]}, log per voorstel)."""
+    by_order: dict[int, list[PaperCandidate]] = {}
+    log = []
+    for w in outline.get("seminal_works") or []:
+        entry = {"title": w["title"], "first_author": w.get("first_author"), "year": w.get("year"),
+                 "order": w.get("order")}
+        try:
+            year = int(w["year"]) if w.get("year") else None
+            status, match = openalex.match_work(w["title"], openalex.surname(w.get("first_author") or ""), year,
+                                                openalex.fetch_by_title(w["title"], limit=5))
+        except Exception as e:  # OpenAlex onbereikbaar: voorstel valt weg, zoeken gaat gewoon door
+            log.append({**entry, "status": "error", "error": str(e)})
+            continue
+        entry["status"] = status or "not_found"
+        if status == "verified":
+            cand = candidate_from_openalex(match["work"])
+            entry["openalex_title"] = cand.title
+            if openalex.looks_like_non_paper(cand.title, cand.work_type) or not (cand.abstract or cand.pdf_url):
+                entry["status"] = "unusable"
+            else:
+                cand.seminal = True
+                by_order.setdefault(w.get("order") or 1, []).append(cand)
+        log.append(entry)
+    verified = sum(e["status"] == "verified" for e in log)
+    print(f"Standaardwerken: {len(log)} voorgesteld, {verified} geverifieerd in OpenAlex, "
+          f"{sum(e['status'] == 'not_found' for e in log)} niet gevonden.")
+    return by_order, log
 
 
 class SubsectionSearchError(Exception):
@@ -101,13 +140,15 @@ def search_with_fallback(terms: list[str], max_results: int, category: str | Non
 # ---------------------------------------------------------
 
 def gather_candidates(queries: list[list[str]], category: str | None,
-                      seen: dict[str, PaperCandidate] | None = None) -> tuple[list[PaperCandidate], list[str]]:
+                      seen: dict[str, PaperCandidate] | None = None,
+                      most_cited: bool = False) -> tuple[list[PaperCandidate], list[str]]:
     """Alle kandidaten voor een reeks zoekopdrachten, ontdubbeld op (genormaliseerde) titel. Staat
     eenzelfde paper zowel op arXiv als in OpenAlex, dan wordt de arXiv-versie gehouden (betrouwbare
-    PDF) en krijgt die de publicatiegegevens van OpenAlex mee. Geeft (nieuwe kandidaten, fouten)."""
+    PDF) en krijgt die de publicatiegegevens van OpenAlex mee. Geeft (nieuwe kandidaten, fouten).
+    most_cited: voor de EERSTE zoekopdracht ook de meest geciteerde OpenAlex-werken ophalen (27 okt 2026)."""
     seen = {} if seen is None else seen
     new, errors = [], []
-    for terms in queries:
+    for i, terms in enumerate(queries):
         found: list[PaperCandidate] = []
         try:
             found += [candidate_from_arxiv(r) for r in search_with_fallback(terms, ARXIV_PER_QUERY, category)]
@@ -115,11 +156,13 @@ def gather_candidates(queries: list[list[str]], category: str | None,
             errors.append(f"arXiv {terms}: {e}")
         try:
             found += [candidate_from_openalex(w) for w in openalex.search_works(" ".join(terms), OPENALEX_PER_QUERY)]
+            if most_cited and i == 0:
+                found += [candidate_from_openalex(w) for w in openalex.search_most_cited(" ".join(terms), MOST_CITED_PER_SUBSECTION)]
         except Exception as e:
             errors.append(f"OpenAlex {terms}: {e}")
         for cand in found:
             key = openalex.normalize(cand.title)
-            if not key or not cand.abstract:
+            if not key or not cand.abstract or openalex.looks_like_non_paper(cand.title, cand.work_type):
                 continue
             if key in seen:
                 existing = seen[key]
@@ -148,12 +191,22 @@ abstract van het paper. Geef een score:
 1 = niet relevant.
 Wees streng: een paper uit een ander domein dat toevallig dezelfde techniek gebruikt, is hooguit 3,
 tenzij het subonderwerp net over die techniek in het algemeen gaat.
+TOEPASSINGSDOMEIN: noemt de titel of abstract een SPECIFIEK toepassingsdomein (medische beelden,
+pneumonie/COVID, pathologie, emotieherkenning, landbouw, remote sensing, handschrift, ...) terwijl het
+hoofdonderwerp algemeen is, dan is het hooguit 3 -- ook als de techniek precies past. Een 4 of 5 vraagt
+een paper over het hoofdonderwerp in het algemeen (bv. op standaardbenchmarks zoals CIFAR/ImageNet).
+Een paper over een ANDERE TAAK dan het hoofdonderwerp (bv. pose-estimatie, objectdetectie, segmentatie,
+re-identificatie of generatieve beeldsynthese als doel, terwijl het hoofdonderwerp beeldclassificatie
+is) is hooguit 2, ook als het subonderwerp er op het eerste gezicht bij past: de literatuurstudie gaat
+over het hoofdonderwerp, niet over elk gebied dat de techniek gebruikt. Een algemeen methodepaper dat de
+techniek zelf introduceert of systematisch evalueert (bv. op standaardbenchmarks) telt wel als relevant.
 Antwoord UITSLUITEND met JSON: {"score": <1-5>, "reason": "<één zin>"}"""
 
 
 def score_relevance(main_topic: str, subsection_title: str, cand: PaperCandidate) -> dict:
+    abstract = cand.abstract[:3000] if cand.abstract else "(geen abstract beschikbaar; beoordeel op de titel)"
     user = (f"Hoofdonderwerp: {main_topic}\nSubonderwerp: {subsection_title}\n\n"
-            f"Titel: {cand.title}\nAbstract: {cand.abstract[:3000]}")
+            f"Titel: {cand.title}\nAbstract: {abstract}")
     try:
         raw = _json_call(client_relevance, MODEL_RELEVANCE, RELEVANCE_PROMPT, user, base_tokens=150)
         score = int(raw.get("score"))
@@ -174,7 +227,8 @@ def _ensure_publication(cand: PaperCandidate):
 def _selection_key(item: tuple[PaperCandidate, dict]):
     cand, rel = item
     pub = cand.publication or {}
-    return (rel["score"], 1 if pub.get("is_likely_peer_reviewed") else 0,
+    # Bij gelijke relevantie gaat een geverifieerd standaardwerk voor (27 okt 2026).
+    return (rel["score"], 1 if cand.seminal else 0, 1 if pub.get("is_likely_peer_reviewed") else 0,
             math.log1p(pub.get("cited_by_count") or 0), 1 if cand.pdf_url else 0, cand.year or 0)
 
 
@@ -225,6 +279,8 @@ def build_paper_result(cand: PaperCandidate, relevant: bool, relevance: dict | N
         "abstract": cand.abstract,
         "relevant": relevant,
         "relevance": relevance,
+        "seminal": cand.seminal,
+        "work_type": cand.work_type,
         "full_text_extracted": full_text_extracted,
         "extraction": extraction,
         "reliability": reliability,
@@ -273,7 +329,8 @@ def process_paper(cand: PaperCandidate, relevance: dict, cache: dict) -> dict:
 # ---------------------------------------------------------
 
 def run_subsection(subsection: dict, main_topic: str, cache: dict, papers_per_subsection: int = 5,
-                   category: str | None = None) -> tuple[list[dict], dict]:
+                   category: str | None = None, seminal: list[PaperCandidate] | None = None,
+                   extract: bool = True) -> tuple[list[dict], dict]:
     """Zoeken -> scoren -> selecteren (-> extra zoekopdrachten als er te weinig zijn) -> verwerken.
     Geeft (resultaten, statistieken). Resultaten bevatten OOK de niet-geselecteerde kandidaten (met
     hun score en reden), zodat de selectie achteraf na te gaan is."""
@@ -287,7 +344,16 @@ def run_subsection(subsection: dict, main_topic: str, cache: dict, papers_per_su
     # Eén subonderwerp waarvoor ALLE zoekopdrachten mislukken, mag de andere niet meesleuren: de
     # aanroeper (run_pipeline_for_outline) geeft pas op als ze ALLEMAAL mislukten.
     seen: dict = {}
-    candidates, errors = gather_candidates(queries, category, seen)
+    # Geverifieerde standaardwerken eerst (zie verify_seminal_works): ze krijgen dezelfde relevantiescore als
+    # elke andere kandidaat, maar gaan bij gelijke score voor in de selectie.
+    seminal_new = []
+    for cand in seminal or []:
+        key = openalex.normalize(cand.title)
+        if key and key not in seen:
+            seen[key] = cand
+            seminal_new.append(cand)
+    candidates, errors = gather_candidates(queries, category, seen, most_cited=True)
+    candidates = seminal_new + candidates
     if not candidates and errors:
         print(f"Alle zoekopdrachten voor dit subonderwerp mislukten ({errors[0]}) -- verder zonder papers.")
         raise SubsectionSearchError("; ".join(errors))
@@ -312,16 +378,19 @@ def run_subsection(subsection: dict, main_topic: str, cache: dict, papers_per_su
     results = []
     selected_ids = {c.paper_id for c, _ in selected}
     for cand, rel in selected:
-        results.append(process_paper(cand, rel, cache))
+        # extract=False: enkel zoeken + scoren + selecteren (goedkope selectietest, zie preview_selection.py)
+        results.append(process_paper(cand, rel, cache) if extract else build_paper_result(cand, True, rel))
     for cand, rel in scored:
         if cand.paper_id not in selected_ids:
             results.append(build_paper_result(cand, relevant=False, relevance=rel))
 
-    usable = [r for r in results if r["relevant"] and r.get("summary")]
+    usable = [r for r in results if r["relevant"] and (r.get("summary") or not extract)]
     stats = {
         "queries": queries, "alternative_queries": alt_queries, "search_errors": errors,
         "n_candidates": len(scored), "n_relevant": sum(r["score"] >= RELEVANCE_MIN for _, r in scored),
         "n_selected": len(usable), "dropped": not usable,
+        "n_seminal_candidates": len(seminal_new),
+        "seminal_selected": [r["title"] for r in usable if r.get("seminal")],
     }
     if not usable:
         print("  Geen enkel bruikbaar paper -- dit subonderwerp vervalt in het hoofdstuk.")
@@ -367,6 +436,18 @@ def compute_literature_metrics(papers: list[dict], subsection_stats: dict) -> di
 # Volledige outline doorlopen + overkoepelende paper-index bijhouden
 # ---------------------------------------------------------
 
+def seminal_metrics(seminal_log: list[dict], processed) -> dict:
+    """Hoeveel voorgestelde standaardwerken echt bestaan (verzonnen titels = een meetbare foutbron van het
+    taalmodel) en hoeveel er in de literatuurstudie belandden."""
+    return {
+        "seminal_proposed": len(seminal_log),
+        "seminal_verified": sum(e["status"] == "verified" for e in seminal_log),
+        "seminal_not_found": sum(e["status"] == "not_found" for e in seminal_log),
+        "seminal_metadata_mismatch": sum(e["status"] == "metadata_mismatch" for e in seminal_log),
+        "seminal_in_review": sum(1 for p in processed if p.get("seminal") and p.get("extraction")),
+    }
+
+
 def save_paper_index(main_topic: str, paper_subsections: dict, folder: str,
                      failed_searches: dict | None = None, subsection_stats: dict | None = None,
                      metrics: dict | None = None) -> str:
@@ -407,11 +488,13 @@ def run_pipeline_for_outline(outline: dict, max_results: int = 5,
     subsection_stats: dict = {}
 
     subsections = sorted(outline["subsections"], key=lambda s: s["order"])
+    seminal_by_order, seminal_log = verify_seminal_works(outline)
 
     for subsection in subsections:
         try:
             sub_results, stats = run_subsection(subsection, main_topic, cache,
-                                                papers_per_subsection=max_results, category=category)
+                                                papers_per_subsection=max_results, category=category,
+                                                seminal=seminal_by_order.get(subsection["order"]))
         except SubsectionSearchError as e:
             failed_searches[subsection["title"]] = str(e)
             sub_results = []
@@ -442,9 +525,11 @@ def run_pipeline_for_outline(outline: dict, max_results: int = 5,
               f"{len(subsections)} subonderwerp(en): {', '.join(failed_searches)}")
 
     metrics = compute_literature_metrics(list(c for c in cache.values() if c.get("extraction")), subsection_stats)
+    metrics.update(seminal_metrics(seminal_log, cache.values()))
     print(f"\nLiteratuurstap: {metrics['n_papers']} papers, {metrics['n_subsections_dropped']} subonderwerp(en) "
           f"vervallen, {metrics['pct_peer_reviewed']}% peer reviewed, {metrics['pct_unreliable']}% niet "
           f"betrouwbaar, gemiddeld {metrics['extraction_words_mean']} woorden per extractie.")
+    metrics["seminal_works"] = seminal_log
     return save_paper_index(main_topic, paper_subsections, folder=output_folder,
                             failed_searches=failed_searches, subsection_stats=subsection_stats, metrics=metrics)
 

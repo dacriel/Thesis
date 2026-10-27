@@ -11,6 +11,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from llm_providers import get_client_and_model  # noqa: E402
 
 # Zie llm_providers.py: welke provider/model de "literature_outline"-stap
@@ -45,6 +46,34 @@ Elk subonderwerp moet:
    specifiek/technisch, of chronologisch volgens hoe het onderzoeksveld zich
    ontwikkeld heeft — kies wat het beste past bij dit onderwerp.
 
+5. BINNEN HET ONDERWERP BLIJVEN (27 okt 2026): elk subonderwerp gaat over de KERN van het
+   brede onderwerp -- dezelfde methodefamilie EN dezelfde taak/probleemsetting -- niet over een
+   aanpalend vakgebied dat toevallig een gelijkaardige techniek gebruikt, en niet over een ANDER
+   LEERPARADIGMA dat er soms mee gecombineerd wordt. Bij "data augmentation for image classification
+   with limited data" horen bv. GEEN subonderwerpen over domeinadaptatie, pose-estimatie,
+   objectdetectie, adversarial robustness of semi-supervised learning: elk subonderwerp beschrijft een
+   SOORT of ASPECT van de kernmethode zelf (bv. klassieke transformaties, mixing-methodes zoals Mixup/
+   CutMix, geleerde/automatische augmentatiebeleid, generatieve augmentatie, empirische studies in de
+   setting met weinig data).
+   Volg deze opbouw: (1) eerst de GEVESTIGDE STANDAARDMETHODES van het onderwerp (de technieken die
+   elke expert zou noemen, bij naam), (2) dan de belangrijkste families/varianten van de kernmethode
+   zelf, (3) als laatste de empirische inzichten in precies de setting van het onderwerp (bv. wat werkt
+   wanneer er weinig data is, en wanneer niet).
+
+Geef ook:
+- "core_terms": 2-4 korte vaktermen die de kern van het onderwerp definiëren (bv. ["data
+  augmentation", "image classification", "limited data"]). ELKE zoekopdracht van ELK subonderwerp
+  moet minstens één van deze kerntermen (of een duidelijk deel ervan, bv. "augmentation") bevatten;
+  dat wordt automatisch gecontroleerd.
+- "seminal_works": 8-12 STANDAARDWERKEN van dit onderwerp zelf: voor ELKE gevestigde methode van
+  het onderwerp het paper dat ze INTRODUCEERDE (bv. bij beeldaugmentatie: Cutout, Mixup, CutMix,
+  AutoAugment, RandAugment, ...), plus 1-2 bekende overzichtsartikelen over het onderwerp. GEEN
+  algemene werken over een aanpalende techniek die het onderwerp niet zelf introduceerden (bv. het
+  oorspronkelijke GAN-paper of een GAN-trainingstruc bij een augmentatie-onderwerp). Per werk de exacte
+  titel, de familienaam van de eerste auteur, het jaar en het nummer ("order") van het subonderwerp waar
+  het hoort. Noem ENKEL werken waarvan je zeker bent dat ze bestaan: elk wordt in OpenAlex op titel,
+  auteur en jaar geverifieerd, en niet-gevonden werken vallen weg.
+
 Voor elk subonderwerp geef je:
 - "title": een korte, leesbare titel (3-8 woorden) die als sectiekop in het
   uiteindelijke hoofdstuk gebruikt kan worden.
@@ -59,12 +88,31 @@ Antwoord UITSLUITEND met geldige JSON in dit exacte formaat, zonder extra tekst 
 markdown-codeblok eromheen:
 
 {
+  "core_terms": ["...", "..."],
   "subsections": [
     {"title": "...", "search_queries": [["...", "..."], ["...", "..."]]},
+    ...
+  ],
+  "seminal_works": [
+    {"title": "...", "first_author": "...", "year": 2019, "order": 1},
     ...
   ]
 }
 """
+
+
+def _core_term_problems(core_terms: list[str], subsections: list[dict]) -> list[str]:
+    """Elke zoekopdracht moet een kernterm (of een woord van >= 5 letters daaruit) bevatten: zo dwaalt
+    een subonderwerp niet af naar een aanpalend vakgebied (run van 26 okt: domeinadaptatie, pose-estimatie)."""
+    from openalex import normalize
+    words = {w for t in core_terms for w in normalize(t).split() if len(w) >= 5} | {normalize(t) for t in core_terms}
+    problems = []
+    for s in subsections:
+        for q in s["search_queries"]:
+            text = normalize(" ".join(q))
+            if not any(w and w in text for w in words):
+                problems.append(f"zoekopdracht {q} van subonderwerp '{s['title']}' bevat geen kernterm {core_terms}")
+    return problems
 
 
 def generate_outline(main_topic: str, model: str = MODEL, max_retries: int = 2) -> dict:
@@ -73,15 +121,16 @@ def generate_outline(main_topic: str, model: str = MODEL, max_retries: int = 2) 
 Deel dit onderwerp op in 4 tot 6 subonderwerpen volgens de instructies uit de
 systeemprompt."""
 
+    feedback = ""
     for attempt in range(max_retries + 1):
         try:
             response = client.chat.completions.create(
                 model=model,
-                max_tokens=1200,
+                max_tokens=2200,
                 response_format={"type": "json_object"},
                 messages=[
                     {"role": "system", "content": OUTLINE_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
+                    {"role": "user", "content": user_prompt + feedback},
                 ],
             )
             parsed = json.loads(response.choices[0].message.content)
@@ -104,7 +153,22 @@ systeemprompt."""
                     "search_terms": queries[0],  # achterwaarts compatibel (oudere code/outlines)
                     "order": i,
                 })
-            return {"main_topic": main_topic, "subsections": subsections}
+            core_terms = [str(t) for t in parsed.get("core_terms") or [] if str(t).strip()]
+            if not core_terms:
+                raise ValueError("'core_terms' ontbreekt")
+            problems = _core_term_problems(core_terms, subsections)
+            if problems:
+                feedback = ("\n\nJe vorige outline was ongeldig: " + "; ".join(problems[:6]) + ". Houd elk "
+                            "subonderwerp bij de kern van het onderwerp en gebruik in elke zoekopdracht een kernterm.")
+                raise ValueError(f"{len(problems)} zoekopdracht(en) zonder kernterm")
+            seminal = []
+            for w in parsed.get("seminal_works") or []:
+                if isinstance(w, dict) and str(w.get("title", "")).strip():
+                    order = w.get("order") if w.get("order") in range(1, len(subsections) + 1) else None
+                    seminal.append({"title": str(w["title"]).strip(), "first_author": str(w.get("first_author", "")),
+                                    "year": w.get("year"), "order": order})
+            return {"main_topic": main_topic, "core_terms": core_terms, "subsections": subsections,
+                    "seminal_works": seminal}
 
         except Exception as e:
             if attempt < max_retries:

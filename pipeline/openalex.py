@@ -125,10 +125,35 @@ def fetch_by_title(title: str, limit: int = 5) -> list[dict]:
     return fetch_works({"filter": f"title.search:{title.replace(',', ' ')}", "per_page": limit})
 
 
+# Enkel echte publicaties als kandidaat (27 okt 2026): in de run van 26 okt kwam een Zenodo-FIGUUR ("Figure 5.
+# Data augmentation pipeline ...") als "betrouwbaar paper" in de literatuurstudie. OpenAlex' type-vocabulaire
+# kent o.a. dataset, paratext, other, supplementary-materials, peer-review, erratum: die vallen weg.
+PAPER_WORK_TYPES = ("article", "preprint", "review", "book-chapter")
+_PAPER_FILTER = "type:" + "|".join(PAPER_WORK_TYPES)
+
+
 def search_works(query: str, limit: int = 10) -> list[dict]:
-    """Relevantie-zoekopdracht (titel + abstract + volledige tekst waar beschikbaar), enkel werken met
+    """Relevantie-zoekopdracht (titel + abstract + volledige tekst waar beschikbaar), enkel publicaties met
     een abstract: zonder abstract kan de relevantiecheck niets beoordelen."""
-    return fetch_works({"search": query, "filter": "has_abstract:true", "per_page": limit})
+    return fetch_works({"search": query, "filter": f"has_abstract:true,{_PAPER_FILTER}", "per_page": limit})
+
+
+def search_most_cited(query: str, limit: int = 5) -> list[dict]:
+    """Dezelfde zoekopdracht, maar gesorteerd op aantal citaties: zo komen de standaardwerken van een
+    deelgebied boven, die een relevantie-zoekopdracht tussen recente papers vaak mist (27 okt 2026)."""
+    return fetch_works({"search": query, "filter": f"has_abstract:true,{_PAPER_FILTER}",
+                        "sort": "cited_by_count:desc", "per_page": limit})
+
+
+_NON_PAPER_TITLE = re.compile(r"^\s*(figure|fig\.|table|supplementary|supplemental|appendix|dataset|data from|"
+                              r"additional file|video|poster|correction|erratum|retracted)\b", re.IGNORECASE)
+
+
+def looks_like_non_paper(title: str, work_type: str | None = None) -> bool:
+    """Figuur, tabel, dataset, bijlage, erratum, ... -- geen bruikbare bron voor een literatuurstudie."""
+    if work_type and work_type not in PAPER_WORK_TYPES and work_type not in PEER_REVIEWED_WORK_TYPES:
+        return True
+    return bool(_NON_PAPER_TITLE.search(title or "")) or len(normalize(title).split()) < 3
 
 
 def work_title(work: dict) -> str:

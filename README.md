@@ -166,6 +166,28 @@ Zoekt papers op arXiv EN OpenAlex rond een breed onderwerp, verdeeld over subond
 selecteert er streng de beste uit, maakt per paper een gecontroleerde extractie, en schrijft er
 een samenhangend hoofdstuk over — plus een **bewijstabel** waarop het onderzoeksprogramma steunt.
 
+**Selectie (27 oktober 2026).** Versie 2 maakte de inhoud betrouwbaar, maar niet de KEUZE van de papers: in de
+run van 26 okt dwaalde de outline af (domeinadaptatie, pose-estimatie, voertuig-herkenning), ontbraken de
+standaardwerken (Mixup, CutMix, AutoAugment, RandAugment, het overzicht van Shorten & Khoshgoftaar) en telde een
+Zenodo-figuur als paper. Nu:
+- **Outline** (`generate_outline.py`): vaste opbouw (standaardmethodes -> families van de kernmethode zelf ->
+  empirische inzichten in de setting van het onderwerp), geen aanpalende vakgebieden of andere leerparadigma's,
+  en `core_terms`: elke zoekopdracht moet een kernterm bevatten (deterministisch gecontroleerd, anders opnieuw
+  met feedback).
+- **Standaardwerken**: de outline stelt per gevestigde methode het introducerende paper voor (+ overzichts-
+  artikelen); `verify_seminal_works()` aanvaardt er enkel die OpenAlex op titel, eerste auteur en jaar (±1)
+  terugvindt. Ze krijgen een gewone relevantiescore, maar gaan bij gelijke score voor. Daarnaast per
+  subonderwerp een op citaties gesorteerde OpenAlex-zoekopdracht. Metrieken: `seminal_proposed/verified/
+  not_found/metadata_mismatch/in_review` (verzonnen titels zijn zo meetbaar).
+- **Geen niet-papers**: OpenAlex-zoekopdrachten enkel op type article/preprint/review/book-chapter, plus een
+  titelfilter (`looks_like_non_paper`: Figure/Table/Supplementary/Erratum/...).
+- **Relevantie**: een specifiek toepassingsdomein (medisch, emotie, landbouw, ...) bij een algemeen onderwerp is
+  hooguit 3; een andere taak (pose-estimatie, detectie, segmentatie, ...) hooguit 2.
+- **Goedkope selectietest**: `python pipeline/preview_selection.py "<onderwerp>"` doet outline + verificatie +
+  zoeken + scoren + selecteren zonder extractie (~€0,30) en toont de selectie per subonderwerp. Op het
+  augmentatie-onderwerp: 5 coherente subonderwerpen, Mixup/CutMix/AutoAugment/RandAugment/Shorten geverifieerd,
+  geen medische of off-topic papers meer. Tests: `execution/testbench/test_literature_selection.py`.
+
 **Versie 2 (26 oktober 2026).** De eerste volledige run op de nieuwe pc toonde vier zwaktes: dunne
 extracties (223-321 woorden per paper), weinig papers (9 in totaal, één subonderwerp met 0), een
 milde JA/NEE-relevantiecheck, en een hallucinatiecheck die problemen enkel signaleerde — waarna een
