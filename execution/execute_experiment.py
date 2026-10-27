@@ -16,6 +16,7 @@ sys.path.insert(0, str(THESIS_ROOT / "research_design"))
 
 sys.path.insert(0, str(THESIS_ROOT))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 from sandbox_runner import read_output_file  # noqa: E402
 from design_experiment import design_and_validate_experiment  # noqa: E402
 from allowed_packages import ALLOWED_PACKAGES  # noqa: E402
@@ -581,7 +582,7 @@ def run_experiment_with_retries(spec: dict, allow_network: bool = True, fidelity
 # STAP 4: Opslaan
 # ---------------------------------------------------------
 
-def save_execution_report(report: dict, folder: str = "execution/output") -> str:
+def save_execution_report(report: dict, folder: str = paths.EXECUTION) -> str:
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

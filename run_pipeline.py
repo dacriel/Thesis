@@ -8,6 +8,7 @@ from datetime import datetime
 
 from llm_providers import (get_usage_log, summarize_usage_by_stage, resolved_stage_models,  # noqa: E402
                            estimate_cost_usd, cost_report)
+import paths  # noqa: E402
 
 # ---------------------------------------------------------
 # Orchestrator: topic -> literatuurstudie + experiment -> thesishoofdstukken,
@@ -84,7 +85,7 @@ import shutil                                                                   
 
 # ---------------------------------------------------------
 # Hervatten (checkpoints). Elke GESLAAGDE stage schrijft zijn resultaat weg in
-# pipeline_runs/checkpoints/<run_id>/<stage>.json. Crasht of stopt een run (bv. na een
+# outputs/runs/checkpoints/<run_id>/<stage>.json. Crasht of stopt een run (bv. na een
 # agent-uitvoering van een uur), dan hervat `python run_pipeline.py --resume <run_id>` en worden
 # geslaagde stages overgeslagen: hun opgeslagen resultaat wordt hergebruikt en de beslissingen
 # daaruit (kwaliteitspoort, volgende deelexperiment) lopen opnieuw hetzelfde. Mislukte stages
@@ -94,7 +95,7 @@ import shutil                                                                   
 # testbank) doet dit niets.
 # ---------------------------------------------------------
 
-CHECKPOINT_ROOT = os.path.join("pipeline_runs", "checkpoints")
+CHECKPOINT_ROOT = paths.CHECKPOINTS
 
 
 def _ckpt_file(report: dict, name: str) -> str | None:
@@ -209,7 +210,7 @@ def _write_and_save_literature_chapter(outline: dict) -> str:
     unique_papers = [entry["paper"] for entry in registry.values()]
     references = format_references(unique_papers)
     full_chapter = f"{chapter_text}\n\n{references}\n"
-    chapter_path = save_chapter(outline["main_topic"], full_chapter, folder="data/chapters")
+    chapter_path = save_chapter(outline["main_topic"], full_chapter, folder=paths.CHAPTERS)
     # Bewijstabel naast het hoofdstuk: daarop steunt het onderzoeksprogramma (zie generate_chapter.py).
     save_evidence_table(chapter_path, build_evidence_table(registry))
     return chapter_path
@@ -226,12 +227,12 @@ def _grade_generated_thesis(topic: str, md_path: str) -> dict:
 
 def _build_final_package(topic: str, thesis_md_path: str, grading: dict,
                           latex_zip_path: str | None = None,
-                          folder: str = "final_output") -> str:
+                          folder: str = paths.FINAL) -> str:
     """
     Bundelt de eindresultaten van een run -- het thesisdocument, het LaTeX-
     project (sinds 9 september 2026), en het beoordelingsrapport -- samen in
-    één map, zodat je niet doorheen 6 losse output-mappen (data/,
-    execution/output/, ..., grading/output/) hoeft te zoeken om het eindresultaat
+    één map, zodat je niet doorheen 6 losse output-mappen (outputs/literature/,
+    outputs/execution/, ..., outputs/grading/) hoeft te zoeken om het eindresultaat
     te vinden. De onderliggende, gedetailleerde output van elke stage blijft OOK
     gewoon op zijn eigen plek staan (dit is een kopie/bundel, geen verplaatsing)
     -- dat blijft het volledige audit-spoor.
@@ -611,7 +612,7 @@ def run_full_pipeline(topic: str, max_results: int = 5, category: str | None = N
     # van een onderwerp waar de literatuur al eerder gegenereerd werd en enkel
     # de latere stages (experiment-ontwerp/-uitvoering) opnieuw getest moeten
     # worden -- bespaart de literatuurkost zonder die data te verliezen (staat
-    # al in data/outlines, data/papers, data/chapters van eerdere runs).
+    # al in outputs/literature/ van eerdere runs).
     if skip_literature:
         print("\nLiteratuurstudie overgeslagen (--skip-literature) — het experiment "
               "kan hier zonder literatuurgrond verder (zie formulate_hypothesis.py).")
@@ -862,7 +863,7 @@ def _finish(report: dict, pipeline_start: float, note: str | None = None) -> dic
     return report
 
 
-def save_pipeline_report(report: dict, folder: str = "pipeline_runs") -> str:
+def save_pipeline_report(report: dict, folder: str = paths.RUNS) -> str:
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = report["topic"].replace(" ", "_").replace("/", "_")

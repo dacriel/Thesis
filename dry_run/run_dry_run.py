@@ -10,7 +10,7 @@ formaat volgt en net als de echte API weigert wat niet in het contextvenster pas
 niet opnieuw gezocht: het nieuwste hoofdstuk + bewijstabel van TOPIC worden in de werkmap gekopieerd.
 
 Alles gebeurt in een aparte werkmap (dry_run/ws/<tijdstempel>), zodat er geen nep-output in de
-echte data-/outputmappen belandt. Vereist: Docker Desktop draait en de image research-sandbox bestaat."""
+echte outputs/-map belandt. Vereist: Docker Desktop draait en de image research-sandbox bestaat."""
 import argparse
 import glob
 import json
@@ -21,6 +21,8 @@ import sys
 from datetime import datetime
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
+import paths  # noqa: E402
 TOPIC = ("Data augmentation strategies for improving neural network generalization on image classification "
          "with limited training data")
 
@@ -37,16 +39,16 @@ def _prepare_workspace(keep_name: str) -> str:
     # Kort pad: Windows staat standaard geen paden > 260 tekens toe, en de pipeline gebruikt het volledige
     # onderwerp in bestandsnamen (het LaTeX-logo-pad is in de repo zelf al ~223 tekens).
     ws = os.path.join(ROOT, "dry_run", "ws", keep_name)
-    os.makedirs(os.path.join(ws, "data", "chapters"), exist_ok=True)
+    os.makedirs(os.path.join(ws, paths.CHAPTERS), exist_ok=True)
     safe = TOPIC.replace(" ", "_").replace("/", "_")
-    chapters = sorted(glob.glob(os.path.join(ROOT, "data", "chapters", f"{safe}_*.md")), key=os.path.getmtime)
+    chapters = sorted(glob.glob(os.path.join(ROOT, paths.CHAPTERS, f"{safe}_*.md")), key=os.path.getmtime)
     if not chapters:
-        raise SystemExit(f"Geen literatuurhoofdstuk voor '{TOPIC}' in data/chapters -- nodig voor de dry run.")
+        raise SystemExit(f"Geen literatuurhoofdstuk voor '{TOPIC}' in {paths.CHAPTERS} -- nodig voor de dry run.")
     chapter = chapters[-1]
-    shutil.copy2(chapter, os.path.join(ws, "data", "chapters"))
+    shutil.copy2(chapter, os.path.join(ws, paths.CHAPTERS))
     evidence = chapter[:-3] + "_evidence.json"
     if os.path.isfile(evidence):
-        shutil.copy2(evidence, os.path.join(ws, "data", "chapters"))
+        shutil.copy2(evidence, os.path.join(ws, paths.CHAPTERS))
     return ws
 
 

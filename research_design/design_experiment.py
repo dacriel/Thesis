@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sandbox"))
 from allowed_packages import ALLOWED_PACKAGES  # noqa: E402
@@ -626,7 +627,7 @@ def design_and_validate_experiment(topic: str, max_revision_rounds: int = 2) -> 
 # STAP 2: Opslaan + weergeven
 # ---------------------------------------------------------
 
-def save_design(spec: dict, folder: str = "research_design/output") -> str:
+def save_design(spec: dict, folder: str = paths.RESEARCH_DESIGN) -> str:
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -661,7 +662,7 @@ def print_design_summary(spec: dict):
 # STAP 3: Logging van het volledige ontwerp+validatieproces
 # ---------------------------------------------------------
 
-def save_validation_process(topic: str, process_result: dict, folder: str = "research_design/output") -> str:
+def save_validation_process(topic: str, process_result: dict, folder: str = paths.RESEARCH_DESIGN) -> str:
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

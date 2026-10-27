@@ -2,7 +2,7 @@
 checkpoints, zonder iets opnieuw uit te voeren, en print meetbare kwaliteitscijfers. Eén poging kost 1-5
 minuten en enkele centen i.p.v. een volledige run van uren.
 
-    python thesis_writing/writing_bench.py <run-id> [--writer gpt-5.5] [--grade] [--out thesis_writing/bench]
+    python thesis_writing/writing_bench.py <run-id> [--writer gpt-5.5] [--grade] [--out outputs/writing_bench]
 
 Cijfers: woorden per hoofdstuk en per experiment in Method, secties met problemen vóór/na herstel, de
 overgebleven problemen, verwijderde (onverifieerbare) feiten, en de LLM-kost per stage."""
@@ -17,8 +17,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 os.chdir(ROOT)
 for sub in ("", "thesis_writing", "research_design", "grading"):
     sys.path.insert(0, os.path.join(ROOT, sub))
+import paths  # noqa: E402
 
-CHECKPOINT_ROOT = os.path.join("pipeline_runs", "checkpoints")
+CHECKPOINT_ROOT = paths.CHECKPOINTS
 
 
 def _load(run_dir: str, name: str):
@@ -91,7 +92,7 @@ def main():
     ap.add_argument("run_id")
     ap.add_argument("--writer", help="schrijfmodel (standaard: llm_providers.py, stage thesis_writing)")
     ap.add_argument("--grade", action="store_true", help="ook de beoordeling draaien")
-    ap.add_argument("--out", default="thesis_writing/bench")
+    ap.add_argument("--out", default=paths.WRITING_BENCH)
     args = ap.parse_args()
 
     import llm_providers

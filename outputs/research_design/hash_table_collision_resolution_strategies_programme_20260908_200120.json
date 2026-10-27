@@ -1,0 +1,35 @@
+{
+  "topic": "hash table collision resolution strategies",
+  "overarching_question": "How do various collision resolution strategies impact the performance of hash tables under different conditions?",
+  "programme_rationale": "The challenge of collision resolution in hash tables demands comprehensive exploration due to its critical impact on performance. The program here focuses on three distinct and important strategies: open addressing, cuckoo hashing, and double hashing. Each hypothesis aims to evaluate the efficiency and practical application limits of these methods, leveraging key insights from the literature. Together, they offer a holistic view of how these strategies can be optimized and applied across varied computation environments, paving the way for informed choices and enhancements in hash table implementations.",
+  "hypotheses": [
+    {
+      "hypothesis": "Open addressing strategies, such as Robin Hood hashing, can maintain constant expected search times even in nearly full hash tables, with variance capped by a constant value.",
+      "rationale_for_hypothesis": "This hypothesis is grounded in the findings of Poblete and Viola (2016), which provide a mathematical confirmation of Robin Hood hashing's performance, specifically its constant average search cost and variance in full tables.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "http://arxiv.org/abs/1605.04031v1"
+      ],
+      "relation_to_other_hypotheses": "Tests efficiency of open addressing strategies independently of cuckoo and double hashing strategies."
+    },
+    {
+      "hypothesis": "Cuckoo hashing with enhanced memory access optimization results in higher load factors and reduced necessary backup access, specifically under conditions of costly paging environments.",
+      "rationale_for_hypothesis": "Referencing Dietzfelbinger et al. (2011), this hypothesis examines the claim that memory access costs can be minimized in cuckoo hashing through strategic adaptations.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "http://arxiv.org/abs/1104.5111v1"
+      ],
+      "relation_to_other_hypotheses": "Focuses on cuckoo hashing strategy for collision avoidance, as opposed to the structural conditions evaluated through open addressing."
+    },
+    {
+      "hypothesis": "Double hashing can achieve comparable load distributions to fully random hashing while maintaining O(1) worst-case lookup times, particularly in environments with balanced allocation loads.",
+      "rationale_for_hypothesis": "This hypothesis is informed by the works of Mitzenmacher (2012), which highlight the performance equivalence and viability of double hashing compared to fully random hashing under balanced allocation frameworks.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "http://arxiv.org/abs/1209.5360v4"
+      ],
+      "relation_to_other_hypotheses": "Double hashing is tested for its load distribution efficiency in comparison to the search time efficiency tested in open addressing and load factor efficiency in cuckoo hashing."
+    }
+  ],
+  "literature_source_path": "outputs/literature/chapters\\hash_table_collision_resolution_strategies_20260908_200112.md"
+}

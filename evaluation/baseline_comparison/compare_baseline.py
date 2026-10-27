@@ -31,7 +31,7 @@ from openalex import (  # noqa: E402
 # ---------------------------------------------------------
 # Kern van het argument: een naive prompt kan geen code uitvoeren, dus elk
 # "resultaat" dat hij rapporteert is per definitie verzonnen. De pipeline
-# VOERT de code echt uit (zie execution/output/*.json). Dit script maakt dat
+# VOERT de code echt uit (zie outputs/execution/*.json). Dit script maakt dat
 # verschil CONCREET en VERIFIEERBAAR i.p.v. het enkel te beweren:
 # - de naive baseline krijgt een simpele, ongesofisticeerde prompt (zoals een
 #   onervaren gebruiker rechtstreeks aan ChatGPT zou stellen) -- geen tools,
@@ -39,13 +39,13 @@ from openalex import (  # noqa: E402
 # - elke referentie die de baseline noemt wordt ECHT geverifieerd: op titel in
 #   OpenAlex, met controle van eerste auteur en jaar (gratis, geen LLM-kost) --
 #   bestaat het werk, klopt de attributie, of is het verzonnen? (zie verify_reference())
-# - de pipeline's eigen papers (data/papers/<topic>/*.json) zijn per
+# - de pipeline's eigen papers (outputs/literature/papers/<topic>/*.json) zijn per
 #   constructie al echt (opgehaald via diezelfde arxiv-API in de echte
 #   literatuurstudie), dus die hoeven niet apart geverifieerd te worden
 #
 # Bewust GEEN dure her-run van de pipeline: hergebruikt de 6 topics + hun
 # al bestaande, echte outputs van vandaag (execution/, thesis_writing/,
-# data/papers/) i.p.v. opnieuw te draaien.
+# outputs/literature/papers/) i.p.v. opnieuw te draaien.
 
 NAIVE_PROMPT_TEMPLATE = """Write a complete master's thesis chapter on the following research
 topic. Include a literature review with citations to real papers, a methodology section, and a
@@ -259,8 +259,8 @@ def link_intext_citations(citations: list[str], entries: list[dict]) -> dict:
 
 
 def load_real_pipeline_papers(topic: str) -> list[dict]:
-    safe = topic.replace(" ", "_").replace("/", "_")
-    folder = os.path.join(THESIS_ROOT, "data", "papers", safe)
+    import paths
+    folder = os.path.join(THESIS_ROOT, paths.topic_folder(paths.PAPERS, topic))
     if not os.path.isdir(folder):
         return []
     papers = []
@@ -275,7 +275,7 @@ def load_real_pipeline_papers(topic: str) -> list[dict]:
 
 
 def find_real_execution_result(topic: str, not_after: str | None = None) -> dict | None:
-    """Zoekt de meest recente execution/output/<topic>_*.json voor dit
+    """Zoekt de meest recente outputs/execution/<topic>_*.json voor dit
     onderwerp -- het ECHTE, uitgevoerde resultaat (niet de tekst, de
     ruwe output.json van de code die effectief draaide).
 
@@ -285,7 +285,7 @@ def find_real_execution_result(topic: str, not_after: str | None = None) -> dict
     ging van 5 naar 3 voor exact dezelfde baseline-teksten). reanalyze_saved() geeft daarom het
     tijdstip van de oorspronkelijke vergelijking mee."""
     safe_topic = topic.replace(" ", "_").replace("/", "_")
-    pattern = os.path.join(THESIS_ROOT, "execution", "output", f"{safe_topic}_*.json")
+    pattern = os.path.join(THESIS_ROOT, "outputs", "execution", f"{safe_topic}_*.json")
     matches = sorted(glob.glob(pattern))
     if not_after:
         # Bestandsnaam eindigt op _YYYYMMDD_HHMMSS.json (zie save_execution_report()).

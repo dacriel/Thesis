@@ -1,0 +1,854 @@
+[
+  {
+    "title": "Taming the Tail in Class-Conditional GANs: Knowledge Sharing via Unconditional Training at Lower Resolutions",
+    "paper_id": "https://arxiv.org/abs/2402.17065",
+    "arxiv_id": "https://arxiv.org/abs/2402.17065",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI",
+      "cs.LG"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Saeed Khorram",
+      "Mingqi Jiang",
+      "Mohamad Shahbazi",
+      "Mohamad H. Danesh",
+      "Li Fuxin"
+    ],
+    "abstract": "Despite extensive research on training generative adversarial networks (GANs) with limited training data, learning to generate images from long-tailed training distributions remains fairly unexplored. In the presence of imbalanced multi-class training data, GANs tend to favor classes with more samples, leading to the generation of low-quality and less diverse samples in tail classes. In this study, we aim to improve the training of class-conditional GANs with long-tailed data. We propose a straightforward yet effective method for knowledge sharing, allowing tail classes to borrow from the rich information from classes with more abundant training data. More concretely, we propose modifications to existing class-conditional GAN architectures to ensure that the lower-resolution layers of the generator are trained entirely unconditionally while reserving class-conditional generation for the higher-resolution layers. Experiments on several long-tail benchmarks and GAN architectures demonstrate a significant improvement over existing methods in both the diversity and fidelity of the generated images. The code is available at https://github.com/khorrams/utlo.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses improvements in class-conditional GANs, relevant for using GANs in data augmentation for image classification with limited training data."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research addresses the challenge of training class-conditional GANs with long-tailed data, where GANs tend to generate poor quality and less diverse images for tail classes due to data imbalance. It is important because effective generative models can provide better image generation for underrepresented classes, which is crucial for applications in highly imbalanced datasets common in real-world scenarios.",
+      "methodology": "The authors propose a novel training method called Unconditional Training at Lower Resolution (UTLO) for class-conditional GANs. The key idea is to train the lower-resolution layers of the generator unconditionally, while class-conditional information is only injected in the higher-resolution layers. This allows the lower layers to learn class-independent features that can be shared with underrepresented tail classes, enhancing the diversity and quality of generated images for those classes.",
+      "experimental_setup": "Experiments were conducted on several long-tailed datasets including CIFAR10, CIFAR100, LSUN, Flowers, iNaturalist2019, and AnimalFaces. Baselines used for comparison include existing GAN architectures like StyleGAN2 with Adaptive Data Augmentation, PGAN with Differentiable Augmentation, and others enhanced with methods like GSR and NoisyTwins. Metrics such as Fréchet Inception Distance (FID) and Kernel Inception Distance (KID) were adapted for the long-tail setup to specifically evaluate few-shot classes.",
+      "results": "The UTLO method showed significant improvements over baselines across multiple datasets. For example, on the AnimalFaces-LT dataset, UTLO reduced FID from 39.4 to 26.2 and FID-FS from 104.1 to 48.4. On CIFAR10-LT with an imbalance ratio of 100, UTLO reduced FID from 9.0 to 6.8 and FID-FS from 24.2 to 13.4. This demonstrates improved generative performance particularly for the tail classes, validating the effectiveness of UTLO in long-tail scenarios.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "FID",
+          "value": "26.2",
+          "condition": "AnimalFaces-LT"
+        },
+        {
+          "metric": "FID-FS",
+          "value": "48.4",
+          "condition": "AnimalFaces-LT"
+        },
+        {
+          "metric": "FID",
+          "value": "6.8",
+          "condition": "CIFAR10-LT, ρ=100"
+        },
+        {
+          "metric": "FID-FS",
+          "value": "13.4",
+          "condition": "CIFAR10-LT, ρ=100"
+        },
+        {
+          "metric": "KID",
+          "value": "2.8",
+          "condition": "CIFAR10-LT, ρ=100"
+        },
+        {
+          "metric": "KID-FS",
+          "value": "5.4",
+          "condition": "CIFAR10-LT, ρ=100"
+        },
+        {
+          "metric": "KID",
+          "value": "12.6",
+          "condition": "AnimalFaces-LT"
+        },
+        {
+          "metric": "KID-FS",
+          "value": "19.6",
+          "condition": "AnimalFaces-LT"
+        }
+      ],
+      "quotes": [
+        "\"UTLO trains the intermediate low-resolution output of the generator with an unconditional GAN objective.\"",
+        "\"Our method consistently outperforms the baselines across all metrics.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"To put it formally we have, LD = LD_c + λ · LD_uc, LG = LG_c + λ · LG_uc.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research addresses the challenge of training class-conditional GANs with long-tailed data, where GANs tend to generate poor quality and less diverse images for tail classes due to data imbalance. It is important because effective generative models can provide better image generation for underrepresented classes, which is crucial for applications in highly imbalanced datasets common in real-world scenarios.\n\nMETHODOLOGY: The authors propose a novel training method called Unconditional Training at Lower Resolution (UTLO) for class-conditional GANs. The key idea is to train the lower-resolution layers of the generator unconditionally, while class-conditional information is only injected in the higher-resolution layers. This allows the lower layers to learn class-independent features that can be shared with underrepresented tail classes, enhancing the diversity and quality of generated images for those classes.\n\nEXPERIMENTAL SETUP: Experiments were conducted on several long-tailed datasets including CIFAR10, CIFAR100, LSUN, Flowers, iNaturalist2019, and AnimalFaces. Baselines used for comparison include existing GAN architectures like StyleGAN2 with Adaptive Data Augmentation, PGAN with Differentiable Augmentation, and others enhanced with methods like GSR and NoisyTwins. Metrics such as Fréchet Inception Distance (FID) and Kernel Inception Distance (KID) were adapted for the long-tail setup to specifically evaluate few-shot classes.\n\nRESULTS: The UTLO method showed significant improvements over baselines across multiple datasets. For example, on the AnimalFaces-LT dataset, UTLO reduced FID from 39.4 to 26.2 and FID-FS from 104.1 to 48.4. On CIFAR10-LT with an imbalance ratio of 100, UTLO reduced FID from 9.0 to 6.8 and FID-FS from 24.2 to 13.4. This demonstrates improved generative performance particularly for the tail classes, validating the effectiveness of UTLO in long-tail scenarios.\n\nKEY NUMBERS (verified to appear in the paper):\n- FID: 26.2 (AnimalFaces-LT)\n- FID-FS: 48.4 (AnimalFaces-LT)\n- FID: 6.8 (CIFAR10-LT, ρ=100)\n- FID-FS: 13.4 (CIFAR10-LT, ρ=100)\n- KID: 2.8 (CIFAR10-LT, ρ=100)\n- KID-FS: 5.4 (CIFAR10-LT, ρ=100)\n- KID: 12.6 (AnimalFaces-LT)\n- KID-FS: 19.6 (AnimalFaces-LT)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"\"UTLO trains the intermediate low-resolution output of the generator with an unconditional GAN objective.\"\"\n- \"\"Our method consistently outperforms the baselines across all metrics.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "fout",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null,
+      "cited_by_count": null
+    }
+  },
+  {
+    "title": "Time Efficient Training of Progressive Generative Adversarial Network using Depthwise Separable Convolution and Super Resolution Generative Adversarial Network",
+    "paper_id": "https://arxiv.org/abs/2202.12337",
+    "arxiv_id": "https://arxiv.org/abs/2202.12337",
+    "source": "arxiv",
+    "categories": [
+      "eess.IV",
+      "cs.CV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Atharva Karwande",
+      "Pranesh Kulkarni",
+      "Tejas Kolhe",
+      "Akshay Joshi",
+      "Soham Kamble"
+    ],
+    "abstract": "Generative Adversarial Networks have been employed successfully to generate high-resolution augmented images of size 1024^2. Although the augmented images generated are unprecedented, the training time of the model is exceptionally high. Conventional GAN requires training of both Discriminator as well as the Generator. In Progressive GAN, which is the current state-of-the-art GAN for image augmentation, instead of training the GAN all at once, a new concept of progressing growing of Discriminator and Generator simultaneously, was proposed. Although the lower stages such as 4x4 and 8x8 train rather quickly, the later stages consume a tremendous amount of time which could take days to finish the model training. In our paper, we propose a novel pipeline that combines Progressive GAN with slight modifications and Super Resolution GAN. Super Resolution GAN up samples low-resolution images to high-resolution images which can prove to be a useful resource to reduce the training time exponentially.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses a technique involving Generative Adversarial Networks for image augmentation, which is relevant to the subtopic of using GANs for data augmentation strategies in image classification."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of reducing the extensive training time required by Progressive GANs for generating high-resolution images of size 1024x1024. This is a significant concern because high computational costs and time can hinder practical applications and scalability of such models. By proposing a novel pipeline that combines Progressive GAN with Depthwise Separable Convolution and Super Resolution GAN, the authors aim to significantly reduce training time while maintaining image quality. This is crucial for broadening the applicability of GANs in real-world large-scale image generation tasks.",
+      "methodology": "The authors propose a novel approach that integrates Depthwise Separable Convolution into Progressive GANs to reduce the number of multiplications needed during training, thus saving time. In addition, they incorporate Super Resolution GAN to upsample images from a lower resolution, which helps in skipping certain high-resolution training stages that typically take more time. The combination is designed to optimize the training process by balancing efficiency with the quality of generated images, potentially reducing training time by days.",
+      "experimental_setup": "Experiments were conducted using the CelebA dataset, which was downsampled to 64x64 resolution for processing. The setup involved training the proposed GAN model on a Google Collaboratory platform with GPU computing. The performance was evaluated using metrics such as Sliced Wasserstein Distance, Multi Scale Structural Similarity Index (MS-SSIM), and Inception Score. Training was curtailed at lower resolutions, such as 64x64, with subsequent upscaling by SRGAN to test the impact on higher resolution outputs.",
+      "results": "The proposed pipeline using Depthwise Separable Convolution showed a 2x speedup in training time without significantly affecting output quality, as evidenced by performance metrics. The SRGAN upsampling from 64x64 to 256x256 produced results with a Sliced Wasserstein Distance of 381.86, an MSSSIM of 0.1698, and an Inception Score of 2.138 ± 0.130. These results indicate that the pipeline can effectively reduce the training time while maintaining to slightly enhancing qualitative metrics.",
+      "limitations": "The authors acknowledge that the proposed method has limitations primarily due to training resources. The experiments were restricted to image resolutions of 64x64, as higher resolutions could not be handled with the available resources. This limitation prevents the demonstration of the full potential training time savings that the method could achieve at higher resolutions. The inability to test higher resolutions means that certain features extracted at greater scales, like wrinkles for 1024x1024 images, could not be evaluated. Future work aims to extend testing to higher resolutions to fully validate the pipeline's efficiency. Additionally, the generalization of the model to other datasets remains an unexplored area, possibly limiting the applicability of the results to broader scenarios.",
+      "key_numbers": [
+        {
+          "metric": "Sliced Wasserstein Distance",
+          "value": "240.65",
+          "condition": "Progressive GAN"
+        },
+        {
+          "metric": "Sliced Wasserstein Distance",
+          "value": "381.86",
+          "condition": "SRGAN"
+        },
+        {
+          "metric": "MSSSIM",
+          "value": "0.1592",
+          "condition": "Progressive GAN"
+        },
+        {
+          "metric": "MSSSIM",
+          "value": "0.1698",
+          "condition": "SRGAN"
+        },
+        {
+          "metric": "Inception Score",
+          "value": "2.127 ± 0.263",
+          "condition": "Progressive GAN"
+        },
+        {
+          "metric": "Inception Score",
+          "value": "2.138 ± 0.130",
+          "condition": "SRGAN"
+        }
+      ],
+      "quotes": [
+        "\"We save enormous time without affecting the quality of the images much.\"",
+        "\"The quality of the generated image is important to evaluate as we are upscaling the image by 4x without training.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"Due to limited training resources, training the Progressive GAN was possible up till the resolution of 64 x 64.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": [
+        "limitations"
+      ]
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of reducing the extensive training time required by Progressive GANs for generating high-resolution images of size 1024x1024. This is a significant concern because high computational costs and time can hinder practical applications and scalability of such models. By proposing a novel pipeline that combines Progressive GAN with Depthwise Separable Convolution and Super Resolution GAN, the authors aim to significantly reduce training time while maintaining image quality. This is crucial for broadening the applicability of GANs in real-world large-scale image generation tasks.\n\nMETHODOLOGY: The authors propose a novel approach that integrates Depthwise Separable Convolution into Progressive GANs to reduce the number of multiplications needed during training, thus saving time. In addition, they incorporate Super Resolution GAN to upsample images from a lower resolution, which helps in skipping certain high-resolution training stages that typically take more time. The combination is designed to optimize the training process by balancing efficiency with the quality of generated images, potentially reducing training time by days.\n\nEXPERIMENTAL SETUP: Experiments were conducted using the CelebA dataset, which was downsampled to 64x64 resolution for processing. The setup involved training the proposed GAN model on a Google Collaboratory platform with GPU computing. The performance was evaluated using metrics such as Sliced Wasserstein Distance, Multi Scale Structural Similarity Index (MS-SSIM), and Inception Score. Training was curtailed at lower resolutions, such as 64x64, with subsequent upscaling by SRGAN to test the impact on higher resolution outputs.\n\nRESULTS: The proposed pipeline using Depthwise Separable Convolution showed a 2x speedup in training time without significantly affecting output quality, as evidenced by performance metrics. The SRGAN upsampling from 64x64 to 256x256 produced results with a Sliced Wasserstein Distance of 381.86, an MSSSIM of 0.1698, and an Inception Score of 2.138 ± 0.130. These results indicate that the pipeline can effectively reduce the training time while maintaining to slightly enhancing qualitative metrics.\n\nKEY NUMBERS (verified to appear in the paper):\n- Sliced Wasserstein Distance: 240.65 (Progressive GAN)\n- Sliced Wasserstein Distance: 381.86 (SRGAN)\n- MSSSIM: 0.1592 (Progressive GAN)\n- MSSSIM: 0.1698 (SRGAN)\n- Inception Score: 2.127 ± 0.263 (Progressive GAN)\n- Inception Score: 2.138 ± 0.130 (SRGAN)\n\nLIMITATIONS: The authors acknowledge that the proposed method has limitations primarily due to training resources. The experiments were restricted to image resolutions of 64x64, as higher resolutions could not be handled with the available resources. This limitation prevents the demonstration of the full potential training time savings that the method could achieve at higher resolutions. The inability to test higher resolutions means that certain features extracted at greater scales, like wrinkles for 1024x1024 images, could not be evaluated. Future work aims to extend testing to higher resolutions to fully validate the pipeline's efficiency. Additionally, the generalization of the model to other datasets remains an unexplored area, possibly limiting the applicability of the results to broader scenarios.\n\nQUOTES (verified verbatim):\n- \"\"We save enormous time without affecting the quality of the images much.\"\"\n- \"\"The quality of the generated image is important to evaluate as we are upscaling the image by 4x without training.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "fout",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null,
+      "cited_by_count": null
+    }
+  },
+  {
+    "title": "A Comprehensive Survey on Data-Efficient GANs in Image Generation",
+    "paper_id": "https://arxiv.org/abs/2204.08329",
+    "arxiv_id": "https://arxiv.org/abs/2204.08329",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Ziqiang Li",
+      "Beihao Xia",
+      "Jing Zhang",
+      "Chaoyue Wang",
+      "Bin Li"
+    ],
+    "abstract": "Generative Adversarial Networks (GANs) have achieved remarkable achievements in image synthesis. These successes of GANs rely on large scale datasets, requiring too much cost. With limited training data, how to stable the training process of GANs and generate realistic images have attracted more attention. The challenges of Data-Efficient GANs (DE-GANs) mainly arise from three aspects: (i) Mismatch Between Training and Target Distributions, (ii) Overfitting of the Discriminator, and (iii) Imbalance Between Latent and Data Spaces. Although many augmentation and pre-training strategies have been proposed to alleviate these issues, there lacks a systematic survey to summarize the properties, challenges, and solutions of DE-GANs. In this paper, we revisit and define DE-GANs from the perspective of distribution optimization. We conclude and analyze the challenges of DE-GANs. Meanwhile, we propose a taxonomy, which classifies the existing methods into three categories: Data Selection, GANs Optimization, and Knowledge Sharing. Last but not the least, we attempt to highlight the current problems and the future directions.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "Discusses data-efficient GANs, which are relevant for augmentation in limited data settings, aligning with the subtopic focus."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenges and solutions in training data-efficient Generative Adversarial Networks (DE-GANs) to generate high-quality images with limited training data. This research is significant because conventional GANs require large-scale datasets to function effectively, posing constraints in terms of cost and feasibility for certain applications. The core problems in DE-GANs are overcoming distribution mismatches, mitigating discriminator overfitting, and balancing the latent space with data space. Without comprehensive surveys to consolidate existing strategies, the understanding and advancement of DE-GANs remain fragmented. The paper aims to create a taxonomy that classifies existing methodologies and highlights current problems along with future directions in this research area.",
+      "methodology": "The paper provides a taxonomy of methods for DE-GANs, categorizing them into Data Selection, GANs Optimization, and Knowledge Sharing. Data Selection focuses on choosing the right samples to minimize the data gap; GANs Optimization involves improving training strategies and algorithms to handle empirical gaps, using technologies like data augmentation and regularization; Knowledge Sharing involves transferring knowledge from GANs pre-trained on large datasets to accelerate training in data-limited conditions. The taxonomy is based on distribution optimization strategies to systematically review the advancements in DE-GAN approaches.",
+      "experimental_setup": "The survey discusses various datasets for training and evaluating DE-GANs, such as FFHQ (5K and 1K subsets), CIFAR-10 (10% subset), and Few-shot datasets like FFHQ-babies or face sketches. Evaluation metrics prominently include the Fréchet Inception Distance (FID) to assess image quality and diversity. The paper reviews hardware and setup information related to popular GAN models like StyleGAN and StyleGAN2, which are often optimized with data augmentation techniques. However, the text does not provide specific experimental setup details such as hardware configurations or the number of evaluation runs.",
+      "results": "The paper presents a comprehensive comparison of various DE-GAN strategies on benchmark datasets, highlighting that augmentation techniques such as ADA and APA achieve state-of-the-art FID results. For instance, StyleGAN2+ADA achieves an FID of 10.96 on FFHQ-5K. In few-shot scenarios, models like GenDA reach superior FID scores (e.g., 47.05 on FFHQ-babies). ADA alone is highlighted for its compatibility and performance improvement across different DE-GAN models. Knowledge sharing through pre-trained models also shows significant benefits in training efficiency and FID scores.",
+      "limitations": "The authors discuss the potential mismatches and over-reliance on FID as a limitation for evaluating DE-GAN quality. They also acknowledge a lack of universal methods applicable to both few-shot and limited-data generation situations, highlighting the need for more generalized solutions. The study calls for developing new metrics and better data selection strategies to address the bias and diverse generation capabilities.",
+      "key_numbers": [
+        {
+          "metric": "FID",
+          "value": "10.96",
+          "condition": "FFHQ-5K with StyleGAN2+ADA"
+        },
+        {
+          "metric": "FID",
+          "value": "8.38",
+          "condition": "FFHQ-1K with StyleGAN2+ADA+APA"
+        },
+        {
+          "metric": "FID",
+          "value": "49.68",
+          "condition": "FFHQ-5K with StyleGAN2"
+        }
+      ],
+      "quotes": [
+        "Data-Efﬁcient GAN has drawn much attention and is now a hot topic.",
+        "The proposed method brings appealing results under various settings.",
+        "More perspectives and analyses of GANs have been shown in [Li et al., 2020b]."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenges and solutions in training data-efficient Generative Adversarial Networks (DE-GANs) to generate high-quality images with limited training data. This research is significant because conventional GANs require large-scale datasets to function effectively, posing constraints in terms of cost and feasibility for certain applications. The core problems in DE-GANs are overcoming distribution mismatches, mitigating discriminator overfitting, and balancing the latent space with data space. Without comprehensive surveys to consolidate existing strategies, the understanding and advancement of DE-GANs remain fragmented. The paper aims to create a taxonomy that classifies existing methodologies and highlights current problems along with future directions in this research area.\n\nMETHODOLOGY: The paper provides a taxonomy of methods for DE-GANs, categorizing them into Data Selection, GANs Optimization, and Knowledge Sharing. Data Selection focuses on choosing the right samples to minimize the data gap; GANs Optimization involves improving training strategies and algorithms to handle empirical gaps, using technologies like data augmentation and regularization; Knowledge Sharing involves transferring knowledge from GANs pre-trained on large datasets to accelerate training in data-limited conditions. The taxonomy is based on distribution optimization strategies to systematically review the advancements in DE-GAN approaches.\n\nEXPERIMENTAL SETUP: The survey discusses various datasets for training and evaluating DE-GANs, such as FFHQ (5K and 1K subsets), CIFAR-10 (10% subset), and Few-shot datasets like FFHQ-babies or face sketches. Evaluation metrics prominently include the Fréchet Inception Distance (FID) to assess image quality and diversity. The paper reviews hardware and setup information related to popular GAN models like StyleGAN and StyleGAN2, which are often optimized with data augmentation techniques. However, the text does not provide specific experimental setup details such as hardware configurations or the number of evaluation runs.\n\nRESULTS: The paper presents a comprehensive comparison of various DE-GAN strategies on benchmark datasets, highlighting that augmentation techniques such as ADA and APA achieve state-of-the-art FID results. For instance, StyleGAN2+ADA achieves an FID of 10.96 on FFHQ-5K. In few-shot scenarios, models like GenDA reach superior FID scores (e.g., 47.05 on FFHQ-babies). ADA alone is highlighted for its compatibility and performance improvement across different DE-GAN models. Knowledge sharing through pre-trained models also shows significant benefits in training efficiency and FID scores.\n\nKEY NUMBERS (verified to appear in the paper):\n- FID: 10.96 (FFHQ-5K with StyleGAN2+ADA)\n- FID: 8.38 (FFHQ-1K with StyleGAN2+ADA+APA)\n- FID: 49.68 (FFHQ-5K with StyleGAN2)\n\nLIMITATIONS: The authors discuss the potential mismatches and over-reliance on FID as a limitation for evaluating DE-GAN quality. They also acknowledge a lack of universal methods applicable to both few-shot and limited-data generation situations, highlighting the need for more generalized solutions. The study calls for developing new metrics and better data selection strategies to address the bias and diverse generation capabilities.\n\nQUOTES (verified verbatim):\n- \"Data-Efﬁcient GAN has drawn much attention and is now a hot topic.\"\n- \"The proposed method brings appealing results under various settings.\"\n- \"More perspectives and analyses of GANs have been shown in [Li et al., 2020b].\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "fout",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null,
+      "cited_by_count": null
+    }
+  },
+  {
+    "title": "ScoreMix: A Scalable Augmentation Strategy for Training GANs with Limited Data",
+    "paper_id": "https://arxiv.org/abs/2210.15137",
+    "arxiv_id": "https://arxiv.org/abs/2210.15137",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Jie Cao",
+      "Mandi Luo",
+      "Junchi Yu",
+      "Ming-Hsuan Yang",
+      "Ran He"
+    ],
+    "abstract": "Generative Adversarial Networks (GANs) typically suffer from overfitting when limited training data is available. To facilitate GAN training, current methods propose to use data-specific augmentation techniques. Despite the effectiveness, it is difficult for these methods to scale to practical applications. In this work, we present ScoreMix, a novel and scalable data augmentation approach for various image synthesis tasks. We first produce augmented samples using the convex combinations of the real samples. Then, we optimize the augmented samples by minimizing the norms of the data scores, i.e., the gradients of the log-density functions. This procedure enforces the augmented samples close to the data manifold. To estimate the scores, we train a deep estimation network with multi-scale score matching. For different image synthesis tasks, we train the score estimation network using different data. We do not require the tuning of the hyperparameters or modifications to the network architecture. The ScoreMix method effectively increases the diversity of data and reduces the overfitting problem. Moreover, it can be easily incorporated into existing GAN models with minor modifications. Experimental results on numerous tasks demonstrate that GAN models equipped with the ScoreMix method achieve significant improvements.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses a novel augmentation strategy for GANs which is relevant to using GANs for augmentation in image classification."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the issue of overfitting in Generative Adversarial Networks (GANs) when training with limited data. The traditional augmentation methods often lack scalability across various datasets due to their reliance on domain-specific knowledge and requirement for hyperparameter tuning. This can hinder practical applications. The research question explores whether a novel, scalable data augmentation approach called ScoreMix can effectively improve GAN training in limited data regimes without the need for extensive hyperparameter tuning or domain modifications.",
+      "methodology": "The proposed methodology, ScoreMix, involves generating augmented samples through convex combinations of real samples, which are then optimized by minimizing the norms of their data scores (gradients of log-density functions). This optimization process helps the augmented samples to remain close to the original data manifold. The Stein scores are estimated using a deep network trained with multi-scale score matching, without requiring adjustments to hyperparameters or network architectures. By leveraging these estimated scores, ScoreMix aims to enhance data diversity and mitigate overfitting in GANs.",
+      "experimental_setup": "The experimental setup includes applying the ScoreMix method on several image synthesis tasks using datasets such as FFHQ, ImageNet, MetFace, and AFHQ. These datasets have varying sizes, such as 70,000 high-quality images (FFHQ) and a smaller 1,336 image data set (MetFace). Comparisons are made with state-of-the-art augmentation methods such as DiffAug, Mixup, CutMix, and AugMix. Metrics like Fréchet Inception Distance (FID) and Kernel Inception Distance (KID) are used for evaluation.",
+      "results": "The results demonstrate that models incorporating the ScoreMix method achieve substantial improvements. For instance, on the FFHQ dataset with 1K data, the FID score improved from 58.11 to 19.41 after applying ScoreMix. Similarly, the ScoreMix method reduced the KID on this dataset to 5.65 from 14.56. Further improvements are observed when combining ScoreMix with other techniques like LC regularization and ADA, showcasing enhanced performance across various setups.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "FID",
+          "value": "19.41",
+          "condition": "FFHQ-1K dataset with ScoreMix"
+        },
+        {
+          "metric": "KID",
+          "value": "5.65",
+          "condition": "FFHQ-1K dataset with ScoreMix"
+        },
+        {
+          "metric": "FID",
+          "value": "24.67",
+          "condition": "ImageNet 10% data with ScoreMix"
+        },
+        {
+          "metric": "FID",
+          "value": "18.29",
+          "condition": "FFHQ-1K dataset with ScoreMixLC"
+        },
+        {
+          "metric": "FID",
+          "value": "14.03",
+          "condition": "AFHQ latent-guided with ScoreMix 100% data"
+        },
+        {
+          "metric": "LPIPS",
+          "value": "0.470",
+          "condition": "AFHQ latent-guided with ScoreMix 100% data"
+        }
+      ],
+      "quotes": [
+        "\"The ScoreMix method effectively increases the diversity of data and reduces the overﬁtting problem.\"",
+        "\"We achieve signiﬁcant improvements in multiple image synthesis tasks.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"ScoreMix can be easily incorporated into existing GAN models with minor modiﬁcations.\"]}"
+      ],
+      "numbers_removed": [
+        {
+          "metric": "SIFID",
+          "value": "lower than SinCUT",
+          "condition": "One-shot image-to-image translation"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the issue of overfitting in Generative Adversarial Networks (GANs) when training with limited data. The traditional augmentation methods often lack scalability across various datasets due to their reliance on domain-specific knowledge and requirement for hyperparameter tuning. This can hinder practical applications. The research question explores whether a novel, scalable data augmentation approach called ScoreMix can effectively improve GAN training in limited data regimes without the need for extensive hyperparameter tuning or domain modifications.\n\nMETHODOLOGY: The proposed methodology, ScoreMix, involves generating augmented samples through convex combinations of real samples, which are then optimized by minimizing the norms of their data scores (gradients of log-density functions). This optimization process helps the augmented samples to remain close to the original data manifold. The Stein scores are estimated using a deep network trained with multi-scale score matching, without requiring adjustments to hyperparameters or network architectures. By leveraging these estimated scores, ScoreMix aims to enhance data diversity and mitigate overfitting in GANs.\n\nEXPERIMENTAL SETUP: The experimental setup includes applying the ScoreMix method on several image synthesis tasks using datasets such as FFHQ, ImageNet, MetFace, and AFHQ. These datasets have varying sizes, such as 70,000 high-quality images (FFHQ) and a smaller 1,336 image data set (MetFace). Comparisons are made with state-of-the-art augmentation methods such as DiffAug, Mixup, CutMix, and AugMix. Metrics like Fréchet Inception Distance (FID) and Kernel Inception Distance (KID) are used for evaluation.\n\nRESULTS: The results demonstrate that models incorporating the ScoreMix method achieve substantial improvements. For instance, on the FFHQ dataset with 1K data, the FID score improved from 58.11 to 19.41 after applying ScoreMix. Similarly, the ScoreMix method reduced the KID on this dataset to 5.65 from 14.56. Further improvements are observed when combining ScoreMix with other techniques like LC regularization and ADA, showcasing enhanced performance across various setups.\n\nKEY NUMBERS (verified to appear in the paper):\n- FID: 19.41 (FFHQ-1K dataset with ScoreMix)\n- KID: 5.65 (FFHQ-1K dataset with ScoreMix)\n- FID: 24.67 (ImageNet 10% data with ScoreMix)\n- FID: 18.29 (FFHQ-1K dataset with ScoreMixLC)\n- FID: 14.03 (AFHQ latent-guided with ScoreMix 100% data)\n- LPIPS: 0.470 (AFHQ latent-guided with ScoreMix 100% data)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"\"The ScoreMix method effectively increases the diversity of data and reduces the overﬁtting problem.\"\"\n- \"\"We achieve signiﬁcant improvements in multiple image synthesis tasks.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "fout",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null,
+      "cited_by_count": null
+    }
+  },
+  {
+    "title": "On Leveraging Pretrained GANs for Generation with Limited Data",
+    "paper_id": "https://arxiv.org/abs/2002.11810",
+    "arxiv_id": "https://arxiv.org/abs/2002.11810",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.LG",
+      "eess.IV"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Miaoyun Zhao",
+      "Yulai Cong",
+      "Lawrence Carin"
+    ],
+    "abstract": "Recent work has shown generative adversarial networks (GANs) can generate highly realistic images, that are often indistinguishable (by humans) from real images. Most images so generated are not contained in the training dataset, suggesting potential for augmenting training sets with GAN-generated data. While this scenario is of particular relevance when there are limited data available, there is still the issue of training the GAN itself based on that limited data. To facilitate this, we leverage existing GAN models pretrained on large-scale datasets (like ImageNet) to introduce additional knowledge (which may not exist within the limited data), following the concept of transfer learning. Demonstrated by natural-image generation, we reveal that low-level filters (those close to observations) of both the generator and discriminator of pretrained GANs can be transferred to facilitate generation in a perceptually-distinct target domain with limited training data. To further adapt the transferred filters to the target domain, we propose adaptive filter modulation (AdaFM). An extensive set of experiments is presented to demonstrate the effectiveness of the proposed techniques on generation with limited data.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses using pretrained GANs for data generation with limited data, relevant for GAN-based augmentation in image classification."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research investigates how to use pretrained GANs for image generation where training data is limited. This is crucial since GANs typically need large datasets to train effectively, a condition not always met due to constraints like data collection costs or privacy issues in fields like medicine or biology. The study examines if pretrained GAN models, specifically low-level filters from both generators and discriminators, can be transferred to new domains to leverage their information and improve generation performance with scant data. It further aims to address overfitting in limited data scenarios and explore transfer learning for generative tasks, which has been less studied compared to discriminative tasks.",
+      "methodology": "The approach involves leveraging low-level filters from GANs pretrained on large datasets like ImageNet. These low-level filters, considered more general and transferable, are used to facilitate new domain generation by freezing them and introducing a small domain-specific network for adaptation. The paper proposes adaptive filter modulation (AdaFM) to better adapt these transferred filters to target domains, claiming it improves performance. Experiments focus on transferring the pretrained GP-GAN model, evaluating how much of the generator and discriminator (referred to by levels of filters) can be beneficially transferred without degrading performance.",
+      "experimental_setup": "The experiments are conducted on different datasets: CelebA, Flowers, Cars, and Cathedral, each resized to 128x128 images, with varying sample sizes to simulate limited data conditions. For evaluation, the Fréchet inception distance (FID) is used to measure generative realism and diversity. Baselines include training from scratch (Scratch) and methods like TransferGAN. AdaFM's effect is tested by modifying the GP-GAN's architectures and comparing the performance with and without these innovations across different dataset sizes.",
+      "results": "The method improves FID scores significantly compared to training from scratch, especially in limited data settings. For instance, the proposed method achieved an FID of 9.90 on CelebA compared to 16.51 by Scratch and 18.69 by TransferGAN. On extremely limited datasets (e.g., Flowers-25), the method outperforms BSA, achieving an FID of 85.4 compared to 129.8. The introduction of AdaFM shows a marked improvement in performance on datasets with fewer samples, emphasizing its utility in effective transfer learning.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "FID",
+          "value": "9.90",
+          "condition": "CelebA with proposed method"
+        },
+        {
+          "metric": "FID",
+          "value": "16.51",
+          "condition": "CelebA with Scratch"
+        },
+        {
+          "metric": "FID",
+          "value": "18.69",
+          "condition": "CelebA with TransferGAN"
+        },
+        {
+          "metric": "FID",
+          "value": "85.4",
+          "condition": "Flowers-25 with proposed method"
+        },
+        {
+          "metric": "FID",
+          "value": "129.8",
+          "condition": "Flowers-25 with BSA"
+        }
+      ],
+      "quotes": [
+        "\"Extensive experiments are conducted to verify the effectiveness of the proposed techniques.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"GANs can generate highly realistic images, that are often indistinguishable (by humans) from real images.\"",
+        "\"a well-trained GAN can generate realistic images not observed in the training dataset, demonstrating the generalization ability of GANs.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research investigates how to use pretrained GANs for image generation where training data is limited. This is crucial since GANs typically need large datasets to train effectively, a condition not always met due to constraints like data collection costs or privacy issues in fields like medicine or biology. The study examines if pretrained GAN models, specifically low-level filters from both generators and discriminators, can be transferred to new domains to leverage their information and improve generation performance with scant data. It further aims to address overfitting in limited data scenarios and explore transfer learning for generative tasks, which has been less studied compared to discriminative tasks.\n\nMETHODOLOGY: The approach involves leveraging low-level filters from GANs pretrained on large datasets like ImageNet. These low-level filters, considered more general and transferable, are used to facilitate new domain generation by freezing them and introducing a small domain-specific network for adaptation. The paper proposes adaptive filter modulation (AdaFM) to better adapt these transferred filters to target domains, claiming it improves performance. Experiments focus on transferring the pretrained GP-GAN model, evaluating how much of the generator and discriminator (referred to by levels of filters) can be beneficially transferred without degrading performance.\n\nEXPERIMENTAL SETUP: The experiments are conducted on different datasets: CelebA, Flowers, Cars, and Cathedral, each resized to 128x128 images, with varying sample sizes to simulate limited data conditions. For evaluation, the Fréchet inception distance (FID) is used to measure generative realism and diversity. Baselines include training from scratch (Scratch) and methods like TransferGAN. AdaFM's effect is tested by modifying the GP-GAN's architectures and comparing the performance with and without these innovations across different dataset sizes.\n\nRESULTS: The method improves FID scores significantly compared to training from scratch, especially in limited data settings. For instance, the proposed method achieved an FID of 9.90 on CelebA compared to 16.51 by Scratch and 18.69 by TransferGAN. On extremely limited datasets (e.g., Flowers-25), the method outperforms BSA, achieving an FID of 85.4 compared to 129.8. The introduction of AdaFM shows a marked improvement in performance on datasets with fewer samples, emphasizing its utility in effective transfer learning.\n\nKEY NUMBERS (verified to appear in the paper):\n- FID: 9.90 (CelebA with proposed method)\n- FID: 16.51 (CelebA with Scratch)\n- FID: 18.69 (CelebA with TransferGAN)\n- FID: 85.4 (Flowers-25 with proposed method)\n- FID: 129.8 (Flowers-25 with BSA)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"\"Extensive experiments are conducted to verify the effectiveness of the proposed techniques.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "fout",
+      "venue": null,
+      "publication_types": null,
+      "is_likely_peer_reviewed": null,
+      "openalex_id": null,
+      "cited_by_count": null
+    }
+  },
+  {
+    "title": "Pathology-Aware Generative Adversarial Networks for Medical Image Augmentation",
+    "paper_id": "https://arxiv.org/abs/2106.01915",
+    "arxiv_id": "https://arxiv.org/abs/2106.01915",
+    "source": "arxiv",
+    "categories": [
+      "eess.IV",
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Changhee Han"
+    ],
+    "abstract": "Convolutional Neural Networks (CNNs) can play a key role in Medical Image Analysis under large-scale annotated datasets. However, preparing such massive dataset is demanding. In this context, Generative Adversarial Networks (GANs) can generate realistic but novel samples, and thus effectively cover the real image distribution. In terms of interpolation, the GAN-based medical image augmentation is reliable because medical modalities can display the human body's strong anatomical consistency at fixed position while clearly reflecting inter-subject variability; thus, we propose to use noise-to-image GANs (e.g., random noise samples to diverse pathological images) for (i) medical Data Augmentation (DA) and (ii) physician training. Regarding the DA, the GAN-generated images can improve Computer-Aided Diagnosis based on supervised learning. For the physician training, the GANs can display novel desired pathological images and help train medical trainees despite infrastructural/legal constraints. This thesis contains four GAN projects aiming to present such novel applications' clinical relevance in collaboration with physicians. Whereas the methods are more generally applicable, this thesis only explores a few oncological applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses using GANs for data augmentation in a medical image domain, which is related but not specific to the general image classification focus."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Generative Adversarial Networks for Image Augmentation in Agriculture: A Systematic Review",
+    "paper_id": "https://arxiv.org/abs/2204.04707",
+    "arxiv_id": "https://arxiv.org/abs/2204.04707",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "eess.IV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Ebenezer Olaniyi",
+      "Dong Chen",
+      "Yuzhen Lu",
+      "Yanbo Huang"
+    ],
+    "abstract": "In agricultural image analysis, optimal model performance is keenly pursued for better fulfilling visual recognition tasks (e.g., image classification, segmentation, object detection and localization), in the presence of challenges with biological variability and unstructured environments. Large-scale, balanced and ground-truthed image datasets, however, are often difficult to obtain to fuel the development of advanced, high-performance models. As artificial intelligence through deep learning is impacting analysis and modeling of agricultural images, data augmentation plays a crucial role in boosting model performance while reducing manual efforts for data preparation, by algorithmically expanding training datasets. Beyond traditional data augmentation techniques, generative adversarial network (GAN) invented in 2014 in the computer vision community, provides a suite of novel approaches that can learn good data representations and generate highly realistic samples. Since 2017, there has been a growth of research into GANs for image augmentation or synthesis in agriculture for improved model performance. This paper presents an overview of the evolution of GAN architectures followed by a systematic review of their application to agriculture (https://github.com/Derekabc/GANs-Agriculture), involving various vision tasks for plant health, weeds, fruits, aquaculture, animal farming, plant phenotyping as well as postharvest detection of fruit defects. Challenges and opportunities of GANs are discussed for future research.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on using GANs for augmentation in agricultural image tasks, relevant through shared augmentation techniques but within a specific domain."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "End-to-End Demonstration of Quantum Generative Adversarial Networks for Steel Microstructure Image Augmentation on a Trapped-Ion Quantum Computer",
+    "paper_id": "https://arxiv.org/abs/2504.08728",
+    "arxiv_id": "https://arxiv.org/abs/2504.08728",
+    "source": "arxiv",
+    "categories": [
+      "quant-ph"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Samwel Sekwao",
+      "Jason Iaconis",
+      "Claudio Girotto",
+      "Martin Roetteler",
+      "Minwoo Kang",
+      "Donghwi Kim",
+      "Seunghyo Noh",
+      "Woomin Kyoung",
+      "Kyujin Shin"
+    ],
+    "abstract": "Generative adversarial networks (GANs) are a machine learning technique capable of producing high-quality synthetic images. In the field of materials science, when a crystallographic dataset includes inadequate or difficult-to-obtain images, synthetic images can be used for image augmentation to mitigate data scarcity and streamline the preparation of datasets for high-throughput analysis. We integrate quantum computing with GANs into a hybrid quantum-classical GAN to generate complex 5-channel electron backscatter diffraction (EBSD) images of two distinct microstructure phases of steel. By training a quantum circuit at the input layer of a large classical Wasserstein GAN (WGAN) model, we mitigate mode collapse and achieve higher image quality compared to a baseline classical GAN. We generate images from both ferrite and bainite microstructure phases in an end-to-end workflow. With respect to maximum mean discrepancy score, we find that the hybrid quantum-classical WGAN improves over classical Bernoulli GANs in 70% of samples. As the quantum computer is part of the training procedure, our method has potential to scale to larger number of qubits. Our results indicate that the WGAN model based on the quantum circuit ansatz may be effectively leveraged to enhance the quality of synthetic EBSD images on both quantum simulators and actual quantum hardware.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses using GANs for image augmentation, but in the context of materials science and quantum computing, not general image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Medical Image Generation using Generative Adversarial Networks",
+    "paper_id": "https://arxiv.org/abs/2005.10687",
+    "arxiv_id": "https://arxiv.org/abs/2005.10687",
+    "source": "arxiv",
+    "categories": [
+      "eess.IV",
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Nripendra Kumar Singh",
+      "Khalid Raza"
+    ],
+    "abstract": "Generative adversarial networks (GANs) are unsupervised Deep Learning approach in the computer vision community which has gained significant attention from the last few years in identifying the internal structure of multimodal medical imaging data. The adversarial network simultaneously generates realistic medical images and corresponding annotations, which proven to be useful in many cases such as image augmentation, image registration, medical image generation, image reconstruction, and image-to-image translation. These properties bring the attention of the researcher in the field of medical image analysis and we are witness of rapid adaption in many novel and traditional applications. This chapter provides state-of-the-art progress in GANs-based clinical application in medical image generation, and cross-modality synthesis. The various framework of GANs which gained popularity in the interpretation of medical images, such as Deep Convolutional GAN (DCGAN), Laplacian GAN (LAPGAN), pix2pix, CycleGAN, and unsupervised image-to-image translation model (UNIT), continue to improve their performance by incorporating additional hybrid architecture, has been discussed. Further, some of the recent applications of these frameworks for image reconstruction, and synthesis, and future research directions in the area have been covered.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on medical image generation using GANs for augmentation, relevant to the subtopic but in a specific domain."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Synthetic Image Augmentation for Improved Classification using Generative Adversarial Networks",
+    "paper_id": "https://arxiv.org/abs/1907.13576",
+    "arxiv_id": "https://arxiv.org/abs/1907.13576",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Keval Doshi"
+    ],
+    "abstract": "Object detection and recognition has been an ongoing research topic for a long time in the field of computer vision. Even in robotics, detecting the state of an object by a robot still remains a challenging task. Also, collecting data for each possible state is also not feasible. In this literature, we use a deep convolutional neural network with SVM as a classifier to help with recognizing the state of a cooking object. We also study how a generative adversarial network can be used for synthetic data augmentation and improving the classification accuracy. The main motivation behind this work is to estimate how well a robot could recognize the current state of an object",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses generative adversarial networks for synthetic data augmentation, which is relevant, but primarily focuses on object state recognition in robotics rather than general image classification with limited data."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "High-resolution medical image synthesis using progressively grown generative adversarial networks",
+    "paper_id": "https://arxiv.org/abs/1805.03144",
+    "arxiv_id": "https://arxiv.org/abs/1805.03144",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Andrew Beers",
+      "James Brown",
+      "Ken Chang",
+      "J. Peter Campbell",
+      "Susan Ostmo",
+      "Michael F. Chiang",
+      "Jayashree Kalpathy-Cramer"
+    ],
+    "abstract": "Generative adversarial networks (GANs) are a class of unsupervised machine learning algorithms that can produce realistic images from randomly-sampled vectors in a multi-dimensional space. Until recently, it was not possible to generate realistic high-resolution images using GANs, which has limited their applicability to medical images that contain biomarkers only detectable at native resolution. Progressive growing of GANs is an approach wherein an image generator is trained to initially synthesize low resolution synthetic images (8x8 pixels), which are then fed to a discriminator that distinguishes these synthetic images from real downsampled images. Additional convolutional layers are then iteratively introduced to produce images at twice the previous resolution until the desired resolution is reached. In this work, we demonstrate that this approach can produce realistic medical images in two different domains; fundus photographs exhibiting vascular pathology associated with retinopathy of prematurity (ROP), and multi-modal magnetic resonance images of glioma. We also show that fine-grained details associated with pathology, such as retinal vessels or tumor heterogeneity, can be preserved and enhanced by including segmentation maps as additional channels. We envisage several applications of the approach, including image augmentation and unsupervised classification of pathology.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses the use of GANs for image synthesis in the medical domain, which is tangentially related to the subtopic of using GANs for data augmentation in image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Learning More with Less: GAN-based Medical Image Augmentation",
+    "paper_id": "https://arxiv.org/abs/1904.00838",
+    "arxiv_id": "https://arxiv.org/abs/1904.00838",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Changhee Han",
+      "Kohei Murao",
+      "Shin'ichi Satoh",
+      "Hideki Nakayama"
+    ],
+    "abstract": "Convolutional Neural Network (CNN)-based accurate prediction typically requires large-scale annotated training data. In Medical Imaging, however, both obtaining medical data and annotating them by expert physicians are challenging; to overcome this lack of data, Data Augmentation (DA) using Generative Adversarial Networks (GANs) is essential, since they can synthesize additional annotated training data to handle small and fragmented medical images from various scanners--those generated images, realistic but completely novel, can further fill the real image distribution uncovered by the original dataset. As a tutorial, this paper introduces GAN-based Medical Image Augmentation, along with tricks to boost classification/object detection/segmentation performance using them, based on our experience and related work. Moreover, we show our first GAN-based DA work using automatic bounding box annotation, for robust CNN-based brain metastases detection on 256 x 256 MR images; GAN-based DA can boost 10% sensitivity in diagnosis with a clinically acceptable number of additional False Positives, even with highly-rough and inconsistent bounding boxes.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses GAN-based augmentation but focuses on medical images, which is a different domain than the general image classification context of the subtopic."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Deep Neural Network Augmentation: Generating Faces for Affect Analysis",
+    "paper_id": "https://arxiv.org/abs/1811.05027",
+    "arxiv_id": "https://arxiv.org/abs/1811.05027",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI",
+      "cs.LG"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Dimitrios Kollias",
+      "Shiyang Cheng",
+      "Evangelos Ververas",
+      "Irene Kotsia",
+      "Stefanos Zafeiriou"
+    ],
+    "abstract": "This paper presents a novel approach for synthesizing facial affect; either in terms of the six basic expressions (i.e., anger, disgust, fear, joy, sadness and surprise), or in terms of valence (i.e., how positive or negative is an emotion) and arousal (i.e., power of the emotion activation). The proposed approach accepts the following inputs: i) a neutral 2D image of a person; ii) a basic facial expression or a pair of valence-arousal (VA) emotional state descriptors to be generated, or a path of affect in the 2D VA Space to be generated as an image sequence. In order to synthesize affect in terms of VA, for this person, $600,000$ frames from the 4DFAB database were annotated. The affect synthesis is implemented by fitting a 3D Morphable Model on the neutral image, then deforming the reconstructed face and adding the inputted affect, and blending the new face with the given affect into the original image. Qualitative experiments illustrate the generation of realistic images, when the neutral image is sampled from thirteen well known lab-controlled or in-the-wild databases, including Aff-Wild, AffectNet, RAF-DB; comparisons with Generative Adversarial Networks (GANs) show the higher quality achieved by the proposed approach. Then, quantitative experiments are conducted, in which the synthesized images are used for data augmentation in training Deep Neural Networks to perform affect recognition over all databases; greatly improved performances are achieved when compared with state-of-the-art methods, as well as with GAN-based data augmentation, in all cases.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper uses GANs for data augmentation in a different domain, affect analysis, rather than general image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Optimized Automated Cardiac MR Scar Quantification with GAN-Based Data Augmentation",
+    "paper_id": "https://arxiv.org/abs/2109.12940",
+    "arxiv_id": "https://arxiv.org/abs/2109.12940",
+    "source": "arxiv",
+    "categories": [
+      "eess.IV",
+      "cs.CV"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Didier R. P. R. M. Lustermans",
+      "Sina Amirrajab",
+      "Mitko Veta",
+      "Marcel Breeuwer",
+      "Cian M. Scannell"
+    ],
+    "abstract": "Background: The clinical utility of late gadolinium enhancement (LGE) cardiac MRI is limited by the lack of standardization, and time-consuming postprocessing. In this work, we tested the hypothesis that a cascaded deep learning pipeline trained with augmentation by synthetically generated data would improve model accuracy and robustness for automated scar quantification.\n  Methods: A cascaded pipeline consisting of three consecutive neural networks is proposed, starting with a bounding box regression network to identify a region of interest around the left ventricular (LV) myocardium. Two further nnU-Net models are then used to segment the myocardium and, if present, scar. The models were trained on the data from the EMIDEC challenge, supplemented with an extensive synthetic dataset generated with a conditional GAN.\n  Results: The cascaded pipeline significantly outperformed a single nnU-Net directly segmenting both the myocardium (mean Dice similarity coefficient (DSC) (standard deviation (SD)): 0.84 (0.09) vs 0.63 (0.20), p < 0.01) and scar (DSC: 0.72 (0.34) vs 0.46 (0.39), p < 0.01) on a per-slice level. The inclusion of the synthetic data as data augmentation during training improved the scar segmentation DSC by 0.06 (p < 0.01). The mean DSC per-subject on the challenge test set, for the cascaded pipeline augmented by synthetic generated data, was 0.86 (0.03) and 0.67 (0.29) for myocardium and scar, respectively.\n  Conclusion: A cascaded deep learning-based pipeline trained with augmentation by synthetically generated data leads to myocardium and scar segmentations that are similar to the manual operator, and outperforms direct segmentation without the synthetic images.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper uses GAN-based augmentation but focuses on cardiac MRI, which is a different domain from general image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Adversarial synthesis based data-augmentation for code-switched spoken language identification",
+    "paper_id": "https://arxiv.org/abs/2205.15747",
+    "arxiv_id": "https://arxiv.org/abs/2205.15747",
+    "source": "arxiv",
+    "categories": [
+      "eess.AS",
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Parth Shastri",
+      "Chirag Patil",
+      "Poorval Wanere",
+      "Shrinivas Mahajan",
+      "Abhishek Bhatt",
+      "Hardik Sailor"
+    ],
+    "abstract": "Spoken Language Identification (LID) is an important sub-task of Automatic Speech Recognition(ASR) that is used to classify the language(s) in an audio segment. Automatic LID plays an useful role in multilingual countries. In various countries, identifying a language becomes hard, due to the multilingual scenario where two or more than two languages are mixed together during conversation. Such phenomenon of speech is called as code-mixing or code-switching. This nature is followed not only in India but also in many Asian countries. Such code-mixed data is hard to find, which further reduces the capabilities of the spoken LID. Hence, this work primarily addresses this problem using data augmentation as a solution on the on the data scarcity of the code-switched class. This study focuses on Indic language code-mixed with English. Spoken LID is performed on Hindi, code-mixed with English. This research proposes Generative Adversarial Network (GAN) based data augmentation technique performed using Mel spectrograms for audio data. GANs have already been proven to be accurate in representing the real data distribution in the image domain. Proposed research exploits these capabilities of GANs in speech domains such as speech classification, automatic speech recognition, etc. GANs are trained to generate Mel spectrograms of the minority code-mixed class which are then used to augment data for the classifier. Utilizing GANs give an overall improvement on Unweighted Average Recall by an amount of 3.5% as compared to a Convolutional Recurrent Neural Network (CRNN) classifier used as the baseline reference.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on using GANs for data augmentation in a speech recognition domain, which is unrelated to image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Generative Adversarial Networks for Black-Box API Attacks with Limited Training Data",
+    "paper_id": "https://arxiv.org/abs/1901.09113",
+    "arxiv_id": "https://arxiv.org/abs/1901.09113",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CR",
+      "stat.ML"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Yi Shi",
+      "Yalin E. Sagduyu",
+      "Kemal Davaslioglu",
+      "Jason H. Li"
+    ],
+    "abstract": "As online systems based on machine learning are offered to public or paid subscribers via application programming interfaces (APIs), they become vulnerable to frequent exploits and attacks. This paper studies adversarial machine learning in the practical case when there are rate limitations on API calls. The adversary launches an exploratory (inference) attack by querying the API of an online machine learning system (in particular, a classifier) with input data samples, collecting returned labels to build up the training data, and training an adversarial classifier that is functionally equivalent and statistically close to the target classifier. The exploratory attack with limited training data is shown to fail to reliably infer the target classifier of a real text classifier API that is available online to the public. In return, a generative adversarial network (GAN) based on deep learning is built to generate synthetic training data from a limited number of real training data samples, thereby extending the training data and improving the performance of the inferred classifier. The exploratory attack provides the basis to launch the causative attack (that aims to poison the training process) and evasion attack (that aims to fool the classifier into making wrong decisions) by selecting training and test data samples, respectively, based on the confidence scores obtained from the inferred classifier. These stealth attacks with small footprint (using a small number of API calls) make adversarial machine learning practical under the realistic case with limited training data available to the adversary.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses using GANs for adversarial purposes related to API attacks, not for data augmentation in image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Evolutionary Multiobjective Optimization Driven by Generative Adversarial Networks (GANs)",
+    "paper_id": "https://arxiv.org/abs/1910.04966",
+    "arxiv_id": "https://arxiv.org/abs/1910.04966",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE",
+      "cs.LG"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Cheng He",
+      "Shihua Huang",
+      "Ran Cheng",
+      "Kay Chen Tan",
+      "Yaochu Jin"
+    ],
+    "abstract": "Recently, increasing works have proposed to drive evolutionary algorithms using machine learning models. Usually, the performance of such model based evolutionary algorithms is highly dependent on the training qualities of the adopted models. Since it usually requires a certain amount of data (i.e. the candidate solutions generated by the algorithms) for model training, the performance deteriorates rapidly with the increase of the problem scales, due to the curse of dimensionality. To address this issue, we propose a multi-objective evolutionary algorithm driven by the generative adversarial networks (GANs). At each generation of the proposed algorithm, the parent solutions are first classified into real and fake samples to train the GANs; then the offspring solutions are sampled by the trained GANs. Thanks to the powerful generative ability of the GANs, our proposed algorithm is capable of generating promising offspring solutions in high-dimensional decision space with limited training data. The proposed algorithm is tested on 10 benchmark problems with up to 200 decision variables. Experimental results on these test problems demonstrate the effectiveness of the proposed algorithm.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper mentions GANs but focuses on evolutionary optimization rather than data augmentation for image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Learning Pose Image Manifolds Using Geometry-Preserving GANs and Elasticae",
+    "paper_id": "https://arxiv.org/abs/2305.10513",
+    "arxiv_id": "https://arxiv.org/abs/2305.10513",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "stat.ML"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Shenyuan Liang",
+      "Pavan Turaga",
+      "Anuj Srivastava"
+    ],
+    "abstract": "This paper investigates the challenge of learning image manifolds, specifically pose manifolds, of 3D objects using limited training data. It proposes a DNN approach to manifold learning and for predicting images of objects for novel, continuous 3D rotations. The approach uses two distinct concepts: (1) Geometric Style-GAN (Geom-SGAN), which maps images to low-dimensional latent representations and maintains the (first-order) manifold geometry. That is, it seeks to preserve the pairwise distances between base points and their tangent spaces, and (2) uses Euler's elastica to smoothly interpolate between directed points (points + tangent directions) in the low-dimensional latent space. When mapped back to the larger image space, the resulting interpolations resemble videos of rotating objects. Extensive experiments establish the superiority of this framework in learning paths on rotation manifolds, both visually and quantitatively, relative to state-of-the-art GANs and VAEs.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses the use of GANs for pose image generation, which is somewhat relevant to GAN-based data augmentation for image classification, but it primarily focuses on 3D object rotation rather than general image augmentation."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "ToW3D: Consistency-aware Interactive Point-based Mesh Editing on GANs",
+    "paper_id": "https://arxiv.org/abs/2609.26078",
+    "arxiv_id": "https://arxiv.org/abs/2609.26078",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Haixu Song",
+      "Fangfu Liu",
+      "Chenyu Zhang",
+      "Yueqi Duan"
+    ],
+    "abstract": "In this paper, we propose ToW3D that enables precise and consistent control over 3D generative adversarial networks (GANs) with the Tug-of-War competition between shape deformation and appearance consistency. Existing point-based GAN editing methods such as DragGAN and GANWarping have yielded impressive performance for 2D image manipulation. However, as 3D generators present weaker generalization ability compared with 2D due to limited training data, they would suffer from drastic changes in global appearance when editing local areas of meshes. To address this, we design a pipeline of ``drag locally, shove globally'', which iteratively performs two optimization steps: 1) pull the point towards the target, and 2) push the structure and semantics back to the source. Specifically, we design a structure adaption module based on structure which guarantees the preservation of basic geometric properties, and a semantic preservation module that maintains semantic similarity across different views. Extensive qualitative and quantitative experiments demonstrate superiority of our ToW3D approach over prior methods in terms of appearance consistency and fidelity especially under large deformations.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on 3D mesh editing using GANs, not on using GANs for data augmentation in image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  }
+]

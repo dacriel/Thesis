@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 from llm_text import compact_code, compact_output, llm_json, llm_text, uses_responses_api  # noqa: E402
 from fact_sheet import (EXECUTION_ENVIRONMENT_FACTS, NumberIndex, build_fact_sheet,  # noqa: E402
                         fact_sheet_source_text, format_facts, verdict_label)
@@ -76,9 +77,9 @@ def load_source_materials(topic: str) -> dict:
     write_thesis_chapters() dezelfde code kan gebruiken ongeacht of het via
     run_pipeline.py (met een echt programma) of los (dit pad) aangeroepen wordt.
     """
-    execution_path = find_latest_file("execution/output", topic, ".json")
-    interpretation_path = find_latest_file("interpretation/output", topic, ".json")
-    literature_path = find_latest_file("data/chapters", topic, ".md")
+    execution_path = find_latest_file(paths.EXECUTION, topic, ".json")
+    interpretation_path = find_latest_file(paths.INTERPRETATION, topic, ".json")
+    literature_path = find_latest_file(paths.CHAPTERS, topic, ".md")
 
     execution_report = None
     if execution_path:
@@ -1042,7 +1043,7 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
             }
             for e in experiments
         ]
-        literature_path = find_latest_file("data/chapters", topic, ".md")
+        literature_path = find_latest_file(paths.CHAPTERS, topic, ".md")
         literature_text = None
         if literature_path:
             with open(literature_path, encoding="utf-8") as f:
@@ -1132,7 +1133,7 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
         "abstract": abstract,
         "extended_abstract": extended_abstract,
         "introduction": introduction,
-        # Letterlijk het al bestaande literatuurstudie-hoofdstuk (data/chapters/),
+        # Letterlijk het al bestaande literatuurstudie-hoofdstuk (outputs/literature/chapters/),
         # ZONDER het referentieblok (dat gaat apart naar het einde) -- NIET
         # opnieuw laten schrijven. None als er geen literatuurstudie gevonden
         # werd voor dit onderwerp.
@@ -1224,7 +1225,7 @@ def _build_appendices_and_figures(chapters: dict, folder: str, safe_topic: str,
     return "\n\n".join(appendix_parts), "\n\n".join(figure_parts), figure_entries
 
 
-def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") -> tuple[str, str]:
+def save_thesis_chapters(chapters: dict, folder: str = paths.THESIS) -> tuple[str, str]:
     """
     Bouwt het VOLLEDIGE, gelayoute document samen, in de volgorde van de
     officiële FEA-lay-out (zie FEA_LAYOUT_SOURCE hierboven, "PARTS OF THE

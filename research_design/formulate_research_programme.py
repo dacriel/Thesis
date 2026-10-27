@@ -11,6 +11,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 from formulate_hypothesis import load_literature_text  # hergebruikt, zelfde bronlogica
 
 load_dotenv()
@@ -148,7 +149,7 @@ in dit exacte formaat:
 }}
 """
 
-def find_evidence_table(topic: str, folder: str = "data/chapters") -> str | None:
+def find_evidence_table(topic: str, folder: str = paths.CHAPTERS) -> str | None:
     """Nieuwste bewijstabel (<hoofdstuk>_evidence.json) voor dit onderwerp, of None (runs van vóór
     26 okt 2026 of geen literatuurstudie)."""
     import glob
@@ -314,7 +315,7 @@ eventuele vervolgexperimenten."""
 # Opslaan + weergeven
 # ---------------------------------------------------------
 
-def save_research_programme(programme: dict, folder: str = "research_design/output") -> str:
+def save_research_programme(programme: dict, folder: str = paths.RESEARCH_DESIGN) -> str:
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = programme["topic"].replace(" ", "_").replace("/", "_")

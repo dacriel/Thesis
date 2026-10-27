@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
@@ -30,7 +31,7 @@ client, MODEL = get_client_and_model("hypothesis_formulation")
 # een concrete bevinding/hiaat uit de al bestaande literatuurstudie in plaats
 # van enkel op de kale onderwerpsnaam.
 
-def find_literature_chapter(topic: str, folder: str = "data/chapters") -> str | None:
+def find_literature_chapter(topic: str, folder: str = paths.CHAPTERS) -> str | None:
     safe_topic = topic.replace(" ", "_").replace("/", "_")
     files = glob.glob(os.path.join(folder, f"{safe_topic}_*.md"))
     if not files:
@@ -164,7 +165,7 @@ Formuleer een hypothese volgens de instructies uit de systeemprompt."""
 # STAP 2: Opslaan + weergeven
 # ---------------------------------------------------------
 
-def save_hypothesis(hypothesis: dict, folder: str = "research_design/output") -> str:
+def save_hypothesis(hypothesis: dict, folder: str = paths.RESEARCH_DESIGN) -> str:
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

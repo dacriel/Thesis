@@ -1,0 +1,946 @@
+[
+  {
+    "title": "Image Augmentation Using Radial Transform for Training Deep Neural Networks",
+    "paper_id": "https://arxiv.org/abs/1708.04347",
+    "arxiv_id": "https://arxiv.org/abs/1708.04347",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Hojjat Salehinejad",
+      "Shahrokh Valaee",
+      "Timothy Dowdell",
+      "Joseph Barfett"
+    ],
+    "abstract": "Deep learning models have a large number of free parameters that must be estimated by efficient training of the models on a large number of training data samples to increase their generalization performance. In real-world applications, the data available to train these networks is often limited or imbalanced. We propose a sampling method based on the radial transform in a polar coordinate system for image augmentation to facilitate the training of deep learning models from limited source data. This pixel-wise transform provides representations of the original image in the polar coordinate system by generating a new image from each pixel. This technique can generate radial transformed images up to the number of pixels in the original image to increase the diversity of poorly represented image classes. Our experiments show improved generalization performance in training deep convolutional neural networks with radial transformed images.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper addresses the impact of a specific augmentation technique on model generalization in image classification with limited data."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research question addresses how to enhance the training of deep neural networks using image augmentation, particularly with limited and imbalanced datasets. The proposed solution involves image augmentation through the radial transform in a polar coordinate system. This addresses the challenge of training neural networks with insufficient data, which is a significant limitation in various real-world applications like medical imaging and fraud detection. By increasing data diversity, the approach aims to improve generalization performance, allowing models to handle unseen data better and effectively enabling neural networks to train on augmented datasets.",
+      "methodology": "The paper proposes a new image augmentation method based on radial transforms in the polar coordinate system, which maps images to Cartesian space to construct new augmented images. This method treats every pixel as a potential new image and translates each pixel-wise transformation back to a cohesive representation, maintaining semantic validity. Each ray from the origin results in new spatial coordinates in the polar system, and the radial transform allows for generating diverse image representations by up-sampling closer pixels and down-sampling further ones. The proposed method can create up to 65,536 new images from a single 256x256 original image while maintaining local and global relational dependencies in different forms.",
+      "experimental_setup": "The experiments utilized GoogLeNet and AlexNet models on the MNIST dataset and a dataset composed of 9 modalities of medical images. To ensure a fair comparison, three datasets were created: original images, affine transformed images produced by random parameters, and radial transformed images using randomly selected poles. The training involved standard deep learning practices with stochastic gradient descent, initializing learning rates at 0.01 and 0.001. Each model was cross-validated over 30 runs for statistical confidence. Datasets were shuffled to prevent biases and validation/test datasets consisted of 1,000 images each.",
+      "results": "The radial transformation outperformed affine transformations, with significant accuracy improvements. For instance, on the MNIST dataset with 20 samples per class, radial transforms achieved 98.29% accuracy and 98.57% top-one confidence with AlexNet, compared to 32.52% accuracy for affine transformations. In medical images with 20 samples per class, radial transforms with AlexNet achieved 97.05% accuracy with 99.34% confidence. On 40 samples per class, radial transforms on GoogLeNet reached 91.96% accuracy and 92.72% confidence, contrasting with 59.11% accuracy of affine transforms. Radial transformed models also showed more stable convergence and greater classification resilience against data scarcity.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "Accuracy",
+          "value": "97.98±1.39%",
+          "condition": "GoogLeNet, MNIST, Radial Transform, 20 samples"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "98.29±0.96%",
+          "condition": "AlexNet, MNIST, Radial Transform, 20 samples"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "97.05±1.01%",
+          "condition": "AlexNet, Medical Multimodal, Radial Transform, 20 samples"
+        },
+        {
+          "metric": "Top-one Probability Confidence",
+          "value": "99.34±1.21%",
+          "condition": "AlexNet, Medical Multimodal, Radial Transform, 20 samples"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "82.26±1.06%",
+          "condition": "AlexNet, MNIST, Original, 20 samples"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "32.52±0.43%",
+          "condition": "AlexNet, MNIST, Affine Transform, 20 samples"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "83.00±2.51%",
+          "condition": "GoogLeNet, Medical Multimodal, Original, 40 samples"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "61.42±1.02%",
+          "condition": "GoogLeNet, Medical Multimodal, Affine Transform, 40 samples"
+        },
+        {
+          "metric": "Converged-in iteration",
+          "value": "4",
+          "condition": "AlexNet, Medical Multimodal, Radial Transform, 40 samples"
+        }
+      ],
+      "quotes": [
+        "A neural network can be trained with the generated radial transformed images."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "This technique can generate radial transformed images up to the number of pixels in the original image.",
+        "Radial transform not only can help to augment images but also can reduce complexity of classification problems."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research question addresses how to enhance the training of deep neural networks using image augmentation, particularly with limited and imbalanced datasets. The proposed solution involves image augmentation through the radial transform in a polar coordinate system. This addresses the challenge of training neural networks with insufficient data, which is a significant limitation in various real-world applications like medical imaging and fraud detection. By increasing data diversity, the approach aims to improve generalization performance, allowing models to handle unseen data better and effectively enabling neural networks to train on augmented datasets.\n\nMETHODOLOGY: The paper proposes a new image augmentation method based on radial transforms in the polar coordinate system, which maps images to Cartesian space to construct new augmented images. This method treats every pixel as a potential new image and translates each pixel-wise transformation back to a cohesive representation, maintaining semantic validity. Each ray from the origin results in new spatial coordinates in the polar system, and the radial transform allows for generating diverse image representations by up-sampling closer pixels and down-sampling further ones. The proposed method can create up to 65,536 new images from a single 256x256 original image while maintaining local and global relational dependencies in different forms.\n\nEXPERIMENTAL SETUP: The experiments utilized GoogLeNet and AlexNet models on the MNIST dataset and a dataset composed of 9 modalities of medical images. To ensure a fair comparison, three datasets were created: original images, affine transformed images produced by random parameters, and radial transformed images using randomly selected poles. The training involved standard deep learning practices with stochastic gradient descent, initializing learning rates at 0.01 and 0.001. Each model was cross-validated over 30 runs for statistical confidence. Datasets were shuffled to prevent biases and validation/test datasets consisted of 1,000 images each.\n\nRESULTS: The radial transformation outperformed affine transformations, with significant accuracy improvements. For instance, on the MNIST dataset with 20 samples per class, radial transforms achieved 98.29% accuracy and 98.57% top-one confidence with AlexNet, compared to 32.52% accuracy for affine transformations. In medical images with 20 samples per class, radial transforms with AlexNet achieved 97.05% accuracy with 99.34% confidence. On 40 samples per class, radial transforms on GoogLeNet reached 91.96% accuracy and 92.72% confidence, contrasting with 59.11% accuracy of affine transforms. Radial transformed models also showed more stable convergence and greater classification resilience against data scarcity.\n\nKEY NUMBERS (verified to appear in the paper):\n- Accuracy: 97.98±1.39% (GoogLeNet, MNIST, Radial Transform, 20 samples)\n- Accuracy: 98.29±0.96% (AlexNet, MNIST, Radial Transform, 20 samples)\n- Accuracy: 97.05±1.01% (AlexNet, Medical Multimodal, Radial Transform, 20 samples)\n- Top-one Probability Confidence: 99.34±1.21% (AlexNet, Medical Multimodal, Radial Transform, 20 samples)\n- Accuracy: 82.26±1.06% (AlexNet, MNIST, Original, 20 samples)\n- Accuracy: 32.52±0.43% (AlexNet, MNIST, Affine Transform, 20 samples)\n- Accuracy: 83.00±2.51% (GoogLeNet, Medical Multimodal, Original, 40 samples)\n- Accuracy: 61.42±1.02% (GoogLeNet, Medical Multimodal, Affine Transform, 40 samples)\n- Converged-in iteration: 4 (AlexNet, Medical Multimodal, Radial Transform, 40 samples)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"A neural network can be trained with the generated radial transformed images.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE International Conference on Acoustics Speech and Signal Processing",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2773338906",
+      "cited_by_count": 61
+    }
+  },
+  {
+    "title": "InAugment: Improving Classifiers via Internal Augmentation",
+    "paper_id": "https://arxiv.org/abs/2104.03843",
+    "arxiv_id": "https://arxiv.org/abs/2104.03843",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Moab Arar",
+      "Ariel Shamir",
+      "Amit Bermano"
+    ],
+    "abstract": "Image augmentation techniques apply transformation functions such as rotation, shearing, or color distortion on an input image. These augmentations were proven useful in improving neural networks' generalization ability. In this paper, we present a novel augmentation operation, InAugment, that exploits image internal statistics. The key idea is to copy patches from the image itself, apply augmentation operations on them, and paste them back at random positions on the same image. This method is simple and easy to implement and can be incorporated with existing augmentation techniques. We test InAugment on two popular datasets -- CIFAR and ImageNet. We show improvement over state-of-the-art augmentation techniques. Incorporating InAugment with Auto Augment yields a significant improvement over other augmentation techniques (e.g., +1% improvement over multiple architectures trained on the CIFAR dataset). We also demonstrate an increase for ResNet50 and EfficientNet-B3 top-1's accuracy on the ImageNet dataset compared to prior augmentation methods. Finally, our experiments suggest that training convolutional neural network using InAugment not only improves the model's accuracy and confidence but its performance on out-of-distribution images.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper directly investigates the impact of a novel image augmentation method (InAugment) on neural network generalization, which aligns precisely with the subtopic."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research question addresses the challenge of augmenting image data to enhance neural network classifiers' performance. Traditional augmentation methods often rely on global transformations or combining images to increase variance, potentially limiting the intrinsic statistics within single images. InAugment seeks to improve upon these methods by utilizing the inherent repetitive patterns in natural images, aiming to bolster generalization, accuracy, and robustness, especially for out-of-distribution images.",
+      "methodology": "InAugment is a novel two-stage augmentation technique that leverages internal image statistics. The method involves randomly copying patches from an image, resizing them to promote multi-resolution views, and pasting them back onto the image at random positions. This generates varied internal statistics and enhances the neural network's capability to model image-specific priors. This approach integrates seamlessly with existing techniques, notably AutoAugment, allowing InAugment to be used as an additional augmentation step or incorporated into automated policy searches.",
+      "experimental_setup": "The experiments were conducted on the CIFAR and ImageNet datasets, using architectures like ResNet-50 and EfficientNet-B3. The augmentation methods compared include AutoAugment, RandAugment, and CutOut. The models were trained using standard settings across different hardware, including TPUs, with standard image preprocessing steps applied. They compared test accuracies using top-1 and top-5 metrics to determine the impact of integrating InAugment.",
+      "results": "InAugment yielded consistent improvements in classifier performance. For ResNet-50 on ImageNet, top-1 accuracy improved to 78.2%, about a 0.6% boost over prior methods like AutoAugment. EfficientNet-B3 achieved a top-1 accuracy of 81.8%, showing a 0.2% improvement. On the CIFAR-100 dataset, networks saw improvements ranging from 1% to 1.5% when combining InAugment with state-of-the-art methods. Additionally, InAugment improved robustness to scale variations significantly more than augmentation alone.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "Top-1 accuracy",
+          "value": "78.2%",
+          "condition": "ResNet-50 on ImageNet with AutoAugment + InAugment"
+        },
+        {
+          "metric": "Top-1 accuracy",
+          "value": "81.8%",
+          "condition": "EfficientNet-B3 on ImageNet with AutoAugment + InAugment"
+        },
+        {
+          "metric": "Top-5 accuracy",
+          "value": "94.0%",
+          "condition": "ResNet-50 on ImageNet with AutoAugment + InAugment"
+        },
+        {
+          "metric": "Top-1 accuracy",
+          "value": "80.27 ± .31",
+          "condition": "Pre-Act ResNet-18 on CIFAR-100 with AutoAugment + InAugment"
+        },
+        {
+          "metric": "Top-1 accuracy",
+          "value": "86.89 ± .20",
+          "condition": "ShakeShake26 2x96 on CIFAR-100 with AutoAugment + InAugment"
+        }
+      ],
+      "quotes": [
+        "ResNet50 network was trained with the SGD optimizer, with momentum 0.9 and weight decay 1e −4."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "Incorporating InAugment with Auto Augment yields a significant improvement over other augmentation techniques.",
+        "We validate our approach on the CIFAR and ImageNet datasets through training various standard bench-marking architectures using InAugment and several baselines."
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Top-1 accuracy",
+          "value": "97.45 ± .04",
+          "condition": "WideResNet-28-10 on CIFAR-10 with AutoAugment + InAugment"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research question addresses the challenge of augmenting image data to enhance neural network classifiers' performance. Traditional augmentation methods often rely on global transformations or combining images to increase variance, potentially limiting the intrinsic statistics within single images. InAugment seeks to improve upon these methods by utilizing the inherent repetitive patterns in natural images, aiming to bolster generalization, accuracy, and robustness, especially for out-of-distribution images.\n\nMETHODOLOGY: InAugment is a novel two-stage augmentation technique that leverages internal image statistics. The method involves randomly copying patches from an image, resizing them to promote multi-resolution views, and pasting them back onto the image at random positions. This generates varied internal statistics and enhances the neural network's capability to model image-specific priors. This approach integrates seamlessly with existing techniques, notably AutoAugment, allowing InAugment to be used as an additional augmentation step or incorporated into automated policy searches.\n\nEXPERIMENTAL SETUP: The experiments were conducted on the CIFAR and ImageNet datasets, using architectures like ResNet-50 and EfficientNet-B3. The augmentation methods compared include AutoAugment, RandAugment, and CutOut. The models were trained using standard settings across different hardware, including TPUs, with standard image preprocessing steps applied. They compared test accuracies using top-1 and top-5 metrics to determine the impact of integrating InAugment.\n\nRESULTS: InAugment yielded consistent improvements in classifier performance. For ResNet-50 on ImageNet, top-1 accuracy improved to 78.2%, about a 0.6% boost over prior methods like AutoAugment. EfficientNet-B3 achieved a top-1 accuracy of 81.8%, showing a 0.2% improvement. On the CIFAR-100 dataset, networks saw improvements ranging from 1% to 1.5% when combining InAugment with state-of-the-art methods. Additionally, InAugment improved robustness to scale variations significantly more than augmentation alone.\n\nKEY NUMBERS (verified to appear in the paper):\n- Top-1 accuracy: 78.2% (ResNet-50 on ImageNet with AutoAugment + InAugment)\n- Top-1 accuracy: 81.8% (EfficientNet-B3 on ImageNet with AutoAugment + InAugment)\n- Top-5 accuracy: 94.0% (ResNet-50 on ImageNet with AutoAugment + InAugment)\n- Top-1 accuracy: 80.27 ± .31 (Pre-Act ResNet-18 on CIFAR-100 with AutoAugment + InAugment)\n- Top-1 accuracy: 86.89 ± .20 (ShakeShake26 2x96 on CIFAR-100 with AutoAugment + InAugment)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"ResNet50 network was trained with the SGD optimizer, with momentum 0.9 and weight decay 1e −4.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE International Conference on Computer Vision Workshops",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3146929840",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "Smart Augmentation Learning an Optimal Data Augmentation Strategy",
+    "paper_id": "https://arxiv.org/abs/1703.08383",
+    "arxiv_id": "https://arxiv.org/abs/1703.08383",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Joseph Lemley",
+      "Shabab Bazrafkan",
+      "Peter Corcoran"
+    ],
+    "abstract": "A recurring problem faced when training neural networks is that there is typically not enough data to maximize the generalization capability of deep neural networks. There are many techniques to address this, including data augmentation, dropout, and transfer learning. In this paper, we introduce an additional method, which we call smart augmentation and we show how to use it to increase the accuracy and reduce over fitting on a target network. Smart augmentation works, by creating a network that learns how to generate augmented data during the training process of a target network in a way that reduces that networks loss. This allows us to learn augmentations that minimize the error of that network. Smart augmentation has shown the potential to increase accuracy by demonstrably significant measures on all data sets tested. In addition, it has shown potential to achieve similar or improved performance levels with significantly smaller network sizes in a number of tested cases.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is clearly relevant as it discusses a specific data augmentation strategy designed to improve neural network generalization, directly impacting model generalization."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of limited data availability for maximizing the generalization capability of deep neural networks (DNNs). Specifically, it investigates whether a method called Smart Augmentation can be developed to enhance data augmentation strategies. This approach is important because insufficient data hampers the network's ability to generalize well, leading to overfitting. Smart Augmentation aims to learn the best augmentation strategy during the training process of a target network, thereby increasing the accuracy and reducing overfitting without relying on manual augmentation techniques.",
+      "methodology": "The methodology involves two networks: Network A and Network B. Network A is a generative model trained to create augmented samples that resemble real data, receiving multiple samples from the same class and outputting a new, blended sample. Network B is the target network tasked with classification, trained concurrently with input from Network A. The joint training process minimizes a loss function influenced by both networks, aiming to generate augmentations that help Network B maximize classification accuracy. The loss functions for both networks are combined in a way that allows feedback from Network B's performance to improve the generation process in Network A.",
+      "experimental_setup": "The experiments involved different datasets: AR Faces with 4,000 images, FERET, Adience, and MIT Places with over 2.5 million images. The models were tested with variations of network architectures and parameters, utilizing NVIDIA Titan X GPUs with theano and lasagne frameworks for computation. The focus was on comparing test accuracies with and without Smart Augmentation across different datasets and varying the number of input channels in Network A.",
+      "results": "Smart Augmentation improved test accuracy for the AR Faces dataset to 95.38% with 8 input channels, compared to 88.15% without it. On the FERET dataset, accuracy increased from 83.52% without augmentation to 88.46% with it. For the MIT Places dataset, a smaller network equipped with smart augmentation achieved 99% accuracy, demonstrating parity with a larger VGG16 at 98.5%. Across various datasets, the method consistently reduced overfitting and enhanced accuracy metrics.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "AR Faces Test Accuracy",
+          "value": "95.38%",
+          "condition": "With Smart Augmentation and 8 input channels"
+        },
+        {
+          "metric": "FERET Test Accuracy",
+          "value": "88.46%",
+          "condition": "With Smart Augmentation"
+        },
+        {
+          "metric": "Adience Test Accuracy",
+          "value": "76.06%",
+          "condition": "With Smart Augmentation"
+        },
+        {
+          "metric": "MIT Places Test Accuracy",
+          "value": "99%",
+          "condition": "With Smart Augmentation and smaller network"
+        },
+        {
+          "metric": "VGG16 Test Accuracy",
+          "value": "98.5%",
+          "condition": "MIT Places dataset without Smart Augmentation"
+        },
+        {
+          "metric": "AR Faces Test Accuracy",
+          "value": "88.15%",
+          "condition": "Without Smart Augmentation"
+        },
+        {
+          "metric": "Smart Augmentation plus AR Faces",
+          "value": "95.66%",
+          "condition": "With Smart and Traditional Augmentation"
+        }
+      ],
+      "quotes": [
+        "Smart Augmentation has shown the potential to increase accuracy by demonstrably significant measures on all datasets tested.",
+        "The proposed method uses a network (network A) to learn the best sample blending for the specific problem.",
+        "This network accepts several inputs from the same class... and generates an output which approximates data from that class."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of limited data availability for maximizing the generalization capability of deep neural networks (DNNs). Specifically, it investigates whether a method called Smart Augmentation can be developed to enhance data augmentation strategies. This approach is important because insufficient data hampers the network's ability to generalize well, leading to overfitting. Smart Augmentation aims to learn the best augmentation strategy during the training process of a target network, thereby increasing the accuracy and reducing overfitting without relying on manual augmentation techniques.\n\nMETHODOLOGY: The methodology involves two networks: Network A and Network B. Network A is a generative model trained to create augmented samples that resemble real data, receiving multiple samples from the same class and outputting a new, blended sample. Network B is the target network tasked with classification, trained concurrently with input from Network A. The joint training process minimizes a loss function influenced by both networks, aiming to generate augmentations that help Network B maximize classification accuracy. The loss functions for both networks are combined in a way that allows feedback from Network B's performance to improve the generation process in Network A.\n\nEXPERIMENTAL SETUP: The experiments involved different datasets: AR Faces with 4,000 images, FERET, Adience, and MIT Places with over 2.5 million images. The models were tested with variations of network architectures and parameters, utilizing NVIDIA Titan X GPUs with theano and lasagne frameworks for computation. The focus was on comparing test accuracies with and without Smart Augmentation across different datasets and varying the number of input channels in Network A.\n\nRESULTS: Smart Augmentation improved test accuracy for the AR Faces dataset to 95.38% with 8 input channels, compared to 88.15% without it. On the FERET dataset, accuracy increased from 83.52% without augmentation to 88.46% with it. For the MIT Places dataset, a smaller network equipped with smart augmentation achieved 99% accuracy, demonstrating parity with a larger VGG16 at 98.5%. Across various datasets, the method consistently reduced overfitting and enhanced accuracy metrics.\n\nKEY NUMBERS (verified to appear in the paper):\n- AR Faces Test Accuracy: 95.38% (With Smart Augmentation and 8 input channels)\n- FERET Test Accuracy: 88.46% (With Smart Augmentation)\n- Adience Test Accuracy: 76.06% (With Smart Augmentation)\n- MIT Places Test Accuracy: 99% (With Smart Augmentation and smaller network)\n- VGG16 Test Accuracy: 98.5% (MIT Places dataset without Smart Augmentation)\n- AR Faces Test Accuracy: 88.15% (Without Smart Augmentation)\n- Smart Augmentation plus AR Faces: 95.66% (With Smart and Traditional Augmentation)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"Smart Augmentation has shown the potential to increase accuracy by demonstrably significant measures on all datasets tested.\"\n- \"The proposed method uses a network (network A) to learn the best sample blending for the specific problem.\"\n- \"This network accepts several inputs from the same class... and generates an output which approximates data from that class.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2604262106",
+      "cited_by_count": 427
+    }
+  },
+  {
+    "title": "A Convolutional Neural Network for Leaves Recognition Using Data Augmentation",
+    "paper_id": "https://doi.org/10.1109/cit/iucc/dasc/picom.2015.318",
+    "arxiv_id": "https://doi.org/10.1109/cit/iucc/dasc/picom.2015.318",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Chaoyun Zhang",
+      "Pan Zhou",
+      "Chenghua Li",
+      "Lijun Liu"
+    ],
+    "abstract": "Recently, convolutional neural networks (ConvNets) have achieved marvellous results in different field of recognition, especially in computer vision. In this paper, a seven-layer ConvNet using data augmentation is proposed for leaves recognition. First, we implement multiform transformations (e.g., rotation and translation etc.) to enlarge the dataset without changing their labels. This novel technique recently makes tremendous contribution to the performance of ConvNets as it is able to reduce the over-fitting degree and enhance the generalization ability of the ConvNet. Moreover, in order to get the shapes of leaves, we sharpen all the images with a random parameter. This method is similar to the edge detection, which has been proved useful in the image classification. Then we train a deep convolutional neural network to classify the augmented leaves data with three groups of test set and finally find that the method is quite feasible and effective. The accuracy achieved by our algorithm outperforms other methods for supervised learning on the popular leaf dataset Flavia.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses the impact of data augmentation on the generalization of a convolutional neural network for leaf image classification, providing relevant evidence for the subtopic."
+    },
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of recognizing leaves using convolutional neural networks (ConvNets). This task is important for applications such as plant species identification and agricultural monitoring. Recognizing leaves accurately can aid in biodiversity studies and assist in automated agricultural assistance systems. The study aims to improve ConvNet performance by leveraging data augmentation techniques to mitigate overfitting and enhance generalization. The authors investigate whether these techniques can outperform existing methods on popular leaf recognition datasets.",
+      "methodology": "The authors propose a seven-layer convolutional neural network (ConvNet) specifically tailored for leaves recognition. They employ data augmentation techniques, such as rotation and translation, to artificially enlarge the training dataset without altering the labels. This approach helps reduce overfitting in the model. Additionally, the images are sharpened with random parameters, resembling edge detection, which is known to be beneficial for image classification tasks. This combination of transformations is intended to improve the ConvNet's ability to generalize from the training data.",
+      "experimental_setup": "The exact size of the datasets or the hardware used for experiments is not mentioned in the abstract. However, the experiments are carried out on the popular Flavia leaf dataset, which serves as the primary data source. The methodology involves applying the proposed ConvNet on augmented leaves data and evaluating its performance on three groups of test sets, compared against other supervised learning methods.",
+      "results": "The proposed seven-layer ConvNet with data augmentation achieves superior accuracy in leaves recognition compared to other existing methods on the Flavia leaf dataset. The abstract highlights that the accuracy outperforms other supervised learning algorithms, though specific numerical improvements or comparisons are not provided in the abstract.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [],
+      "quotes": [
+        "a seven-layer ConvNet using data augmentation is proposed for leaves recognition",
+        "the accuracy achieved by our algorithm outperforms other methods for supervised learning",
+        "three groups of test set and finally find that the method is quite feasible and effective."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of recognizing leaves using convolutional neural networks (ConvNets). This task is important for applications such as plant species identification and agricultural monitoring. Recognizing leaves accurately can aid in biodiversity studies and assist in automated agricultural assistance systems. The study aims to improve ConvNet performance by leveraging data augmentation techniques to mitigate overfitting and enhance generalization. The authors investigate whether these techniques can outperform existing methods on popular leaf recognition datasets.\n\nMETHODOLOGY: The authors propose a seven-layer convolutional neural network (ConvNet) specifically tailored for leaves recognition. They employ data augmentation techniques, such as rotation and translation, to artificially enlarge the training dataset without altering the labels. This approach helps reduce overfitting in the model. Additionally, the images are sharpened with random parameters, resembling edge detection, which is known to be beneficial for image classification tasks. This combination of transformations is intended to improve the ConvNet's ability to generalize from the training data.\n\nEXPERIMENTAL SETUP: The exact size of the datasets or the hardware used for experiments is not mentioned in the abstract. However, the experiments are carried out on the popular Flavia leaf dataset, which serves as the primary data source. The methodology involves applying the proposed ConvNet on augmented leaves data and evaluating its performance on three groups of test sets, compared against other supervised learning methods.\n\nRESULTS: The proposed seven-layer ConvNet with data augmentation achieves superior accuracy in leaves recognition compared to other existing methods on the Flavia leaf dataset. The abstract highlights that the accuracy outperforms other supervised learning algorithms, though specific numerical improvements or comparisons are not provided in the abstract.\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"a seven-layer ConvNet using data augmentation is proposed for leaves recognition\"\n- \"the accuracy achieved by our algorithm outperforms other methods for supervised learning\"\n- \"three groups of test set and finally find that the method is quite feasible and effective.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2197299173",
+      "cited_by_count": 100
+    }
+  },
+  {
+    "title": "Impact of data space augmentation strategy on model accuracy and generalization in thin-section rock classification",
+    "paper_id": "https://doi.org/10.1038/s41598-026-44320-y",
+    "arxiv_id": "https://doi.org/10.1038/s41598-026-44320-y",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Magdalena Habrat",
+      "M. Młynarczuk"
+    ],
+    "abstract": "The growing importance of machine learning in geological data computing, as well as in the broader geoscience and energy sectors, makes it essential to evaluate the impact of data augmentation on model performance, since the reliability of model outcomes in these domains is critical. Although data augmentation is widely applied and often recommended as a standard step in machine learning pipelines, its uncritical use may distort results and undermine the reliability of automated analyses. Despite its popularity, relatively few systematic studies assess how augmentation influences model behavior in geoscience applications, particularly in microscopic rock imagery. To address this need, the present work investigates the effects of static and dynamic data space augmentation on the performance and generalization of convolutional models, using datasets of realistic microscopic images of rock thin sections as an interdisciplinary application of established techniques in geological prediction. A total of 133 augmentation configurations across 691 scenarios were tested on five convolutional models, including three pretrained networks and two trained from scratch. Results show that augmentation has a significant and highly variable impact on performance. In many cases, augmentation reduced classification accuracy, while specific configurations improved outcomes. Linear and nonlinear image mixing proved particularly beneficial for generalization, especially when data were limited. Furthermore, in low-data scenarios, static augmentation sometimes yielded better or more stable results than dynamic approaches, reducing the need for extensive fine-tuning of models. While some augmentation methods enhanced performance, many degraded it, and although training times scaled proportionally with the technique, accuracies varied considerably. These findings highlight that augmentation can partly offset data limitations. However, the strategies should be chosen carefully and tailored to specific use in geoscientific machine learning applications.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper clearly assesses the impact of data augmentation on model generalization, which is directly relevant to the subonderwerp, though it focuses specifically on geological image classification."
+    },
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper investigates the impact of data space augmentation on the accuracy and generalization of convolutional models applied to the classification of thin-section rock images. The reliability of model outcomes in geoscience applications is critical, yet systematic studies on augmentation's influence in this context are sparse. The research aims to determine whether static or dynamic data augmentation strategies improve model performance under conditions of limited training data. Such evaluations could inform broader geoscientific applications, demonstrating augmentation's potential to enhance model generalization despite data constraints.",
+      "methodology": "The study tests 133 augmentation configurations across 691 scenarios using five convolutional models, three of which are pretrained networks (ResNet18, AlexNet, GoogLeNet) and two are non-optimized models trained from scratch. The research examines static vs dynamic augmentation strategies. In static augmentation, images are modified before training and saved, thus increasing the dataset size. In dynamic augmentation, transformations are applied during training, not stored on disk. Geometrical and photometric transformations were employed. The study also uses linear and nonlinear image mixing techniques to maximize generalization capability.",
+      "experimental_setup": "Two datasets of microscopic rock images are used, containing 5400 and 34775 images across 36 classes. The no-augmentation strategy and dynamic/static augmentation configurations were tested on these datasets. The paper compares different augmentation strategies against baselines using GoogleLeNet, ResNet18, AlexNet, a custom CNN, and a basic CNN. Training scenarios vary by model architecture, dataset size, and augmentation technique, with input prepared to suit each architecture's requirements. Experiments are performed using MATLAB, employing GPU acceleration, with fixed hyperparameter settings like a three-epoch training period and identical validation sets.",
+      "results": "Without augmentation, the ResNet18 model achieved accuracies between 0.97 and 0.99. Dynamic augmentation results showed that simpler transformations like flips improved accuracy, whereas aggressive operations like strong scaling generally reduced performance, with Δ Accuracy dropping to -0.9 in some cases. Static augmentation improved results across cases, often exceeding 90% accuracy in pretrained models. For linear and nonlinear mixing transformations (AUGM IDs 65-69), static augmentation demonstrated improvements across models. Evaluation revealed that effective static augmentation provides better generalization than larger datasets without augmentation.",
+      "limitations": "The study highlights risks affiliated with aggressive augmentation, which can distort meaningful visual features and negatively influence model performance. While static augmentation shows promise, the increased data size requires more storage and preprocessing effort, which could limit applicability in resource-constrained environments.",
+      "key_numbers": [
+        {
+          "metric": "Accuracy",
+          "value": "0.99",
+          "condition": "ResNet-18 without augmentation, large dataset"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "0.72",
+          "condition": "Basic CNN without augmentation, large dataset"
+        },
+        {
+          "metric": "Δ Accuracy",
+          "value": "-0.9",
+          "condition": "Scale 20x + Rotations, dynamic augmentation"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "92.00%",
+          "condition": "Brightness Adjusted, model with static AUGM ID 69"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "4.00%",
+          "condition": "Affine Transform, model without augmentation"
+        }
+      ],
+      "quotes": [
+        "\"Augmentation has a significant and highly variable impact on performance.\"",
+        "\"In many cases, augmentation reduced classification accuracy, while specific configurations improved outcomes.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"Augmentation can partly offset data limitations.\"] }"
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates the impact of data space augmentation on the accuracy and generalization of convolutional models applied to the classification of thin-section rock images. The reliability of model outcomes in geoscience applications is critical, yet systematic studies on augmentation's influence in this context are sparse. The research aims to determine whether static or dynamic data augmentation strategies improve model performance under conditions of limited training data. Such evaluations could inform broader geoscientific applications, demonstrating augmentation's potential to enhance model generalization despite data constraints.\n\nMETHODOLOGY: The study tests 133 augmentation configurations across 691 scenarios using five convolutional models, three of which are pretrained networks (ResNet18, AlexNet, GoogLeNet) and two are non-optimized models trained from scratch. The research examines static vs dynamic augmentation strategies. In static augmentation, images are modified before training and saved, thus increasing the dataset size. In dynamic augmentation, transformations are applied during training, not stored on disk. Geometrical and photometric transformations were employed. The study also uses linear and nonlinear image mixing techniques to maximize generalization capability.\n\nEXPERIMENTAL SETUP: Two datasets of microscopic rock images are used, containing 5400 and 34775 images across 36 classes. The no-augmentation strategy and dynamic/static augmentation configurations were tested on these datasets. The paper compares different augmentation strategies against baselines using GoogleLeNet, ResNet18, AlexNet, a custom CNN, and a basic CNN. Training scenarios vary by model architecture, dataset size, and augmentation technique, with input prepared to suit each architecture's requirements. Experiments are performed using MATLAB, employing GPU acceleration, with fixed hyperparameter settings like a three-epoch training period and identical validation sets.\n\nRESULTS: Without augmentation, the ResNet18 model achieved accuracies between 0.97 and 0.99. Dynamic augmentation results showed that simpler transformations like flips improved accuracy, whereas aggressive operations like strong scaling generally reduced performance, with Δ Accuracy dropping to -0.9 in some cases. Static augmentation improved results across cases, often exceeding 90% accuracy in pretrained models. For linear and nonlinear mixing transformations (AUGM IDs 65-69), static augmentation demonstrated improvements across models. Evaluation revealed that effective static augmentation provides better generalization than larger datasets without augmentation.\n\nKEY NUMBERS (verified to appear in the paper):\n- Accuracy: 0.99 (ResNet-18 without augmentation, large dataset)\n- Accuracy: 0.72 (Basic CNN without augmentation, large dataset)\n- Δ Accuracy: -0.9 (Scale 20x + Rotations, dynamic augmentation)\n- Accuracy: 92.00% (Brightness Adjusted, model with static AUGM ID 69)\n- Accuracy: 4.00% (Affine Transform, model without augmentation)\n\nLIMITATIONS: The study highlights risks affiliated with aggressive augmentation, which can distort meaningful visual features and negatively influence model performance. While static augmentation shows promise, the increased data size requires more storage and preprocessing effort, which could limit applicability in resource-constrained environments.\n\nQUOTES (verified verbatim):\n- \"\"Augmentation has a significant and highly variable impact on performance.\"\"\n- \"\"In many cases, augmentation reduced classification accuracy, while specific configurations improved outcomes.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Scientific Reports",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7138159286",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Graph Neural Network Generalization with Gaussian Mixture Model Based Augmentation",
+    "paper_id": "https://arxiv.org/abs/2411.08638",
+    "arxiv_id": "https://arxiv.org/abs/2411.08638",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.SI",
+      "stat.AP",
+      "stat.ML"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Yassine Abbahaddou",
+      "Fragkiskos D. Malliaros",
+      "Johannes F. Lutzeyer",
+      "Amine Mohamed Aboussalah",
+      "Michalis Vazirgiannis"
+    ],
+    "abstract": "Graph Neural Networks (GNNs) have shown great promise in tasks like node and graph classification, but they often struggle to generalize, particularly to unseen or out-of-distribution (OOD) data. These challenges are exacerbated when training data is limited in size or diversity. To address these issues, we introduce a theoretical framework using Rademacher complexity to compute a regret bound on the generalization error and then characterize the effect of data augmentation. This framework informs the design of GRATIN, an efficient graph data augmentation algorithm leveraging the capability of Gaussian Mixture Models (GMMs) to approximate any distribution. Our approach not only outperforms existing augmentation techniques in terms of generalization but also offers improved time complexity, making it highly suitable for real-world applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on data augmentation for Graph Neural Networks, which is related but not directly applicable to image classification tasks."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4404407874",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "LayerMix: Enhanced Data Augmentation through Fractal Integration for Robust Deep Learning",
+    "paper_id": "https://arxiv.org/abs/2501.04861",
+    "arxiv_id": "https://arxiv.org/abs/2501.04861",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Hafiz Mughees Ahmad",
+      "Dario Morle",
+      "Afshin Rahimi"
+    ],
+    "abstract": "Deep learning models have demonstrated remarkable performance across various computer vision tasks, yet their vulnerability to distribution shifts remains a critical challenge. Despite sophisticated neural network architectures, existing models often struggle to maintain consistent performance when confronted with Out-of-Distribution (OOD) samples, including natural corruptions, adversarial perturbations, and anomalous patterns. We introduce LayerMix, an innovative data augmentation approach that systematically enhances model robustness through structured fractal-based image synthesis. By meticulously integrating structural complexity into training datasets, our method generates semantically consistent synthetic samples that significantly improve neural network generalization capabilities. Unlike traditional augmentation techniques that rely on random transformations, LayerMix employs a structured mixing pipeline that preserves original image semantics while introducing controlled variability. Extensive experiments across multiple benchmark datasets, including CIFAR-10, CIFAR-100, ImageNet-200, and ImageNet-1K demonstrate LayerMixs superior performance in classification accuracy and substantially enhances critical Machine Learning (ML) safety metrics, including resilience to natural image corruptions, robustness against adversarial attacks, improved model calibration and enhanced prediction consistency. LayerMix represents a significant advancement toward developing more reliable and adaptable artificial intelligence systems by addressing the fundamental challenges of deep learning generalization. The code is available at https://github.com/ahmadmughees/layermix.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it presents a new data augmentation method (LayerMix) aimed at improving model generalization, aligning well with the subonderwerp."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4406271517",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Data augmentation using synthetic data for time series classification with deep residual networks",
+    "paper_id": "https://arxiv.org/abs/1808.02455",
+    "arxiv_id": "https://arxiv.org/abs/1808.02455",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Hassan Ismail Fawaz",
+      "Germain Forestier",
+      "Jonathan Weber",
+      "Lhassane Idoumghar",
+      "Pierre-Alain Muller"
+    ],
+    "abstract": "Data augmentation in deep neural networks is the process of generating artificial data in order to reduce the variance of the classifier with the goal to reduce the number of errors. This idea has been shown to improve deep neural network's generalization capabilities in many computer vision tasks such as image recognition and object localization. Apart from these applications, deep Convolutional Neural Networks (CNNs) have also recently gained popularity in the Time Series Classification (TSC) community. However, unlike in image recognition problems, data augmentation techniques have not yet been investigated thoroughly for the TSC task. This is surprising as the accuracy of deep learning models for TSC could potentially be improved, especially for small datasets that exhibit overfitting, when a data augmentation method is adopted. In this paper, we fill this gap by investigating the application of a recently proposed data augmentation technique based on the Dynamic Time Warping distance, for a deep learning model for TSC. To evaluate the potential of augmenting the training set, we performed extensive experiments using the UCR TSC benchmark. Our preliminary experiments reveal that data augmentation can drastically increase deep CNN's accuracy on some datasets and significantly improve the deep model's accuracy when the method is used in an ensemble approach.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on time series classification, a different domain, but discusses the impact of data augmentation on model generalization."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "An empirical survey of data augmentation for time series classification with neural networks",
+    "paper_id": "https://arxiv.org/abs/2007.15951",
+    "arxiv_id": "https://arxiv.org/abs/2007.15951",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Brian Kenji Iwana",
+      "Seiichi Uchida"
+    ],
+    "abstract": "In recent times, deep artificial neural networks have achieved many successes in pattern recognition. Part of this success can be attributed to the reliance on big data to increase generalization. However, in the field of time series recognition, many datasets are often very small. One method of addressing this problem is through the use of data augmentation. In this paper, we survey data augmentation techniques for time series and their application to time series classification with neural networks. We propose a taxonomy and outline the four families in time series data augmentation, including transformation-based methods, pattern mixing, generative models, and decomposition methods. Furthermore, we empirically evaluate 12 time series data augmentation methods on 128 time series classification datasets with six different types of neural networks. Through the results, we are able to analyze the characteristics, advantages and disadvantages, and recommendations of each data augmentation method. This survey aims to help in the selection of time series data augmentation for neural network applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on time series data augmentation, which differs from image data and thus weakly relates to the subsubject about model generalization in image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "PLoS ONE",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3046296398",
+      "cited_by_count": 723
+    }
+  },
+  {
+    "title": "Data Augmentation for Graph Neural Networks",
+    "paper_id": "https://arxiv.org/abs/2006.06830",
+    "arxiv_id": "https://arxiv.org/abs/2006.06830",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Tong Zhao",
+      "Yozen Liu",
+      "Leonardo Neves",
+      "Oliver J. Woodford",
+      "Meng Jiang",
+      "Neil Shah"
+    ],
+    "abstract": "Data augmentation has been widely used to improve generalizability of machine learning models. However, comparatively little work studies data augmentation for graphs. This is largely due to the complex, non-Euclidean structure of graphs, which limits possible manipulation operations. Augmentation operations commonly used in vision and language have no analogs for graphs. Our work studies graph data augmentation for graph neural networks (GNNs) in the context of improving semi-supervised node-classification. We discuss practical and theoretical motivations, considerations and strategies for graph data augmentation. Our work shows that neural edge predictors can effectively encode class-homophilic structure to promote intra-class edges and demote inter-class edges in given graph structure, and our main contribution introduces the GAug graph data augmentation framework, which leverages these insights to improve performance in GNN-based node classification via edge prediction. Extensive experiments on multiple benchmarks show that augmentation via GAug improves performance across GNN architectures and datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses data augmentation for graph neural networks, which is a weak match to image classification and does not focus on model generalization for image data."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3035739162",
+      "cited_by_count": 371
+    }
+  },
+  {
+    "title": "DATA AUGMENTATION FOR NEURAL NETWORK OPTIMAL GENERALIZATION",
+    "paper_id": "https://doi.org/10.5281/zenodo.7739564",
+    "arxiv_id": "https://doi.org/10.5281/zenodo.7739564",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Abdurashitova Muniskhon"
+    ],
+    "abstract": "To expand the size of a real dataset, data augmentation techniques artificially create various versions of the original dataset. Following their application, many techniques and methods have demonstrated an improvement in the precision of machine learning models. It serves as a regularizer during machine learning model training and aids in lowering overfitting. This article will cover the application of data augmentation techniques based on different noise types that shows improved neural network performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses data augmentation techniques and their impact on neural network performance, which is relevant to the subtopic of the impact of augmentation on model generalization."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4327532562",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Augment to Augment: Diverse Augmentations Enable Competitive Ultra-Low-Field MRI Enhancement",
+    "paper_id": "https://arxiv.org/abs/2511.09366",
+    "arxiv_id": "https://arxiv.org/abs/2511.09366",
+    "source": "arxiv",
+    "categories": [
+      "eess.IV",
+      "cs.CV",
+      "physics.med-ph"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Felix F Zimmermann"
+    ],
+    "abstract": "Ultra-low-field (ULF) MRI promises broader accessibility but suffers from low signal-to-noise ratio (SNR), reduced spatial resolution, and contrasts that deviate from high-field standards. Image-to-image translation can map ULF images to a high-field appearance, yet efficacy is limited by scarce paired training data. Working within the ULF-EnC challenge constraints (50 paired 3D volumes; no external data), we study how task-adapted data augmentations impact a standard deep model for ULF image enhancement. We show that strong, diverse augmentations, including auxiliary tasks on high-field data, substantially improve fidelity. Our submission ranked third by brain-masked SSIM on the public validation leaderboard and fourth by the official score on the final test leaderboard. Code is available at https://github.com/fzimmermann89/low-field-enhancement.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses data augmentation's impact on improvement but within the context of MRI rather than general image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Joint Embedding vs Reconstruction: Provable Benefits of Latent Space Prediction for Self Supervised Learning",
+    "paper_id": "https://arxiv.org/abs/2505.12477",
+    "arxiv_id": "https://arxiv.org/abs/2505.12477",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.CV"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Hugues Van Assel",
+      "Mark Ibrahim",
+      "Tommaso Biancalani",
+      "Aviv Regev",
+      "Randall Balestriero"
+    ],
+    "abstract": "Reconstruction and joint embedding have emerged as two leading paradigms in Self Supervised Learning (SSL). Reconstruction methods focus on recovering the original sample from a different view in input space. On the other hand, joint embedding methods align the representations of different views in latent space. Both approaches offer compelling advantages, yet practitioners lack clear guidelines for choosing between them. In this work, we unveil the core mechanisms that distinguish each paradigm. By leveraging closed form solutions for both approaches, we precisely characterize how the view generation process, e.g. data augmentation, impacts the learned representations. We then demonstrate that, unlike supervised learning, both SSL paradigms require a minimal alignment between augmentations and irrelevant features to achieve asymptotic optimality with increasing sample size. Our findings indicate that in scenarios where these irrelevant features have a large magnitude, joint embedding methods are preferable because they impose a strictly weaker alignment condition compared to reconstruction based methods. These results not only clarify the trade offs between the two paradigms but also substantiate the empirical success of joint embedding approaches on real world challenging datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses the impact of data augmentation in self-supervised learning, related to the subtopic but in a different context."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Emulating compact binary population synthesis simulations with uncertainty quantification and model comparison using Bayesian normalizing flows",
+    "paper_id": "https://arxiv.org/abs/2506.05657",
+    "arxiv_id": "https://arxiv.org/abs/2506.05657",
+    "source": "arxiv",
+    "categories": [
+      "astro-ph.HE",
+      "cs.LG",
+      "gr-qc"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Anarya Ray"
+    ],
+    "abstract": "Population synthesis simulations of compact binary coalescences~(CBCs) play a crucial role in extracting astrophysical insights from an ensemble of gravitational wave~(GW) observations. However, realistic simulations can be costly to implement for a dense grid of initial conditions. Normalizing flows can emulate population synthesis runs to enable simulation-based inference from observed catalogs and data augmentation for feature prediction in rarely synthesizable sub-populations. However, flow predictions can be wrought with uncertainties, especially for sparse training sets. In this work, we develop a method for quantifying and marginalizing uncertainties in the emulators by implementing the Bayesian Normalizing flow, a conditional density estimator constructed from Bayesian neural networks. Using the exact likelihood function naturally associated with density estimators, we sample the posterior distribution of flow parameters with suitably chosen priors to quantify and marginalize over flow uncertainties. We demonstrate the accuracy, calibration, inference, and data-augmentation impacts of the estimated uncertainties for simulations of binary black hole populations formed through common envelope evolution. We outline the applications of the proposed methodology in the context of simulation-based inference from growing GW catalogs and feature prediction, with state-of-the-art binary evolution simulators, now marginalized over model and data uncertainties.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on astrophysical simulations using Bayesian normalizing flows, unrelated to image classification data augmentation."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Diversity-oriented Data Augmentation with Large Language Models",
+    "paper_id": "https://arxiv.org/abs/2502.11671",
+    "arxiv_id": "https://arxiv.org/abs/2502.11671",
+    "source": "arxiv",
+    "categories": [
+      "cs.CL",
+      "cs.AI",
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Zaitian Wang",
+      "Jinghan Zhang",
+      "Xinhao Zhang",
+      "Kunpeng Liu",
+      "Pengfei Wang",
+      "Yuanchun Zhou"
+    ],
+    "abstract": "Data augmentation is an essential technique in natural language processing (NLP) for enriching training datasets by generating diverse samples. This process is crucial for improving the robustness and generalization capabilities of NLP models. However, a significant challenge remains: \\textit{Insufficient Attention to Sample Distribution Diversity}. Most existing methods focus on increasing the sample numbers while neglecting the sample distribution diversity, which can lead to model overfitting. In response, we explore data augmentation's impact on dataset diversity and propose a \\textbf{\\underline{D}}iversity-\\textbf{\\underline{o}}riented data \\textbf{\\underline{Aug}}mentation framework (\\textbf{DoAug}). % \\(\\mathscr{DoAug}\\) Specifically, we utilize a diversity-oriented fine-tuning approach to train an LLM as a diverse paraphraser, which is capable of augmenting textual datasets by generating diversified paraphrases. Then, we apply the LLM paraphraser to a selected coreset of highly informative samples and integrate the paraphrases with the original data to create a more diverse augmented dataset. Finally, we conduct extensive experiments on 12 real-world textual datasets. The results show that our fine-tuned LLM augmenter improves diversity while preserving label consistency, thereby enhancing the robustness and performance of downstream tasks. Specifically, it achieves an average performance gain of \\(10.52\\%\\), surpassing the runner-up baseline with more than three percentage points.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on data augmentation in NLP using large language models, which is not relevant to image classification."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Enhancing Brain Tumor Classification Using CNN: Impact of Data Augmentation on Model Generalization and Performance in Federated Learning",
+    "paper_id": "https://doi.org/10.1109/inmic64792.2024.11004415",
+    "arxiv_id": "https://doi.org/10.1109/inmic64792.2024.11004415",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Zia Ur Rehman",
+      "Syed Nasir Mehmood Shah",
+      "Uzair Hassan",
+      "Muhammad Saif ul Islam"
+    ],
+    "abstract": "This paper presents an empirical evaluation of convolutional neural networks (CNNs) for brain tumor classification in a federated learning environment, comparing model performance with and without data augmentation. Federated learning ensures data privacy by keeping MRI datasets distributed among institutions while enabling decentralized model training across several compute nodes. Our experiments use CNNs trained on original and augmented MRI images, demonstrating significant improvements in test accuracy, precision, recall, and F1 score when data augmentation is applied, with the highest test accuracy reaching 95.51%. Augmented CNN models exhibit enhanced generalization across compute nodes, reducing training time and improving robustness in detecting brain tumors. The findings highlight how crucial data augmentation is to enhancing CNN models’ scalability and performance in federated learning, especially in medical imaging contexts where data variability is critical for accurate diagnosis and generalization across diverse datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper directly evaluates the impact of data augmentation on model generalization in a neural network context, albeit focusing on brain tumor classification, a specific application domain."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Multi-Topic Conference",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4410428048",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "On the Impact of Data Augmentation on Downstream Performance in Natural Language Processing",
+    "paper_id": "https://doi.org/10.18653/v1/2022.insights-1.12",
+    "arxiv_id": "https://doi.org/10.18653/v1/2022.insights-1.12",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Itsuki Okimura",
+      "Machel Reid",
+      "Makoto Kawano",
+      "Yutaka Matsuo"
+    ],
+    "abstract": "With in the broader scope of machine learning, data augmentation is a common strategy to improve generalization and robustness of machine learning models.While data augmentation has been widely used within computer vision, its use in the NLP has been comparably rather limited.The reason for this is that within NLP, the impact of proposed data augmentation methods on performance has not been evaluated in a unified manner, and effective data augmentation methods are unclear.In this paper, we look to tackle this by evaluating the impact of 12 data augmentation methods on multiple datasets when finetuning pre-trained language models.We find minimal improvements when data sizes are constrained to a few thousand, with performance degradation when data size is increased.We also use various methods to quantify the strength of data augmentations, and find that these values, though weakly correlate with downstream performance, correlate negatively or positively depending on the task.Furthermore, we find a glaring lack of consistently performant data augmentations.This all alludes to the difficulty of data augmentations for NLP tasks and we are inclined to believe that static data augmentations are not broadly applicable given these properties.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on data augmentation in NLP, not image classification, making it irrelevant to the subtopic."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4285285618",
+      "cited_by_count": 15
+    }
+  },
+  {
+    "title": "Data Augmentation Effects on CNN Training Throughput and ImageNet Generalization",
+    "paper_id": "https://doi.org/10.5281/zenodo.20501806",
+    "arxiv_id": "https://doi.org/10.5281/zenodo.20501806",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Assignee Research"
+    ],
+    "abstract": "This report synthesises findings from 13 peer-reviewed papers addressing the following research question: What is the impact of data augmentation techniques on the training throughput and generalization performance of large-scale convolutional neural networks, evaluated using top-k accuracy metrics on. In this work we investigate the effect of the convolutional network depth on its accuracy in the large-scale image recognition setting. Our main contribution is a thorough evaluation of networks of increasing depth using an architecture with very small (3x3) convolution filters. 5 claims were extracted from source literature; 5 were independently verified against retrieved documents. An automated multi-reviewer quality assessment produced a score of 9.0/10. This report is a machine-generated literature synthesis and does not constitute original research. Research goal: What is the impact of data augmentation techniques on the training throughput and generalization performance of large-scale convolutional neural networks, evaluated using top-k accuracy metrics on ImageNet and other object recognition benchmarks? Autonomous literature synthesis. Automated review score: 9.0/10. Full text and citation available at Assignee Research.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper investigates the impact of data augmentation on model generalization, focusing on CNN performance, which aligns with the subonderwerp."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "report"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7163198541",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Data Augmentation Techniques and Their Impact on the Performance of Instance Segmentation Models",
+    "paper_id": "https://doi.org/10.54254/2755-2721/2025.ast26110",
+    "arxiv_id": "https://doi.org/10.54254/2755-2721/2025.ast26110",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Yuehang Yang"
+    ],
+    "abstract": "In fields such as medical diagnosis and intelligent driving, there is a growing demand for accurate instance segmentation. This paper mainly reviews data augmentation techniques and their impact on the performance of instance segmentation models. The purpose of this study is to evaluate the effectiveness of different augmentation strategies in alleviating data insufficiency and improving model generalization. This paper uses a document analysis method to summarize the results of image transformation-based (geometry, color, filters, random erasure, image blending) and depth network-based (GAN, neural style transfer) enhancement methods. The results show that geometric and color transformations enhance the model's adaptability to lighting variation, random erasing and image mixing enhance its robustness to occlusion and complex backgrounds, and synthetic samples generated by GAN and neural style transfer further optimize segmentation accuracy. The study found that a reasonable combination of multiple augmentation strategies can significantly improve instance segmentation performance, providing practical references for related applications and algorithm improvements.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on instance segmentation rather than image classification but discusses the impact of augmentation on model generalization, relevant for the subtopic."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Applied and Computational Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4413325165",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "An Empirical Analysis of the Impact of Data Augmentation on Knowledge Distillation",
+    "paper_id": "https://arxiv.org/abs/2006.03810",
+    "arxiv_id": "https://arxiv.org/abs/2006.03810",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Deepan Das",
+      "Haley Massa",
+      "Abhimanyu Kulkarni",
+      "Theodoros Rekatsinas"
+    ],
+    "abstract": "Generalization Performance of Deep Learning models trained using Empirical Risk Minimization can be improved significantly by using Data Augmentation strategies such as simple transformations, or using Mixed Samples. We attempt to empirically analyze the impact of such strategies on the transfer of generalization between teacher and student models in a distillation setup. We observe that if a teacher is trained using any of the mixed sample augmentation strategies, such as MixUp or CutMix, the student model distilled from it is impaired in its generalization capabilities. We hypothesize that such strategies limit a model's capability to learn example-specific features, leading to a loss in quality of the supervision signal during distillation. We present a novel Class-Discrimination metric to quantitatively measure this dichotomy in performance and link it to the discriminative capacity induced by the different strategies on a network's latent space.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper touches on the impact of data augmentation on generalization but primarily within a knowledge distillation context."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3033159813",
+      "cited_by_count": 12
+    }
+  },
+  {
+    "title": "Synthesizing Generalization: Deep Manifold Augmentation for Data-Efficient Learning",
+    "paper_id": "https://doi.org/10.5281/zenodo.17828411",
+    "arxiv_id": "https://doi.org/10.5281/zenodo.17828411",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Revista, Zen",
+      "IA, 10"
+    ],
+    "abstract": "The efficacy of deep learning models is heavily reliant on the availability of large, diverse, and well-labeled datasets. However, in numerous real-world applications, data scarcity, class imbalance, and the high cost of data acquisition and annotation pose significant challenges, often leading to models with poor generalization capabilities and robustness issues. Traditional data augmentation techniques, while beneficial, frequently operate in the input space, leading to synthesized samples that may deviate from the true data manifold or lack semantic consistency, thereby limiting their impact on true generalization. This paper proposes a novel framework for \"Deep Manifold Augmentation\" (DMA) designed to address these limitations, fostering data-efficient learning and enhancing model generalization. Our approach leverages latent space representations to learn the intrinsic data manifold and synthesize new, semantically consistent samples directly within or close to this manifold. By interpolating, extrapolating, or generating variations in the disentangled latent space, DMA creates high-quality, diverse synthetic data that effectively expands the training distribution without introducing noise or artifacts common in input-space augmentations. We detail the theoretical underpinnings, a robust methodology incorporating advanced manifold learning techniques and generative models, and discuss the expected empirical benefits across various data-scarce scenarios. The proposed framework demonstrates significant potential for improving model performance, robustness, and generalization in environments characterized by limited training data, thereby reducing the reliance on extensive, costly datasets and promoting more accessible deep learning applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper presents a novel augmentation method focused on data-scarce scenarios, directly addressing the impact of augmentation on model generalization, which is relevant to the subtopic."
+    },
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7109217464",
+      "cited_by_count": 0
+    }
+  }
+]

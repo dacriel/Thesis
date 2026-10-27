@@ -10,13 +10,14 @@ vraagt Windows via SetThreadExecutionState om niet in slaapstand te gaan (zelfde
 videospeler; er wordt GEEN instelling gewijzigd, en het verzoek vervalt vanzelf als dit proces
 stopt). Een dichtgeklapte laptop gaat wel nog in slaapstand: laat het deksel open.
 
-Alle output gaat naar het scherm EN naar pipeline_runs/console_logs/<timestamp>.log.
+Alle output gaat naar het scherm EN naar outputs/runs/console_logs/<timestamp>.log.
 """
 import ctypes
 import os
 import subprocess
 import sys
 from datetime import datetime
+import paths  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
@@ -25,7 +26,7 @@ ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
 def main() -> int:
     if os.name == "nt":
         ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
-    log_dir = os.path.join(ROOT, "pipeline_runs", "console_logs")
+    log_dir = os.path.join(ROOT, paths.CONSOLE_LOGS)
     os.makedirs(log_dir, exist_ok=True)
     log_path = os.path.join(log_dir, f"{datetime.now():%Y%m%d_%H%M%S}.log")
     env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}

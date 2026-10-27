@@ -31,8 +31,8 @@ TOPIC_SUBFIELDS = all_topic_subfields()
 # niet een student.
 #
 # GEEN LLM-stap: elke metriek hieronder is een PUUR MECHANISCHE afleiding uit
-# de al bestaande, gelogde pipeline_runs/*.json-verslagen (en de bijhorende
-# grading/output/*.json waar aanwezig) -- geen enkel cijfer wordt door een
+# de al bestaande, gelogde outputs/runs/*.json-verslagen (en de bijhorende
+# outputs/grading/*.json waar aanwezig) -- geen enkel cijfer wordt door een
 # taalmodel "beoordeeld" of verzonnen. Dat is bewust: dit moet een objectieve,
 # reproduceerbare systeemevaluatie zijn, geen tweede laag AI-oordeel.
 #
@@ -224,7 +224,7 @@ def evaluate_run(report: dict) -> dict:
     }
 
 
-def evaluate_all_runs(folder: str = "pipeline_runs") -> dict:
+def evaluate_all_runs(folder: str = os.path.join("outputs", "runs")) -> dict:
     """Evalueert ELK pipeline-verslag in 'folder' apart, en telt daarna samen op
     tot geaggregeerde statistieken over alle runs heen -- dit is de "start
     evaluating steps"-vraag concreet ingevuld: hoe functioneert elke stap van
@@ -381,7 +381,7 @@ def render_evaluation_markdown(evaluation: dict) -> str:
         "# Procesevaluatie van de pipeline zelf",
         "",
         f"*Gegenereerd op {evaluation['generated_at']} uit {evaluation['num_runs_evaluated']} "
-        f"pipeline-run(s) in `pipeline_runs/`. Elke metriek hieronder is een pure, mechanische "
+        f"pipeline-run(s) in `outputs/runs/`. Elke metriek hieronder is een pure, mechanische "
         f"afleiding uit de al gelogde procesdata -- GEEN LLM-oordeel. Dit beoordeelt het "
         f"functioneren van de PIPELINE-STAPPEN zelf, los van hoe goed het einddocument van "
         f"1 specifieke run gegradeerd werd (zie daarvoor grading/grade_thesis.py).*",

@@ -21,6 +21,7 @@ from run_chapter_pipeline import call_with_retry
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 
 # Zie llm_providers.py: welke provider/model de "literature_chapter_writing"
 # -stap gebruikt, staat daar centraal ingesteld -- dit is de daadwerkelijke
@@ -31,9 +32,8 @@ client, MODEL = get_client_and_model("literature_chapter_writing")
 # STAP 1: De per-subsectie resultaten van run_chapter_pipeline.py inladen
 # ---------------------------------------------------------
 
-def find_chapter_output_folder(main_topic: str, base_output_folder: str = "data/papers") -> str:
-    safe_topic = main_topic.replace(" ", "_").replace("/", "_")
-    folder = os.path.join(base_output_folder, safe_topic)
+def find_chapter_output_folder(main_topic: str, base_output_folder: str = paths.PAPERS) -> str:
+    folder = paths.topic_folder(base_output_folder, main_topic)
     if not os.path.isdir(folder):
         raise FileNotFoundError(
             f"Geen output-map '{folder}' gevonden. Draai eerst run_chapter_pipeline.py "
@@ -52,7 +52,7 @@ def find_subsection_file(folder: str, subsection_title: str) -> str:
     return max(files, key=os.path.getmtime)
 
 
-def load_chapter_data(outline: dict, base_output_folder: str = "data/papers") -> list[dict]:
+def load_chapter_data(outline: dict, base_output_folder: str = paths.PAPERS) -> list[dict]:
     """
     Voor elk subonderwerp uit de outline (in volgorde): het bijhorende
     resultaatbestand van run_chapter_pipeline.py inladen en er de bruikbare
@@ -455,5 +455,5 @@ if __name__ == "__main__":
         print("\n" + "=" * 80)
         print(full_chapter)
 
-        chapter_path = save_chapter(outline["main_topic"], full_chapter, folder="data/chapters")
+        chapter_path = save_chapter(outline["main_topic"], full_chapter, folder=paths.CHAPTERS)
         save_evidence_table(chapter_path, build_evidence_table(registry))

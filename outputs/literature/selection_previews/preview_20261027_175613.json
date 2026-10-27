@@ -1,0 +1,685 @@
+{
+  "topic": "Data augmentation strategies for improving neural network generalization on image classification with limited training data",
+  "outline": {
+    "main_topic": "Data augmentation strategies for improving neural network generalization on image classification with limited training data",
+    "core_terms": [
+      "data augmentation",
+      "image classification",
+      "limited data"
+    ],
+    "subsections": [
+      {
+        "title": "Traditional Augmentation Techniques",
+        "search_queries": [
+          [
+            "data augmentation",
+            "image classification",
+            "scaling"
+          ],
+          [
+            "data augmentation",
+            "image classification",
+            "rotation"
+          ],
+          [
+            "data augmentation",
+            "image classification",
+            "flipping"
+          ]
+        ],
+        "search_terms": [
+          "data augmentation",
+          "image classification",
+          "scaling"
+        ],
+        "order": 1
+      },
+      {
+        "title": "Mix-based Augmentation Methods",
+        "search_queries": [
+          [
+            "data augmentation",
+            "Mixup",
+            "image classification"
+          ],
+          [
+            "CutMix",
+            "data augmentation",
+            "limited data"
+          ]
+        ],
+        "search_terms": [
+          "data augmentation",
+          "Mixup",
+          "image classification"
+        ],
+        "order": 2
+      },
+      {
+        "title": "Learned Augmentation Policies",
+        "search_queries": [
+          [
+            "AutoAugment",
+            "data augmentation",
+            "image classification"
+          ],
+          [
+            "RandAugment",
+            "image classification",
+            "data augmentation"
+          ]
+        ],
+        "search_terms": [
+          "AutoAugment",
+          "data augmentation",
+          "image classification"
+        ],
+        "order": 3
+      },
+      {
+        "title": "Generative Data Augmentation",
+        "search_queries": [
+          [
+            "GANs",
+            "data augmentation",
+            "image classification"
+          ],
+          [
+            "generative models",
+            "limited data",
+            "data augmentation"
+          ]
+        ],
+        "search_terms": [
+          "GANs",
+          "data augmentation",
+          "image classification"
+        ],
+        "order": 4
+      },
+      {
+        "title": "Empirical Analysis with Limited Data",
+        "search_queries": [
+          [
+            "empirical study",
+            "data augmentation",
+            "limited data"
+          ],
+          [
+            "evaluation",
+            "image classification",
+            "small datasets"
+          ]
+        ],
+        "search_terms": [
+          "empirical study",
+          "data augmentation",
+          "limited data"
+        ],
+        "order": 5
+      }
+    ],
+    "seminal_works": [
+      {
+        "title": "Mixup: Beyond Empirical Risk Minimization",
+        "first_author": "Zhang",
+        "year": 2018,
+        "order": 2
+      },
+      {
+        "title": "CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features",
+        "first_author": "Yun",
+        "year": 2019,
+        "order": 2
+      },
+      {
+        "title": "AutoAugment: Learning Augmentation Policies from Data",
+        "first_author": "Cubuk",
+        "year": 2019,
+        "order": 3
+      },
+      {
+        "title": "RandAugment: Practical Automated Data Augmentation with a Reduced Search Space",
+        "first_author": "Cubuk",
+        "year": 2020,
+        "order": 3
+      },
+      {
+        "title": "Improved Training of Wasserstein GANs",
+        "first_author": "Gulrajani",
+        "year": 2017,
+        "order": 4
+      },
+      {
+        "title": "A Survey on Image Data Augmentation for Deep Learning",
+        "first_author": "Shorten",
+        "year": 2019,
+        "order": 5
+      }
+    ]
+  },
+  "seminal_works": [
+    {
+      "title": "Mixup: Beyond Empirical Risk Minimization",
+      "first_author": "Zhang",
+      "year": 2018,
+      "order": 2,
+      "status": "verified",
+      "openalex_title": "mixup: Beyond Empirical Risk Minimization"
+    },
+    {
+      "title": "CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features",
+      "first_author": "Yun",
+      "year": 2019,
+      "order": 2,
+      "status": "verified",
+      "openalex_title": "CutMix: Regularization Strategy to Train Strong Classifiers With Localizable Features"
+    },
+    {
+      "title": "AutoAugment: Learning Augmentation Policies from Data",
+      "first_author": "Cubuk",
+      "year": 2019,
+      "order": 3,
+      "status": "verified",
+      "openalex_title": "AutoAugment: Learning Augmentation Policies from Data"
+    },
+    {
+      "title": "RandAugment: Practical Automated Data Augmentation with a Reduced Search Space",
+      "first_author": "Cubuk",
+      "year": 2020,
+      "order": 3,
+      "status": "verified",
+      "openalex_title": "Randaugment: Practical automated data augmentation with a reduced search space"
+    },
+    {
+      "title": "Improved Training of Wasserstein GANs",
+      "first_author": "Gulrajani",
+      "year": 2017,
+      "order": 4,
+      "status": "verified",
+      "openalex_title": "Improved Training of Wasserstein GANs"
+    },
+    {
+      "title": "A Survey on Image Data Augmentation for Deep Learning",
+      "first_author": "Shorten",
+      "year": 2019,
+      "order": 5,
+      "status": "verified",
+      "openalex_title": "A survey on Image Data Augmentation for Deep Learning"
+    }
+  ],
+  "subsections": {
+    "Traditional Augmentation Techniques": {
+      "stats": {
+        "queries": [
+          [
+            "data augmentation",
+            "image classification",
+            "scaling"
+          ],
+          [
+            "data augmentation",
+            "image classification",
+            "rotation"
+          ],
+          [
+            "data augmentation",
+            "image classification",
+            "flipping"
+          ]
+        ],
+        "alternative_queries": [],
+        "search_errors": [],
+        "n_candidates": 30,
+        "n_relevant": 7,
+        "n_selected": 5,
+        "dropped": false,
+        "n_seminal_candidates": 0,
+        "seminal_selected": []
+      },
+      "selected": [
+        {
+          "title": "Comparing Data Augmentation Strategies for Deep Image Classification",
+          "published_year": 2019,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper directly investigates traditional augmentation techniques, such as cropping and horizontal flips, specifically for image classification, aligning perfectly with the subtopic."
+          },
+          "paper_id": "https://doi.org/10.21427/148b-ar75",
+          "cited_by": 31,
+          "peer_reviewed": true
+        },
+        {
+          "title": "The Performance Research of the Data Augmentation Method for Image Classification",
+          "published_year": 2022,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper directly evaluates traditional augmentation techniques, specifically investigating their effects on image classification with limited data."
+          },
+          "paper_id": "https://doi.org/10.1155/2022/2964829",
+          "cited_by": 10,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Enhancing Image Classification with Augmentation: Data Augmentation Techniques for Improved Image Classification",
+          "published_year": 2025,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 5,
+            "reason": "The paper explores traditional augmentation techniques and their effect on CNN performance using standard image classification benchmarks."
+          },
+          "paper_id": "https://arxiv.org/abs/2502.18691",
+          "cited_by": 4,
+          "peer_reviewed": false
+        },
+        {
+          "title": "Improve Image Classification Using Data Augmentation and Neural Networks",
+          "published_year": 2019,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 4,
+            "reason": "The paper is relevant as it discusses data augmentation for image classification, focusing on overfitting reduction with traditional techniques like those applied on CIFAR-10."
+          },
+          "paper_id": "https://openalex.org/W2971576135",
+          "cited_by": 50,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Occlusions for Effective Data Augmentation in Image Classification",
+          "published_year": 2019,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 4,
+            "reason": "The paper discusses occlusions as a traditional augmentation technique in image classification, relevant for the subtopic."
+          },
+          "paper_id": "https://arxiv.org/abs/1910.10651",
+          "cited_by": 18,
+          "peer_reviewed": true
+        }
+      ]
+    },
+    "Mix-based Augmentation Methods": {
+      "stats": {
+        "queries": [
+          [
+            "data augmentation",
+            "Mixup",
+            "image classification"
+          ],
+          [
+            "CutMix",
+            "data augmentation",
+            "limited data"
+          ]
+        ],
+        "alternative_queries": [],
+        "search_errors": [],
+        "n_candidates": 30,
+        "n_relevant": 12,
+        "n_selected": 5,
+        "dropped": false,
+        "n_seminal_candidates": 2,
+        "seminal_selected": [
+          "mixup: Beyond Empirical Risk Minimization"
+        ]
+      },
+      "selected": [
+        {
+          "title": "mixup: Beyond Empirical Risk Minimization",
+          "published_year": 2017,
+          "seminal": true,
+          "work_type": "preprint",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper discusses mix-based augmentation, specifically the mixup method, which directly addresses the subtopic within the context of improving generalization in image classification."
+          },
+          "paper_id": "https://arxiv.org/abs/1710.09412",
+          "cited_by": 5659,
+          "peer_reviewed": false
+        },
+        {
+          "title": "MiAMix: Enhancing Image Classification through a Multi-stage Augmented Mixed Sample Data Augmentation Method",
+          "published_year": 2023,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 5,
+            "reason": "The paper directly addresses mix-based augmentation methods, focusing on a novel approach called MiAMix that improves neural network generalization for image classification with limited training data."
+          },
+          "paper_id": "https://arxiv.org/abs/2308.02804",
+          "cited_by": 59,
+          "peer_reviewed": true
+        },
+        {
+          "title": "A Survey of Mix-based Data Augmentation: Taxonomy, Methods, Applications, and Explainability",
+          "published_year": 2024,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper provides a comprehensive review of mix-based augmentation methods, which is precisely the subtopic in the context of improving neural network generalization for image classification with limited training data."
+          },
+          "paper_id": "https://arxiv.org/abs/2212.10888",
+          "cited_by": 47,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Mixup Without Hesitation",
+          "published_year": 2021,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 5,
+            "reason": "The paper discusses mix-based augmentation methods, specifically an improvement on mixup, directly relevant to the subtopic in image classification."
+          },
+          "paper_id": "https://arxiv.org/abs/2101.04342",
+          "cited_by": 16,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Multi-Sample $ζ$-mixup: Richer, More Realistic Synthetic Samples from a $p$-Series Interpolant",
+          "published_year": 2022,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 5,
+            "reason": "The paper focuses on an advanced mix-based augmentation method, which is directly relevant to the subonderwerp of mix-based augmentation methods for image classification with limited data."
+          },
+          "paper_id": "https://arxiv.org/abs/2204.03323",
+          "cited_by": 8,
+          "peer_reviewed": true
+        }
+      ]
+    },
+    "Learned Augmentation Policies": {
+      "stats": {
+        "queries": [
+          [
+            "AutoAugment",
+            "data augmentation",
+            "image classification"
+          ],
+          [
+            "RandAugment",
+            "image classification",
+            "data augmentation"
+          ]
+        ],
+        "alternative_queries": [],
+        "search_errors": [],
+        "n_candidates": 25,
+        "n_relevant": 8,
+        "n_selected": 5,
+        "dropped": false,
+        "n_seminal_candidates": 2,
+        "seminal_selected": [
+          "Randaugment: Practical automated data augmentation with a reduced search space",
+          "AutoAugment: Learning Augmentation Policies from Data"
+        ]
+      },
+      "selected": [
+        {
+          "title": "Randaugment: Practical automated data augmentation with a reduced search space",
+          "published_year": 2020,
+          "seminal": true,
+          "work_type": "conference-paper",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper focuses on learned augmentation policies, directly addressing the subtopic within the context of image classification, making it a strong and direct source."
+          },
+          "paper_id": "https://arxiv.org/abs/1909.13719",
+          "cited_by": 3218,
+          "peer_reviewed": true
+        },
+        {
+          "title": "AutoAugment: Learning Augmentation Policies from Data",
+          "published_year": 2018,
+          "seminal": true,
+          "work_type": "preprint",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper precisely addresses learning augmentation policies, a core component of data augmentation strategies for neural networks in image classification."
+          },
+          "paper_id": "https://arxiv.org/abs/1805.09501",
+          "cited_by": 1106,
+          "peer_reviewed": false
+        },
+        {
+          "title": "Blend AutoAugment: Automatic Data Augmentation for Image Classification Using Linear Blending",
+          "published_year": 2024,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper directly addresses learned augmentation policies for image classification, which is the subsubject; it enhances AutoAugment with a novel policy search, aligning perfectly with the topic's focus."
+          },
+          "paper_id": "https://doi.org/10.1109/access.2024.3401167",
+          "cited_by": 6,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Color-Spatial Autoaugment another Approach to Autoaugment Policies Found & Implementation",
+          "published_year": 2024,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper directly addresses learned augmentation policies, proposing an enhancement over AutoAugment and testing it on standard benchmarks relevant to the main topic."
+          },
+          "paper_id": "https://openalex.org/W7217018018",
+          "cited_by": 0,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Circumventing Outliers of AutoAugment with Knowledge Distillation",
+          "published_year": 2020,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 4,
+            "reason": "The paper is relevant as it addresses learned augmentation policies by analyzing AutoAugment and integrating it with knowledge distillation, improving image classification benchmarks."
+          },
+          "paper_id": "https://arxiv.org/abs/2003.11342",
+          "cited_by": 66,
+          "peer_reviewed": true
+        }
+      ]
+    },
+    "Generative Data Augmentation": {
+      "stats": {
+        "queries": [
+          [
+            "GANs",
+            "data augmentation",
+            "image classification"
+          ],
+          [
+            "generative models",
+            "limited data",
+            "data augmentation"
+          ]
+        ],
+        "alternative_queries": [],
+        "search_errors": [],
+        "n_candidates": 30,
+        "n_relevant": 4,
+        "n_selected": 4,
+        "dropped": false,
+        "n_seminal_candidates": 1,
+        "seminal_selected": []
+      },
+      "selected": [
+        {
+          "title": "Enhancing Image Classification Performance via GAN-based Data Augmentation",
+          "published_year": 2025,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 5,
+            "reason": "The paper specifically addresses generative data augmentation strategies using GANs to improve neural network generalization on image classification with limited training data."
+          },
+          "paper_id": "https://doi.org/10.54254/2755-2721/2025.22710",
+          "cited_by": 0,
+          "peer_reviewed": true
+        },
+        {
+          "title": "A survey on Image Data Augmentation for Deep Learning",
+          "published_year": 2019,
+          "seminal": false,
+          "work_type": "article",
+          "relevance": {
+            "score": 4,
+            "reason": "The paper covers generative adversarial networks for data augmentation extensively, making it relevant to generative data augmentation in image classification."
+          },
+          "paper_id": "https://doi.org/10.1186/s40537-019-0197-0",
+          "cited_by": 13134,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Effective Data Augmentation with Multi-Domain Learning GANs",
+          "published_year": 2019,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 4,
+            "reason": "The paper proposes a generative data augmentation method for image classification, using GANs, relevant to the subtopic on improving neural network generalization."
+          },
+          "paper_id": "https://arxiv.org/abs/1912.11597",
+          "cited_by": 21,
+          "peer_reviewed": true
+        },
+        {
+          "title": "The Effectiveness of Data Augmentation in Image Classification using Deep Learning",
+          "published_year": 2017,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 4,
+            "reason": "The paper discusses generative data augmentation using GANs within the broader context of data augmentation strategies for image classification."
+          },
+          "paper_id": "https://arxiv.org/abs/1712.04621",
+          "cited_by": 2502,
+          "peer_reviewed": false
+        }
+      ]
+    },
+    "Empirical Analysis with Limited Data": {
+      "stats": {
+        "queries": [
+          [
+            "empirical study",
+            "data augmentation",
+            "limited data"
+          ],
+          [
+            "evaluation",
+            "image classification",
+            "small datasets"
+          ]
+        ],
+        "alternative_queries": [],
+        "search_errors": [],
+        "n_candidates": 27,
+        "n_relevant": 5,
+        "n_selected": 5,
+        "dropped": false,
+        "n_seminal_candidates": 1,
+        "seminal_selected": [
+          "A survey on Image Data Augmentation for Deep Learning"
+        ]
+      },
+      "selected": [
+        {
+          "title": "ChimeraMix: Image Classification on Small Datasets via Masked Feature Mixing",
+          "published_year": 2022,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 5,
+            "reason": "The paper focuses on data augmentation strategies for image classification with limited data, evaluating them empirically on benchmark datasets."
+          },
+          "paper_id": "https://arxiv.org/abs/2202.11616",
+          "cited_by": 7,
+          "peer_reviewed": true
+        },
+        {
+          "title": "GenFormer -- Generated Images are All You Need to Improve Robustness of Transformers on Small Datasets",
+          "published_year": 2024,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 5,
+            "reason": "The paper provides an empirical analysis of using generated images as a data augmentation strategy to improve neural network generalization on small datasets, directly aligning with the subonderwerp."
+          },
+          "paper_id": "https://arxiv.org/abs/2408.14131",
+          "cited_by": 6,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Enhancing Image Classification with Augmentation: Data Augmentation Techniques for Improved Image Classification",
+          "published_year": 2025,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 5,
+            "reason": "The paper performs an empirical analysis of data augmentation techniques specifically for image classification with limited training data, directly addressing the subonderwerp."
+          },
+          "paper_id": "https://arxiv.org/abs/2502.18691",
+          "cited_by": 4,
+          "peer_reviewed": false
+        },
+        {
+          "title": "A survey on Image Data Augmentation for Deep Learning",
+          "published_year": 2019,
+          "seminal": true,
+          "work_type": "article",
+          "relevance": {
+            "score": 4,
+            "reason": "The paper is relevant as it covers data augmentation techniques for limited data, aligning with the subtopic of empirical analysis with limited data, but it's a survey, not an empirical analysis."
+          },
+          "paper_id": "https://doi.org/10.1186/s40537-019-0197-0",
+          "cited_by": 13134,
+          "peer_reviewed": true
+        },
+        {
+          "title": "Improving Resnet-9 Generalization Trained on Small Datasets",
+          "published_year": 2023,
+          "seminal": false,
+          "work_type": null,
+          "relevance": {
+            "score": 4,
+            "reason": "The paper conducts empirical analysis on improving neural network generalization on image classification with limited training data, relevant to the subonderwerp."
+          },
+          "paper_id": "https://arxiv.org/abs/2309.03965",
+          "cited_by": 2,
+          "peer_reviewed": false
+        }
+      ]
+    }
+  },
+  "usage": {
+    "literature_outline": {
+      "n_calls": 2,
+      "total_duration_sec": 14.596,
+      "total_prompt_tokens": 2647,
+      "total_completion_tokens": 1182,
+      "total_tokens": 3829,
+      "cost_usd": 0.0184
+    },
+    "literature_relevance_check": {
+      "n_calls": 142,
+      "total_duration_sec": 170.403,
+      "total_prompt_tokens": 110134,
+      "total_completion_tokens": 5083,
+      "total_tokens": 115217,
+      "cost_usd": 0.3262
+    }
+  }
+}

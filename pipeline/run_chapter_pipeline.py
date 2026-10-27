@@ -27,6 +27,7 @@ from literature_study import (
 )
 from generate_outline import find_latest_outline, load_outline
 from check_publication_status import check_publication_status
+import paths  # noqa: E402
 
 # ---------------------------------------------------------
 # Versie 2 van het zoeken en selecteren (26 okt 2026) -- zie de toelichting bij "VERSIE 2" in
@@ -403,7 +404,7 @@ def run_subsection(subsection: dict, main_topic: str, cache: dict, papers_per_su
 
 def compute_literature_metrics(papers: list[dict], subsection_stats: dict) -> dict:
     """Mechanische cijfers over de literatuurstap (geen LLM): zelfde soort procesmetrieken als het
-    experimentdeel al had (zie evaluation/evaluate_pipeline_runs.py)."""
+    experimentdeel al had (zie evaluation/pipeline_metrics/evaluate_pipeline_runs.py)."""
     n = len(papers)
 
     def pct(k):
@@ -475,12 +476,11 @@ def save_paper_index(main_topic: str, paper_subsections: dict, folder: str,
 
 def run_pipeline_for_outline(outline: dict, max_results: int = 5,
                               category: str | None = None,
-                              base_output_folder: str = "data/papers") -> str:
+                              base_output_folder: str = paths.PAPERS) -> str:
     """max_results = aantal papers dat per subonderwerp geselecteerd wordt (uit een veel bredere
     kandidatenpool, zie run_subsection())."""
     main_topic = outline["main_topic"]
-    safe_main_topic = main_topic.replace(" ", "_").replace("/", "_")
-    output_folder = os.path.join(base_output_folder, safe_main_topic)
+    output_folder = paths.topic_folder(base_output_folder, main_topic)
 
     cache: dict = {}               # paper_id -> volledig resultaat, gedeeld over ALLE subonderwerpen
     paper_subsections: dict = {}   # paper_id -> {"title": ..., "used_in": [subsectie-titels]}

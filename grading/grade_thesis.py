@@ -19,6 +19,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from rubric import RUBRIC, VALID_LEVELS, APPLICABLE_KEYS, NOT_APPLICABLE_KEYS  # noqa: E402
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 
 load_dotenv()
 
@@ -247,7 +248,7 @@ def _quality_rounds_annotation(quality_rounds) -> str:
 
 def _load_process_context(topic: str) -> str:
     """Laadt lichte procesmetadata (kwaliteitsrondes, validatierondes, aantal
-    deelexperimenten) uit het meest recente pipeline_runs/-verslag voor dit
+    deelexperimenten) uit het meest recente outputs/runs/-verslag voor dit
     onderwerp -- gebruikt als bewijsmateriaal voor "Organizational skills and
     application" en "Implementation". Geeft een uitleg-tekst terug i.p.v. te
     falen als er geen pipeline-verslag gevonden wordt.
@@ -258,7 +259,7 @@ def _load_process_context(topic: str) -> str:
     oudere, vlakke structuur ("experiment_design" + top-level
     "quality_rounds_needed") voor pipeline-verslagen van vóór die verandering."""
     safe_topic = topic.replace(" ", "_").replace("/", "_")
-    files = glob.glob(os.path.join("pipeline_runs", f"{safe_topic}_*.json"))
+    files = glob.glob(os.path.join(paths.RUNS, f"{safe_topic}_*.json"))
     if not files:
         return "(geen pipeline-procesverslag beschikbaar voor dit onderwerp)"
 
@@ -508,7 +509,7 @@ def render_grading_markdown(topic: str, grading: dict) -> str:
 # Opslaan + weergeven
 # ---------------------------------------------------------
 
-def save_grading_report(topic: str, grading: dict, folder: str = "grading/output") -> str:
+def save_grading_report(topic: str, grading: dict, folder: str = paths.GRADING) -> str:
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = topic.replace(" ", "_").replace("/", "_")
@@ -558,7 +559,7 @@ def print_grading_summary(grading: dict):
 # Test: meest recente gegenereerde thesis beoordelen
 # ---------------------------------------------------------
 
-def find_latest_thesis(topic: str, folder: str = "thesis_writing/output") -> str:
+def find_latest_thesis(topic: str, folder: str = paths.THESIS) -> str:
     safe_topic = topic.replace(" ", "_").replace("/", "_")
     files = glob.glob(os.path.join(folder, f"{safe_topic}_*.md"))
     if not files:

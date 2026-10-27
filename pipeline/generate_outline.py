@@ -13,6 +13,7 @@ if hasattr(sys.stdout, "reconfigure"):
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 
 # Zie llm_providers.py: welke provider/model de "literature_outline"-stap
 # gebruikt, staat daar centraal ingesteld.
@@ -185,7 +186,7 @@ systeemprompt."""
 # STAP 2: Opslaan
 # ---------------------------------------------------------
 
-def save_outline(outline: dict, folder: str = "data/outlines") -> str:
+def save_outline(outline: dict, folder: str = paths.OUTLINES) -> str:
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -199,7 +200,7 @@ def save_outline(outline: dict, folder: str = "data/outlines") -> str:
     return filename
 
 
-def find_latest_outline(folder: str = "data/outlines") -> str:
+def find_latest_outline(folder: str = paths.OUTLINES) -> str:
     files = glob.glob(os.path.join(folder, "outline_*.json"))
     if not files:
         raise FileNotFoundError(

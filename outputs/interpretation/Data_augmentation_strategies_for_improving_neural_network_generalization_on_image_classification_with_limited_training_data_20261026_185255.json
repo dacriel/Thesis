@@ -1,0 +1,146 @@
+{
+  "topic": "Data augmentation strategies for improving neural network generalization on image classification with limited training data",
+  "generated_at": "2026-10-26T18:52:55.769836",
+  "spec": {
+    "topic": "Data augmentation strategies for improving neural network generalization on image classification with limited training data",
+    "experiment_type": "IMPLEMENTATIE + EMPIRISCHE METING",
+    "research_question": "Beïnvloeden traditionele data-augmentatietechnieken zoals rotaties, flips en kleurveranderingen de classificatienauwkeurigheid van neurale netwerken op kleine afbeeldingsdatasets significant, zoals gemeten door een toename in nauwkeurigheid ten opzichte van een baseline zonder augmentatie?",
+    "rationale": "Het experiment moet aantonen of traditionele augmentatietechnieken daadwerkelijk een betekenisvolle impact hebben op de modelprestaties bij het gebruik van beperkte gegevens. Door het meten van de prestatieverbetering ten opzichte van een no-augmentation baseline kunnen we de waarde van deze technieken kwantificeren.",
+    "requires_external_dataset": true,
+    "dataset_justification": "We gebruiken een externe dataset omdat de hypothese betrekking heeft op de generalisatievermogens van modellen op reële data. Een dataset zoals CIFAR-10 kan worden verkleind tot een kleine trainingssubset om de condities van beperkte data na te bootsen.",
+    "required_tools_or_libraries": [
+      "torch",
+      "torchvision",
+      "numpy",
+      "scikit-learn",
+      "matplotlib"
+    ],
+    "steps": [
+      "1. Verifieer dat de CIFAR-10 dataset beschikbaar is; indien niet, val terug op MNIST als alternatief.",
+      "2. Splits de beschikbare trainingsset in een kleine trainingssubset (bijv. 10% van de gegevens) en de oorspronkelijke testset voor evaluatie.",
+      "3. Configureer een kleine CNN-architectuur met 2-3 lagen die CIFAR-10 redelijk kan leren.",
+      "4. Train het model zonder enige data-augmentatie en noteer de baselinestprestaties (nauwkeurigheid).",
+      "5. Voer dezelfde trainingsprocedure uit maar met traditionele augmentatietechnieken: rotaties, flips, en kleurveranderingen, individueel en gecombineerd.",
+      "6. Herhaal elke trainingsopstelling voor 10 verschillende willekeurige seeds om de spreiding van de modelprestaties te meten.",
+      "7. Evalueer de modellen op de testset en bereken de gemiddelde nauwkeurigheid en standaarddeviatie voor elke augmentatieconditie.",
+      "8. Voer een gepaarde t-test uit (alpha 0.05) om de statistische significantie van de veranderingen in nauwkeurigheid t.o.v. de baseline te evalueren voor elke conditie.",
+      "9. Controleer of de baseline duidelijk beter presteert dan kans en dat de augmentaties leiden tot een relevante verbetering zonder onbedoelde degradatie."
+    ],
+    "expected_output": "Gedetailleerde prestatiestatistieken voor elke augmentatieconditie met gemiddelde nauwkeurigheden, standaardafwijkingen, en t-testresultaten die de verschillen met de no-augmentation baseline evalueren.",
+    "estimated_feasibility": "Het gebruik van een klein CNN en een beperkte subset van CIFAR-10 (of MNIST) is haalbaar binnen een CPU-only omgeving. Naar verwachting zal het trainen en evalueren van modellen met verschillende augmentatieconfiguraties binnen de beschikbare rekenkracht passen.",
+    "potential_risks_or_limitations": "Het succes van augmentaties kan sterk variëren afhankelijk van specifieke hyperparameters (zoals rotatiehoek of kleurverschuivingen), die mogelijk niet direct geoptimaliseerd worden in deze opzet. De effectiviteit en generalisatie naar andere datasets is hierdoor mogelijk beperkt. Verder kunnen stijgende geheugengebruiksvereisten een risico vormen, maar dit wordt beheersbaar gehouden door een kleine modelgrootte.",
+    "hypothesis": "Traditional data augmentation techniques including rotations, flips, and color jitter will significantly improve the classification accuracy of neural networks on small image datasets, as measured by an increase in accuracy from a no-augmentation baseline."
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Nee, in deze uitvoering leiden traditionele augmentaties niet tot een significante nauwkeurigheidsverbetering t.o.v. de no-augmentation baseline. Baseline (no_aug) behaalde gemiddeld 0.57368 test accuracy (sd 0.02367, n=10). Rotatie was lager (0.55690; verschil -0.01678; gepaarde t-test p=0.14984), flip was licht hoger maar niet significant (0.58236; +0.00868; p=0.47199), color was licht hoger maar niet significant (0.58743; +0.01375; p=0.12905), en combined was lager (0.53390; -0.03978; p=0.03492 on-gecorrigeerd, maar Holm-gecorrigeerd p=0.13966, dus niet significant na multiple-testing-correctie).",
+    "hypothesis_verdict": {
+      "verdict": "niet_conclusief",
+      "explanation": "Meting niet geldig genoeg voor een conclusie: De output meldt zelf een mislukte sanity check. De meting is geschikt om de hypothese te toetsen: baseline is sterk boven kans, modellen leren duidelijk, en er zijn voldoende herhalingen voor gepaarde vergelijkingen. | Oorspronkelijke uitleg: De hypothese voorspelde een significante verbetering door traditionele augmentaties. Geen enkele augmentatieconditie toont een significante verbetering t.o.v. baseline bij alpha 0.05 (rotation p=0.14984, flip p=0.47199, color p=0.12905; Holm-gecorrigeerd eveneens niet significant). De gecombineerde augmentatie toont zelfs een lagere gemiddelde accuracy (-0.03978).",
+      "verdict_original": "verworpen"
+    },
+    "key_findings": [
+      "Baseline zonder augmentatie: mean accuracy 0.57368 (sd 0.02367, n=10), ruim boven kansniveau (0.10).",
+      "Flip (+0.00868) en color (+0.01375) geven kleine gemiddelde winst, maar niet statistisch significant (p=0.47199 en p=0.12905).",
+      "Gecombineerde augmentatie presteert slechter dan baseline (0.53390 vs 0.57368; verschil -0.03978) en krijgt een expliciete degradatiewaarschuwing in output['warnings']."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code checkt '/datasets/cifar10.npz' met fallback naar MNIST; stdout: 'CIFAR-10 gevonden: /datasets/cifar10.npz'; output['dataset_used']='echt: CIFAR-10...'."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Code gebruikt subset_fraction=0.10 en gestratificeerde selectie per klasse; output['subset_info']['subset_size']=5000 en output['subset_info']['test_size']=10000."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Klasse 'SmallCNN' gedefinieerd; output['experiment']['model']='SmallCNN(3 conv blocks, batchnorm, dropout)'."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Conditie 'no_aug' in transforms_by_condition en gerapporteerd in output['conditions']['no_aug'] met mean_accuracy 0.57368."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Conditielijst bevat 'rotation', 'flip', 'color', 'combined' met respectieve augmentatietransforms; resultaten in output['conditions'] voor elk van deze condities."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Code: seeds = list(range(10)); output['experiment']['num_seeds']=10 en per conditie output['conditions'][...]['n']=10."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "Testevaluatie via evaluate_accuracy(model, test_loader); output['conditions'] bevat per conditie 'mean_accuracy' en 'std_accuracy'."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Code gebruikt scipy.stats.ttest_rel(arr, baseline); output['paired_t_tests_vs_baseline'] bevat t_statistic en p_value per augmentatieconditie."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "Output bevat output['sanity_checks'] met 'baseline_above_chance' (passes=true) en 'augmentation_degradation_check' (combined degradatie true), plus waarschuwing in output['warnings']."
+      }
+    ],
+    "undeclared_deviations": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle 9 geplande stappen zijn aantoonbaar uitgevoerd in code en output: datasetverificatie, 10%-subset, CNN, baseline, individuele+gecombineerde augmentaties, 10 seeds, teststatistieken, gepaarde t-tests en sanity checks."
+    },
+    "measurement_validity": {
+      "valid": false,
+      "checks": [
+        {
+          "check": "Baseline boven kansniveau",
+          "observed": "K=10 => kansniveau 0.10; baseline mean accuracy = 0.57368 (> 0.20 en > 0.10).",
+          "ok": true
+        },
+        {
+          "check": "Model heeft echt geleerd/geconvergeerd",
+          "observed": "Voorbeeld no_aug seed=0: train_loss 1.9787 -> 0.9977 (~49.6% daling); sanity_checks.loss_decrease_per_condition geeft fraction_runs_loss_decreased=1.0 voor alle condities.",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen/seeds en spreiding",
+          "observed": "10 seeds per conditie (n=10); standaarddeviaties aanwezig (bijv. no_aug sd=0.02367, combined sd=0.04026).",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en bruikbaar",
+          "observed": "output['sanity_checks'] aanwezig; baseline_above_chance passes=true; loss_decrease passes=true; degradatie voor combined wordt expliciet gerapporteerd.",
+          "ok": true
+        }
+      ],
+      "explanation": "De output meldt zelf een mislukte sanity check. De meting is geschikt om de hypothese te toetsen: baseline is sterk boven kans, modellen leren duidelijk, en er zijn voldoende herhalingen voor gepaarde vergelijkingen."
+    },
+    "limitations": [
+      "Hyperparameters van augmentaties (bv. rotatiehoek, jitter-intensiteit) zijn niet geoptimaliseerd; dit was vooraf als risico benoemd.",
+      "Resultaten zijn enkel op CIFAR-10 met 10% trainingssubset en één modelarchitectuur getest; generalisatie naar andere datasets/architecturen is beperkt.",
+      "Training is kort (max 8 epochs, met early stopping), waardoor sommige augmentaties mogelijk niet volledig tot hun recht komen.",
+      "Statistische power blijft beperkt met n=10 seeds; kleine effecten (zoals +0.00868 of +0.01375) kunnen onopgemerkt blijven."
+    ],
+    "confidence_caveat": "Deze resultaten zijn sterk genoeg voor de conclusie dat in deze concrete setup geen significante winst door traditionele augmentatie werd aangetoond, maar ze wegen vooral als taak- en setup-specifiek bewijs (CIFAR-10, 10% data, dit CNN, deze augmentatie-instellingen), niet als algemene uitspraak voor alle kleine beeld-datasets.",
+    "suggested_next_steps": [
+      "Voer een hyperparametersearch uit op augmentatiesterkte (rotatiegraden, flip-probability, color jitter ranges) en train langer om mogelijke late winst zichtbaar te maken.",
+      "Vergroot het aantal seeds (bv. 20-30) om de power van gepaarde toetsen te verhogen.",
+      "Herhaal op extra datasets (bv. MNIST/Fashion-MNIST/CIFAR-100) en met minstens één extra architectuur om generaliseerbaarheid te testen.",
+      "Rapporteer aanvullend betrouwbaarheidsintervallen en effectgroottes met vooraf gedefinieerde minimale relevante effectdrempel."
+    ],
+    "consistency_notes": [
+      "meting ongeldig: sanity check in output.json mislukt",
+      "verdict -> niet_conclusief (ongeldige meting)"
+    ],
+    "duration_seconds": 44.21
+  }
+}

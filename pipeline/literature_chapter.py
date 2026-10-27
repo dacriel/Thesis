@@ -11,6 +11,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 
 # Zie llm_providers.py: welke provider/model de "literature_chapter_writing"
 # -stap gebruikt, staat daar centraal ingesteld.
@@ -20,7 +21,7 @@ client, MODEL = get_client_and_model("literature_chapter_writing")
 # STAP 1: Output van literature_study.py inladen
 # ---------------------------------------------------------
 
-def find_latest_output(folder: str = "data/papers") -> str:
+def find_latest_output(folder: str = paths.PAPERS) -> str:
     files = glob.glob(os.path.join(folder, "*.json"))
     if not files:
         raise FileNotFoundError(
@@ -191,7 +192,7 @@ Hieronder volgen de extracties van {len(papers)} paper(s):
 # STAP 4: Opslaan
 # ---------------------------------------------------------
 
-def save_chapter(topic: str, chapter_text: str, folder: str = "data/chapters") -> str:
+def save_chapter(topic: str, chapter_text: str, folder: str = paths.CHAPTERS) -> str:
     os.makedirs(folder, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = topic.replace(" ", "_").replace("/", "_")

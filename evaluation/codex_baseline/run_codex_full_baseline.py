@@ -9,7 +9,7 @@ pipeline zelf ("geen mens tijdens uitvoering").
 
 Zelfde onderwerp als de vorige (kleinere) test, voor directe vergelijkbaarheid
 met het echte pipeline-resultaat in
-grading/output/neural_architecture_design_for_image_classification_on_resource-constrained_microcontrollers_20260922_202307.json
+outputs/grading/neural_architecture_design_for_image_classification_on_resource-constrained_microcontrollers_20260922_202307.json
 """
 import os
 import sys

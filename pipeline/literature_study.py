@@ -13,6 +13,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 
 # Windows-console-encoding (cp1252) kan crashen op bepaalde Unicode-tekens in
 # AI-gegenereerde tekst (bv. accenten buiten West-Europese talen) — dit voorkomt
@@ -124,7 +125,7 @@ _last_pdf_request = 0.0
 PDF_DELAY_SECONDS = 3.0  # zelfde beleefdheidsregel als voor de API (zie search_arxiv)
 
 
-def get_full_text(paper, folder: str = "data/pdfs", max_retries: int = 2, timeout: int = 60) -> str | None:
+def get_full_text(paper, folder: str = paths.PDFS, max_retries: int = 2, timeout: int = 60) -> str | None:
     global _last_pdf_request
     os.makedirs(folder, exist_ok=True)
     safe_id = paper.entry_id.split("/")[-1]
@@ -420,7 +421,7 @@ def candidate_from_openalex(work: dict) -> PaperCandidate:
     )
 
 
-def get_candidate_full_text(cand: PaperCandidate, folder: str = "data/pdfs", max_retries: int = 2) -> str | None:
+def get_candidate_full_text(cand: PaperCandidate, folder: str = paths.PDFS, max_retries: int = 2) -> str | None:
     """Volledige tekst van een kandidaat (PDF via PyMuPDF), of None. Niet-arXiv-links leveren soms een
     HTML-pagina i.p.v. een PDF (uitgeverspagina, paywall): die worden herkend en niet als tekst gebruikt."""
     global _last_pdf_request
@@ -712,7 +713,7 @@ def extract_with_verification(title: str, source_text: str) -> dict:
 # Opslaan van resultaten
 # ---------------------------------------------------------
 
-def save_results(topic: str, results: list[dict], folder: str = "data/papers"):
+def save_results(topic: str, results: list[dict], folder: str = paths.PAPERS):
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

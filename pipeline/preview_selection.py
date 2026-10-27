@@ -2,7 +2,7 @@
 relevantie scoren + selecteren, ZONDER de dure extractie per paper. Toont per subonderwerp wat er geselecteerd
 zou worden. Kost: één outline-aanroep + één korte relevantie-aanroep per kandidaat (~€0,30-0,50).
 
-    python pipeline/preview_selection.py "<onderwerp>" [--outline data/outlines/outline_....json]"""
+    python pipeline/preview_selection.py "<onderwerp>" [--outline outputs/literature/outlines/outline_....json]"""
 import argparse
 import json
 import os
@@ -12,6 +12,7 @@ from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import llm_providers  # noqa: E402
+import paths  # noqa: E402
 from generate_outline import generate_outline, load_outline  # noqa: E402
 import run_chapter_pipeline as rcp  # noqa: E402
 
@@ -55,8 +56,8 @@ def main():
     usage = llm_providers.summarize_usage_by_stage()
     total = sum(v.get("cost_usd", 0) for v in usage.values())
     print(f"\n(* = geverifieerd standaardwerk)   Geschatte kost: ${total:.2f} (~€{total * llm_providers.EUR_PER_USD:.2f})")
-    os.makedirs("data/selection_previews", exist_ok=True)
-    path = f"data/selection_previews/preview_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    os.makedirs(paths.SELECTION_PREVIEWS, exist_ok=True)
+    path = f"{paths.SELECTION_PREVIEWS}/preview_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     preview["usage"] = usage
     with open(path, "w", encoding="utf-8") as f:
         json.dump(preview, f, indent=2, ensure_ascii=False)

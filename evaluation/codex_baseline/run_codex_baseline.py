@@ -10,7 +10,7 @@ Onderwerp (al bestaande, echte pipeline-resultaten voor):
   "neural architecture design for image classification on
    resource-constrained microcontrollers" -- hypothese H2 (quantisatie),
   22 sep-batch, pipeline_run ..._202307. Zie
-  interpretation/output/..._20260922_202103.json voor het pipeline-resultaat
+  outputs/interpretation/..._20260922_202103.json voor het pipeline-resultaat
   waartegen dit vergeleken wordt.
 """
 import os

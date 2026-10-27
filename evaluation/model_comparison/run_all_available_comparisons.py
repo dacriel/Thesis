@@ -24,7 +24,7 @@ HYPOTHESIS = ("Robin Hood hashing with linear probing maintains a constant avera
 
 def load_papers():
     import json
-    path = "data/papers/hash_table_collision_resolution_strategies/Cuckoo_Hashing_Approaches_20260831_175946.json"
+    path = "outputs/literature/papers/hash_table_collision_resolution_strategies/Cuckoo_Hashing_Approaches_20260831_175946.json"
     with open(path, encoding="utf-8") as f:
         papers = json.load(f)
     return [p for p in papers if p.get("relevant")]

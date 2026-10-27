@@ -15,25 +15,44 @@ vier tot één commando.
 
 ## Mappenstructuur
 
+Sinds 28 oktober 2026 bevatten de codemappen enkel code; alles wat de pipeline genereert staat onder
+`outputs/`. Alle uitvoerpaden staan op één plek, in `paths.py` (relatief t.o.v. de werkmap, zodat de dry
+run en de testbank hun nep-output in een eigen werkmap kwijt kunnen).
+
 ```
 Thesis/
 ├── run_pipeline.py             ORCHESTRATOR: topic -> volledige, beoordeelde thesis
 ├── run_awake.py                start run_pipeline.py en houdt Windows wakker (lange runs), met log
-├── pipeline/                   LITERATUURSTUDIE — scripts, draai vanuit de rootmap
-├── data/                       output van de literatuurstudie-pipeline
-├── research_design/            EXPERIMENT stap 1: ontwerp + validatie
-├── sandbox/                    EXPERIMENT stap 2: veilige uitvoeringsomgeving (Docker)
-├── execution/                  EXPERIMENT stap 3: agent die code schrijft, test, draait en bewaakt
-├── interpretation/             EXPERIMENT stap 4: resultaten bespreken/duiden
-├── thesis_writing/             Volledige lay-out schrijven (hoofdstukken + front-/backmatter) + LaTeX-project
+├── llm_providers.py            centrale model-/providerkeuze per pipeline-stap + kostenmeter
+├── paths.py                    centrale uitvoerpaden (alles onder outputs/)
+│
+├── pipeline/                   LITERATUURSTUDIE (outline, zoeken, selectie, hoofdstuk)
+├── research_design/            EXPERIMENT: programma, ontwerp + validatie, onderzoeksdirecteur
+├── sandbox/                    EXPERIMENT: veilige uitvoeringsomgeving (Docker)
+├── execution/                  EXPERIMENT: agent die code schrijft, test, draait en bewaakt
+├── interpretation/             EXPERIMENT: rechter + kwaliteitspoort
+├── thesis_writing/             gestructureerd schrijven + LaTeX-project
 │   └── latex_template/         lokale kopie van het officiële UGent FEA LaTeX-sjabloon (Apache 2.0)
 ├── grading/                    LAATSTE agent: beoordeling tegen de officiële rubric
-├── evaluation/                 procesevaluatie van de pipeline-stappen zelf (geen LLM, mechanisch)
-├── pipeline_runs/              geconsolideerde verslagen van run_pipeline.py
-├── archive/                    oude/overbodige code, bewaard als documentatie
-├── my_thesis/                  de eigen masterproef OVER dit systeem (LaTeX-hoofdstukken + figuren)
-├── .env                        bevat OPENAI_API_KEY (+ optioneel DEEPSEEK/KIMI/GLM_API_KEY)
-├── llm_providers.py            centrale model-/providerkeuze per pipeline-stap
+│
+├── outputs/                    ALLES wat de pipeline genereert
+│   ├── literature/             outlines/, papers/<onderwerp>/, chapters/ (+ bewijstabel), pdfs/ (niet in git)
+│   ├── research_design/        onderzoeksprogramma's, hypotheses, ontwerpen, validatie
+│   ├── execution/              uitvoeringsverslagen (code, pogingen, agent-trace, output)
+│   ├── interpretation/         oordelen van de rechter
+│   ├── thesis/                 thesis (.md/.json) + LaTeX-zip per run
+│   ├── grading/                beoordelingsrapporten
+│   ├── final/                  eindpakket per run (thesis + LaTeX + beoordeling)
+│   ├── runs/                   runverslagen; checkpoints/ en console_logs/ (niet in git)
+│   └── writing_bench/          uitvoer van thesis_writing/writing_bench.py
+│
+├── tests/                      offline tests (test_*.py) + testbench/ (uitvoering op vaste specs)
+├── dry_run/                    volledige pipeline met nep-LLM, zonder API-kost
+├── evaluation/                 procesevaluatie en baselines (eigen output per submap)
+├── docs/                       architecture/ (blokschema), thesis/ (eigen masterproef: LaTeX + figuren),
+│                               meetings/, reviews/ (nagelezen thesisversies)
+├── archive/                    oude/overbodige code en een vroeg voorbeeld, bewaard als documentatie
+├── .env                        API-keys (nooit committen)
 └── venv/                       Python virtual environment
 ```
 
@@ -55,7 +74,7 @@ Zo opnieuw opgezet op 26 oktober 2026, nadat de vorige pc kapot ging:
    `GLM_API_KEY`, `OPENALEX_MAILTO`. Is het OpenAlex-dagbudget toch op (HTTP 429 met een reset van uren),
    dan gaat de literatuurstap verder ZONDER OpenAlex tot middernacht UTC (`openalex.OpenAlexUnavailable`)
    i.p.v. te wachten.
-6. Snelle controle zonder API-kosten: de offline tests in `execution/testbench/` (`test_prepare_code.py`,
+6. Snelle controle zonder API-kosten: de offline tests in `tests/` (`test_prepare_code.py`,
    `test_agent_session.py`, `test_judge.py`, `test_resume.py`, `test_literature.py`, `test_director.py`;
    `test_bootstrap_sandbox.py` gebruikt Docker).
 
@@ -91,7 +110,7 @@ python run_pipeline.py "graph coloring algorithm optimization"
 
 Voor een volledige run (uren) beter via `run_awake.py`, met exact dezelfde argumenten: dat houdt
 Windows wakker zolang de run loopt (zonder instellingen te wijzigen; een dichtgeklapte laptop slaapt
-wel) en schrijft alle output ook naar `pipeline_runs/console_logs/<timestamp>.log`:
+wel) en schrijft alle output ook naar `outputs/runs/console_logs/<timestamp>.log`:
 ```bash
 python run_awake.py "graph coloring algorithm optimization"
 python run_awake.py --resume <run_id>
@@ -146,12 +165,12 @@ de belangrijkste ontwerpregels:
 - **Beoordeling (sinds 8 september 2026)**: de laatste stage van de architectuur —
   zie punt 5 hieronder.
 
-Slaat een geconsolideerd verslag op in `pipeline_runs/` (per deelexperiment een eigen
+Slaat een geconsolideerd verslag op in `outputs/runs/` (per deelexperiment een eigen
 voorvoegsel — `experiment_<i>_design`, `experiment_<i>_execution`,
 `experiment_<i>_interpretation`, `experiment_<i>_quality_loop` — zodat ze elkaar niet
 overschrijven; plus `experiments_succeeded`/`experiments_planned` op het topniveau) —
 de gedetailleerde output van elke stage zelf blijft ook gewoon op zijn eigen plek staan
-(`data/`, `research_design/output/`, enz.). `final_status` is één van: `compleet`,
+(`data/`, `outputs/research_design/`, enz.). `final_status` is één van: `compleet`,
 `compleet_zonder_literatuur`, `compleet_zonder_beoordeling`,
 `compleet_zonder_literatuur_en_beoordeling` (elk optioneel met een
 `_gedeeltelijke_experimenten`-toevoeging als niet elk gepland deelexperiment slaagde),
@@ -160,7 +179,7 @@ de gedetailleerde output van elke stage zelf blijft ook gewoon op zijn eigen ple
 
 ---
 
-## 1. Literatuurstudie-pipeline (`pipeline/` + `data/`)
+## 1. Literatuurstudie-pipeline (`pipeline/` → `outputs/literature/`)
 
 Zoekt papers op arXiv EN OpenAlex rond een breed onderwerp, verdeeld over subonderwerpen,
 selecteert er streng de beste uit, maakt per paper een gecontroleerde extractie, en schrijft er
@@ -186,7 +205,7 @@ Zenodo-figuur als paper. Nu:
 - **Goedkope selectietest**: `python pipeline/preview_selection.py "<onderwerp>"` doet outline + verificatie +
   zoeken + scoren + selecteren zonder extractie (~€0,30) en toont de selectie per subonderwerp. Op het
   augmentatie-onderwerp: 5 coherente subonderwerpen, Mixup/CutMix/AutoAugment/RandAugment/Shorten geverifieerd,
-  geen medische of off-topic papers meer. Tests: `execution/testbench/test_literature_selection.py`.
+  geen medische of off-topic papers meer. Tests: `tests/test_literature_selection.py`.
 
 **Versie 2 (26 oktober 2026).** De eerste volledige run op de nieuwe pc toonde vier zwaktes: dunne
 extracties (223-321 woorden per paper), weinig papers (9 in totaal, één subonderwerp met 0), een
@@ -205,7 +224,7 @@ deelhypothese toch op een gemarkeerd, niet-peer-reviewed preprint gebouwd werd. 
    gecontroleerd (wat er niet letterlijk in staat, wordt geschrapt); een gestructureerde
    hallucinatiecheck + **herstellus** (max. 2 rondes, met de gevonden problemen als feedback);
    blijft er iets over, dan is het paper **niet betrouwbaar**.
-4. **Bewijstabel** (`data/chapters/<hoofdstuk>_evidence.json`): per paper cite-as, peer review,
+4. **Bewijstabel** (`outputs/literature/chapters/<hoofdstuk>_evidence.json`): per paper cite-as, peer review,
    citaties, betrouwbaarheid, kerncijfers. Het onderzoeksprogramma mag enkel betrouwbare papers
    citeren — **deterministisch gecontroleerd**, met een nieuwe poging bij een fout.
 5. **Metrieken** (paper-index → `metrics`, en in het run-verslag bij `literature_papers`): papers per
@@ -238,7 +257,7 @@ python pipeline/run_chapter_pipeline.py
 python pipeline/generate_chapter.py
 ```
 
-Output landt in `data/outlines/`, `data/papers/`, `data/pdfs/`, `data/chapters/`.
+Output landt in `outputs/literature/outlines/`, `outputs/literature/papers/`, `outputs/literature/pdfs/`, `outputs/literature/chapters/`.
 
 ---
 
@@ -259,7 +278,7 @@ overkoepelende onderzoeksvraag, uitgewerkt in 1 tot `max_hypotheses` (standaard 
 deelhypotheses.
 
 - `formulate_research_programme(topic, max_hypotheses=3)`: laadt, indien beschikbaar,
-  de bestaande literatuurstudie voor dit onderwerp (`data/chapters/`, via dezelfde
+  de bestaande literatuurstudie voor dit onderwerp (`outputs/literature/chapters/`, via dezelfde
   `load_literature_text()` als voorheen) en formuleert in ÉÉN LLM-aanroep de
   overkoepelende vraag + alle deelhypotheses samen — bewust niet N losse aanroepen,
   zodat het model ze doelbewust op elkaar kan afstemmen (zie
@@ -323,7 +342,7 @@ deelhypotheses.
   onderzoeksprogramma (punt 0) in plaats van zelf een nieuwe, mogelijk
   ongerelateerde hypothese te formuleren.
 
-Output: `research_design/output/`.
+Output: `outputs/research_design/`.
 
 ### Stap 2 — Sandbox (`sandbox/`)
 
@@ -371,9 +390,9 @@ docker build -t research-sandbox -f sandbox/dockerfile sandbox/
 `sandbox/runs/<run-id>/` (het script + output + evt. plot per poging) staat sinds
 8 september 2026 in `.gitignore` en wordt niet meer bijgehouden — puur scratch, de
 code+stdout+stderr+output van elke poging zit al volledig in
-`execution/output/*.json` (`attempts_log`), en een eventuele plot wordt al
-gekopieerd naar het definitieve thesisdocument (`thesis_writing/output/`, en van
-daaruit naar `final_output/`, zie punt 5). Niets in `sandbox/runs/` is dus de
+`outputs/execution/*.json` (`attempts_log`), en een eventuele plot wordt al
+gekopieerd naar het definitieve thesisdocument (`outputs/thesis/`, en van
+daaruit naar `outputs/final/`, zie punt 5). Niets in `sandbox/runs/` is dus de
 enige kopie van iets waardevols.
 
 ### Stap 3 — Uitvoering door een agent (`execution/agent_executor.py`, `execution/execute_experiment.py`)
@@ -407,7 +426,7 @@ conclusie "augmentatie helpt niet" was dus niet te scheiden van "te kort getrain
   (hergebruik data, model, training, seeds en statistiek; wijzigingen in `protocol_changes`), de agent krijgt zijn
   code als vertrekpunt, en de spec bewaart `protocol_reference_experiment` (de Method-tekst vermeldt het). Het
   programma-ontwerp vraagt deelhypotheses die elk één factor t.o.v. die basisopzet veranderen.
-- Tests: `execution/testbench/test_convergence.py` (op de echte output van 26 okt).
+- Tests: `tests/test_convergence.py` (op de echte output van 26 okt).
 
 - `run_experiment_with_retries(spec, allow_network, fidelity_feedback, previous_code, reference_code)`
   (in `execute_experiment.py`) roept `run_experiment_agentic()` aan. `fidelity_feedback` en
@@ -440,24 +459,24 @@ conclusie "augmentatie helpt niet" was dus niet te scheiden van "te kort getrain
   netwerkpolicy, om verzonnen URL's te vermijden).
 
 
-**Testbank** (`execution/testbench/`): draait enkel uitvoering → interpretatie → kwaliteitspoort
+**Testbank** (`tests/testbench/`): draait enkel uitvoering → interpretatie → kwaliteitspoort
 vanaf een kant-en-klare specificatie (geen literatuur/ontwerp/thesis), met dezelfde functies als
-de echte pipeline. `python execution/testbench/run_testbench.py --list | --spec NAAM |
+de echte pipeline. `python tests/testbench/run_testbench.py --list | --spec NAAM |
 --idea "..." [--repeat N] [--rounds K] [--codegen-model gpt-5.3-codex]`; uitvoer in
-`execution/testbench/runs/`. Testcases staan in `specs/`; `test_prepare_code.py` en
+`tests/testbench/runs/`. Testcases staan in `specs/`; `test_prepare_code.py` en
 `test_agent_session.py` testen de hulpfuncties en de job-logica zonder Docker/LLM,
 `test_bootstrap_sandbox.py` de pip-bootstrap in een echte sandbox, `make_v2_specs.py`
 herontwerpt een testcase met het huidige ontwerpproces en `analyze_fidelity.py` analyseert
 waarom rondes de kwaliteitspoort niet halen.
 
-Output: `execution/output/`.
+Output: `outputs/execution/`.
 
 **Hervatten van een run:** elke geslaagde stage van `run_pipeline.py` schrijft een checkpoint naar
-`pipeline_runs/checkpoints/<run_id>/`. Het run-id staat bij de start van elke run. Na een crash of
+`outputs/runs/checkpoints/<run_id>/`. Het run-id staat bij de start van elke run. Na een crash of
 onderbreking (bv. na een uur agent-uitvoering): `python run_pipeline.py --resume <run_id>`. Geslaagde stages
 (inclusief elke uitvoering en interpretatie) worden dan overgeslagen en hun opgeslagen resultaat hergebruikt;
 mislukte stages worden opnieuw geprobeerd. Granulariteit is de stage: crasht de agent midden in een
-uitvoering, dan begint enkel dat deelexperiment opnieuw. Testen: `execution/testbench/test_resume.py`.
+uitvoering, dan begint enkel dat deelexperiment opnieuw. Testen: `tests/test_resume.py`.
 
 **Model van de agent:** `code_generation` draait via `EVALUATION_STAGE_OVERRIDES` in `llm_providers.py` op
 `gpt-5.3-codex` (Responses-API); alle andere stages blijven op gpt-4o zolang
@@ -484,7 +503,7 @@ samenvatting.
 - Bij een **mislukt** experiment (geen `output.json` na alle pogingen): geen
   resultaten verzinnen — bespreekt in plaats daarvan wat er misging.
 
-Output: `interpretation/output/`.
+Output: `outputs/interpretation/`.
 
 **De rechter (sinds 5 oktober 2026, `interpret_results.py`):** de kwaliteitspoort blijft ongewijzigd
 (fidelity `volledig` én verdict niet `niet_conclusief`), maar het oordeel is nu onderbouwd en consistent:
@@ -503,7 +522,7 @@ Output: `interpretation/output/`.
 blok `reproducibility` (agentmodel, git-commit en of de werkmap vuil was, sandbox-image-id en de exacte
 pakketversies in de sandbox, via een `atexit`-dump naar `/app/pip_freeze.txt`); elk pipeline-verslag bevat
 `reproducibility.models_per_stage`. LLM-aanroepen blijven niet-deterministisch; de seeds van het experiment zelf
-staan in de code en in `output.json`. Offline tests: `execution/testbench/test_judge.py`.
+staan in de code en in `output.json`. Offline tests: `tests/test_judge.py`.
 
 ### De volledige experiment-pipeline draaien
 
@@ -514,7 +533,7 @@ python interpretation/interpret_results.py   # stap 4, op het laatste verslag
 `execute_experiment.py` roept intern `design_and_validate_experiment()` op (stap 1)
 en geeft de goedgekeurde specificatie door aan `run_experiment_with_retries()`
 (stap 2+3). `interpret_results.py` is bewust een **apart** script — geen automatische
-keten — en pakt gewoon het meest recente verslag uit `execution/output/`. Pas het
+keten — en pakt gewoon het meest recente verslag uit `outputs/execution/`. Pas het
 onderwerp aan onderaan `execute_experiment.py` (`if __name__ == "__main__":`).
 
 ---
@@ -558,7 +577,7 @@ Het schrijfmodel blijft `thesis_writing` in `llm_providers.py` (nu gpt-4o); feit
 aanpak (één aanroep per hoofdstuk). Alle controleresultaten staan in de thesis-JSON (`writing_checks`,
 `fact_sheets`, `discussion_preparation`). **Testbank**: `python thesis_writing/writing_bench.py <run-id>
 [--writer gpt-5.5] [--grade]` herschrijft de thesis van een afgeronde run vanuit haar checkpoints (enkele
-minuten, ~$1-2) en schrijft de cijfers naar `thesis_writing/bench/*_bench.json`. Eerste meting (run
+minuten, ~$1-2) en schrijft de cijfers naar `outputs/writing_bench/*_bench.json`. Eerste meting (run
 20261026_171502, gpt-4o): Method van ~900 naar 4617 woorden (~1300 per experiment), 166 feiten / 0
 onverifieerbaar, 27 van 38 secties hadden vóór herstel een probleem, 10 na herstel.
 
@@ -676,7 +695,7 @@ ontbrekend hoofdstuk"-oordeel naar een inhoudelijk beoordeeld "Good or Very Good
 with thorough analysis, specific to the research conducted") — zie ook
 `grading/rubric.py`'s bijgewerkte `note_for_ai_context` voor dit criterium.
 
-Output: `thesis_writing/output/` (leesbare `.md` met de volledige lay-out + volledige
+Output: `outputs/thesis/` (leesbare `.md` met de volledige lay-out + volledige
 `.json` met bronvermelding, en per experiment een gekopieerde `_plot(_expN).png`
 indien aanwezig).
 
@@ -726,7 +745,7 @@ LLM-stap, dus geen nieuw risico op verzonnen content.
   niet met zekerheid uit te sluiten zonder een echte compilatie — vandaar de
   `README.md` die in elk gegenereerd project meekomt.
 
-Output: `thesis_writing/output/<...>_latex/` (de volledige projectmap) +
+Output: `outputs/thesis/<...>_latex/` (de volledige projectmap) +
 `<...>_latex.zip` (klaar om in Overleaf te uploaden via "Upload Project"),
 gebundeld als `thesis_latex.zip` in het eindpakket (zie punt 5).
 
@@ -797,7 +816,7 @@ parafrase, zelfde grondingsprincipe als de literatuurextracties).
   ("dealing with uncertainty") juist hoog — empirisch bevestigd en gecorrigeerd door
   dezelfde thesis voor en na de fix te laten herbeoordelen.
 - `_load_process_context(topic)`: leest procesmetadata (ontwerp-/kwaliteitsrondes) uit
-  het nieuwste `pipeline_runs/`-verslag, als bewijsmateriaal voor "Organizational
+  het nieuwste `outputs/runs/`-verslag, als bewijsmateriaal voor "Organizational
   skills" en "Implementation" — met expliciete, in Python vooraf geïnterpreteerde
   annotaties (bv. "LET OP: dit betekent GEEN teken van efficiëntie") i.p.v. de ruwe
   cijfers ambigu aan het beoordelingsmodel over te laten. Leest sinds het
@@ -815,13 +834,13 @@ parafrase, zelfde grondingsprincipe als de literatuurextracties).
   Methodologie/Implementatie/Kritische analyse daardoor terecht als "Sufficient" i.p.v.
   automatisch hoog te scoren.
 
-Output: `grading/output/` (JSON met per-criterium niveau + onderbouwing, de 4
+Output: `outputs/grading/` (JSON met per-criterium niveau + onderbouwing, de 4
 niet-toepasbare criteria met reden, `notable_gaps`, en `overall_summary`).
 `render_grading_markdown()` zet dit om in een leesbare `.md` (zie punt 5 hieronder).
 
 ---
 
-## 5. Eindpakket per run (`final_output/`)
+## 5. Eindpakket per run (`outputs/final/`)
 
 De laatste stap van `run_pipeline.py`: bundelt de **eindresultaten** van een run
 (het thesisdocument + het LaTeX-project + het beoordelingsrapport) samen in één map,
@@ -829,7 +848,7 @@ zodat je niet doorheen 6 losse output-mappen moet zoeken om te vinden wat je eig
 wil laten zien.
 
 ```
-final_output/<onderwerp>_<timestamp>/
+outputs/final/<onderwerp>_<timestamp>/
 ├── thesis.md                          leesbare, volledige gegenereerde thesis
 ├── thesis_full_data.json              + bronvermelding
 ├── <...>_plot(_expN).png              de figu(u)r(en) (indien de code er één maakte, per experiment)
@@ -839,12 +858,12 @@ final_output/<onderwerp>_<timestamp>/
 ```
 
 Dit is een **kopie/bundel, geen verplaatsing** — de gedetailleerde output van elke
-afzonderlijke stage (`data/`, `execution/output/`, `interpretation/output/`, enz.)
+afzonderlijke stage (`data/`, `outputs/execution/`, `outputs/interpretation/`, enz.)
 blijft ook gewoon op zijn eigen plek staan; dat blijft het volledige audit-spoor.
 
 ---
 
-## 5b. Procesevaluatie van de pipeline zelf (`evaluation/evaluate_pipeline_runs.py`, nieuw)
+## 5b. Procesevaluatie van de pipeline zelf (`evaluation/pipeline_metrics/evaluate_pipeline_runs.py`)
 
 Antwoord op promotor-feedback (18 september 2026): de beoordeling in punt 4 kijkt
 uitsluitend naar het **einddocument** van 1 run — de afzonderlijke **stappen** van
@@ -854,7 +873,7 @@ zelf, die blijft letterlijk ongewijzigd) die het AI-systeem evalueert, niet een
 student.
 
 - **Geen LLM-stap**: elke metriek is een pure, mechanische afleiding uit de al
-  gelogde `pipeline_runs/*.json`-verslagen (en de bijhorende `grading/output/*.json`
+  gelogde `outputs/runs/*.json`-verslagen (en de bijhorende `outputs/grading/*.json`
   waar aanwezig) — bewust, om een objectieve, reproduceerbare systeemevaluatie te
   krijgen, geen tweede laag AI-oordeel boven de eerste.
 - `evaluate_all_runs()`: evalueert ELK bestaand pipeline-verslag apart, en telt op
@@ -876,7 +895,7 @@ student.
 
 Draaien (vanuit de Thesis-rootmap):
 ```bash
-python evaluation/evaluate_pipeline_runs.py
+python evaluation/pipeline_metrics/evaluate_pipeline_runs.py
 ```
 
 Output: `evaluation/output/` (leesbare `.md` + volledige `.json`).

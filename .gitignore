@@ -14,11 +14,15 @@ __pycache__/
 ~$*.xls*
 
 # Gedownloade PDF's: groot, herdownloadbaar, mogelijk copyright-gevoelig
-data/pdfs/
+outputs/literature/pdfs/
+
+# Uitgepakte LaTeX-projecten: de .zip ernaast bevat exact hetzelfde (en die gaat mee in het eindpakket).
+outputs/thesis/*_latex/
+outputs/writing_bench/*_latex/
 
 # Tussentijdse werkmappen van de sandbox (script.py + output.json + evt. plot per
 # poging) — puur scratch: de code+stdout+stderr+output van elke poging zit al
-# volledig in execution/output/*.json (attempts_log), en een eventuele plot wordt
+# volledig in outputs/execution/*.json (attempts_log), en een eventuele plot wordt
 # door thesis_writing/write_thesis_chapters.py al gekopieerd naar het definitieve
 # thesisdocument. Niets hier is de enige kopie van iets waardevols.
 sandbox/runs/
@@ -30,7 +34,8 @@ sandbox/pip_cache/
 
 # Checkpoints voor het hervatten van een pipeline-run (run_pipeline.py --resume): groot en per run
 # herleidbaar uit de gewone output-mappen; niet in git.
-pipeline_runs/checkpoints/
+outputs/runs/checkpoints/
+outputs/runs/console_logs/
 
 # Werkmappen van de dry run (dry_run/run_dry_run.py): nep-output, enkel bewaard bij --keep of een mislukte run.
 dry_run/ws/

@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "execution"))
 from llm_providers import get_client_and_model  # noqa: E402
+import paths  # noqa: E402
 from convergence import convergence_problems  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "thesis_writing"))
 from llm_text import compact_output  # noqa: E402
@@ -31,7 +32,7 @@ client, MODEL = get_client_and_model("interpretation")
 # STAP 0: Laatste uitvoeringsverslag inladen
 # ---------------------------------------------------------
 
-def find_latest_execution_report(folder: str = "execution/output") -> str:
+def find_latest_execution_report(folder: str = paths.EXECUTION) -> str:
     files = glob.glob(os.path.join(folder, "*.json"))
     if not files:
         raise FileNotFoundError(
@@ -427,7 +428,7 @@ Stdout van de uitvoering{" (ingekort: begin en einde)" if len(last_attempt.get('
 # ---------------------------------------------------------
 
 def save_interpretation(topic: str, report: dict, interpretation: dict,
-                         folder: str = "interpretation/output") -> str:
+                         folder: str = paths.INTERPRETATION) -> str:
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")

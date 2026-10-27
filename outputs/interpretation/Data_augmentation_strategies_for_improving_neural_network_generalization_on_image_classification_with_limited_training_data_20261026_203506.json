@@ -1,0 +1,148 @@
+{
+  "topic": "Data augmentation strategies for improving neural network generalization on image classification with limited training data",
+  "generated_at": "2026-10-26T20:35:06.843389",
+  "spec": {
+    "topic": "Data augmentation strategies for improving neural network generalization on image classification with limited training data",
+    "experiment_type": "IMPLEMENTATIE + EMPIRISCHE METING",
+    "research_question": "Will optimizing hyperparameters for traditional data augmentation techniques result in a significant improvement in classification accuracy on small image datasets compared to using default augmentation settings?",
+    "rationale": "Door het vergelijken van geoptimaliseerde augmentatie-instellingen met standaardinstellingen op kleine datasets kunnen we de invloed van deze instellingen op de generalisatievaardigheid van neurale netwerken meten. Dit helpt om te begrijpen of en hoeveel optimalisatie van deze parameters bijdraagt aan de nauwkeurigheid.",
+    "requires_external_dataset": true,
+    "dataset_justification": "Een echte dataset zoals CIFAR-10 of een subset daarvan is nodig omdat het doel is om de generalisatie naar ongeziene data te evalueren, een eigenschap die alleen kan worden getest met realistische, ongeziene voorbeelden die de diversiteit van het probleemgebied vertegenwoordigen.",
+    "required_tools_or_libraries": [
+      "torch",
+      "torchvision",
+      "numpy",
+      "scipy",
+      "optuna"
+    ],
+    "steps": [
+      "1. Verifieer dat een kleine image-classificatiedataset (bv. CIFAR-10) beschikbaar is in torchvision. Als dit niet het geval is, controleer de beschikbaarheid van een vergelijkbare publieke dataset via de Hugging Face Dataset library. Als alternatief moet een geschikte dataset hetzelfde aantal klassen en minimale variëteit aan beelden hebben als CIFAR-10 om geldig te zijn.",
+      "2. Split de dataset in een trainingset, validatieset en testset (bijv. 60% train, 20% validatie, 20% test) met stratificatie op basis van de klassenverdeling.",
+      "3. Implementeren van twee augmentatieschema's: (a) default augmentatieschema met standaardinstellingen, en (b) een geoptimaliseerde versie waarbij augmentatieparameters (zoals rotatiehoek en jittersterkte) worden gevalideerd met behulp van een hyperparameter-zoektool zoals Optuna.",
+      "4. Optimaliseer de hyperparameters van (b) door middel van bayesiaanse optimalisatie met Optuna, waarbij gebruik wordt gemaakt van validatienauwkeurigheid als doelstelling.",
+      "5. Train een klein convolutioneel neuraal netwerk (bijvoorbeeld een eenvoudig CNN met twee tot drie conv-lagen) voor beide augmentatieschema's (a en b), en valideer regelmatig om ervoor te zorgen dat de training convergerend is (gebruik eventueel early stopping gebaseerd op validatieverlies).",
+      "6. Voer elk trainingsschema uit met minstens 10 verschillende random initialisaties (seeds) om de variatie tussen runs te beoordelen.",
+      "7. Meet de classificatienauwkeurigheid op de testset voor beide benaderingen en verzamel statistieken, zoals gemiddelde en standaardafwijking.",
+      "8. Toets of de variatie in prestatienauwkeurigheid significant is met een gepaarde t-test, corrigeer voor meervoudige vergelijkingen met een Benjamini-Hochberg procedure indien relevant.",
+      "9. Controleer of baseline-modellen significant beter presteren dan kans, en dat modellen met augmentatie convergerend zijn door de validatienauwkeurigheid te monitoren tijdens het trainen.",
+      "10. Analyseer resultaten om te bepalen of geoptimaliseerde augmentaties instaat zijn om significant hogere nauwkeurigheid te bereiken dan de standaardinstellingen."
+    ],
+    "expected_output": "Vergelijkende testresultaten (gemiddelde nauwkeurigheid met standaardafwijking) tussen default en geoptimaliseerde augmentatie-instellingen, en een statistische toets om te bepalen of verschillen significant zijn.",
+    "estimated_feasibility": "Het trainen van een klein netwerk op CIFAR-10 of een vergelijkbare dataset met beperkte dimensionering is haalbaar binnen de CPU-beperkingen, vooral met optimalisatie van model- en batchgroottes en gebruik van vroege stopcriteria.",
+    "potential_risks_or_limitations": "Hoewel CPU-beperkingen de trainingssnelheid beïnvloeden, moet dit voldoende zijn voor een klein CNN. De geschiktheid van Optuna voor hyperparameteroptimalisatie op CPU kan ook invloed hebben op de efficiëntie.",
+    "hypothesis": "Optimizing hyperparameters for traditional augmentation techniques (e.g., rotation angle, jitter strength) will lead to a significant improvement in classification accuracy on small image datasets compared to default augmentation settings."
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Nee, niet significant. Op de CIFAR-10 low-data subset (3000 beelden) haalde default augmentatie een gemiddelde testaccuraatheid van 0.4917 (SD 0.0060) en geoptimaliseerde augmentatie 0.4972 (SD 0.0138), een gemiddeld verschil van +0.0055. Dit verschil was niet significant (gepaarde t-test: t=1.1935, p=0.2632; BH-gecorrigeerde p=0.2632, niet verworpen op alpha=0.05).",
+    "hypothesis_verdict": {
+      "verdict": "verworpen",
+      "explanation": "De hypothese vereiste een significante verbetering door geoptimaliseerde augmentatie. Hoewel het gemiddelde hoger lag voor optimized (0.4972 vs 0.4917), was het verschil niet significant (p=0.2632; BH p=0.2632; rejected=false)."
+    },
+    "key_findings": [
+      "Gemiddelde testaccuraatheid: default 0.4917 (SD 0.0060) vs optimized 0.4972 (SD 0.0138), gemiddeld verschil +0.0055.",
+      "Significantietoets: gepaarde t-test t=1.1935, p=0.2632; na Benjamini-Hochberg blijft p=0.2632 (niet significant).",
+      "Optuna vond beste validatiescore 0.4292 met parameters: flip_p=0.4891, rotation=7.3153, jitter=0.0955, translate=0.0321, scale_min=0.9876, scale_max=1.1246.",
+      "Sanity checks slagen: beide schema’s ruim boven kansniveau (0.1) en convergentie-passfraction = 1.0 voor default en optimized."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code controleert `hasattr(torchvision.datasets, \"CIFAR10\")`; output `results.step1_dataset_verification.torchvision_cifar10_available: true`; HF-fallbackpad staat in code onder `if not has_cifar10_torchvision:`."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Stratified splits via `train_test_split(..., stratify=y, test_size=0.4)` en daarna `train_test_split(..., stratify=y[tmp_idx], test_size=0.5)`; output split 1800/600/600 met gelijke class counts per split."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Twee schema’s aanwezig: `default_params` en `best_params` (uit Optuna), gebruikt in `schemes = {\"default\":..., \"optimized\":...}` en `train_one(..., aug_params=params)`."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Bayesiaanse optimalisatie met `optuna.create_study(... sampler=optuna.samplers.TPESampler(...))` en `study.optimize(...)`; objective maximaliseert gemiddelde validatie-accuracy over seeds [123,456]."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Klein CNN (`SmallCNN` met 3 conv-lagen) wordt per schema getraind; per epoch validatie (`val_loss`, `val_acc`) in `train_one`; early stopping logica `if wait >= patience: break`."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "`evaluation_seeds` is `[0..9]` en loop traint beide schema’s over 10 seeds; output bevat 10 testaccuracies per schema."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "Testaccuraatheid per seed in `results.seed_level_metrics`; aggregatie in `results.aggregated` met `mean_accuracy` en `std_accuracy` voor beide schema’s."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Gepaarde t-test via `stats.ttest_rel(optimized_acc, default_acc)`; BH-correctie handmatig berekend en gerapporteerd in `statistics.multiple_comparison_correction`."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "Sanity checks in output: `default_mean_above_chance` en `optimized_mean_above_chance` (beide passes=true) plus convergentiechecks (`convergence_default`, `convergence_optimized`, beide pass_fraction=1.0)."
+      },
+      {
+        "step": "10",
+        "status": "geimplementeerd",
+        "evidence": "Resultaatanalyse in `conclusion` met `optimized_beats_default_on_mean_accuracy`, `difference_significant_after_BH`, `hypothesis_supported` en tekstuele interpretatie."
+      }
+    ],
+    "undeclared_deviations": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle 10 geplande stappen zijn aantoonbaar uitgevoerd in code en output. Er zijn geen niet-gerapporteerde afwijkingen vastgesteld."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "Baseline boven kansniveau",
+          "observed": "10 klassen => kansniveau 0.1; default mean test accuracy = 0.4917 (> 0.2) en one-sample p=3.94e-18",
+          "ok": true
+        },
+        {
+          "check": "Echt geleerd / geconvergeerd",
+          "observed": "Voor seeds daalt train_loss sterk (bv. default seed0 2.2699 -> 1.3525; optimized seed0 2.2639 -> 1.3469, >25% daling); convergentie sanity checks pass_fraction=1.0 voor beide schema’s",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen / spreiding",
+          "observed": "10 seeds per schema; standaarddeviatie test accuracy: default 0.0060, optimized 0.0138",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks",
+          "observed": "Alle vier sanity checks in output hebben passes=true",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting is bruikbaar om de hypothese te toetsen: modellen leren duidelijk, baseline zit ruim boven kansniveau, er zijn 10 herhalingen per conditie, en sanity checks slagen."
+    },
+    "limitations": [
+      "CPU-only uitvoering (ook vooraf als risico genoemd), wat de omvang/snelheid van search en training beperkt.",
+      "Experiment op één dataset en één beperkte low-data subset (3000 beelden), dus beperkte generaliseerbaarheid.",
+      "Slechts één modelarchitectuur (klein CNN) getest; effect kan architectuurspecifiek zijn.",
+      "Optuna-zoektocht is relatief klein (20 trials) en objective gebruikt maar 2 seeds, wat de robuustheid van hyperparameterselectie kan beperken."
+    ],
+    "confidence_caveat": "Deze resultaten dragen redelijk gewicht voor deze specifieke opzet (CIFAR-10 subset, klein CNN, 10 seeds): er is geen significant voordeel aangetoond. De inhoudelijke conclusie over augmentation-optimalisatie in het algemeen blijft echter beperkt door dataset-, model- en zoekruimtekeuzes.",
+    "suggested_next_steps": [
+      "Vergroot de hyperparameterzoektocht (meer trials, bredere ranges, meer objective-seeds) en herhaal evaluatie met dezelfde 10+ seeds.",
+      "Herhaal op meerdere small-data datasets en/of meerdere subsetgroottes om robuustheid en generaliseerbaarheid te testen.",
+      "Test extra architecturen (bijv. kleine ResNet-variant) om modelafhankelijkheid van het effect te evalueren.",
+      "Overweeg nested validatie of een aparte tuning-split om eventuele tuning-ruis verder te reduceren."
+    ],
+    "duration_seconds": 31.22
+  }
+}
