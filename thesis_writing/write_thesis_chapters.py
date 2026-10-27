@@ -157,6 +157,55 @@ def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MO
 # Gedeelde helper: één experiment naar een leesbaar tekstblok voor de prompts
 # ---------------------------------------------------------
 
+# Budget per experiment in de hoofdstuk-prompts (26 okt 2026: met 3 experimenten was de volledige ruwe
+# output ~250k tekens en overschreed de Method-prompt de 128k-tokencontext van gpt-4o). De volledige
+# code en output staan sowieso ongewijzigd in de appendix; de prompts krijgen een compacte versie.
+MAX_OUTPUT_CHARS_PER_EXPERIMENT = 12000
+MAX_CODE_CHARS_PER_EXPERIMENT = 12000
+
+
+def _shrink(o, keep: int, decimals: int):
+    """Lange lijsten inkorten (eerste `keep` items + samenvatting), floats afronden."""
+    if isinstance(o, float):
+        return round(o, decimals)
+    if isinstance(o, dict):
+        return {k: _shrink(v, keep, decimals) for k, v in o.items()}
+    if isinstance(o, list):
+        if len(o) <= keep + 1:
+            return [_shrink(x, keep, decimals) for x in o]
+        head = [_shrink(x, keep, decimals) for x in o[:keep]]
+        nums = [x for x in o if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        note = f"... ({len(o) - keep} van {len(o)} items weggelaten"
+        if len(nums) == len(o):
+            note += f"; mean={round(sum(nums) / len(nums), decimals)}, min={round(min(nums), decimals)}, max={round(max(nums), decimals)}"
+        return head + [note + ")"]
+    return o
+
+
+def _compact_output(output, max_chars: int = MAX_OUTPUT_CHARS_PER_EXPERIMENT) -> str:
+    """Ruwe output-JSON zo compact maken dat hij binnen max_chars past; samenvattende velden (dicts) blijven
+    behouden, enkel lange per-run/per-epoch-lijsten worden ingekort."""
+    text = json.dumps(output, ensure_ascii=False)
+    if len(text) <= max_chars:
+        return text
+    for keep, decimals in ((5, 4), (3, 4), (2, 3), (1, 3), (0, 3)):
+        text = json.dumps(_shrink(output, keep, decimals), ensure_ascii=False)
+        if len(text) <= max_chars:
+            return text
+    return text[:max_chars] + f" ... [afgekapt, {len(text) - max_chars} tekens weggelaten]"
+
+
+def _compact_code(code: str, max_chars: int = MAX_CODE_CHARS_PER_EXPERIMENT) -> str:
+    """Lege regels en commentaarregels weg; is het dan nog te lang, begin + einde houden."""
+    if len(code) <= max_chars:
+        return code
+    code = "\n".join(l for l in code.splitlines() if l.strip() and not l.lstrip().startswith("#"))
+    if len(code) <= max_chars:
+        return code
+    half = max_chars // 2
+    return code[:half] + f"\n# ... [{len(code) - max_chars} tekens code weggelaten; volledige code in de appendix] ...\n" + code[-half:]
+
+
 def _experiment_context_block(exp: dict, total: int) -> str:
     spec = exp["spec"]
     exec_report = exp["exec_report"]
@@ -190,7 +239,7 @@ Geplande stappen: {spec['steps']}
 DATA-RESOURCE: {json.dumps(data_resource, ensure_ascii=False) if data_resource else 'Geen externe dataset gebruikt (synthetische/gesimuleerde data).'}
 Aantal uitvoeringspogingen nodig: {exec_report['attempts_made']}/{exec_report['max_attempts']}
 Effectief uitgevoerde code (laatste, geslaagde poging):
-{successful_attempt['code'] if successful_attempt else '(geen geslaagde poging beschikbaar)'}
+{_compact_code(successful_attempt['code']) if successful_attempt else '(geen geslaagde poging beschikbaar)'}
 
 Experiment geslaagd: {interp['experiment_succeeded']}
 Antwoord op de onderzoeksvraag: {interp['answer_to_research_question']}
@@ -200,7 +249,7 @@ Trouw aan specificatie: {fidelity['assessment']} — {fidelity['explanation']}
 Beperkingen: {interp['limitations']}
 Vertrouwen/voorbehoud: {interp['confidence_caveat']}
 Voorgestelde vervolgstappen: {interp['suggested_next_steps']}
-Ruwe output-data: {json.dumps(exec_report.get('final_output'), ensure_ascii=False) if exec_report.get('final_output') else '(niet beschikbaar)'}
+Ruwe output-data (compact; lange lijsten ingekort): {_compact_output(exec_report.get('final_output')) if exec_report.get('final_output') else '(niet beschikbaar)'}
 """
 
 
