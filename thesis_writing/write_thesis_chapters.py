@@ -9,7 +9,15 @@ from datetime import datetime
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from llm_providers import get_client_and_model  # noqa: E402
+from llm_text import compact_code, compact_output, llm_json, llm_text, uses_responses_api  # noqa: E402
+from fact_sheet import (EXECUTION_ENVIRONMENT_FACTS, NumberIndex, build_fact_sheet,  # noqa: E402
+                        fact_sheet_source_text, format_facts, verdict_label)
+from chapter_plans import (STYLE, check_and_revise, conclusion_section, discussion_preparation,  # noqa: E402
+                           discussion_sections, introduction_section, method_sections, programme_overview,
+                           reliable_evidence, results_sections)
+from writing_checks import Context, summarize_log, write_sections_parallel  # noqa: E402
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-
 # console-encoding kan anders crashen op bepaalde Unicode-tekens in AI-tekst.
@@ -21,6 +29,10 @@ load_dotenv()
 # Zie llm_providers.py: welke provider/model de "thesis_writing"-stap gebruikt,
 # staat daar centraal ingesteld.
 client, MODEL = get_client_and_model("thesis_writing")
+# Gestructureerd schrijven (27 okt 2026): feiten uit code/output halen en tekst controleren gebeuren door een
+# apart, sterker model (zie llm_providers.py, EVALUATION_STAGE_OVERRIDES).
+facts_client, FACTS_MODEL = get_client_and_model("thesis_facts")
+check_client, CHECK_MODEL = get_client_and_model("thesis_checks")
 
 # ---------------------------------------------------------
 # ONDERZOEKSPROGRAMMA (sinds 8 september 2026): dit hoofdstuk-schrijfmodule
@@ -130,6 +142,12 @@ def _strip_wrapping_code_fence(text: str) -> str:
 
 def _generate_chapter_text(system_prompt: str, user_prompt: str, model: str = MODEL,
                             max_retries: int = 2, max_tokens: int = 2000) -> str:
+    if uses_responses_api(model):  # redeneermodellen: Responses-API (zie llm_text.py)
+        try:
+            return _strip_wrapping_code_fence(llm_text(client, model, system_prompt, user_prompt,
+                                                       max_tokens=max_tokens, max_retries=max_retries))
+        except RuntimeError as e:
+            raise RuntimeError(f"Kon hoofdstuk niet genereren na {max_retries + 1} pogingen: {e}")
     for attempt in range(max_retries + 1):
         try:
             response = client.chat.completions.create(
@@ -164,46 +182,12 @@ MAX_OUTPUT_CHARS_PER_EXPERIMENT = 12000
 MAX_CODE_CHARS_PER_EXPERIMENT = 12000
 
 
-def _shrink(o, keep: int, decimals: int):
-    """Lange lijsten inkorten (eerste `keep` items + samenvatting), floats afronden."""
-    if isinstance(o, float):
-        return round(o, decimals)
-    if isinstance(o, dict):
-        return {k: _shrink(v, keep, decimals) for k, v in o.items()}
-    if isinstance(o, list):
-        if len(o) <= keep + 1:
-            return [_shrink(x, keep, decimals) for x in o]
-        head = [_shrink(x, keep, decimals) for x in o[:keep]]
-        nums = [x for x in o if isinstance(x, (int, float)) and not isinstance(x, bool)]
-        note = f"... ({len(o) - keep} van {len(o)} items weggelaten"
-        if len(nums) == len(o):
-            note += f"; mean={round(sum(nums) / len(nums), decimals)}, min={round(min(nums), decimals)}, max={round(max(nums), decimals)}"
-        return head + [note + ")"]
-    return o
-
-
 def _compact_output(output, max_chars: int = MAX_OUTPUT_CHARS_PER_EXPERIMENT) -> str:
-    """Ruwe output-JSON zo compact maken dat hij binnen max_chars past; samenvattende velden (dicts) blijven
-    behouden, enkel lange per-run/per-epoch-lijsten worden ingekort."""
-    text = json.dumps(output, ensure_ascii=False)
-    if len(text) <= max_chars:
-        return text
-    for keep, decimals in ((5, 4), (3, 4), (2, 3), (1, 3), (0, 3)):
-        text = json.dumps(_shrink(output, keep, decimals), ensure_ascii=False)
-        if len(text) <= max_chars:
-            return text
-    return text[:max_chars] + f" ... [afgekapt, {len(text) - max_chars} tekens weggelaten]"
+    return compact_output(output, max_chars=max_chars)
 
 
 def _compact_code(code: str, max_chars: int = MAX_CODE_CHARS_PER_EXPERIMENT) -> str:
-    """Lege regels en commentaarregels weg; is het dan nog te lang, begin + einde houden."""
-    if len(code) <= max_chars:
-        return code
-    code = "\n".join(l for l in code.splitlines() if l.strip() and not l.lstrip().startswith("#"))
-    if len(code) <= max_chars:
-        return code
-    half = max_chars // 2
-    return code[:half] + f"\n# ... [{len(code) - max_chars} tekens code weggelaten; volledige code in de appendix] ...\n" + code[-half:]
+    return compact_code(code, max_chars=max_chars)
 
 
 def _experiment_context_block(exp: dict, total: int) -> str:
@@ -824,16 +808,8 @@ Maak de lijst van afkortingen/symbolen volgens de instructies uit de systeemprom
 
     for attempt in range(max_retries + 1):
         try:
-            response = client.chat.completions.create(
-                model=model,
-                max_tokens=600,
-                response_format={"type": "json_object"},
-                messages=[
-                    {"role": "system", "content": ABBREVIATIONS_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-            )
-            result = json.loads(response.choices[0].message.content)
+            result = llm_json(client, model, ABBREVIATIONS_SYSTEM_PROMPT, user_prompt, max_tokens=800,
+                              effort="low", max_retries=0)
             abbrevs = result.get("abbreviations", [])
             if not isinstance(abbrevs, list):
                 raise ValueError("'abbreviations' is geen lijst")
@@ -971,6 +947,73 @@ def _split_literature_and_references(literature_text: str | None) -> tuple[str |
     return body, references_block
 
 
+def _evidence_table_for(literature_path: str | None) -> list[dict]:
+    """De bewijstabel van de literatuurstudie (<hoofdstuk>_evidence.json, zie pipeline/generate_chapter.py)."""
+    if not literature_path:
+        return []
+    path = literature_path[:-3] + "_evidence.json" if literature_path.endswith(".md") else None
+    if not path or not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        table = json.load(f)
+    return table if isinstance(table, list) else []
+
+
+def _write_structured_chapters(materials: dict, literature_body: str | None, model: str = MODEL) -> dict:
+    """Gestructureerd schrijven (27 okt 2026, zie fact_sheet.py, chapter_plans.py, writing_checks.py):
+    feitenfiche per experiment -> Discussion-voorbereiding -> alle secties parallel geschreven en
+    gecontroleerd -> hoofdstukken samengesteld in vaste volgorde."""
+    from concurrent.futures import ThreadPoolExecutor
+    experiments = materials["experiments"]
+    programme = materials.get("programme")
+
+    print(f"  Gestructureerd schrijven: schrijfmodel {model}, feitenmodel {FACTS_MODEL}, controlemodel {CHECK_MODEL}")
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        sheets = list(pool.map(lambda e: build_fact_sheet(e, programme, facts_client, FACTS_MODEL), experiments))
+
+    evidence = reliable_evidence(_evidence_table_for(materials.get("literature_path")))
+    base_sources = [fact_sheet_source_text(s) for s in sheets] + [
+        json.dumps(programme or {}, ensure_ascii=False), " ".join(EXECUTION_ENVIRONMENT_FACTS)]
+    exp_index = NumberIndex(*base_sources)
+    lit_index = NumberIndex(*base_sources, literature_body or "", json.dumps(evidence, ensure_ascii=False))
+    ctx = Context(client=client, writer_model=model, check_client=check_client, check_model=CHECK_MODEL,
+                  number_index=exp_index, style=STYLE,
+                  verdicts={s["index"]: verdict_label(s["pipeline"]["judge_verdict"]) for s in sheets})
+
+    prep = discussion_preparation(materials, sheets, evidence, ctx)
+
+    plan = {
+        "method": method_sections(materials, sheets, exp_index),
+        "results": results_sections(sheets, exp_index),
+        "discussion": discussion_sections(materials, sheets, prep, evidence, lit_index),
+        "introduction": [introduction_section(materials, sheets, evidence, literature_body, lit_index)],
+        "conclusion": [conclusion_section(materials, sheets, prep, exp_index)],
+    }
+    all_sections = [s for sections in plan.values() for s in sections]
+    print(f"  {len(all_sections)} secties schrijven en controleren (parallel)...")
+    written = write_sections_parallel(all_sections, ctx, workers=8)
+
+    def chapter(title: str, key: str, intro: str = "") -> str:
+        body = "\n\n".join(written[s.key] for s in plan[key])
+        return f"# {title}\n\n" + (f"{intro}\n\n" if intro else "") + body
+
+    n = len(sheets)
+    results_intro = (f"This chapter reports the outcomes of the {n} experiments in the order in which they were "
+                     f"executed; their interpretation follows in the Discussion." if n > 1 else
+                     "This chapter reports the outcomes of the experiment; their interpretation follows in the "
+                     "Discussion.")
+    summary_facts = (programme_overview(materials, sheets, with_results=True) + "\n\n"
+                     + "\n\n".join(format_facts(s, sections=["data", "results"]) for s in sheets))
+    return {
+        "introduction": chapter("Introduction", "introduction"),
+        "method": chapter("Method", "method"),
+        "results": chapter("Results", "results", results_intro),
+        "discussion": chapter("Discussion", "discussion"),
+        "conclusion": chapter("Conclusion", "conclusion"),
+        "sheets": sheets, "prep": prep, "ctx": ctx, "lit_index": lit_index, "summary_facts": summary_facts,
+    }
+
+
 def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None = None,
                            experiments: list[dict] | None = None) -> dict:
     """
@@ -995,6 +1038,7 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
                 "spec": e["spec"],
                 "exec_report": e["exec_report"],
                 "interp": e["interpretation"],
+                "quality_log": e.get("quality_log") or [],
             }
             for e in experiments
         ]
@@ -1023,21 +1067,30 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
             f"kan geen thesishoofdstukken schrijven. Draai eerst run_pipeline.py."
         )
 
-    introduction = write_introduction_chapter(materials, model=model)
-    method = write_method_chapter(materials, model=model)
-    results = write_results_chapter(materials, model=model)
-    discussion = write_discussion_chapter(materials, model=model)
-    conclusion = write_conclusion_chapter(materials, model=model)
-    reflection = write_reflection_chapter(materials, model=model)
-
-    print(f"\nHoofdstukken (Introduction t/m Societal Reflection) duurden "
-          f"{round(time.time() - start_time, 2)}s ({len(materials['experiments'])} experiment(en)).")
-
     # Literatuurstudie splitsen in hoofdtekst + referenties: de hoofdtekst blijft
     # op zijn plek (na Introduction), de referenties gaan pas op het EINDE van
     # het document (zie save_thesis_chapters() en _split_literature_and_
     # references() hierboven) -- conform de officiële FEA-layout.
     literature_body, references_block = _split_literature_and_references(materials["literature_text"])
+
+    structured = None
+    try:
+        structured = _write_structured_chapters(materials, literature_body, model=model)
+    except Exception as e:  # noqa: BLE001 -- nooit de hele schrijfstap verliezen: terug naar de oude aanpak
+        print(f"\nWAARSCHUWING: gestructureerd schrijven mislukt ({e}) -- terugval op één aanroep per hoofdstuk.")
+    if structured:
+        introduction, method, results = structured["introduction"], structured["method"], structured["results"]
+        discussion, conclusion = structured["discussion"], structured["conclusion"]
+    else:
+        introduction = write_introduction_chapter(materials, model=model)
+        method = write_method_chapter(materials, model=model)
+        results = write_results_chapter(materials, model=model)
+        discussion = write_discussion_chapter(materials, model=model)
+        conclusion = write_conclusion_chapter(materials, model=model)
+    reflection = write_reflection_chapter(materials, model=model)
+
+    print(f"\nHoofdstukken (Introduction t/m Societal Reflection) duurden "
+          f"{round(time.time() - start_time, 2)}s ({len(materials['experiments'])} experiment(en)).")
 
     # Abstract + Extended Abstract worden pas NU geschreven -- ze condenseren de
     # zonet geschreven hoofdstukken, dus mogen geen nieuwe claims introduceren.
@@ -1047,6 +1100,15 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
     }
     abstract = write_abstract(materials, chapters_for_condensation, model=model)
     extended_abstract = write_extended_abstract(materials, chapters_for_condensation, model=model)
+    abstract_checks = {}
+    if structured:
+        # Consistentie: de condensaties mogen niets beweren wat niet in de feiten staat (zie chapter_plans.py).
+        abstract, abstract_checks["abstract"] = check_and_revise(
+            "abstract", abstract, structured["summary_facts"], structured["ctx"], structured["lit_index"])
+        # FEA: een zelfstandig leesbaar verkort artikel van ~1000-2000 woorden.
+        extended_abstract, abstract_checks["extended_abstract"] = check_and_revise(
+            "extended_abstract", extended_abstract, structured["summary_facts"], structured["ctx"],
+            structured["lit_index"], min_words=1000)
 
     print(f"\nSchrijffase (alle hoofdstukken + abstract + extended abstract) duurde "
           f"{round(time.time() - start_time, 2)}s.")
@@ -1083,6 +1145,13 @@ def write_thesis_chapters(topic: str, model: str = MODEL, programme: dict | None
         "reflection": reflection,
         "programme": materials.get("programme"),
         "appendix_experiments": appendix_experiments,
+        # Gestructureerd schrijven (27 okt 2026): feitenfiches, controles en hun resultaat, voor de evaluatie.
+        "writing_mode": "structured" if structured else "single_call_fallback",
+        "writing_models": ({"writer": model, "facts": FACTS_MODEL, "checks": CHECK_MODEL} if structured else {"writer": model}),
+        "fact_sheets": structured["sheets"] if structured else None,
+        "discussion_preparation": structured["prep"] if structured else None,
+        "writing_checks": ({**summarize_log(structured["ctx"].log), "abstract_checks": abstract_checks}
+                           if structured else None),
         "sources": {
             "literature_chapter": materials["literature_path"],
             "num_experiments": len(materials["experiments"]),

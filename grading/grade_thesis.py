@@ -374,6 +374,38 @@ Beoordeel dit document volgens de instructies uit de systeemprompt."""
                 raise RuntimeError(f"Kon geen geldige beoordeling genereren na {max_retries + 1} pogingen: {e}")
 
 
+GRADING_CODE_CHARS = 6000
+GRADING_DATA_CHARS = 5000
+
+
+def text_for_grading(thesis_text: str) -> str:
+    """De hoofdtekst volledig, de appendices ingekort (27 okt 2026): met 3 experimenten was het document
+    ~154k tokens, over de context van het beoordelingsmodel. De beoordelaar kan de implementatie nog altijd
+    inzien (begin en einde van de code, de samenvattende output-velden), maar niet elke per-seed-lijst."""
+    sys.path.insert(0, str(GRADING_ROOT.parent / "thesis_writing"))
+    from llm_text import compact_code, compact_output
+
+    marker = "\n# Appendices"
+    idx = thesis_text.find(marker)
+    if idx == -1:
+        return thesis_text
+    body, appendix = thesis_text[:idx], thesis_text[idx:]
+
+    def shorten(m: re.Match) -> str:
+        lang, content = m.group(1), m.group(2)
+        if lang == "python":
+            return f"```python\n{compact_code(content, GRADING_CODE_CHARS)}\n```"
+        try:
+            return f"```json\n{compact_output(json.loads(content), GRADING_DATA_CHARS)}\n```"
+        except json.JSONDecodeError:
+            return f"```{lang}\n{content[:GRADING_DATA_CHARS]}\n```"
+
+    appendix = re.sub(r"```(\w*)\n(.*?)\n```", shorten, appendix, flags=re.S)
+    note = ("\n\n*(For grading, the code and raw data in the appendices below are shortened; the full versions "
+            "are in the generated document.)*\n")
+    return body + marker + note + appendix[len(marker):]
+
+
 def grade_thesis(topic: str, thesis_text: str, model: str = MODEL, max_retries: int = 2) -> dict:
     """
     Twee passen, zelfde grondprincipe als de tweepas-aanpak elders in dit project
@@ -384,6 +416,7 @@ def grade_thesis(topic: str, thesis_text: str, model: str = MODEL, max_retries: 
     mildheid, en verlaagt waar nodig.
     """
     process_context = _load_process_context(topic)
+    thesis_text = text_for_grading(thesis_text)
 
     print("  Eerste beoordeling opstellen...")
     initial_grading = _generate_initial_grading(topic, thesis_text, process_context, model=model,

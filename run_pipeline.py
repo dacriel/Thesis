@@ -453,6 +453,9 @@ def _run_execution_and_interpretation_with_quality_loop(
             "round": quality_round,
             "fidelity": interpretation["fidelity_to_specification"]["assessment"],
             "hypothesis_verdict": interpretation["hypothesis_verdict"]["verdict"],
+            # Wat die ronde rapporteerde: het Method-hoofdstuk moet eerlijk kunnen melden als een latere
+            # kwaliteitsronde een ander resultaat gaf (zie thesis_writing/fact_sheet.py, pipeline_facts).
+            "answer_excerpt": (interpretation.get("answer_to_research_question") or "")[:400],
         })
 
         rank = _quality_rank(exec_report, interpretation)
@@ -638,6 +641,7 @@ def run_full_pipeline(topic: str, max_results: int = 5, category: str | None = N
                     "exec_report": exec_report,
                     "interpretation": interpretation,
                     "quality_rounds_needed": quality_log[-1]["round"] if quality_log else 0,
+                    "quality_log": quality_log,
                 })
 
         attempts.append(summarize_attempt(i, current, exec_report, interpretation, gate_passed))

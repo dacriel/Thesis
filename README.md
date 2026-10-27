@@ -481,6 +481,40 @@ is het autonome eindproduct van het systeem over een gegeven onderwerp, niet de 
 masterproef van de student over dit systeem zelf (zie ook `run_pipeline.py`, dat deze
 stap als laatste aanroept).
 
+**Gestructureerd schrijven (sinds 27 oktober 2026).** De eerste run met 3 experimenten gaf een Method-hoofdstuk
+van ~150 woorden per experiment, een feitelijke fout ("synthetic data" terwijl het CIFAR-10 was) en een
+Discussion met verzonnen koppelingen aan de literatuur: één aanroep per hoofdstuk, het model moest zelf de
+details uit code en ruwe JSON halen, en niets controleerde het resultaat. Nu, met hetzelfde recept als de
+literatuurstudie v2:
+
+1. **Feitenfiche per experiment** (`thesis_writing/fact_sheet.py`, gpt-5.3-codex): concrete feiten over data,
+   model en training, condities, evaluatie, resultaten en afwijkingen, gehaald uit spec + uitgevoerde code +
+   output. Elk getal in een feit moet in die bronnen voorkomen, anders valt het feit weg. Daarbij de feiten
+   die de pipeline zelf kent (oorsprong, beslissing van de onderzoeksdirecteur, pogingen, kwaliteitsrondes
+   met wat elke ronde rapporteerde, oordeel en trouw van de rechter, `dataset_used` uit de output).
+2. **Vaste sectieplannen** (`thesis_writing/chapter_plans.py`): Method krijgt per experiment zes subsecties
+   (hypothese en motivatie, data, model en training, condities, evaluatie en statistiek, uitvoering en
+   kwaliteitscontrole), Results drie (hoofdresultaten met tabel, toetsen en sanity checks, oordeel) plus een
+   overzicht dat enkel vergelijkt wat vergelijkbaar is, Discussion zes. Elke sectie krijgt enkel haar eigen
+   feiten en woordbudget; de secties worden parallel geschreven. De Discussion krijgt eerst twee
+   voorbereidende stappen: verklaringen voor de resultaten (gegrond in de opzet) en koppelingen met de
+   **bewijstabel** van de literatuurstudie (enkel betrouwbare papers; niet-bestaande citaties vallen weg).
+3. **Controles + herstellus** (`thesis_writing/writing_checks.py`): deterministisch (woordaantal, elk getal
+   terug te vinden in de feiten, citaties enkel toegelaten papers, verboden meta-zinnen, oordeelwoorden die
+   met de rechter kloppen, verplichte tabel) en een inhoudscontrole door gpt-5.3-codex (elke bewering
+   gesteund door de feiten, geen onvergelijkbare vergelijkingen, geen vage tekst waar een waarde bestaat).
+   Hoogstens 2 herstelrondes per sectie, de beste versie blijft. Abstract en Extended Abstract (min. 1000
+   woorden) worden achteraf op dezelfde manier tegen de feiten gecontroleerd.
+
+Het schrijfmodel blijft `thesis_writing` in `llm_providers.py` (nu gpt-4o); feiten en controles draaien op
+`thesis_facts`/`thesis_checks`. Mislukt het gestructureerd schrijven, dan valt de stap terug op de oude
+aanpak (één aanroep per hoofdstuk). Alle controleresultaten staan in de thesis-JSON (`writing_checks`,
+`fact_sheets`, `discussion_preparation`). **Testbank**: `python thesis_writing/writing_bench.py <run-id>
+[--writer gpt-5.5] [--grade]` herschrijft de thesis van een afgeronde run vanuit haar checkpoints (enkele
+minuten, ~$1-2) en schrijft de cijfers naar `thesis_writing/bench/*_bench.json`. Eerste meting (run
+20261026_171502, gpt-4o): Method van ~900 naar 4617 woorden (~1300 per experiment), 166 feiten / 0
+onverifieerbaar, 27 van 38 secties hadden vóór herstel een probleem, 10 na herstel.
+
 **Onderzoeksprogramma i.p.v. 1 experiment (sinds 8 september 2026)**: `write_thesis_
 chapters(topic, programme=None, experiments=None)` krijgt van `run_pipeline.py` het
 volledige onderzoeksprogramma (punt 0/2) + de in-memory lijst van geslaagde
@@ -652,6 +686,10 @@ gebundeld als `thesis_latex.zip` in het eindpakket (zie punt 5).
 ---
 
 ## 4. Beoordeling — de laatste agent van de architectuur (`grading/grade_thesis.py`)
+
+*Sinds 27 oktober 2026*: de beoordelaar krijgt de hoofdtekst volledig maar de appendices ingekort
+(`text_for_grading()`: code tot 6000 tekens, ruwe output tot 5000 tekens met behoud van de samenvattende
+velden). Met 3 experimenten was het document anders ~154k tokens, over de context van het model.
 
 Beoordeelt het volledige, samengevoegde thesisdocument tegen de **officiële UGent-
 rubric** voor de masterproef ingenieurswetenschappen (`grading/rubric.py`, letterlijk

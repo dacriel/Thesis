@@ -198,9 +198,15 @@ _FORCED_MODEL = ("openai", "gpt-4o")
 # agent-geschikt model (bv. Anthropic; dan moet _loop_chat in agent_executor.py getest worden).
 # Zelfde reden voor "interpretation": de rechter (kwaliteitspoort) beoordeelt het werk van de agent en
 # mag niet zwakker zijn dan de agent zelf (interpret_results._call_judge gebruikt dan ook de Responses-API).
+#
+# Gestructureerd schrijven (27 okt 2026, zie thesis_writing/fact_sheet.py en writing_checks.py): de feitenfiche
+# wordt uit de uitgevoerde CODE en output gehaald en de geschreven tekst wordt aan die feiten getoetst -- dat is
+# hetzelfde soort werk als dat van de rechter, dus hetzelfde model.
 EVALUATION_STAGE_OVERRIDES = {
     "code_generation": ("openai", "gpt-5.3-codex"),
     "interpretation": ("openai", "gpt-5.3-codex"),
+    "thesis_facts": ("openai", "gpt-5.3-codex"),
+    "thesis_checks": ("openai", "gpt-5.3-codex"),
 }
 
 STAGE_MODELS = {
@@ -225,6 +231,8 @@ STAGE_MODELS = {
     "interpretation": ("openai", "gpt-4o"),                      # middelmatig -- kandidaat: glm (nog geen key)
     # -- Synthese + beoordeling --
     "thesis_writing": ("openai", "gpt-4o"),                      # NOG op OpenAI -- zie toelichting hierboven
+    "thesis_facts": ("openai", "gpt-5.3-codex"),                 # feitenfiche uit code + output (27 okt 2026)
+    "thesis_checks": ("openai", "gpt-5.3-codex"),                # tekst toetsen aan de feiten (27 okt 2026)
     "grading": ("deepseek", "deepseek-chat"),                    # zwaar
 }
 
