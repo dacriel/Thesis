@@ -710,6 +710,30 @@ gebundeld als `thesis_latex.zip` in het eindpakket (zie punt 5).
 
 ---
 
+### Dry run, kostenmeter en compacte rechter-invoer (sinds 27 oktober 2026)
+
+- **Dry run** (`python dry_run/run_dry_run.py [--experiments 3] [--keep]`): de volledige pipeline vanaf het
+  onderzoeksprogramma (incl. de echte Docker-sandbox, kwaliteitslus, directeur, gestructureerd schrijven, LaTeX,
+  beoordeling, eindpakket en daarna een hervatting vanuit de checkpoints), maar met een **nep-LLM**
+  (`dry_run/fake_llm.py`, actief via `PIPELINE_DRY_RUN=1`) die per stage een antwoord in het verwachte formaat
+  geeft en, net als de echte API, aanroepen weigert die niet in het contextvenster passen. Kost: €0, ~1-2 minuten.
+  Draait in `dry_run/ws/` (niet in git), zodat er geen nep-output in de echte mappen belandt; de literatuur komt
+  uit het nieuwste bestaande hoofdstuk. Controleert 22 verwachtingen (o.a. convergentiefeedback aan de agent,
+  een kwaliteitsronde, gedeeld protocol, verwijderd verzonnen feit, weggevallen niet-bestaande citatie,
+  hervatten zonder nieuwe LLM-aanroepen). Draai dit **vóór elke betaalde run**. De eerste dry run vond meteen
+  twee echte fouten: het eindpakket en het LaTeX-project faalden op de Windows-padlimiet van 260 tekens
+  (`LongPathsEnabled` staat standaard uit; met dit onderwerp was een pad 343 tekens) -- beide gebruiken nu een
+  ingekort onderwerp in hun map- en bestandsnamen.
+- **Kostenmeter**: `llm_providers.PRICES_USD_PER_1M` (input, gecachte input, output; controleer tegen de
+  OpenAI-prijzen) -> per stage `cost_usd` in het run-verslag én in het checkpoint, zodat het totaal
+  (`cost_estimate`, ook in €) na een hervatting nog klopt. Het overzicht na een run toont de kost per stage.
+- **Compacte rechter-invoer**: de output gaat zonder `indent=2` naar de rechter en wordt boven 25k tekens
+  ingekort (lange per-run-lijsten -> eerste waarden + mean/min/max), behalve `sanity_checks`,
+  `training_convergence`, `deviations`, `dataset_used` en `warnings`; stdout boven 8k tekens -> begin + einde.
+  Op de run van 26 okt: 133-322k -> 20-29k tekens per aanroep.
+- **Directeur**: na een verworpen hypothese niet verder zoeken naar een opzet waarin het effect toch opduikt,
+  maar de VERKLARING van het nulresultaat toetsen met één gecontroleerde wijziging (of stoppen).
+
 ## 4. Beoordeling — de laatste agent van de architectuur (`grading/grade_thesis.py`)
 
 *Sinds 27 oktober 2026*: de beoordelaar krijgt de hoofdtekst volledig maar de appendices ingekort

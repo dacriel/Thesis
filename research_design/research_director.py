@@ -97,6 +97,15 @@ STRIKT VERBODEN: een experiment opnieuw (laten) doen omdat de hypothese verworpe
 tegenvalt. Een verworpen hypothese is een geldig resultaat; enkel een ONGELDIGE meting rechtvaardigt
 "redesign". Kies enkel uit de toegelaten beslissingen.
 
+NA EEN VERWORPEN HYPOTHESE (27 okt 2026): zoek NIET verder naar een opzet waarin het verwachte effect
+toch opduikt -- dat is een vorm van p-hacking over experimenten heen (in een eerdere run koos de directeur
+twee keer na elkaar een "misschien werkt het wel onder deze voorwaarde"-hypothese). Een goede vervolgstap
+TOETST DE VERKLARING van het nulresultaat: welke eigenschap van de opzet (trainingsbudget, datagrootte,
+modelcapaciteit, sterkte van de ingreep, statistische power) zou het resultaat kunnen verklaren, en hoe
+toets je dat met ÉÉN gecontroleerde wijziging t.o.v. het vorige experiment? Formuleer de vervolghypothese
+zo dat zowel bevestiging als verwerping iets leert over WAAROM. Is de overkoepelende vraag met de geldige
+resultaten al beantwoord, dan is "stop" de juiste keuze. Leg in "rationale" uit welke verklaring je toetst.
+
 Antwoord UITSLUITEND met JSON:
 {"decision": "...", "rationale": "... (2-4 zinnen, verwijs naar concrete resultaten)",
  "new_hypothesis": "... (enkel bij adapted, anders leeg)",

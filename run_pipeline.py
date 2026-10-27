@@ -6,7 +6,8 @@ import glob
 from pathlib import Path
 from datetime import datetime
 
-from llm_providers import get_usage_log, summarize_usage_by_stage, resolved_stage_models
+from llm_providers import (get_usage_log, summarize_usage_by_stage, resolved_stage_models,  # noqa: E402
+                           estimate_cost_usd, cost_report)
 
 # ---------------------------------------------------------
 # Orchestrator: topic -> literatuurstudie + experiment -> thesishoofdstukken,
@@ -159,18 +160,42 @@ def _stage(report: dict, name: str, fn, *args, **kwargs):
         return ck["result"]
     print(f"\n{'=' * 80}\nSTAGE: {name}\n{'=' * 80}")
     start = time.time()
+    n_calls_before = len(get_usage_log())
     try:
         result = fn(*args, **kwargs)
         duration = round(time.time() - start, 2)
-        report["stages"][name] = {"status": "ok", "duration_seconds": duration}
+        report["stages"][name] = {"status": "ok", "duration_seconds": duration,
+                                  **_stage_llm_usage(n_calls_before)}
         _ckpt_save(report, name, result)
-        print(f"-> OK ({duration}s)")
+        print(f"-> OK ({duration}s{_cost_suffix(report['stages'][name])})")
         return result
     except Exception as e:
         duration = round(time.time() - start, 2)
-        report["stages"][name] = {"status": "mislukt", "duration_seconds": duration, "error": str(e)}
-        print(f"-> MISLUKT na {duration}s: {e}")
+        report["stages"][name] = {"status": "mislukt", "duration_seconds": duration, "error": str(e),
+                                  **_stage_llm_usage(n_calls_before)}
+        print(f"-> MISLUKT na {duration}s{_cost_suffix(report['stages'][name])}: {e}")
         return None
+
+
+def _stage_llm_usage(n_calls_before: int) -> dict:
+    """LLM-verbruik van deze ene pipeline-stage (27 okt 2026). Het staat in de stage-info en dus in het
+    checkpoint, zodat de totale kost na een hervatting nog klopt: vroeger telde het run-verslag enkel de
+    aanroepen van het laatste proces (bij de run van 26 okt ontbraken zo de literatuur en experiment 1)."""
+    calls = get_usage_log()[n_calls_before:]
+    if not calls:
+        return {}
+    cost = estimate_cost_usd(calls)
+    out = {"llm_calls": len(calls),
+           "prompt_tokens": sum(c.get("prompt_tokens", 0) for c in calls),
+           "completion_tokens": sum(c.get("completion_tokens", 0) for c in calls),
+           "cost_usd": cost["usd"]}
+    if cost["unpriced_models"]:
+        out["unpriced_models"] = cost["unpriced_models"]
+    return out
+
+
+def _cost_suffix(info: dict) -> str:
+    return f", ~${info['cost_usd']:.2f}" if info.get("cost_usd") else ""
 
 
 def _write_and_save_literature_chapter(outline: dict) -> str:
@@ -213,25 +238,31 @@ def _build_final_package(topic: str, thesis_md_path: str, grading: dict,
     """
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     safe_topic = topic.replace(" ", "_").replace("/", "_")
-    package_dir = os.path.join(folder, f"{safe_topic}_{timestamp}")
+    # Korte namen binnen het pakket (27 okt 2026, gevonden door de dry run): Windows staat lange paden standaard
+    # niet toe (LongPathsEnabled=0), en "<map met volledig onderwerp>/<volledig onderwerp>_plot_exp1.png" was
+    # bij dit onderwerp 343 tekens -- het eindpakket faalde dan.
+    package_dir = os.path.join(folder, f"{safe_topic[:60]}_{timestamp}")
     os.makedirs(package_dir, exist_ok=True)
 
-    # Thesisdocument + eventuele bijhorende figu(u)r(en) (zelfde bestandsnaam als
-    # het origineel, anders breekt de relatieve Markdown-afbeeldingsverwijzing).
     thesis_dir = os.path.dirname(thesis_md_path)
     thesis_basename = os.path.splitext(os.path.basename(thesis_md_path))[0]
-    shutil.copyfile(thesis_md_path, os.path.join(package_dir, "thesis.md"))
+    with open(thesis_md_path, encoding="utf-8") as f:
+        thesis_md = f.read()
     thesis_json_path = os.path.join(thesis_dir, f"{thesis_basename}.json")
     if os.path.isfile(thesis_json_path):
         shutil.copyfile(thesis_json_path, os.path.join(package_dir, "thesis_full_data.json"))
     # Bij 1 experiment: "<basename>_plot.png". Bij meerdere: "<basename>_plot_exp1.png",
     # "..._plot_exp2.png", enz. (zie write_thesis_chapters.py, _build_appendices_
     # and_figures()) -- glob dus ALLE varianten i.p.v. te veronderstellen dat er
-    # maar 1 bestaat.
+    # maar 1 bestaat. In het pakket krijgen ze een korte naam ("plot_exp1.png") en de verwijzingen in
+    # thesis.md worden mee aangepast.
     for plot_candidate in glob.glob(os.path.join(thesis_dir, f"{thesis_basename}_plot*.png")):
-        # In thesis.md wordt de figuur nog naar de OUDE bestandsnaam verwezen --
-        # kopieer dus onder dezelfde naam zodat de afbeelding ook hier zichtbaar blijft.
-        shutil.copyfile(plot_candidate, os.path.join(package_dir, os.path.basename(plot_candidate)))
+        long_name = os.path.basename(plot_candidate)
+        short_name = long_name[len(thesis_basename) + 1:]
+        shutil.copyfile(plot_candidate, os.path.join(package_dir, short_name))
+        thesis_md = thesis_md.replace(f"]({long_name})", f"]({short_name})")
+    with open(os.path.join(package_dir, "thesis.md"), "w", encoding="utf-8") as f:
+        f.write(thesis_md)
 
     # LaTeX-project (zip, klaar om in Overleaf te importeren) -- optioneel,
     # save_thesis_chapters() geeft None terug als het bouwen ervan zelf faalde.
@@ -809,6 +840,8 @@ def _finish(report: dict, pipeline_start: float, note: str | None = None) -> dic
     # transparante client-wrapper in llm_providers.py, hier enkel opgehaald
     # en meegenomen in het verslag; geen impact op de pipeline zelf.
     report["stage_usage"] = summarize_usage_by_stage(get_usage_log())
+    # Kost over ALLE pipeline-stages, ook die uit een checkpoint kwamen (hun kost staat in de stage-info).
+    report["cost_estimate"] = cost_report({n: i.get("cost_usd") for n, i in report["stages"].items()})
     # Reproduceerbaarheid: welke modellen/omgeving deze run gebruikte (LLM-aanroepen zelf zijn niet
     # deterministisch; de sandbox-pakketten per uitvoering staan in elk uitvoeringsrapport).
     report["reproducibility"] = {
@@ -846,6 +879,9 @@ def print_pipeline_summary(report: dict):
     print(f"\n{'#' * 80}\nPIPELINE AFGEROND VOOR: {report['topic']}\n{'#' * 80}")
     print(f"Eindstatus: {report['final_status']}")
     print(f"Totale duur: {report['total_duration_seconds']}s")
+    cost = report.get("cost_estimate") or {}
+    if cost.get("total_usd"):
+        print(f"Geschatte LLM-kost: ${cost['total_usd']:.2f} (~€{cost['total_eur']:.2f}; schatting, zie llm_providers.py)")
     if "experiments_planned" in report:
         print(f"Deelexperimenten geslaagd: {report['experiments_succeeded']}/{report['experiments_planned']}"
               + (f" (maximum {report['experiments_max']})" if report.get("experiments_max") else ""))
@@ -855,7 +891,7 @@ def print_pipeline_summary(report: dict):
     for name, info in report["stages"].items():
         status = info.get("status", "?")
         duration = info.get("duration_seconds")
-        extra = f" ({duration}s)" if duration is not None else ""
+        extra = f" ({duration}s{_cost_suffix(info)})" if duration is not None else ""
         print(f"  - {name}: {status}{extra}")
         if info.get("path"):
             print(f"      -> {info['path']}")

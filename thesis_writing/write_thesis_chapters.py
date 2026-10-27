@@ -1333,7 +1333,9 @@ def save_thesis_chapters(chapters: dict, folder: str = "thesis_writing/output") 
     latex_zip_path = None
     try:
         from write_latex_project import build_latex_project, zip_latex_project
-        latex_dir = f"{folder}/{safe_topic}_{timestamp}_latex"
+        # Ingekort onderwerp (27 okt 2026, gevonden door de dry run): het logo-pad in dit project werd anders
+        # ~230-260 tekens, net op de Windows-grens (LongPathsEnabled staat standaard uit).
+        latex_dir = f"{folder}/{safe_topic[:60]}_{timestamp}_latex"
         build_latex_project(chapters, latex_dir, copied_plot_dir=folder,
                              copied_plot_prefix=f"{safe_topic}_{timestamp}")
         latex_zip_path = zip_latex_project(latex_dir)

@@ -10,6 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "execution"))
 from llm_providers import get_client_and_model  # noqa: E402
 from convergence import convergence_problems  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "thesis_writing"))
+from llm_text import compact_output  # noqa: E402
 
 # Op Windows kan de console-encoding (cp1252) crashen op bepaalde Unicode-tekens
 # in AI-gegenereerde tekst (bv. accenten buiten West-Europese talen). Dit zorgt
@@ -324,6 +326,38 @@ def enforce_consistency(interpretation: dict, report: dict) -> dict:
     return interpretation
 
 
+# Compacte rechter-invoer (27 okt 2026): de rechter kreeg de volledige output met indent=2 en de volledige
+# stdout -- bij experiment 2 van de run van 26 okt ~157k tekens output, ~68k tokens per aanroep. De velden
+# waarop de controles steunen blijven altijd volledig; enkel lange per-run/per-epoch-lijsten worden ingekort.
+JUDGE_OUTPUT_CHARS = 25000
+JUDGE_STDOUT_CHARS = 8000
+_JUDGE_FULL_KEYS = ("sanity_checks", "training_convergence", "deviations", "dataset_used", "warnings")
+
+
+def _judge_output(output) -> str:
+    text = json.dumps(output, ensure_ascii=False)
+    if len(text) <= JUDGE_OUTPUT_CHARS or not isinstance(output, dict):
+        return text
+    keep = {k: output[k] for k in _JUDGE_FULL_KEYS if k in output}
+    rest = {k: v for k, v in output.items() if k not in keep}
+    budget = max(5000, JUDGE_OUTPUT_CHARS - len(json.dumps(keep, ensure_ascii=False)))
+    rest_text = compact_output(rest, max_chars=budget)
+    try:
+        return json.dumps({**keep, **json.loads(rest_text)}, ensure_ascii=False)
+    except json.JSONDecodeError:  # zelfs ingekort te groot en afgekapt: de volledige velden apart vooraan
+        return json.dumps(keep, ensure_ascii=False) + "\n" + rest_text
+
+
+def _judge_stdout(stdout: str | None) -> str:
+    if not stdout:
+        return "(geen stdout)"
+    if len(stdout) <= JUDGE_STDOUT_CHARS:
+        return stdout
+    head = JUDGE_STDOUT_CHARS // 4
+    return (stdout[:head] + f"\n[... {len(stdout) - JUDGE_STDOUT_CHARS} tekens weggelaten ...]\n"
+            + stdout[-(JUDGE_STDOUT_CHARS - head):])
+
+
 def interpret_results(report: dict, model: str = MODEL, max_retries: int = 2) -> dict:
     start_time = time.time()  # zie research_design/design_experiment.py: tijd als evaluatiemetriek
     spec = report["spec"]
@@ -350,11 +384,11 @@ Aantal pogingen: {report['attempts_made']}/{report['max_attempts']}
 Effectief uitgevoerde code (laatste poging):
 {last_attempt['code']}
 
-Stdout van de uitvoering:
-{last_attempt.get('stdout') or '(geen stdout)'}
+Stdout van de uitvoering{" (ingekort: begin en einde)" if len(last_attempt.get('stdout') or '') > JUDGE_STDOUT_CHARS else ""}:
+{_judge_stdout(last_attempt.get('stdout'))}
 
-{"Resultaat (output.json):" if report["success"] else "Laatste foutmelding:"}
-{json.dumps(report.get("final_output"), ensure_ascii=False, indent=2) if report["success"] else report.get("final_error")}"""
+{"Resultaat (output.json" + (", lange per-run-lijsten ingekort met mean/min/max; sanity_checks, training_convergence en deviations volledig" if report["success"] and len(json.dumps(report.get("final_output"), ensure_ascii=False)) > JUDGE_OUTPUT_CHARS else "") + "):" if report["success"] else "Laatste foutmelding:"}
+{_judge_output(report.get("final_output")) if report["success"] else report.get("final_error")}"""
 
     for attempt in range(max_retries + 1):
         try:

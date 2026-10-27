@@ -34,6 +34,9 @@ class _InstrumentedCompletions:
             reasoning = getattr(details, "reasoning_tokens", None) if details else None
             if reasoning:
                 entry["reasoning_tokens"] = reasoning
+            cached = getattr(getattr(usage, "prompt_tokens_details", None), "cached_tokens", None)
+            if cached:
+                entry["cached_tokens"] = cached
         _USAGE_LOG.append(entry)
         return response
 
@@ -67,6 +70,9 @@ class _InstrumentedResponses:
             reasoning = getattr(details, "reasoning_tokens", None) if details else None
             if reasoning:
                 entry["reasoning_tokens"] = reasoning
+            cached = getattr(getattr(usage, "input_tokens_details", None), "cached_tokens", None)
+            if cached:
+                entry["cached_tokens"] = cached
         _USAGE_LOG.append(entry)
         return response
 
@@ -111,7 +117,52 @@ def summarize_usage_by_stage(log: list[dict] | None = None) -> dict:
         reasoning_total = sum(c.get("reasoning_tokens", 0) for c in calls)
         if reasoning_total:
             summary[stage]["total_reasoning_tokens"] = reasoning_total
+        cached_total = sum(c.get("cached_tokens", 0) for c in calls)
+        if cached_total:
+            summary[stage]["total_cached_tokens"] = cached_total
+        cost = estimate_cost_usd(calls)
+        summary[stage]["cost_usd"] = cost["usd"]
+        if cost["unpriced_models"]:
+            summary[stage]["unpriced_models"] = cost["unpriced_models"]
     return summary
+
+
+# ---------------------------------------------------------
+# Kostenmeter (27 oktober 2026). Op één dag gingen er meer dan 12 euro aan credits door zonder dat het
+# run-verslag meer dan tokenaantallen gaf. Prijzen in USD per 1M tokens: (input, gecachte input, output);
+# redeneertokens worden als output aangerekend en zitten al in completion_tokens. CONTROLEER deze tabel tegen
+# https://platform.openai.com/docs/pricing en het billing-dashboard: het blijft een SCHATTING (o.a. prijs-
+# wijzigingen, DeepSeek/Kimi-tarieven). Een model dat hier ontbreekt, wordt gemeld i.p.v. stil op 0 te staan.
+# ---------------------------------------------------------
+PRICES_USD_PER_1M = {
+    "gpt-4o": (2.50, 1.25, 10.00),
+    "gpt-4o-mini": (0.15, 0.075, 0.60),
+    "gpt-5.3-codex": (1.75, 0.175, 14.00),
+    "deepseek-chat": (0.27, 0.07, 1.10),
+}
+EUR_PER_USD = float(os.getenv("EUR_PER_USD", "0.86"))
+
+
+def estimate_cost_usd(calls: list[dict]) -> dict:
+    usd, unpriced = 0.0, set()
+    for c in calls:
+        price = PRICES_USD_PER_1M.get(c.get("model") or "")
+        if price is None:
+            unpriced.add(c.get("model"))
+            continue
+        p_in, p_cached, p_out = price
+        cached = c.get("cached_tokens", 0)
+        usd += ((c.get("prompt_tokens", 0) - cached) * p_in + cached * p_cached
+                + c.get("completion_tokens", 0) * p_out) / 1e6
+    return {"usd": round(usd, 4), "unpriced_models": sorted(m for m in unpriced if m)}
+
+
+def cost_report(stage_costs: dict[str, float]) -> dict:
+    """Totaal over pipeline-stages (elk met 'cost_usd'), in USD en EUR."""
+    total = round(sum(v or 0 for v in stage_costs.values()), 4)
+    return {"total_usd": total, "total_eur": round(total * EUR_PER_USD, 2), "eur_per_usd": EUR_PER_USD,
+            "per_stage_usd": {k: round(v, 4) for k, v in stage_costs.items() if v},
+            "note": "schatting op basis van PRICES_USD_PER_1M in llm_providers.py"}
 
 # ---------------------------------------------------------
 # Centrale model-/providerkeuze per pipeline-stap (nieuw, 18 september 2026).
@@ -269,6 +320,10 @@ def get_client_and_model(stage: str) -> tuple[OpenAI, str]:
         provider_name, model = _FORCED_MODEL
     else:
         provider_name, model = STAGE_MODELS.get(stage, ("openai", "gpt-4o"))
+    if os.getenv("PIPELINE_DRY_RUN") == "1":
+        # Dry run (27 okt 2026, dry_run/run_dry_run.py): nep-antwoorden in het verwachte formaat, geen API-kost.
+        from dry_run.fake_llm import FakeClient
+        return _InstrumentedClient(FakeClient(stage), stage), model
     provider = PROVIDERS.get(provider_name, PROVIDERS["openai"])
     api_key = os.getenv(provider["api_key_env"])
 
