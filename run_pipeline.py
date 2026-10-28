@@ -43,7 +43,9 @@ import paths  # noqa: E402
 # BEWUSTE, BELANGRIJKE GRENS aan wat "niet goed genoeg" betekent: dit gaat
 # UITSLUITEND over of de uitvoering ECHT deed wat de specificatie beschrijft
 # (fidelity_to_specification != "volledig", of een niet-conclusief resultaat).
-# Het gaat NOOIT over of de hypothese bevestigd werd. Een VERWORPEN hypothese
+# Het gaat NOOIT over of de hypothese bevestigd werd (sinds 29 oktober 2026 haalt ook "gedeeltelijk" trouw de
+# poort als ELKE afwijking volgens de rechter de conclusie niet kan raken en de meting geldig is, zie
+# interpret_results.quality_gate; die afwijkingen worden dan als beperking gerapporteerd). Een VERWORPEN hypothese
 # is een geldig, eerlijk wetenschappelijk resultaat — opnieuw loopen tot de
 # hypothese wél bevestigd wordt zou neerkomen op resultaten "shoppen"
 # (p-hacking), en dat zou net de eerlijkheidsfilosofie ondermijnen die de rest
@@ -72,7 +74,7 @@ from formulate_research_programme import (                                      
 from design_experiment import design_experiment, validate_experiment_design, revise_experiment_design  # noqa: E402
 from research_director import decide_next_step, apply_decision, summarize_attempt  # noqa: E402
 from execute_experiment import run_experiment_with_retries, save_execution_report    # noqa: E402
-from interpret_results import interpret_results, save_interpretation                 # noqa: E402
+from interpret_results import interpret_results, save_interpretation, quality_gate   # noqa: E402
 from write_thesis_chapters import write_thesis_chapters, save_thesis_chapters        # noqa: E402
 from grade_thesis import grade_thesis, save_grading_report, render_grading_markdown  # noqa: E402
 import shutil                                                                        # noqa: E402
@@ -383,9 +385,8 @@ def _quality_gate_passed(interpretation: dict) -> bool:
     conclusief resultaat? Dit toetst NOOIT of de hypothese bevestigd werd --
     zie de uitleg bovenaan dit bestand.
     """
-    fidelity = interpretation["fidelity_to_specification"]["assessment"]
-    verdict = interpretation["hypothesis_verdict"]["verdict"]
-    return fidelity == "volledig" and verdict != "niet_conclusief"
+    gate = interpretation.get("quality_gate") or quality_gate(interpretation)
+    return bool(gate["passed"])
 
 
 def _build_fidelity_feedback(interpretation: dict) -> str:
@@ -524,7 +525,8 @@ def _run_execution_and_interpretation_with_quality_loop(
                                  lambda: save_interpretation(topic, exec_report, interpretation))
         _finalize(report, interp_name, path=interp_path,
                   hypothesis_verdict=interpretation["hypothesis_verdict"]["verdict"],
-                  fidelity=interpretation["fidelity_to_specification"]["assessment"])
+                  fidelity=interpretation["fidelity_to_specification"]["assessment"],
+                  quality_gate_passed=_quality_gate_passed(interpretation))
 
         quality_log.append({
             "round": quality_round,
@@ -533,6 +535,7 @@ def _run_execution_and_interpretation_with_quality_loop(
             # Wat die ronde rapporteerde: het Method-hoofdstuk moet eerlijk kunnen melden als een latere
             # kwaliteitsronde een ander resultaat gaf (zie thesis_writing/fact_sheet.py, pipeline_facts).
             "answer_excerpt": (interpretation.get("answer_to_research_question") or "")[:400],
+            "gate": (interpretation.get("quality_gate") or quality_gate(interpretation)).get("reason"),
         })
 
         rank = _quality_rank(exec_report, interpretation)
@@ -540,8 +543,8 @@ def _run_execution_and_interpretation_with_quality_loop(
             best_exec_report, best_interpretation, best_rank = exec_report, interpretation, rank
 
         if _quality_gate_passed(interpretation):
-            print(f"\nKwaliteitspoort gehaald (ronde {quality_round}): trouw aan specificatie "
-                  f"'volledig', hypothese-oordeel conclusief.")
+            print(f"\nKwaliteitspoort gehaald (ronde {quality_round}): "
+                  f"{(interpretation.get('quality_gate') or quality_gate(interpretation))['reason']}.")
             break
 
         if quality_round == max_quality_rounds:
@@ -564,7 +567,8 @@ def _run_execution_and_interpretation_with_quality_loop(
 
         print(f"\nKwaliteitspoort NIET gehaald (trouw: "
               f"{interpretation['fidelity_to_specification']['assessment']}, hypothese-oordeel: "
-              f"{interpretation['hypothesis_verdict']['verdict']}).")
+              f"{interpretation['hypothesis_verdict']['verdict']}; "
+              f"{(interpretation.get('quality_gate') or quality_gate(interpretation))['reason']}).")
         fidelity_feedback = _build_fidelity_feedback(interpretation)
         successful_attempt = next((a for a in exec_report["attempts_log"] if a["success"]), None)
         previous_code = successful_attempt["code"] if successful_attempt else None
@@ -576,10 +580,25 @@ def _run_execution_and_interpretation_with_quality_loop(
 # De volledige pipeline
 # ---------------------------------------------------------
 
+MAX_TOPIC_CHARS = 140
+_FORBIDDEN_IN_FILENAMES = set('<>:"|?*') | {chr(92)}
+
+
+def check_topic(topic: str) -> None:
+    """Het onderwerp komt letterlijk in bestandsnamen (29 okt 2026): Windows weigert < > : " | ? * en een backslash,
+    en paden boven 260 tekens (met de mapstructuur ~100 tekens overhead). Stop vóór de eerste API-aanroep."""
+    bad = sorted(set(topic) & _FORBIDDEN_IN_FILENAMES)
+    if bad:
+        raise SystemExit(f"Onderwerp bevat tekens die Windows niet toelaat in bestandsnamen: {bad}. Herformuleer het.")
+    if len(topic) > MAX_TOPIC_CHARS:
+        raise SystemExit(f"Onderwerp is {len(topic)} tekens; hoogstens {MAX_TOPIC_CHARS} (Windows-padlimiet).")
+
+
 def run_full_pipeline(topic: str, max_results: int = 5, category: str | None = None,
                        max_revision_rounds: int = 2, allow_network: bool = True,
                        max_quality_rounds: int = 2, max_experiments: int = 3,
                        skip_literature: bool = False, resume_run_id: str | None = None) -> dict:
+    check_topic(topic)
     pipeline_start = time.time()
     if resume_run_id:
         run_id = resume_run_id
@@ -924,5 +943,10 @@ if __name__ == "__main__":
     skip_literature = "--skip-literature" in args
     if skip_literature:
         args.remove("--skip-literature")
+    max_experiments = 3
+    if "--max-experiments" in args:  # bv. 2 voor een goedkopere validatierun (28 okt 2026)
+        i = args.index("--max-experiments")
+        max_experiments = int(args[i + 1])
+        del args[i:i + 2]
     topic = args[0] if args else "graph coloring algorithm optimization"
-    run_full_pipeline(topic, skip_literature=skip_literature)
+    run_full_pipeline(topic, skip_literature=skip_literature, max_experiments=max_experiments)

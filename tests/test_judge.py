@@ -1,6 +1,6 @@
 """Offline test van de deterministische kant van de rechter (enforce_consistency, _sanity_failed) en van het
 inlezen van pip_freeze.txt. Geen LLM, geen Docker. Draaien: python tests/test_judge.py"""
-import copy, os, sys, tempfile
+import copy, json, os, sys, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 os.chdir(ROOT)
 for sub in ("", "execution", "sandbox", "interpretation"):
@@ -85,5 +85,42 @@ d = tempfile.mkdtemp()
 open(os.path.join(d, "pip_freeze.txt"), "w").write("numpy==2.0\ntorch==2.1\n")
 check("pip_freeze.txt wordt ingelezen", ee._read_pip_freeze(d) == ["numpy==2.0", "torch==2.1"] and ee._read_pip_freeze(None) is None
       and ee._read_pip_freeze(tempfile.mkdtemp()) is None)
+
+# 9. kwaliteitspoort met kleine afwijkingen (29 okt 2026)
+def gated(steps, und=(), impacts=None, verdict="bevestigd", valid=True):
+    j = base(fid="gedeeltelijk", verdict=verdict, steps=steps, und=und, valid=valid)
+    if impacts is not None:
+        j["gap_impacts"] = impacts
+    return ir.enforce_consistency(j, ok)["quality_gate"]
+minor = [{"gap": "stap 2: 16% i.p.v. 20% data", "affects_conclusion": False, "reason": "alle condities gelijk"},
+         {"gap": "niet gemeld", "affects_conclusion": False, "reason": "zelfde afwijking"}]
+g = gated(("geimplementeerd", "gedeeltelijk", "geimplementeerd"), und=("16% i.p.v. 20%",), impacts=minor)
+check("poort: enkel kleine afwijkingen -> gehaald", g["passed"] and len(g["minor_deviations"]) == 2, g)
+g = gated(("geimplementeerd", "gedeeltelijk", "geimplementeerd"), und=("x",),
+          impacts=[minor[0], {"gap": "andere dataset", "affects_conclusion": True, "reason": "r"}])
+check("poort: één afwijking raakt de conclusie -> niet gehaald", not g["passed"], g)
+g = gated(("geimplementeerd", "gedeeltelijk", "geimplementeerd"), und=("x",), impacts=minor[:1])
+check("poort: impact niet voor elke afwijking -> niet gehaald", not g["passed"], g)
+g = gated(("geimplementeerd", "gedeeltelijk", "geimplementeerd"), und=("x",))
+check("poort: geen gap_impacts (ouder oordeel) -> strikt", not g["passed"], g)
+g = gated(("geimplementeerd", "ontbreekt", "geimplementeerd"), impacts=[{"gap": "stap 2", "affects_conclusion": False}])
+check("poort: ontbrekende stap -> nooit gehaald", not g["passed"], g)
+g = gated(("geimplementeerd", "gedeeltelijk", "geimplementeerd"), impacts=minor[:1], valid=False)
+check("poort: ongeldige meting -> niet gehaald", not g["passed"], g)
+g = gated(("geimplementeerd", "gedeeltelijk", "geimplementeerd"), impacts=minor[:1], verdict="niet_conclusief")
+check("poort: niet conclusief -> niet gehaald", not g["passed"], g)
+g = gated(("geimplementeerd", "gedeeltelijk", "geimplementeerd"), impacts=[{"gap": "s", "reason": "geen oordeel"}])
+check("poort: affects_conclusion ontbreekt -> telt als groot", not g["passed"], g)
+g = ir.quality_gate({"fidelity_to_specification": {"assessment": "gedeeltelijk"},
+                     "hypothesis_verdict": {"verdict": "verworpen"}})
+check("poort: 'gedeeltelijk' zonder checklist -> niet gehaald", not g["passed"], g)
+g = ir.enforce_consistency(base(), ok)["quality_gate"]
+check("poort: volledig + conclusief -> gehaald", g["passed"], g)
+g = ir.enforce_consistency(base(fid="sterk_vereenvoudigd", steps=("ontbreekt", "ontbreekt", "geimplementeerd")), ok)["quality_gate"]
+check("poort: sterk vereenvoudigd -> niet gehaald", not g["passed"], g)
+# het echte oordeel van de validatierun (28 okt): zonder gap_impacts blijft het strikt afgewezen
+real = json.load(open("outputs/interpretation/Data_augmentation_strategies_for_improving_neural_network_generalization_"
+                      "on_image_classification_with_limited_training_data_20261028_191440.json", encoding="utf-8"))["interpretation"]
+check("poort: oordeel van 28 okt (zonder gap_impacts) blijft afgewezen", not ir.quality_gate(real)["passed"])
 
 print("\n" + ("ALLES OK" if not fails else f"{len(fails)} MISLUKT: {fails}"))

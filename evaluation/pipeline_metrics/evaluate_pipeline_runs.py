@@ -94,6 +94,7 @@ def _extract_experiments(stages: dict) -> list[dict]:
                 "round": round_num,
                 "fidelity": val.get("fidelity"),
                 "verdict": val.get("hypothesis_verdict"),
+                "gate_passed": val.get("quality_gate_passed"),   # sinds 29 okt 2026 vastgelegd per ronde
             })
 
     quality_loop_by_idx = {}
@@ -112,19 +113,17 @@ def _extract_experiments(stages: dict) -> list[dict]:
 
         final_round = rounds[-1] if rounds else None
         first_round = rounds[0] if rounds else None
-        gate_passed = bool(
-            final_round and final_round["fidelity"] == "volledig"
-            and final_round["verdict"] not in ("niet_conclusief", None)
-        )
+        def _passed(r):
+            if r and r.get("gate_passed") is not None:
+                return bool(r["gate_passed"])
+            return bool(r and r["fidelity"] == "volledig" and r["verdict"] not in ("niet_conclusief", None))
+        gate_passed = _passed(final_round)
         # Zelfde poort-criterium, maar toegepast op de EERSTE poging -- dit is
         # de correcte vergelijkingsbasis om te meten of de kwaliteitslus echt
         # iets redt ("zonder de lus" vs. "met de lus"). 'quality_rounds_needed
         # == 0' is GEEN geldige stand-in daarvoor: dat zegt enkel dat de lus
         # vroeg stopte, niet noodzakelijk omdat de poort toen al gehaald was.
-        first_round_gate_passed = bool(
-            first_round and first_round["fidelity"] == "volledig"
-            and first_round["verdict"] not in ("niet_conclusief", None)
-        )
+        first_round_gate_passed = _passed(first_round)
         # "beste ronde ipv laatste"-override (zie run_pipeline.py, _quality_rank())
         # is enkel detecteerbaar via de expliciete 'note' in de Era-C quality_log --
         # voor oudere verslagen (die de fix nog niet hadden) is dit niet af te leiden.

@@ -36,18 +36,18 @@ The evaluation uses eight topics from eight areas of computer science, so that s
 
 1. **Spread:** one topic per CS area; half of them are not machine learning, because the pipeline was developed on an ML topic.
 2. **Specific:** method family + task + condition, so that the research programme can derive 2–3 testable hypotheses.
-3. **Runs in the sandbox:** CPU only (2 cores, 2 GB, no GPU), results within hours.
+3. **Runs in the sandbox:** CPU only (2 cores, 2 GB, no GPU), results within hours. Topic names contain no colon and stay under 140 characters, because they become file names on Windows.
 4. **No downloads:** data is synthetic, built into scikit-learn, or preinstalled in the sandbox (MNIST, Fashion-MNIST, CIFAR-10). Failed dataset downloads caused several earlier failures; this removes that cause from the evaluation.
 5. **Literature exists:** each topic has well-known standard works, so the literature stage and E1 have something to verify.
 6. **New to the pipeline:** none was used during development. One exception on purpose: topic 8 was run in September with the old architecture, which allows a same-topic comparison of old and new.
 
 | # | CS area | Topic (as given to the pipeline) | Data | Anchor works | Risk |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Algorithms and data structures | Probabilistic data structures for membership and cardinality estimation: accuracy–memory trade-offs of Bloom filter variants and HyperLogLog on streaming data | Synthetic streams | Bloom 1970; Flajolet et al. 2007 | Low |
-| 2 | Combinatorial optimisation | Metaheuristics for the travelling salesman problem on random Euclidean instances: simulated annealing, genetic algorithms and ant colony optimisation under equal compute budgets | Generated instances | Dorigo & Gambardella 1997 | Low |
+| 1 | Algorithms and data structures | Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality estimation on streaming data | Synthetic streams | Bloom 1970; Flajolet et al. 2007 | Low |
+| 2 | Combinatorial optimisation | Simulated annealing, genetic algorithms and ant colony optimisation for the travelling salesman problem under equal compute budgets | Generated instances | Dorigo & Gambardella 1997 | Low |
 | 3 | Data management | Learned index structures versus B-trees for in-memory range lookups on synthetic key distributions | Generated keys | Kraska et al. 2018 | Low |
-| 4 | Computer networks | TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss: a discrete-event simulation study | Simulation | Ha et al. 2008; Cardwell et al. 2016 | Medium: simulator built from scratch |
-| 5 | Security and privacy | Loss-based membership inference attacks against image classifiers trained on small datasets: the effect of overfitting, weight decay and label smoothing | MNIST, Fashion-MNIST | Shokri et al. 2017; Yeom et al. 2018 | Medium: many models on CPU |
+| 4 | Computer networks | TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss in a discrete-event simulation | Simulation | Ha et al. 2008; Cardwell et al. 2016 | Medium: simulator built from scratch |
+| 5 | Security and privacy | Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing | MNIST, Fashion-MNIST | Shokri et al. 2017; Yeom et al. 2018 | Medium: many models on CPU |
 | 6 | Software engineering | Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions | Generated programs and mutants | Jia & Harman 2011; Böhme et al. 2016 | Medium: test harness built from scratch |
 | 7 | Machine learning | Gradient-boosted trees versus neural networks on small tabular datasets | scikit-learn built-in datasets | Grinsztajn et al. 2022 | Low |
 | 8 | Embedded ML (promotor direction) | Neural architecture design for image classification on resource-constrained microcontrollers | CIFAR-10, MNIST | Lin et al. 2020 (MCUNet) | Low; September run for comparison |

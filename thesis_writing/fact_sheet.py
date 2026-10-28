@@ -171,6 +171,9 @@ def pipeline_facts(exp: dict, programme: dict | None) -> dict:
         "judge_verdict_explanation": interp["hypothesis_verdict"].get("explanation"),
         "fidelity": fidelity_label(interp["fidelity_to_specification"]["assessment"]),
         "fidelity_explanation": interp["fidelity_to_specification"].get("explanation"),
+        # Afwijkingen die de kwaliteitspoort aanvaardde omdat ze de conclusie niet raken (29 okt 2026): die moeten
+        # in Method als beperking staan, niet verzwegen worden.
+        "minor_deviations_accepted": (interp.get("quality_gate") or {}).get("minor_deviations") or [],
         "answer_to_research_question": interp.get("answer_to_research_question"),
         "key_findings": interp.get("key_findings"),
         "limitations": interp.get("limitations"),
@@ -271,6 +274,9 @@ def format_facts(sheet: dict, sections: list[str] | None = None, include_pipelin
         lines.append(f"Judge verdict on the hypothesis: {verdict_label(p['judge_verdict']).upper()} -- "
                      f"{p.get('judge_verdict_explanation')}")
         lines.append(f"Fidelity to specification: {p['fidelity']} -- {p.get('fidelity_explanation')}")
+        if p.get("minor_deviations_accepted"):
+            lines.append("Deviations from the specification that the quality gate accepted because they cannot change "
+                         "the conclusion (report each one as a limitation): " + " | ".join(p["minor_deviations_accepted"]))
     for section in sections or list(FACT_SECTIONS):
         items = sheet["facts"].get(section) or []
         if items:

@@ -49,7 +49,10 @@ leeg bij none) en eventueel een korte note.
 
 
 def gate_passed(interp: dict) -> bool:
-    """Zelfde grens als run_pipeline._quality_gate_passed (hier herhaald om run_pipeline niet te importeren)."""
+    """De beslissing van de poort zoals vastgelegd door de rechter (sinds 29 okt 2026: quality_gate, met ook
+    'gedeeltelijk' + enkel kleine afwijkingen); oudere oordelen: de strikte regel van toen."""
+    if isinstance(interp.get("quality_gate"), dict):
+        return bool(interp["quality_gate"].get("passed"))
     return (interp["fidelity_to_specification"]["assessment"] == "volledig"
             and interp["hypothesis_verdict"]["verdict"] != "niet_conclusief")
 

@@ -55,18 +55,19 @@ EXISTING_TOPIC_SUBFIELDS = {
 # + voorwaarde; draait op de CPU-sandbox in enkele uren; geen downloads (synthetische data, scikit-learn-
 # datasets of de voorgeïnstalleerde MNIST/Fashion-MNIST/CIFAR-10); bekende standaardwerken. Het laatste
 # onderwerp is letterlijk dat van de septemberrun (NEW_TOPIC_SAMPLE[0]): vergelijking oude vs. nieuwe
-# architectuur op hetzelfde onderwerp. Volledige motivering: het evaluatieplan.
+# architectuur op hetzelfde onderwerp. Volledige motivering: het evaluatieplan. Geen ":" (Windows weigert dat in
+# bestandsnamen) en hoogstens 140 tekens (Windows-padlimiet); run_pipeline.check_topic controleert dat.
 EVALUATION_TOPICS = [
-    ("Probabilistic data structures for membership and cardinality estimation: accuracy-memory trade-offs of "
-     "Bloom filter variants and HyperLogLog on streaming data", "algorithms_data_structures"),
-    ("Metaheuristics for the travelling salesman problem on random Euclidean instances: simulated annealing, "
-     "genetic algorithms and ant colony optimisation under equal compute budgets", "combinatorial_optimisation"),
+    ("Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality "
+     "estimation on streaming data", "algorithms_data_structures"),
+    ("Simulated annealing, genetic algorithms and ant colony optimisation for the travelling salesman problem "
+     "under equal compute budgets", "combinatorial_optimisation"),
     ("Learned index structures versus B-trees for in-memory range lookups on synthetic key distributions",
      "data_management"),
-    ("TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss: "
-     "a discrete-event simulation study", "computer_networks"),
-    ("Loss-based membership inference attacks against image classifiers trained on small datasets: the effect "
-     "of overfitting, weight decay and label smoothing", "security_privacy"),
+    ("TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss in a "
+     "discrete-event simulation", "computer_networks"),
+    ("Loss-based membership inference attacks against small-data image classifiers and the effect of weight "
+     "decay and label smoothing", "security_privacy"),
     ("Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions",
      "software_engineering"),
     ("Gradient-boosted trees versus neural networks on small tabular datasets", "machine_learning"),

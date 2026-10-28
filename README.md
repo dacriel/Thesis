@@ -421,6 +421,17 @@ conclusie "augmentatie helpt niet" was dus niet te scheiden van "te kort getrain
   Aanleiding: de kwaliteitsronde van experiment 2 (~65 min) kwam enkel door een niet-uitgewerkte HF-fallback.
   Live gecontroleerd (1 rechter-aanroep op die ronde-0-output): trouw nu "volledig"; de meting wordt wel ongeldig
   verklaard, nu om de juiste reden (niet geconvergeerd).
+- **Kleine afwijkingen (29 oktober 2026, `interpret_results.quality_gate`)**: de rechter geeft per afwijking
+  (`gap_impacts`) aan of ze de conclusie kan raken. "Gedeeltelijk" trouw haalt de poort als geen stap ontbreekt, de
+  meting geldig is, het verdict conclusief is en ELKE afwijking `affects_conclusion: false` heeft (bij twijfel true;
+  ontbreekt een oordeel, dan geldt de strikte regel). Die afwijkingen gaan als `minor_deviations_accepted` naar de
+  feitenfiche en worden in Method als beperking gemeld. De beslissing staat in `quality_gate` van elk oordeel en als
+  `quality_gate_passed` per ronde in het runverslag. Aanleiding: in de validatierun van 28 oktober kostte 16 % i.p.v.
+  20 % trainingsdata (voor alle condities gelijk, meting geldig, hypothese duidelijk bevestigd) een volledige
+  herhaling van 2 u 20. Tests: `tests/test_judge.py`.
+- **Onderwerpcontrole (29 oktober 2026, `run_pipeline.check_topic`)**: een onderwerp met `: < > " | ? *` of een
+  backslash, of langer dan 140 tekens, wordt geweigerd vóór de eerste API-aanroep (het onderwerp komt in
+  bestandsnamen; Windows weigert die tekens en paden boven 260 tekens).
 - **Gedeeld protocol**: het meest recente experiment met een geldige meting is het referentieprotocol voor het
   volgende (`run_pipeline._protocol_reference/_protocol_context`). Het ontwerp krijgt zijn opzet als context
   (hergebruik data, model, training, seeds en statistiek; wijzigingen in `protocol_changes`), de agent krijgt zijn

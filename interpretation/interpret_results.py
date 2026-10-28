@@ -109,6 +109,15 @@ Je taak, in deze volgorde:
    zwaarder dan een gemelde; een lege lijst bij duidelijke vereenvoudigingen is
    onbetrouwbaar. Zelf-rapportage verlaagt de eis voor "volledig" NIET: dat vraagt nog
    steeds dat elke stap uit de specificatie echt is uitgevoerd.
+   IMPACT PER AFWIJKING ("gap_impacts"): geef voor ELKE stap die niet "geimplementeerd" of
+   "niet_nodig" is, en voor ELKE niet-gemelde afwijking, één item met "affects_conclusion":
+   true als de afwijking de richting of significantie van het resultaat, of wat de toets over de
+   hypothese zegt, plausibel kan veranderen (bv. een andere dataset, model of metriek dan
+   voorgeschreven, een ontbrekende conditie of vergelijking, minder herhalingen dan de statistiek
+   nodig heeft, een conditie die anders behandeld werd dan de andere); false ENKEL voor een
+   verschil in schaal of administratie dat de vergelijking zelf intact laat en voor alle condities
+   gelijk is (bv. 16 % i.p.v. 20 % van de trainingsdata voor ELKE conditie, een onschuldige maar
+   niet gemelde implementatiekeuze). Bij twijfel: true. Leg in "reason" uit waarom.
 3b. BEOORDEEL DE GELDIGHEID VAN DE METING ("measurement_validity"): kan deze meting de
    hypothese ECHT toetsen, los van of de stappen gevolgd werden? Een technisch correct
    uitgevoerde vergelijking op een model dat niets (of nauwelijks) leerde zegt NIETS over de
@@ -173,6 +182,9 @@ dit exacte formaat:
     {"step": "1", "status": "geimplementeerd" of "gedeeltelijk" of "ontbreekt" of "niet_nodig", "evidence": "..."}
   ],
   "undeclared_deviations": ["... (leeg als er geen zijn)"],
+  "gap_impacts": [
+    {"gap": "stap N of de niet-gemelde afwijking, kort", "affects_conclusion": true/false, "reason": "..."}
+  ],
   "fidelity_to_specification": {
     "assessment": "volledig" of "gedeeltelijk" of "sterk_vereenvoudigd" of "n.v.t._mislukt",
     "explanation": "..."
@@ -320,11 +332,55 @@ def enforce_consistency(interpretation: dict, report: dict) -> dict:
         verdict["explanation"] = ("Meting niet geldig genoeg voor een conclusie: " + str(mv.get("explanation", ""))
                                   + " | Oorspronkelijke uitleg: " + str(verdict.get("explanation", "")))
         notes.append("verdict -> niet_conclusief (ongeldige meting)")
+    interpretation["quality_gate"] = quality_gate(interpretation, checklist, undeclared)
     if notes:
         interpretation["consistency_notes"] = notes
         for n_ in notes:
             print(f"  [consistentie] {n_}")
     return interpretation
+
+
+def quality_gate(interpretation: dict, checklist: list[dict] | None = None, undeclared: list | None = None) -> dict:
+    """De kwaliteitspoort (deterministisch, 29 okt 2026). Gehaald als het verdict conclusief is EN:
+    - de uitvoering volledig trouw is aan de specificatie ("volledig"), of
+    - ze "gedeeltelijk" trouw is met ENKEL kleine afwijkingen: geen stap "ontbreekt", de meting is geldig, en de
+      rechter gaf voor ELKE afwijking (elke niet-uitgevoerde stap en elke niet-gemelde afwijking) een item in
+      gap_impacts met affects_conclusion == false. Die afwijkingen worden als beperking gerapporteerd
+      (minor_deviations), niet weggewerkt.
+    Aanleiding: in de validatierun van 28 okt kostte 16 % i.p.v. 20 % trainingsdata -- voor alle condities
+    gelijk, meting geldig, hypothese duidelijk bevestigd -- een volledige herhaling van 2 uur 20.
+    "sterk_vereenvoudigd", een ongeldige meting of een niet-conclusief verdict halen de poort nooit; ontbreekt
+    gap_impacts (oudere oordelen) of dekt het niet elke afwijking, dan geldt de strikte regel."""
+    if checklist is None:
+        checklist = [c for c in (interpretation.get("step_checklist") or []) if isinstance(c, dict)]
+    if undeclared is None:
+        undeclared = [u for u in (interpretation.get("undeclared_deviations") or []) if u]
+    fidelity = interpretation["fidelity_to_specification"]["assessment"]
+    verdict = interpretation["hypothesis_verdict"]["verdict"]
+    valid = (interpretation.get("measurement_validity") or {}).get("valid", True)
+    if verdict == "niet_conclusief" or verdict not in _CONCLUSIVE:
+        return {"passed": False, "reason": f"verdict '{verdict}' is niet conclusief"}
+    if fidelity == "volledig":
+        return {"passed": True, "reason": "volledig trouw aan de specificatie"}
+    if fidelity != "gedeeltelijk":
+        return {"passed": False, "reason": f"trouw aan de specificatie: '{fidelity}'"}
+    if not valid:
+        return {"passed": False, "reason": "meting niet geldig"}
+    missing = [c.get("step") for c in checklist if c.get("status") == "ontbreekt"]
+    if missing:
+        return {"passed": False, "reason": f"stap(pen) {missing} ontbreken"}
+    impacts = [g for g in (interpretation.get("gap_impacts") or []) if isinstance(g, dict)]
+    n_gaps = sum(1 for c in checklist if c.get("status") not in DONE_STATUSES) + len(undeclared)
+    if not checklist or n_gaps == 0:
+        # "gedeeltelijk" zonder checklist of zonder één benoemde afwijking: niets om als klein te beoordelen.
+        return {"passed": False, "reason": "'gedeeltelijk' zonder benoemde afwijkingen in de checklist"}
+    if len(impacts) < n_gaps:
+        return {"passed": False, "reason": f"impact niet beoordeeld voor elke afwijking ({len(impacts)} van {n_gaps})"}
+    major = [g.get("gap") for g in impacts if g.get("affects_conclusion") is not False]
+    if major:
+        return {"passed": False, "reason": f"afwijking(en) die de conclusie kunnen raken: {major}"}
+    return {"passed": True, "reason": "enkel kleine afwijkingen die de conclusie niet raken",
+            "minor_deviations": [f"{g.get('gap')}: {g.get('reason')}" for g in impacts]}
 
 
 # Compacte rechter-invoer (27 okt 2026): de rechter kreeg de volledige output met indent=2 en de volledige
