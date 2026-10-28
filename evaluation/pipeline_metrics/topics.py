@@ -47,7 +47,36 @@ EXISTING_TOPIC_SUBFIELDS = {
 }
 
 
+# ---------------------------------------------------------
+# Evaluatieset van het evaluatieplan (28 okt 2026, architecture-v1).
+# ---------------------------------------------------------
+# Acht onderwerpen uit acht CS-gebieden, zodat succes niet te verklaren is door het ene gebied waarop de
+# pipeline ontwikkeld werd (data-augmentatie, enkel nog voor de validatierun). Criteria: methodefamilie + taak
+# + voorwaarde; draait op de CPU-sandbox in enkele uren; geen downloads (synthetische data, scikit-learn-
+# datasets of de voorgeïnstalleerde MNIST/Fashion-MNIST/CIFAR-10); bekende standaardwerken. Het laatste
+# onderwerp is letterlijk dat van de septemberrun (NEW_TOPIC_SAMPLE[0]): vergelijking oude vs. nieuwe
+# architectuur op hetzelfde onderwerp. Volledige motivering: het evaluatieplan.
+EVALUATION_TOPICS = [
+    ("Probabilistic data structures for membership and cardinality estimation: accuracy-memory trade-offs of "
+     "Bloom filter variants and HyperLogLog on streaming data", "algorithms_data_structures"),
+    ("Metaheuristics for the travelling salesman problem on random Euclidean instances: simulated annealing, "
+     "genetic algorithms and ant colony optimisation under equal compute budgets", "combinatorial_optimisation"),
+    ("Learned index structures versus B-trees for in-memory range lookups on synthetic key distributions",
+     "data_management"),
+    ("TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss: "
+     "a discrete-event simulation study", "computer_networks"),
+    ("Loss-based membership inference attacks against image classifiers trained on small datasets: the effect "
+     "of overfitting, weight decay and label smoothing", "security_privacy"),
+    ("Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions",
+     "software_engineering"),
+    ("Gradient-boosted trees versus neural networks on small tabular datasets", "machine_learning"),
+    ("neural architecture design for image classification on resource-constrained microcontrollers",
+     "embedded_ml"),
+]
+
+
 def all_topic_subfields() -> dict:
     d = dict(EXISTING_TOPIC_SUBFIELDS)
     d.update({topic: subfield for topic, subfield in NEW_TOPIC_SAMPLE})
+    d.update({topic: area for topic, area in EVALUATION_TOPICS})
     return d

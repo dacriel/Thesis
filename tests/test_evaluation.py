@@ -75,17 +75,19 @@ def report(grading="ok", cost=6.0, hours=3.0, run_id="r1"):
                        "thesis_grading": {"status": grading, "duration_seconds": 10, "error": "boom"}},
             "cost_estimate": {"total_eur": cost, "per_stage_usd": {"experiment_1_execution": 1.0, "thesis_grading": 0.5}}}
 runs = [epr.evaluate_run(report(run_id=f"r{i}", cost=c, hours=h)) | {"_source": f"r{i}.json"}
-        for i, (c, h) in enumerate([(5, 2), (7, 3), (9, 4), (12, 20), (6, 5)])]
+        for i, (c, h) in enumerate([(5, 2), (7, 3), (9, 4), (12, 20), (6, 5), (8, 3), (6, 4)])]
 runs.append(epr.evaluate_run(report(grading="mislukt", run_id="r9")) | {"_source": "r9.json"})
 e5 = epr.e5_summary(runs)
-check("E5: voltooiing", e5["completion_counts"] == {"complete": 5, "partial": 1, "failed": 0}, e5["completion_counts"])
-check("E5: 5 van 6 compleet haalt de drempel", e5["pass"]["complete_share"] is True, e5["pass"])
+check("E5: voltooiing", e5["completion_counts"] == {"complete": 7, "partial": 1, "failed": 0}, e5["completion_counts"])
+check("E5: 7 van 8 compleet haalt de drempel", e5["pass"]["complete_share"] is True, e5["pass"])
 check("E5: mediane kost", e5["cost_eur"]["median"] == 6.5 and e5["pass"]["median_cost"], e5["cost_eur"])
 check("E5: mediane wandkloktijd", e5["wall_clock_hours"]["median"] == 3.5, e5["wall_clock_hours"])
 check("E5: oorzaak bij niet-compleet", "thesis_grading" in (e5["failure_causes"][0]["cause"] or ""), e5["failure_causes"])
 check("E5: kost per stagetype", "experiment_*_execution" in e5["mean_cost_usd_per_stage_type"], e5["mean_cost_usd_per_stage_type"])
 dup = epr.dedupe_resumed([{"run_id": "a", "_source": "x_20261026.json"}, {"run_id": "a", "_source": "x_20261027.json"},
                           {"run_id": None, "_source": "old.json"}])
+runs6 = runs[:5] + runs[-1:]
+check("E5: 5 van 6 haalt 7/8-drempel niet", epr.e5_summary(runs6)["pass"]["complete_share"] is False)
 check("E5: hervatte run één keer, laatste verslag", len(dup) == 2 and any(r["_source"] == "x_20261027.json" for r in dup), dup)
 
 print("\nALLES OK" if not fails else f"\n{len(fails)} MISLUKT: {fails}")

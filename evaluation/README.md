@@ -1,7 +1,8 @@
 # Evaluatie
 
-Eén submap per evaluatie-onderdeel. Het evaluatieplan (28 okt 2026) heeft vijf kernevaluaties, elk met een
-vooraf vastgelegde drempel; E1, E3 en E5 hebben geen API-kost.
+Eén submap per evaluatie-onderdeel. Het evaluatieplan ([`docs/evaluation_plan.md`](../docs/evaluation_plan.md), 28 okt 2026)
+heeft vijf kernevaluaties, elk met een vooraf vastgelegde drempel, op acht evaluatieonderwerpen uit acht CS-gebieden
+(`pipeline_metrics/topics.py`, `EVALUATION_TOPICS`); E1, E3 en E5 hebben geen API-kost.
 
 | Map | Evaluatie | Drempel | Status |
 |---|---|---|---|
@@ -9,7 +10,7 @@ vooraf vastgelegde drempel; E1, E3 en E5 hebben geen API-kost.
 | [`baseline_comparison/`](baseline_comparison) | **E2** -- pipeline vs. losse prompts | beter dan beide baselines op elke E1-metriek | B1 bestaat; B2 + E1 op baselines nog te bouwen |
 | [`gate_agreement/`](gate_agreement) | **E3** -- is de kwaliteitspoort het eens met een mens? | kappa ≥ 0.6; 0 ernstige fouten aanvaard; ≤ 1 kleine | Gebouwd (28 okt) |
 | `../tests/fault_injection/` | **E4** -- vangen de controles geplante fouten? | 100% deterministisch, ≥ 80% LLM-gebaseerd | Nog te bouwen |
-| [`pipeline_metrics/`](pipeline_metrics) | **E5** -- voltooiing, kost en tijd | ≥ 5/6 compleet; mediaan ≤ €10 en ≤ 12 u per run | Bijgewerkt (28 okt) |
+| [`pipeline_metrics/`](pipeline_metrics) | **E5** -- voltooiing, kost en tijd | ≥ 7/8 compleet; mediaan ≤ €10 en ≤ 12 u per run | Bijgewerkt (28 okt) |
 | [`model_comparison/`](model_comparison) | Modelkeuze-verantwoording (22 sep) | -- | Afgerond |
 
 `run_data.py` leest een runverslag in (thesis, experimenten, uitvoerrondes) en wordt door alle evaluaties
@@ -26,7 +27,7 @@ python evaluation/grounding_audit/audit_thesis.py --score-claims evaluation/grou
 python evaluation/gate_agreement/make_sheets.py --since 2026-10-01 --label eval
 python evaluation/gate_agreement/score_agreement.py evaluation/gate_agreement/output/eval
 
-# E5 (enkel de evaluatieruns: vanaf de dag van architecture-v1, enkel de zes evaluatieonderwerpen)
+# E5 (enkel de evaluatieruns: vanaf de dag van architecture-v1, enkel de acht evaluatieonderwerpen uit topics.EVALUATION_TOPICS)
 python evaluation/pipeline_metrics/evaluate_pipeline_runs.py --since 2026-11-01 --evaluation-topics
 ```
 

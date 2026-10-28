@@ -13,7 +13,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from topics import all_topic_subfields, NEW_TOPIC_SAMPLE  # noqa: E402
+from topics import all_topic_subfields, EVALUATION_TOPICS  # noqa: E402
 from run_data import resolve, load_json, experiment_rounds  # noqa: E402
 from convergence import convergence_summary  # noqa: E402
 
@@ -234,7 +234,7 @@ def evaluate_run(report: dict) -> dict:
 # E5 -- proces, kost en tijd (28 okt 2026; zie het evaluatieplan)
 # ---------------------------------------------------------
 
-E5_THRESHOLDS = {"min_complete_share": 5 / 6, "max_median_cost_eur": 10.0, "max_median_hours": 12.0}
+E5_THRESHOLDS = {"min_complete_share": 7 / 8, "max_median_cost_eur": 10.0, "max_median_hours": 12.0}
 
 
 def _failure_cause(stages: dict) -> str | None:
@@ -340,7 +340,7 @@ def evaluate_all_runs(folder: str = os.path.join("outputs", "runs"), since: str 
     if since:
         per_run = [r for r in per_run if (r.get("started_at") or "") >= since]
     if evaluation_topics:
-        wanted = {t.lower() for t, _ in NEW_TOPIC_SAMPLE}
+        wanted = {t.lower() for t, _ in EVALUATION_TOPICS}
         per_run = [r for r in per_run if (r["topic"] or "").lower() in wanted]
 
     all_experiments = [e for run in per_run for e in run["experiments"]]
@@ -504,7 +504,7 @@ def render_evaluation_markdown(evaluation: dict) -> str:
         f"{evaluation['e5']['completion_counts']}",
         f"- Kost per run (EUR): {evaluation['e5']['cost_eur']}",
         f"- Wandkloktijd per run (uur, som van de stageduren): {evaluation['e5']['wall_clock_hours']}",
-        f"- Drempels (>= 5/6 compleet, mediaan <= EUR 10 en <= 12 u): {evaluation['e5']['pass']}",
+        f"- Drempels (>= 7/8 compleet, mediaan <= EUR 10 en <= 12 u): {evaluation['e5']['pass']}",
         *[f"- Niet compleet: {f['topic']} ({f['completion']}): {f['cause']}" for f in evaluation["e5"]["failure_causes"]],
         "",
         "## Samenvatting over alle runs heen",
@@ -665,7 +665,7 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", help="enkel runs gestart vanaf deze datum (ISO), bv. de dag van architecture-v1")
-    ap.add_argument("--evaluation-topics", action="store_true", help="enkel de zes evaluatieonderwerpen (topics.py)")
+    ap.add_argument("--evaluation-topics", action="store_true", help="enkel de acht evaluatieonderwerpen (topics.EVALUATION_TOPICS)")
     args = ap.parse_args()
     evaluation = evaluate_all_runs(since=args.since, evaluation_topics=args.evaluation_topics)
     md_path, json_path = save_evaluation(evaluation)
