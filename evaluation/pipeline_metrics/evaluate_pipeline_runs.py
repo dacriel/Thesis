@@ -12,7 +12,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from topics import all_topic_subfields  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from topics import all_topic_subfields, NEW_TOPIC_SAMPLE  # noqa: E402
+from run_data import resolve, load_json, experiment_rounds  # noqa: E402
+from convergence import convergence_summary  # noqa: E402
 
 TOPIC_SUBFIELDS = all_topic_subfields()
 
@@ -59,6 +62,8 @@ def _detect_era(stages: dict) -> str:
     of 'incomplete' (de run strandde vóór er ook maar 1 experiment-stage bereikt
     werd, bv. door een API-fout tijdens de literatuurstudie -- geen architectuur-
     versie af te leiden, dus niet meetellen bij de per-stap-metrieken)."""
+    if any(k.startswith("research_director_after_") for k in stages):
+        return "adaptive"
     if any(k.startswith("experiment_") and k[len("experiment_"):len("experiment_") + 1].isdigit() for k in stages):
         return "programme"
     if "thesis_grading" in stages or any("kwaliteitsronde" in k for k in stages):
@@ -175,8 +180,8 @@ def evaluate_run(report: dict) -> dict:
 
     grading_summary = None
     grading_stage = stages.get("thesis_grading")
-    if grading_stage and grading_stage.get("path") and os.path.isfile(grading_stage["path"]):
-        with open(grading_stage["path"], encoding="utf-8") as f:
+    if grading_stage and resolve(grading_stage.get("path")):
+        with open(resolve(grading_stage["path"]), encoding="utf-8") as f:
             grading_data = json.load(f)["grading"]
         levels = [entry["level"] for entry in grading_data.get("applicable_criteria", {}).values()]
         grading_summary = {
@@ -221,10 +226,109 @@ def evaluate_run(report: dict) -> dict:
         # voor runs sinds de llm_providers.py-instrumentatie (22 sep); oudere
         # verslagen hebben dit veld niet, expliciet None i.p.v. stil weggelaten.
         "stage_usage": report.get("stage_usage"),
+        **_e5_run_fields(report),
     }
 
 
-def evaluate_all_runs(folder: str = os.path.join("outputs", "runs")) -> dict:
+# ---------------------------------------------------------
+# E5 -- proces, kost en tijd (28 okt 2026; zie het evaluatieplan)
+# ---------------------------------------------------------
+
+E5_THRESHOLDS = {"min_complete_share": 5 / 6, "max_median_cost_eur": 10.0, "max_median_hours": 12.0}
+
+
+def _failure_cause(stages: dict) -> str | None:
+    for name, info in stages.items():
+        if isinstance(info, dict) and info.get("status") == "mislukt":
+            return f"{name}: {str(info.get('error'))[:200]}"
+    return None
+
+
+def _completion(report: dict) -> str:
+    """complete = beoordeelde thesis; partial = thesis zonder (geslaagde) beoordeling; failed = geen thesis."""
+    stages = report.get("stages", {})
+    if (stages.get("thesis_grading") or {}).get("status") == "ok":
+        return "complete"
+    if (stages.get("thesis_chapters") or {}).get("status") == "ok":
+        return "partial"
+    return "failed"
+
+
+def _e5_run_fields(report: dict) -> dict:
+    stages = report.get("stages", {})
+    # Wandkloktijd = som van de stageduren: een hervatte run heeft een korte total_duration_seconds (enkel het
+    # hervatte deel), maar de stages uit de checkpoints behouden hun oorspronkelijke duur.
+    stage_seconds = round(sum((i.get("duration_seconds") or 0) for i in stages.values() if isinstance(i, dict)), 1)
+    cost = report.get("cost_estimate") or {}
+    undertrained = []
+    for idx, rounds in experiment_rounds(report).items():
+        final = rounds[-1] if rounds else {}
+        if final.get("exec_path"):
+            out = load_json(final["exec_path"]).get("final_output")
+            if isinstance(out, dict) and any(r["undertrained"] for r in convergence_summary(out)):
+                undertrained.append(idx)
+    decisions = [d.get("decision") for d in report.get("director_decisions") or []]
+    return {
+        "run_id": report.get("run_id"),
+        "started_at": report.get("started_at"),
+        "git_commit": (report.get("reproducibility") or {}).get("git_commit"),
+        "completion": _completion(report),
+        "failure_cause": _failure_cause(stages),
+        "wall_clock_seconds": stage_seconds,
+        "cost_eur": cost.get("total_eur"),
+        "cost_per_stage_usd": cost.get("per_stage_usd"),
+        "director_decisions": {d: decisions.count(d) for d in set(decisions)},
+        "experiments_undertrained_final_round": undertrained,
+        "resumed": any(isinstance(i, dict) and i.get("resumed") for i in stages.values()),
+    }
+
+
+def dedupe_resumed(per_run: list[dict]) -> list[dict]:
+    """Een hervatting schrijft een nieuw verslag met hetzelfde run_id: enkel het laatste (volledigste) telt."""
+    by_id, rest = {}, []
+    for run in per_run:
+        if run.get("run_id"):
+            prev = by_id.get(run["run_id"])
+            if prev is None or os.path.basename(run["_source"]) > os.path.basename(prev["_source"]):
+                by_id[run["run_id"]] = run
+        else:
+            rest.append(run)
+    return rest + list(by_id.values())
+
+
+def e5_summary(per_run: list[dict]) -> dict:
+    n = len(per_run)
+    completions = [r["completion"] for r in per_run]
+    costs = [r["cost_eur"] for r in per_run if r["cost_eur"] is not None]
+    hours = [r["wall_clock_seconds"] / 3600 for r in per_run if r["wall_clock_seconds"]]
+    complete_share = completions.count("complete") / n if n else None
+    median_cost = statistics.median(costs) if costs else None
+    median_hours = statistics.median(hours) if hours else None
+    stage_costs: dict[str, list[float]] = {}
+    for r in per_run:
+        for st, c in (r["cost_per_stage_usd"] or {}).items():
+            stage_costs.setdefault(re.sub(r"^experiment_\d+_", "experiment_*_", st), []).append(c)
+    return {
+        "n_runs": n,
+        "completion_counts": {c: completions.count(c) for c in ("complete", "partial", "failed")},
+        "failure_causes": [{"topic": r["topic"], "completion": r["completion"], "cause": r["failure_cause"]}
+                           for r in per_run if r["completion"] != "complete"],
+        "cost_eur": {"median": median_cost, "min": min(costs) if costs else None, "max": max(costs) if costs else None,
+                     "runs_with_cost": len(costs)},
+        "wall_clock_hours": {"median": round(median_hours, 2) if median_hours else None,
+                             "min": round(min(hours), 2) if hours else None, "max": round(max(hours), 2) if hours else None},
+        "mean_cost_usd_per_stage_type": {k: round(statistics.mean(v), 4) for k, v in sorted(stage_costs.items())},
+        "git_commits": sorted({r["git_commit"] for r in per_run if r.get("git_commit")}),
+        "pass": {
+            "complete_share": complete_share is not None and complete_share >= E5_THRESHOLDS["min_complete_share"],
+            "median_cost": median_cost is not None and median_cost <= E5_THRESHOLDS["max_median_cost_eur"],
+            "median_wall_clock": median_hours is not None and median_hours <= E5_THRESHOLDS["max_median_hours"],
+        },
+    }
+
+
+def evaluate_all_runs(folder: str = os.path.join("outputs", "runs"), since: str | None = None,
+                      evaluation_topics: bool = False) -> dict:
     """Evalueert ELK pipeline-verslag in 'folder' apart, en telt daarna samen op
     tot geaggregeerde statistieken over alle runs heen -- dit is de "start
     evaluating steps"-vraag concreet ingevuld: hoe functioneert elke stap van
@@ -232,6 +336,12 @@ def evaluate_all_runs(folder: str = os.path.join("outputs", "runs")) -> dict:
     EINDDOCUMENT van 1 run er goed uitzag."""
     paths = sorted(glob.glob(os.path.join(folder, "*.json")))
     per_run = [evaluate_run(json.load(open(p, encoding="utf-8"))) | {"_source": p} for p in paths]
+    per_run = dedupe_resumed(per_run)
+    if since:
+        per_run = [r for r in per_run if (r.get("started_at") or "") >= since]
+    if evaluation_topics:
+        wanted = {t.lower() for t, _ in NEW_TOPIC_SAMPLE}
+        per_run = [r for r in per_run if (r["topic"] or "").lower() in wanted]
 
     all_experiments = [e for run in per_run for e in run["experiments"]]
     design_rounds = [e["design_rounds_needed"] for e in all_experiments if e["design_rounds_needed"] is not None]
@@ -343,7 +453,9 @@ def evaluate_all_runs(folder: str = os.path.join("outputs", "runs")) -> dict:
     return {
         "generated_at": datetime.now().isoformat(),
         "num_runs_evaluated": len(per_run),
+        "filters": {"since": since, "evaluation_topics": evaluation_topics},
         "runs": per_run,
+        "e5": e5_summary(per_run),
         "aggregate": {
             "final_status_counts": {s: statuses.count(s) for s in set(statuses)},
             "duration_seconds": {
@@ -385,6 +497,15 @@ def render_evaluation_markdown(evaluation: dict) -> str:
         f"afleiding uit de al gelogde procesdata -- GEEN LLM-oordeel. Dit beoordeelt het "
         f"functioneren van de PIPELINE-STAPPEN zelf, los van hoe goed het einddocument van "
         f"1 specifieke run gegradeerd werd (zie daarvoor grading/grade_thesis.py).*",
+        "",
+        "## E5 -- proces, kost en tijd",
+        "",
+        f"- Runs: {evaluation['e5']['n_runs']} (filters: {evaluation['filters']}); voltooiing: "
+        f"{evaluation['e5']['completion_counts']}",
+        f"- Kost per run (EUR): {evaluation['e5']['cost_eur']}",
+        f"- Wandkloktijd per run (uur, som van de stageduren): {evaluation['e5']['wall_clock_hours']}",
+        f"- Drempels (>= 5/6 compleet, mediaan <= EUR 10 en <= 12 u): {evaluation['e5']['pass']}",
+        *[f"- Niet compleet: {f['topic']} ({f['completion']}): {f['cause']}" for f in evaluation["e5"]["failure_causes"]],
         "",
         "## Samenvatting over alle runs heen",
         "",
@@ -541,6 +662,11 @@ def save_evaluation(evaluation: dict, folder: str = "evaluation/pipeline_metrics
 
 
 if __name__ == "__main__":
-    evaluation = evaluate_all_runs()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--since", help="enkel runs gestart vanaf deze datum (ISO), bv. de dag van architecture-v1")
+    ap.add_argument("--evaluation-topics", action="store_true", help="enkel de zes evaluatieonderwerpen (topics.py)")
+    args = ap.parse_args()
+    evaluation = evaluate_all_runs(since=args.since, evaluation_topics=args.evaluation_topics)
     md_path, json_path = save_evaluation(evaluation)
     print("\n" + render_evaluation_markdown(evaluation))

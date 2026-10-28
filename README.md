@@ -895,10 +895,21 @@ student.
 
 Draaien (vanuit de Thesis-rootmap):
 ```bash
-python evaluation/pipeline_metrics/evaluate_pipeline_runs.py
+python evaluation/pipeline_metrics/evaluate_pipeline_runs.py [--since 2026-11-01] [--evaluation-topics]
 ```
 
-Output: `evaluation/output/` (leesbare `.md` + volledige `.json`).
+Output: `evaluation/pipeline_metrics/output/` (leesbare `.md` + volledige `.json`).
+
+**E5 (28 oktober 2026)**: bovenaan het verslag staat nu de E5-samenvatting uit het evaluatieplan: voltooiing
+(compleet = beoordeelde thesis, partieel = thesis zonder beoordeling, mislukt) met de oorzaak per niet-complete
+run, kost per run in euro (de kostenmeter, sinds 27 oktober) en per stagetype, en de wandkloktijd als som van
+de stageduren (een hervatte run heeft anders een veel te korte `total_duration_seconds`). Een hervatting schrijft
+een nieuw verslag met hetzelfde run-id; enkel het laatste telt. Nieuwe architectuurversie `adaptive` (met
+onderzoeksdirecteur), plus per run de beslissingen van de directeur en welke experimenten in hun laatste ronde
+ondergetraind waren. `--since` en `--evaluation-topics` beperken de telling tot de evaluatieruns.
+
+De andere evaluaties uit het evaluatieplan (E1 grounding audit, E3 overeenstemming van de kwaliteitspoort met
+een mens) staan in `evaluation/README.md`.
 
 ---
 
