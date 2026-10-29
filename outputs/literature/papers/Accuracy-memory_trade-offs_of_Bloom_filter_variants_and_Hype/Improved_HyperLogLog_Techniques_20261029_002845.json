@@ -1,0 +1,1110 @@
+[
+  {
+    "title": "New cardinality estimation algorithms for HyperLogLog sketches",
+    "paper_id": "https://arxiv.org/abs/1702.01284",
+    "arxiv_id": "https://arxiv.org/abs/1702.01284",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Otmar Ertl"
+    ],
+    "abstract": "This paper presents new methods to estimate the cardinalities of data sets recorded by HyperLogLog sketches. A theoretically motivated extension to the original estimator is presented that eliminates the bias for small and large cardinalities. Based on the maximum likelihood principle a second unbiased method is derived together with a robust and efficient numerical algorithm to calculate the estimate. The maximum likelihood approach can also be applied to more than a single HyperLogLog sketch. In particular, it is shown that it gives more precise cardinality estimates for union, intersection, or relative complements of two sets that are both represented by HyperLogLog sketches compared to the conventional technique using the inclusion-exclusion principle. All the new methods are demonstrated and verified by extensive simulations.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper directly focuses on new cardinality estimation algorithms for HyperLogLog sketches, addressing improved HyperLogLog techniques."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the problem of cardinality estimation of datasets recorded by HyperLogLog sketches. Effective cardinality estimation is crucial for big data processing as it impacts the space efficiency of data storage and query. Traditional methods have biases, especially at small and large cardinalities, that need addressing to improve accuracy across a full range of cardinalities. The study proposes new algorithms that aim to remove these biases and provides accurate estimates, even when applied to singular or combined sketches.",
+      "methodology": "The paper extends the original HyperLogLog estimator by introducing theoretically grounded methods aimed at reducing estimation bias. It develops an improved raw estimator using a Poisson model, and further, a maximum likelihood estimator is derived for more precise results. These approaches take advantage of the established properties of HyperLogLog's probabilistic counting methodology while leveraging numerical optimization techniques to reduce error. Key improvements include minimizing bias for small and large cardinalities and ensuring applicability for a wide range of set operations like intersections and complements.",
+      "experimental_setup": "The algorithms are verified through extensive simulation experiments. Synthetic datasets are generated to test the estimators over a broad range of cardinalities, up to 50 billion insertions into HyperLogLog sketches with parameters like p = 12 and q = 20. The simulations evaluate estimation accuracy and bias across varying parameters, comparing different correction and estimation strategies. The experimental framework utilizes a performance benchmarking setup to measure computation times.",
+      "results": "The improved raw estimator accurately estimates cardinalities up to about 2^(p+q), showing unbiased performance across entire cardinality ranges, outperforming empirical bias correction methods. The maximum likelihood estimator further increases accuracy, offering slightly reduced bias and standard deviation errors across trials. Performance evaluations exhibit computation times under 700 ns per operation, suggesting practical applicability across large datasets.",
+      "limitations": "The paper highlights limitations related to trade-offs between memory efficiency and estimator accuracy. Larger hash values and certain register saturations can constrain the practical cardinality upper limits. Moreover, memory usage increases significantly if additional structures are incorporated for better Jaccard index estimations, influencing the space-accuracy trade-off essential in implementation contexts.",
+      "key_numbers": [
+        {
+          "metric": "Estimation range",
+          "value": "up to about 2^(p+q)",
+          "condition": "Improved raw estimator"
+        },
+        {
+          "metric": "Execution time",
+          "value": "under 700 ns",
+          "condition": "Maximum likelihood estimator"
+        }
+      ],
+      "quotes": [
+        "The maximum likelihood approach can also be applied to more than a single HyperLogLog sketch.",
+        "The algorithm guarantees monotonicity of the cardinality estimate."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "Therefore, the asymptotic relative bias of the improved raw estimator is bounded."
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Standard deviation",
+          "value": "slightly reduced",
+          "condition": "Maximum likelihood estimator vs Improved raw estimator"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of cardinality estimation of datasets recorded by HyperLogLog sketches. Effective cardinality estimation is crucial for big data processing as it impacts the space efficiency of data storage and query. Traditional methods have biases, especially at small and large cardinalities, that need addressing to improve accuracy across a full range of cardinalities. The study proposes new algorithms that aim to remove these biases and provides accurate estimates, even when applied to singular or combined sketches.\n\nMETHODOLOGY: The paper extends the original HyperLogLog estimator by introducing theoretically grounded methods aimed at reducing estimation bias. It develops an improved raw estimator using a Poisson model, and further, a maximum likelihood estimator is derived for more precise results. These approaches take advantage of the established properties of HyperLogLog's probabilistic counting methodology while leveraging numerical optimization techniques to reduce error. Key improvements include minimizing bias for small and large cardinalities and ensuring applicability for a wide range of set operations like intersections and complements.\n\nEXPERIMENTAL SETUP: The algorithms are verified through extensive simulation experiments. Synthetic datasets are generated to test the estimators over a broad range of cardinalities, up to 50 billion insertions into HyperLogLog sketches with parameters like p = 12 and q = 20. The simulations evaluate estimation accuracy and bias across varying parameters, comparing different correction and estimation strategies. The experimental framework utilizes a performance benchmarking setup to measure computation times.\n\nRESULTS: The improved raw estimator accurately estimates cardinalities up to about 2^(p+q), showing unbiased performance across entire cardinality ranges, outperforming empirical bias correction methods. The maximum likelihood estimator further increases accuracy, offering slightly reduced bias and standard deviation errors across trials. Performance evaluations exhibit computation times under 700 ns per operation, suggesting practical applicability across large datasets.\n\nKEY NUMBERS (verified to appear in the paper):\n- Estimation range: up to about 2^(p+q) (Improved raw estimator)\n- Execution time: under 700 ns (Maximum likelihood estimator)\n\nLIMITATIONS: The paper highlights limitations related to trade-offs between memory efficiency and estimator accuracy. Larger hash values and certain register saturations can constrain the practical cardinality upper limits. Moreover, memory usage increases significantly if additional structures are incorporated for better Jaccard index estimations, influencing the space-accuracy trade-off essential in implementation contexts.\n\nQUOTES (verified verbatim):\n- \"The maximum likelihood approach can also be applied to more than a single HyperLogLog sketch.\"\n- \"The algorithm guarantees monotonicity of the cardinality estimate.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2593397259",
+      "cited_by_count": 24
+    }
+  },
+  {
+    "title": "New Cardinality Estimation Methods for HyperLogLog Sketches",
+    "paper_id": "https://arxiv.org/abs/1706.07290",
+    "arxiv_id": "https://arxiv.org/abs/1706.07290",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Otmar Ertl"
+    ],
+    "abstract": "This work presents new cardinality estimation methods for data sets recorded by HyperLogLog sketches. A simple derivation of the original estimator was found, that also gives insight how to correct its deficiencies. The result is an improved estimator that is unbiased over the full cardinality range, is easy computable, and does not rely on empirically determined data as previous approaches. Based on the maximum likelihood principle a second unbiased estimation method is presented which can also be extended to estimate cardinalities of union, intersection, or relative complements of two sets that are both represented as HyperLogLog sketches. Experimental results show that this approach is more precise than the conventional technique using the inclusion-exclusion principle.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper directly addresses improved techniques for HyperLogLog, specifically enhancing cardinality estimation, fitting the subtopic perfectly."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper explores new methods for cardinality estimation in data sets recorded by HyperLogLog (HLL) sketches, addressing the limitations of existing estimators in terms of bias and precision. Accurate cardinality estimation is crucial in big data processing for tasks such as estimating the number of distinct elements in a data stream with minimal space complexity. Current methods using HLL sketches suffer from bias across the cardinality range due to reliance on empirical corrections. The research intends to develop unbiased, theoretically sound estimation approaches that improve accuracy and simplicity.",
+      "methodology": "The study introduces two novel cardinality estimation methods for HLL sketches. The first method derives an improved estimator by addressing the biases of the original estimator with theoretically derived correction terms. This enhanced estimator is designed to be unbiased and straightforward to compute without empirically determined corrections. The second method leverages the maximum likelihood (ML) principle to develop an unbiased estimator, applicable to not only single sets but also operations like union, intersection, and relative complements of two sets represented as HLL sketches. The ML method is shown to offer better precision for intersections compared to traditional inclusion-exclusion-based approaches.",
+      "experimental_setup": "The experimental setup involves simulations where 10,000 HLL sketches are populated with up to 50 billion distinct elements using a uniform hash function simulated by the Mersenne Twister generator from the C++ standard library. Test conditions include various parameters (e.g., p = 12, q = 20), and results are compared against standard methods employing hardware setups typical for simulation, though not explicitly detailed. Evaluation metrics include relative estimation errors and standard deviations across cardinality ranges.",
+      "results": "Results indicate that the newly proposed improved estimator is unbiased for cardinalities up to 10 billion, outperforming the original raw estimator. For instance, the improved estimator achieves lower relative errors for a configuration of p = 12 and q = 20, with a reduction in standard deviation for small cardinalities previously requiring linear counting estimators. The ML estimator also shows marginally better precision than the improved estimator in certain cardinality ranges. Overall, the new methods show substantial improvements over existing practices, especially in terms of consistent unbiased performance.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Relative error",
+          "value": "4.83E−3",
+          "condition": "Inclusion-exclusion estimation for |A| = 69,051"
+        },
+        {
+          "metric": "Relative error",
+          "value": "3.35E−3",
+          "condition": "Maximum likelihood estimation for |A| = 69,051"
+        },
+        {
+          "metric": "Relative error",
+          "value": "4.57E−3",
+          "condition": "ML estimator for p = 12, q = 20"
+        }
+      ],
+      "quotes": [
+        "The new ML estimation approach improves the precision for all investigated cases."
+      ]
+    },
+    "reliability": {
+      "reliable": false,
+      "initial_issues": 1,
+      "issues_remaining": [
+        {
+          "field": "limitations",
+          "claim": "Not mentioned in the text",
+          "problem": "The limitations are indeed mentioned in the text. For example, the text discusses the increased computational expense for joint cardinality estimation and potential numerical issues when calculating certain functions."
+        }
+      ],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "The experimental results show that new estimator is unbiased up to cardinalities of 10 billions.",
+        "This Poisson approximation works well over the full cardinality range."
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Improvement factor",
+          "value": "0.10",
+          "condition": "Improved vs. previous in simulations"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper explores new methods for cardinality estimation in data sets recorded by HyperLogLog (HLL) sketches, addressing the limitations of existing estimators in terms of bias and precision. Accurate cardinality estimation is crucial in big data processing for tasks such as estimating the number of distinct elements in a data stream with minimal space complexity. Current methods using HLL sketches suffer from bias across the cardinality range due to reliance on empirical corrections. The research intends to develop unbiased, theoretically sound estimation approaches that improve accuracy and simplicity.\n\nMETHODOLOGY: The study introduces two novel cardinality estimation methods for HLL sketches. The first method derives an improved estimator by addressing the biases of the original estimator with theoretically derived correction terms. This enhanced estimator is designed to be unbiased and straightforward to compute without empirically determined corrections. The second method leverages the maximum likelihood (ML) principle to develop an unbiased estimator, applicable to not only single sets but also operations like union, intersection, and relative complements of two sets represented as HLL sketches. The ML method is shown to offer better precision for intersections compared to traditional inclusion-exclusion-based approaches.\n\nEXPERIMENTAL SETUP: The experimental setup involves simulations where 10,000 HLL sketches are populated with up to 50 billion distinct elements using a uniform hash function simulated by the Mersenne Twister generator from the C++ standard library. Test conditions include various parameters (e.g., p = 12, q = 20), and results are compared against standard methods employing hardware setups typical for simulation, though not explicitly detailed. Evaluation metrics include relative estimation errors and standard deviations across cardinality ranges.\n\nRESULTS: Results indicate that the newly proposed improved estimator is unbiased for cardinalities up to 10 billion, outperforming the original raw estimator. For instance, the improved estimator achieves lower relative errors for a configuration of p = 12 and q = 20, with a reduction in standard deviation for small cardinalities previously requiring linear counting estimators. The ML estimator also shows marginally better precision than the improved estimator in certain cardinality ranges. Overall, the new methods show substantial improvements over existing practices, especially in terms of consistent unbiased performance.\n\nKEY NUMBERS (verified to appear in the paper):\n- Relative error: 4.83E−3 (Inclusion-exclusion estimation for |A| = 69,051)\n- Relative error: 3.35E−3 (Maximum likelihood estimation for |A| = 69,051)\n- Relative error: 4.57E−3 (ML estimator for p = 12, q = 20)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"The new ML estimation approach improves the precision for all investigated cases.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2719363210",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Simpler and Better Cardinality Estimators for HyperLogLog and PCSA",
+    "paper_id": "https://arxiv.org/abs/2208.10578",
+    "arxiv_id": "https://arxiv.org/abs/2208.10578",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Seth Pettie",
+      "Dingyu Wang"
+    ],
+    "abstract": "\\emph{Cardinality Estimation} (aka \\emph{Distinct Elements}) is a classic problem in sketching with many industrial applications. Although sketching \\emph{algorithms} are fairly simple, analyzing the cardinality \\emph{estimators} is notoriously difficult, and even today the state-of-the-art sketches such as HyperLogLog and (compressed) \\PCSA{} are not covered in graduate level Big Data courses.\n  In this paper we define a class of \\emph{generalized remaining area} (\\tGRA) estimators, and observe that HyperLogLog, LogLog, and some estimators for PCSA are merely instantiations of \\tGRA{} for various integral values of $τ$. We then analyze the limiting relative variance of \\tGRA{} estimators. It turns out that the standard estimators for HyperLogLog and PCSA can be improved by choosing a \\emph{fractional} value of $τ$. The resulting estimators come \\emph{very} close to the Cramér-Rao lower bounds for HyperLogLog{} and PCSA derived from their Fisher information. Although the Cramér-Rao lower bound \\emph{can} be achieved with the Maximum Likelihood Estimator (MLE), the MLE is cumbersome to compute and dynamically update. In contrast, \\tGRA{} estimators are trivial to update in constant time.\n  Our presentation assumes only basic calculus and probability, not any complex analysis~\\cite{FlajoletM85,DurandF03,FlajoletFGM07}.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper proposes improved techniques specifically for HyperLogLog, directly addressing the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the classic problem of cardinality estimation, or estimating the number of distinct elements in a dataset, which is essential in many industrial sketching applications. It investigates state-of-the-art sketching methods like HyperLogLog and PCSA, which, despite their significance, are often excluded from advanced Big Data courses due to their complexity in analysis. The study introduces a new class of estimators called τ-GRA, aiming to improve these existing methods. The authors seek to simplify the analysis while enhancing the efficiency of these estimators, bringing them closer to the Cramér-Rao lower bounds, which define the theoretical limits for unbiased estimation.",
+      "methodology": "The authors propose generalized remaining area (τ-GRA) estimators for cardinality estimation. They introduce the τ-GRA summary statistic to analyze estimators like HyperLogLog and PCSA sketches. The methodology includes the selection of a fractional τ value to optimize the accuracy of these estimators. The paper employs theoretical techniques, such as Poissonization and smoothing, to simplify assumptions, making the estimators approximately scale-invariant and facilitating analysis. The τ-GRA-based estimators aim to minimize the limiting relative variance, approaching the Cramér-Rao lower bounds, which identify nearly optimal configurations under these assumptions.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "The study presents that the proposed τ-GRA estimators nearly achieve the Cramér-Rao lower bounds for cardinality estimation. Specifically, for the LogLog sketch, the estimator achieves a minimum relative variance of 1.07507/m with an optimal τ value of 0.889897, close to the theoretical lower bound of 1.07475/m. For the PCSA sketch, the estimator reaches a variance of 0.435532/m at τ = 0.343557, nearing the Cramér-Rao bound of 0.42138/m. These results indicate a significant theoretical improvement over existing estimators, such as Flajolet & Martin's First Zero and Lang's coupon collector, although these comparisons predominantly pertain to the asymptotic analysis.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Minimum variance for LogLog sketch",
+          "value": "1.07507/m",
+          "condition": "Optimal τ value of 0.889897"
+        },
+        {
+          "metric": "Cramér-Rao lower bound for LogLog sketch",
+          "value": "1.07475/m",
+          "condition": "Cramér-Rao limit"
+        },
+        {
+          "metric": "Minimum variance for PCSA sketch",
+          "value": "0.435532/m",
+          "condition": "Optimal τ value of 0.343557"
+        },
+        {
+          "metric": "Cramér-Rao lower bound for PCSA sketch",
+          "value": "0.42138/m",
+          "condition": "Cramér-Rao limit"
+        }
+      ],
+      "quotes": [
+        "It turns out that the standard estimators for HyperLogLog and PCSA can be improved by choosing a fractional value of τ."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "We define a class of generalized remaining area (τ-GRA) estimators.",
+        "By choosing the optimal τs, our τ-GRA-based estimators achieve relative variance 1.0750/m for the LogLog sketch and 0.435532/m for the PCSA sketch."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the classic problem of cardinality estimation, or estimating the number of distinct elements in a dataset, which is essential in many industrial sketching applications. It investigates state-of-the-art sketching methods like HyperLogLog and PCSA, which, despite their significance, are often excluded from advanced Big Data courses due to their complexity in analysis. The study introduces a new class of estimators called τ-GRA, aiming to improve these existing methods. The authors seek to simplify the analysis while enhancing the efficiency of these estimators, bringing them closer to the Cramér-Rao lower bounds, which define the theoretical limits for unbiased estimation.\n\nMETHODOLOGY: The authors propose generalized remaining area (τ-GRA) estimators for cardinality estimation. They introduce the τ-GRA summary statistic to analyze estimators like HyperLogLog and PCSA sketches. The methodology includes the selection of a fractional τ value to optimize the accuracy of these estimators. The paper employs theoretical techniques, such as Poissonization and smoothing, to simplify assumptions, making the estimators approximately scale-invariant and facilitating analysis. The τ-GRA-based estimators aim to minimize the limiting relative variance, approaching the Cramér-Rao lower bounds, which identify nearly optimal configurations under these assumptions.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: The study presents that the proposed τ-GRA estimators nearly achieve the Cramér-Rao lower bounds for cardinality estimation. Specifically, for the LogLog sketch, the estimator achieves a minimum relative variance of 1.07507/m with an optimal τ value of 0.889897, close to the theoretical lower bound of 1.07475/m. For the PCSA sketch, the estimator reaches a variance of 0.435532/m at τ = 0.343557, nearing the Cramér-Rao bound of 0.42138/m. These results indicate a significant theoretical improvement over existing estimators, such as Flajolet & Martin's First Zero and Lang's coupon collector, although these comparisons predominantly pertain to the asymptotic analysis.\n\nKEY NUMBERS (verified to appear in the paper):\n- Minimum variance for LogLog sketch: 1.07507/m (Optimal τ value of 0.889897)\n- Cramér-Rao lower bound for LogLog sketch: 1.07475/m (Cramér-Rao limit)\n- Minimum variance for PCSA sketch: 0.435532/m (Optimal τ value of 0.343557)\n- Cramér-Rao lower bound for PCSA sketch: 0.42138/m (Cramér-Rao limit)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"It turns out that the standard estimators for HyperLogLog and PCSA can be improved by choosing a fractional value of τ.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4293253645",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "UltraLogLog: A Practical and More Space-Efficient Alternative to HyperLogLog for Approximate Distinct Counting",
+    "paper_id": "https://arxiv.org/abs/2308.16862",
+    "arxiv_id": "https://arxiv.org/abs/2308.16862",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Otmar Ertl"
+    ],
+    "abstract": "Since its invention HyperLogLog has become the standard algorithm for approximate distinct counting. Due to its space efficiency and suitability for distributed systems, it is widely used and also implemented in numerous databases. This work presents UltraLogLog, which shares the same practical properties as HyperLogLog. It is commutative, idempotent, mergeable, and has a fast guaranteed constant-time insert operation. At the same time, it requires 28% less space to encode the same amount of distinct count information, which can be extracted using the maximum likelihood method. Alternatively, a simpler and faster estimator is proposed, which still achieves a space reduction of 24%, but at an estimation speed comparable to that of HyperLogLog. In a non-distributed setting where martingale estimation can be used, UltraLogLog is able to reduce space by 17%. Moreover, its smaller entropy and its 8-bit registers lead to better compaction when using standard compression algorithms. All this is verified by experimental results that are in perfect agreement with the theoretical analysis which also outlines potential for even more space-efficient data structures. A production-ready Java implementation of UltraLogLog has been released as part of the open-source Hash4j library.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is highly relevant to improved HyperLogLog techniques, offering a more space-efficient alternative, UltraLogLog, which enhances cardinality estimation capabilities."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research investigates the development of a new algorithm, UltraLogLog (ULL), as a more space-efficient alternative to the widely-used HyperLogLog (HLL) algorithm for approximate distinct counting. The primary goal is to reduce the Memory-Variance Product (MVP) and therefore improve space efficiency without sacrificing key properties like idempotency, mergeability, and fast updates. This is significant due to the increasing demand for efficient data structure management in large-scale distributed systems.",
+      "methodology": "The UltraLogLog builds upon and extends HLL by using 8-bit registers instead of 6-bit registers while maintaining constant-time updates. ULL achieves a 28% reduction in MVP compared to HLL by employing a novel combination of base and update value configurations that allow for more efficient data storage without lossless compression. The Fisher information and Shannon entropy were derived analytically to evaluate the efficiency of different configurations, with theoretical findings guiding the optimal setup. An alternative estimation method, the Generalized Remaining Area (GRA) estimator, was also proposed to achieve faster computation.",
+      "experimental_setup": "The experiments involved synthetic data generation by simulating the algorithm on random 64-bit hash values, effectively mimicking real-world applications. Various hash functions were used to ensure quality randomness, and simulations ran on an Amazon EC2 c5.metal instance. The estimators were compared against theoretical limits using a large number of iterations to ensure statistical significance. The compressibility of the ULL compared to HLL using standard algorithms like LZMA was also assessed.",
+      "results": "ULL demonstrated a 28% improvement in space efficiency over HLL due to its reduced MVP from 6.48 to 4.63 for uncompressed data. The alternative estimation method presented a smaller MVP of 4.94, representing a 24% space reduction compared to HLL under similar conditions. For non-distributed settings, where mergeability is not a concern, the ULL further reduced the MVP by 17% to 3.47 using martingale estimation.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "Memory-Variance Product (MVP)",
+          "value": "4.63",
+          "condition": "ULL, uncompressed"
+        },
+        {
+          "metric": "Memory-Variance Product (MVP)",
+          "value": "4.94",
+          "condition": "ULL with alternative estimation method"
+        },
+        {
+          "metric": "Space reduction",
+          "value": "28%",
+          "condition": "ULL over HLL, uncompressed"
+        },
+        {
+          "metric": "Space reduction",
+          "value": "24%",
+          "condition": "ULL with lossless compression compared to HLL"
+        },
+        {
+          "metric": "Memory-Variance Product (MVP)",
+          "value": "3.47",
+          "condition": "ULL with martingale estimation, non-distributed"
+        }
+      ],
+      "quotes": [
+        "Its smaller entropy and its 8-bit registers lead to better compaction when using standard compression algorithms.",
+        "A production-ready Java implementation of UltraLogLog has been released as part of the open-source Hash4j library."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "UltraLogLog requires 28% less space to encode the same amount of distinct count information."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research investigates the development of a new algorithm, UltraLogLog (ULL), as a more space-efficient alternative to the widely-used HyperLogLog (HLL) algorithm for approximate distinct counting. The primary goal is to reduce the Memory-Variance Product (MVP) and therefore improve space efficiency without sacrificing key properties like idempotency, mergeability, and fast updates. This is significant due to the increasing demand for efficient data structure management in large-scale distributed systems.\n\nMETHODOLOGY: The UltraLogLog builds upon and extends HLL by using 8-bit registers instead of 6-bit registers while maintaining constant-time updates. ULL achieves a 28% reduction in MVP compared to HLL by employing a novel combination of base and update value configurations that allow for more efficient data storage without lossless compression. The Fisher information and Shannon entropy were derived analytically to evaluate the efficiency of different configurations, with theoretical findings guiding the optimal setup. An alternative estimation method, the Generalized Remaining Area (GRA) estimator, was also proposed to achieve faster computation.\n\nEXPERIMENTAL SETUP: The experiments involved synthetic data generation by simulating the algorithm on random 64-bit hash values, effectively mimicking real-world applications. Various hash functions were used to ensure quality randomness, and simulations ran on an Amazon EC2 c5.metal instance. The estimators were compared against theoretical limits using a large number of iterations to ensure statistical significance. The compressibility of the ULL compared to HLL using standard algorithms like LZMA was also assessed.\n\nRESULTS: ULL demonstrated a 28% improvement in space efficiency over HLL due to its reduced MVP from 6.48 to 4.63 for uncompressed data. The alternative estimation method presented a smaller MVP of 4.94, representing a 24% space reduction compared to HLL under similar conditions. For non-distributed settings, where mergeability is not a concern, the ULL further reduced the MVP by 17% to 3.47 using martingale estimation.\n\nKEY NUMBERS (verified to appear in the paper):\n- Memory-Variance Product (MVP): 4.63 (ULL, uncompressed)\n- Memory-Variance Product (MVP): 4.94 (ULL with alternative estimation method)\n- Space reduction: 28% (ULL over HLL, uncompressed)\n- Space reduction: 24% (ULL with lossless compression compared to HLL)\n- Memory-Variance Product (MVP): 3.47 (ULL with martingale estimation, non-distributed)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"Its smaller entropy and its 8-bit registers lead to better compaction when using standard compression algorithms.\"\n- \"A production-ready Java implementation of UltraLogLog has been released as part of the open-source Hash4j library.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4399163744",
+      "cited_by_count": 7
+    }
+  },
+  {
+    "title": "Cardinality estimation using Gumbel distribution",
+    "paper_id": "https://arxiv.org/abs/2008.07590",
+    "arxiv_id": "https://arxiv.org/abs/2008.07590",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DM"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Aleksander Łukasiewicz",
+      "Przemysław Uznański"
+    ],
+    "abstract": "Cardinality estimation is the task of approximating the number of distinct elements in a large dataset with possibly repeating elements. LogLog and HyperLogLog (c.f. Durand and Flajolet [ESA 2003], Flajolet et al. [Discrete Math Theor. 2007]) are small space sketching schemes for cardinality estimation, which have both strong theoretical guarantees of performance and are highly effective in practice. This makes them a highly popular solution with many implementations in big-data systems (e.g. Algebird, Apache DataSketches, BigQuery, Presto and Redis). However, despite having simple and elegant formulation, both the analysis of LogLog and HyperLogLog are extremely involved -- spanning over tens of pages of analytic combinatorics and complex function analysis.\n  We propose a modification to both LogLog and HyperLogLog that replaces discrete geometric distribution with a continuous Gumbel distribution. This leads to a very short, simple and elementary analysis of estimation guarantees, and smoother behavior of the estimator.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper proposes an improved technique for HyperLogLog, directly relevant to the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research addresses the challenge of cardinality estimation in large datasets, specifically targeting the simplicity and efficiency of analysis. Current popular methods like LogLog and HyperLogLog, while effective, have complex analytic backgrounds that are not easily accessible. Simplifying the statistical analysis of these methods without sacrificing accuracy is essential for broader usability and comprehension. This research seeks to replace the geometric distribution used in these methods with a continuous Gumbel distribution, thereby simplifying the inherent complexity and improving the smoothness of the estimator's behavior.",
+      "methodology": "The methodology involves modifying existing LogLog and HyperLogLog algorithms by substituting the geometric distribution with a Gumbel distribution. This change leverages a key property of the Gumbel distribution: the maximum value of independent Gumbel random variables maintains the distributional characteristics, simplified by a constant shift. This allows for easier estimation of cardinality values directly from maximum observed values in a dataset stream. The authors provide algorithms for both geometric and harmonic averaging, and propose techniques for stochastic averaging, all of which use Gumbel-distributed values to estimate the number of distinct elements.",
+      "experimental_setup": "The experimental setup is primarily theoretical, focusing on algorithmic formulations and mathematical proofs. The paper elaborates on the initialization of hash functions, calculation of maximum values, and derivation of variance through probabilistic inequalities and distribution properties. Specific examples and theoretical analyses are used to validate the method's efficiency and accuracy, though there is no mention of physical hardware, software implementations, or empirical datasets tested on computational resources.",
+      "results": "The new method, using the Gumbel distribution, achieves a simpler analysis while providing accurate cardinality estimates with reduced variance under theoretical models. For example, Algorithm 1 outputs Z such that |Z−n| ≤ n · (πk^{−1/2} + O(k^{−1})) with a probability of 5/6. Similarly, Algorithm 2 achieves |Z−n| = πnk^{−1/2} + O(k) with a probability of 2/3 using stochastic averaging. Algorithms demonstrated consistent performance with cardinality estimates showing tight bounds and reduced error variations when compared with initial expectations.",
+      "limitations": "The paper acknowledges that while the new approach simplifies the theoretical analysis of cardinality estimation, it might not directly address practical issues related to memory usage in traditional LogLog/HyperLogLog methods. The inherent trade-off between simplicity and precision in real-world data streams is not fully explored, suggesting potential areas for future empirical validation and assessment of time-efficiency under various constraints.",
+      "key_numbers": [
+        {
+          "metric": "Estimate accuracy",
+          "value": "|Z−n| ≤ n · (πk^{-1/2} + O(k^{-1}))",
+          "condition": "Theoretical analysis of Algorithm 1"
+        },
+        {
+          "metric": "Estimate probability",
+          "value": "5/6",
+          "condition": "Algorithm 1"
+        },
+        {
+          "metric": "Estimate accuracy with stochastic averaging",
+          "value": "|Z−n| = πnk^{-1/2} + O(k)",
+          "condition": "Algorithm 2"
+        },
+        {
+          "metric": "Estimate probability with stochastic averaging",
+          "value": "2/3",
+          "condition": "Algorithm 2"
+        }
+      ],
+      "quotes": [
+        "Cardinality estimation is the task of approximating the number of distinct elements in a large dataset with possibly repeating elements.",
+        "Instead of analyzing the variance of the estimator itself, we show bounds on intermediate process of maximum of Gumbel random variables."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "We propose to replace geometric distribution with Gumbel distribution, which has the crucial property."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research addresses the challenge of cardinality estimation in large datasets, specifically targeting the simplicity and efficiency of analysis. Current popular methods like LogLog and HyperLogLog, while effective, have complex analytic backgrounds that are not easily accessible. Simplifying the statistical analysis of these methods without sacrificing accuracy is essential for broader usability and comprehension. This research seeks to replace the geometric distribution used in these methods with a continuous Gumbel distribution, thereby simplifying the inherent complexity and improving the smoothness of the estimator's behavior.\n\nMETHODOLOGY: The methodology involves modifying existing LogLog and HyperLogLog algorithms by substituting the geometric distribution with a Gumbel distribution. This change leverages a key property of the Gumbel distribution: the maximum value of independent Gumbel random variables maintains the distributional characteristics, simplified by a constant shift. This allows for easier estimation of cardinality values directly from maximum observed values in a dataset stream. The authors provide algorithms for both geometric and harmonic averaging, and propose techniques for stochastic averaging, all of which use Gumbel-distributed values to estimate the number of distinct elements.\n\nEXPERIMENTAL SETUP: The experimental setup is primarily theoretical, focusing on algorithmic formulations and mathematical proofs. The paper elaborates on the initialization of hash functions, calculation of maximum values, and derivation of variance through probabilistic inequalities and distribution properties. Specific examples and theoretical analyses are used to validate the method's efficiency and accuracy, though there is no mention of physical hardware, software implementations, or empirical datasets tested on computational resources.\n\nRESULTS: The new method, using the Gumbel distribution, achieves a simpler analysis while providing accurate cardinality estimates with reduced variance under theoretical models. For example, Algorithm 1 outputs Z such that |Z−n| ≤ n · (πk^{−1/2} + O(k^{−1})) with a probability of 5/6. Similarly, Algorithm 2 achieves |Z−n| = πnk^{−1/2} + O(k) with a probability of 2/3 using stochastic averaging. Algorithms demonstrated consistent performance with cardinality estimates showing tight bounds and reduced error variations when compared with initial expectations.\n\nKEY NUMBERS (verified to appear in the paper):\n- Estimate accuracy: |Z−n| ≤ n · (πk^{-1/2} + O(k^{-1})) (Theoretical analysis of Algorithm 1)\n- Estimate probability: 5/6 (Algorithm 1)\n- Estimate accuracy with stochastic averaging: |Z−n| = πnk^{-1/2} + O(k) (Algorithm 2)\n- Estimate probability with stochastic averaging: 2/3 (Algorithm 2)\n\nLIMITATIONS: The paper acknowledges that while the new approach simplifies the theoretical analysis of cardinality estimation, it might not directly address practical issues related to memory usage in traditional LogLog/HyperLogLog methods. The inherent trade-off between simplicity and precision in real-world data streams is not fully explored, suggesting potential areas for future empirical validation and assessment of time-efficiency under various constraints.\n\nQUOTES (verified verbatim):\n- \"Cardinality estimation is the task of approximating the number of distinct elements in a large dataset with possibly repeating elements.\"\n- \"Instead of analyzing the variance of the estimator itself, we show bounds on intermediate process of maximum of Gumbel random variables.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Leibniz international proceedings in informatics",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3054334137",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "HyperLogLog (HLL) Security: Inflating Cardinality Estimates",
+    "paper_id": "https://arxiv.org/abs/2011.10355",
+    "arxiv_id": "https://arxiv.org/abs/2011.10355",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.DS"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Pedro Reviriego",
+      "Pablo Adell",
+      "Daniel Ting"
+    ],
+    "abstract": "Counting the number of distinct elements on a set is needed in many applications, for example to track the number of unique users in Internet services or the number of distinct flows on a network. In many cases, an estimate rather than the exact value is sufficient and thus many algorithms for cardinality estimation that significantly reduce the memory and computation requirements have been proposed. Among them, Hyperloglog has been widely adopted in both software and hardware implementations. The security of Hyperloglog has been recently studied showing that an attacker can create a set of elements that produces a cardinality estimate that is much smaller than the real cardinality of the set. This set can be used for example to evade detection systems that use Hyperloglog. In this paper, the security of Hyperloglog is considered from the opposite angle: the attacker wants to create a small set that when inserted on the Hyperloglog produces a large cardinality estimate. This set can be used to trigger false alarms in detection systems that use Hyperloglog but more interestingly, it can be potentially used to inflate the visits to websites or the number of hits of online advertisements. Our analysis shows that an attacker can create a set with a number of elements equal to the number of registers used in the Hyperloglog implementation that produces any arbitrary cardinality estimate. This has been validated in two commercial implementations of Hyperloglog: Presto and Redis. Based on those results, we also consider the protection of Hyperloglog against such an attack.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses security issues in HyperLogLog, which indirectly relates to improved techniques but does not focus on the main accuracy-memory trade-offs or enhancements in the algorithm itself."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3107382496",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Cardinalities estimation under sliding time window by sharing HyperLogLog Counter",
+    "paper_id": "https://arxiv.org/abs/1810.13132",
+    "arxiv_id": "https://arxiv.org/abs/1810.13132",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI",
+      "cs.DC"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Jie Xu"
+    ],
+    "abstract": "Cardinalities estimation is an important research topic in network management and security. How to solve this problem under sliding time window is a hot topic. HyperLogLog is a memory efficient algorithm work under a fixed time window. A sliding version of HyperLogLog can work under sliding time window by replacing every counter of HyperLogLog with a list of feature possible maxim (LFPM). But LFPM is a dynamic structure whose size is variable at running time. This paper proposes a novel counter for HyperLogLog which consumes smaller size of memory than that of LFPM. Our counter is called bit distance recorder BDR, because it maintains the distance of every left most \"1\" bit position. The size of BDR is fixed. Based on BDR, we design a multi hosts' cardinalities estimation algorithm under sliding time window, virtual bit distance recorder VBDR. VBDR allocate a virtual vector of BDR for every host and every physical BDR is shared by several hosts to improve the memory usage. After a small modifcation, we propose another two parallel versions of VBDR which can run on GPU to handle high speed traffic. One of these parallel VBDR is fast in IP pair scanning and the other one is memory efficient. BDR is also suitable for other cardinality estimation algorithms such as PCSA, LogLog.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses cardinality estimation techniques for streaming data with HyperLogLog, but it focuses on sliding time window modifications and specific network management applications rather than general improvements to HyperLogLog."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Security of HyperLogLog (HLL) Cardinality Estimation: Vulnerabilities and Protection",
+    "paper_id": "https://arxiv.org/abs/2002.06463",
+    "arxiv_id": "https://arxiv.org/abs/2002.06463",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Pedro Reviriego",
+      "Daniel Ting"
+    ],
+    "abstract": "Count distinct or cardinality estimates are widely used in network monitoring for security. They can be used, for example, to detect the malware spread, network scans, or a denial of service attack. There are many algorithms to estimate cardinality. Among those, HyperLogLog (HLL) has been one of the most widely adopted. HLL is simple, provides good cardinality estimates over a wide range of values, requires a small amount of memory, and allows merging of estimates from different sources. However, as HLL is increasingly used to detect attacks, it can itself become the target of attackers that want to avoid being detected. To the best of our knowledge, the security of HLL has not been studied before. In this letter, we take an initial step in its study by first exposing a vulnerability of HLL that allows an attacker to manipulate its estimate. This shows the importance of designing secure HLL implementations. In the second part of the letter, we propose an efficient protection technique to detect and avoid the HLL manipulation. The results presented strongly suggest that the security of HLL should be further studied given that it is widely adopted in many networking and computing applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on security vulnerabilities and protections for HLL, not on improvements in accuracy or memory trade-offs."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Non-Mergeable Sketching for Cardinality Estimation",
+    "paper_id": "https://arxiv.org/abs/2008.08739",
+    "arxiv_id": "https://arxiv.org/abs/2008.08739",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Seth Pettie",
+      "Dingyu Wang",
+      "Longhui Yin"
+    ],
+    "abstract": "Cardinality estimation is perhaps the simplest non-trivial statistical problem that can be solved via sketching. Industrially-deployed sketches like HyperLogLog, MinHash, and PCSA are mergeable, which means that large data sets can be sketched in a distributed environment, and then merged into a single sketch of the whole data set. In the last decade a variety of sketches have been developed that are non-mergeable, but attractive for other reasons. They are simpler, their cardinality estimates are strictly unbiased, and they have substantially lower variance.\n  We evaluate sketching schemes on a reasonably level playing field, in terms of their memory-variance product (MVP). E.g., a sketch that occupies $5m$ bits and whose relative variance is $2/m$ (standard error $\\sqrt{2/m}$) has an MVP of $10$. Our contributions are as follows.\n  Cohen and Ting independently discovered what we call the Martingale transform for converting a mergeable sketch into a non-mergeable sketch. We present a simpler way to analyze the limiting MVP of Martingale-type sketches.\n  We prove that the \\Martingale{} transform is optimal in the non-mergeable world, and that \\Martingale{} \\fishmonger{} in particular is optimal among linearizable sketches, with an MVP of $H_0/2 \\approx 1.63$. E.g., this is circumstantial evidence that to achieve 1\\% standard error, we cannot do better than a 2 kilobyte sketch.\n  \\Martingale{} \\fishmonger{} is neither simple nor practical. We develop a new mergeable sketch called \\Curtain{} that strikes a nice balance between simplicity and efficiency, and prove that \\Martingale{} \\Curtain{} has limiting $\\MVP\\approx 2.31$. It can be updated with $O(1)$ memory accesses and it has lower empirical variance than \\Martingale{} \\LogLog, a practical non-mergeable version of HyperLogLog.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses non-mergeable sketching for cardinality estimation, which is only weakly related to improved HyperLogLog techniques for memory-accuracy trade-offs."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Using HyperLogLog to Prevent Data Retention in Social Media Streaming Data Analytics",
+    "paper_id": "https://doi.org/10.3390/ijgi12020060",
+    "arxiv_id": "https://doi.org/10.3390/ijgi12020060",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Marc Löchner",
+      "Dirk Burghardt"
+    ],
+    "abstract": "Social media data is widely used to gain insights about social incidents, whether on a local or global scale. Within the process of analyzing and evaluating the data, it is common practice to download and store it locally. Considerations about privacy protection of social media users are often neglected thereby. However, protecting privacy when dealing with personal data is demanded by laws and ethics. In this paper we introduce a method to store social media data using the cardinality estimator HyperLogLog. Based on an exemplary disaster management scenario, we show that social media data can be analyzed by counting occurrences of posts, without becoming in possession of the actual raw data. For social media data analyses like these, that are based on counting occurrences, cardinality estimation suffices the task. Thus, the risk of abuse, loss or public exposure of the data can be mitigated and privacy of social media users can be preserved. The ability to do unions and intersections on multiple data sets further encourages the use of this technology. We provide a proof-of-concept implementation for our introduced method, using data provided by the Twitter API.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper applies HyperLogLog in the context of social media data privacy, which relates to the subtopic but is focused on a specific application domain."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ISPRS International Journal of Geo-Information",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4319963673",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "A Survey on Advancing the DBMS Query Optimizer: Cardinality Estimation, Cost Model, and Plan Enumeration",
+    "paper_id": "https://arxiv.org/abs/2101.01507",
+    "arxiv_id": "https://arxiv.org/abs/2101.01507",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Hai Lan",
+      "Zhifeng Bao",
+      "Yuwei Peng"
+    ],
+    "abstract": "Abstract Query optimizer is at the heart of the database systems. Cost-based optimizer studied in this paper is adopted in almost all current database systems. A cost-based optimizer introduces a plan enumeration algorithm to find a (sub)plan, and then uses a cost model to obtain the cost of that plan, and selects the plan with the lowest cost. In the cost model, cardinality, the number of tuples through an operator, plays a crucial role. Due to the inaccuracy in cardinality estimation, errors in cost model, and the huge plan space, the optimizer cannot find the optimal execution plan for a complex query in a reasonable time. In this paper, we first deeply study the causes behind the limitations above. Next, we review the techniques used to improve the quality of the three key components in the cost-based optimizer, cardinality estimation, cost model, and plan enumeration. We also provide our insights on the future directions for each of the above aspects.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on query optimization in database systems, which bears only a weak connection to improved HyperLogLog techniques for streaming data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Data Science and Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3119448165",
+      "cited_by_count": 100
+    }
+  },
+  {
+    "title": "ConvMADE: Convolution Makes Cardinality Estimation Stronger",
+    "paper_id": "https://doi.org/10.1109/access.2023.3312312",
+    "arxiv_id": "https://doi.org/10.1109/access.2023.3312312",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Chao Gao",
+      "Jiong Yu",
+      "Zhenzhen He",
+      "Xiaoqiao Xiong"
+    ],
+    "abstract": "Cardinality estimation is critical for optimizing database queries, and accurate results are essential for a good query plan. Traditional models use statistical principles but struggle with complex data associations. Learning-based methods solve these problems but need to improve accuracy and reduce parameter size, and adapt to multi-table training. Therefore, we propose the Convolutional Masked Autoencoder for Distribution Estimation(ConvMADE) model, which uses the Re-parameterization Convolution(RepConv) structure, which enhances the ability of the model to obtain data features, thereby improving the accuracy of cardinality estimation. At the same time, the DepthWise Multilayer Perceptron (DWMP) structure is added to reduce the number of model parameters, and each table is explicitly trained to improve the ability to capture multi-table data features. We compare the ConvMADE model with traditional and learning-based methods on the DMV and IMDB datasets. The results show that the performance of the ConvMADE model in both single-table and multi-table models is superior to other models, and the parameter amount of the ConvMADE model is much lower than that of the baseline model. The single table can be as low as 18% of the baseline model, the multi-table can be as low as 81%, and the multi-table average q-error is 27.2% lower than the baseline model.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses a method for cardinality estimation in database queries, not focusing on improving HyperLogLog techniques directly."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4386453455",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "How can sliding HyperLogLog and EWMA detect port scan attacks in IP traffic?",
+    "paper_id": "https://doi.org/10.1186/1687-417x-2014-5",
+    "arxiv_id": "https://doi.org/10.1186/1687-417x-2014-5",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Yousra Chabchoub",
+      "Raja Chiky",
+      "Betül Doğan"
+    ],
+    "abstract": "IP networks are constantly targeted by new techniques of denial of service attacks (SYN flooding, port scan, UDP flooding, etc), causing service disruption and considerable financial damage. The on-line detection of DoS attacks in the current high-bit rate IP traffic is a big challenge. We propose in this paper an on-line algorithm for port scan detection. It is composed of two complementary parts: First, a probabilistic counting part, where the number of distinct destination ports is estimated by adapting a method called ‘sliding HyperLogLog’ to the context of port scan in IP traffic. Second, a decisional mechanism is performed on the estimated number of destination ports in order to detect in real time any behavior that could be related to a malicious traffic. This latter part is mainly based on the exponentially weighted moving average algorithm (EWMA) that we adapted to the context of on-line analysis by adding a learning step (supposed without attacks) and improving its update mechanism. The obtained port scan detecting method is tested against real IP traffic containing some attacks. It detects all the port scan attacks within a very short time response (of about 30 s) and without any false positive. The algorithm uses a very small total memory of less than 22 kb and has a very good accuracy on the estimation of the number of destination ports (a relative error of about 3.25 % ), which is in agreement with the theoretical bounds provided by the sliding HyperLogLog algorithm.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper adapts HyperLogLog for port scan detection in IP traffic, which is a different domain, but it involves discussing improvements to the HyperLogLog technique itself."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "EURASIP Journal on Information Security",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2096494031",
+      "cited_by_count": 32
+    }
+  },
+  {
+    "title": "Cardinality is Not Enough: Super Host Detection via Segmented Cardinality Estimation",
+    "paper_id": "https://arxiv.org/abs/2604.02379",
+    "arxiv_id": "https://arxiv.org/abs/2604.02379",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Yilin Zhao",
+      "Jiawei Huang",
+      "Xianshi Su",
+      "Weihe Li",
+      "Xin Li",
+      "Yan Liu",
+      "Jiacheng Xie",
+      "Qichen Su",
+      "Jin Ye",
+      "Wanchun Jiang",
+      "Jianxin Wang"
+    ],
+    "abstract": "Accurately detecting super host that establishes connections to a large number of distinct peers is significant for mitigating web attacks and ensuring high quality of web service. Existing sketch-based approaches estimate the number of distinct connections called flow cardinality according to full IP addresses, while ignoring the fact that a malicious or victim super host often communicates with hosts within the same subnet, resulting in high false positive rates and low accuracy. Though hierarchical-structure based approaches could capture flow cardinality in subnet, they inherently suffer from high memory usage. To address these limitations, we propose SegSketch, a segmented cardinality estimation approach that employs a lightweight halved-segment hashing strategy to infer common prefix lengths of IP addresses, and estimates cardinality within subnet to enhance detection accuracy under constrained memory size. Experiments driven by real-world traces demonstrate that, SegSketch improves F1-Score by up to 8.04x compared to state-of-the-art solutions, particularly under small memory budgets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses cardinality estimation for super host detection, which is a different task than general accuracy-memory trade-offs or improved HyperLogLog techniques on streaming data."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7151672931",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "KrakenUniq: confident and fast metagenomics classification using unique k-mer counts",
+    "paper_id": "https://doi.org/10.1186/s13059-018-1568-0",
+    "arxiv_id": "https://doi.org/10.1186/s13059-018-1568-0",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Florian P. Breitwieser",
+      "Daniel N. Baker",
+      "Steven L. Salzberg"
+    ],
+    "abstract": "False-positive identifications are a significant problem in metagenomics classification. We present KrakenUniq, a novel metagenomics classifier that combines the fast k-mer-based classification of Kraken with an efficient algorithm for assessing the coverage of unique k-mers found in each species in a dataset. On various test datasets, KrakenUniq gives better recall and precision than other methods and effectively classifies and distinguishes pathogens with low abundance from false positives in infectious disease samples. By using the probabilistic cardinality estimator HyperLogLog, KrakenUniq runs as fast as Kraken and requires little additional memory. KrakenUniq is freely available at https://github.com/fbreitwieser/krakenuniq .",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper applies HyperLogLog to metagenomics, a specific domain, rather than improving HyperLogLog technically."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Genome biology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2950964375",
+      "cited_by_count": 477
+    }
+  },
+  {
+    "title": "A Survey of Distributed Data Aggregation Algorithms",
+    "paper_id": "https://arxiv.org/abs/1110.0725",
+    "arxiv_id": "https://arxiv.org/abs/1110.0725",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Paulo Jesus",
+      "Carlos Baquero",
+      "Paulo Sérgio Almeida"
+    ],
+    "abstract": "Distributed data aggregation is an important task, allowing the decentralized determination of meaningful global properties, which can then be used to direct the execution of other applications. The resulting values are derived by the distributed computation of functions like Count, Sum, and Average. Some application examples deal with the determination of the network size, total storage capacity, average load, majorities and many others. In the last decade, many different approaches have been proposed, with different trade-offs in terms of accuracy, reliability, message and time complexity. Due to the considerable amount and variety of aggregation algorithms, it can be difficult and time consuming to determine which techniques will be more appropriate to use in specific settings, justifying the existence of a survey to aid in this task. This work reviews the state of the art on distributed data aggregation algorithms, providing three main contributions. First, it formally defines the concept of aggregation, characterizing the different types of aggregation functions. Second, it succinctly describes the main aggregation techniques, organizing them in a taxonomy. Finally, it provides some guidelines toward the selection and use of the most relevant techniques, summarizing their principal characteristics.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper covers distributed data aggregation algorithms, which shares only a general relation with the topic of advanced HyperLogLog techniques for streaming data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Communications Surveys & Tutorials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2049278568",
+      "cited_by_count": 193
+    }
+  },
+  {
+    "title": "A survey of k-mer methods and applications in bioinformatics",
+    "paper_id": "https://doi.org/10.1016/j.csbj.2024.05.025",
+    "arxiv_id": "https://doi.org/10.1016/j.csbj.2024.05.025",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Camille M. Moeckel",
+      "Manvita Mareboina",
+      "Maxwell A. Konnaris",
+      "Candace S. Y. Chan",
+      "Ioannis Mouratidis",
+      "Austin Montgomery",
+      "Nikol Chantzi",
+      "Georgios A. Pavlopoulos",
+      "Ilias Georgakopoulos‐Soares"
+    ],
+    "abstract": "The rapid progression of genomics and proteomics has been driven by the advent of advanced sequencing technologies, large, diverse, and readily available omics datasets, and the evolution of computational data processing capabilities. The vast amount of data generated by these advancements necessitates efficient algorithms to extract meaningful information. K-mers serve as a valuable tool when working with large sequencing datasets, offering several advantages in computational speed and memory efficiency and carrying the potential for intrinsic biological functionality. This review provides an overview of the methods, applications, and significance of k-mers in genomic and proteomic data analyses, as well as the utility of absent sequences, including nullomers and nullpeptides, in disease detection, vaccine development, therapeutics, and forensic science. Therefore, the review highlights the pivotal role of k-mers in addressing current genomic and proteomic problems and underscores their potential for future breakthroughs in research.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on k-mer methods in bioinformatics, which is not relevant to improved HyperLogLog techniques."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computational and Structural Biotechnology Journal",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4398177119",
+      "cited_by_count": 130
+    }
+  },
+  {
+    "title": "A survey of challenges for runtime verification from advanced application domains (beyond software)",
+    "paper_id": "https://doi.org/10.1007/s10703-019-00337-w",
+    "arxiv_id": "https://doi.org/10.1007/s10703-019-00337-w",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "César Sánchez",
+      "Gerardo Schneider",
+      "Wolfgang Ahrendt",
+      "Ezio Bartocci",
+      "Domenico Bianculli",
+      "Christian Colombo",
+      "Ylìès Falcone",
+      "Adrian Francalanza",
+      "Srđan Krstić",
+      "Joa̋o M. Lourenço",
+      "Dejan Ničković",
+      "Gordon J. Pace",
+      "José Rufino",
+      "Julien Signoles",
+      "Dmitriy Traytel",
+      "Alexander Weiß"
+    ],
+    "abstract": "Abstract Runtime verification is an area of formal methods that studies the dynamic analysis of execution traces against formal specifications. Typically, the two main activities in runtime verification efforts are the process of creating monitors from specifications, and the algorithms for the evaluation of traces against the generated monitors. Other activities involve the instrumentation of the system to generate the trace and the communication between the system under analysis and the monitor. Most of the applications in runtime verification have been focused on the dynamic analysis of software, even though there are many more potential applications to other computational devices and target systems. In this paper we present a collection of challenges for runtime verification extracted from concrete application domains, focusing on the difficulties that must be overcome to tackle these specific challenges. The computational models that characterize these domains require to devise new techniques beyond the current state of the art in runtime verification.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is unrelated; it focuses on runtime verification, not streaming data or HyperLogLog techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Formal Methods in System Design",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2901580792",
+      "cited_by_count": 106
+    }
+  },
+  {
+    "title": "Locating highly connected clusters in large networks with HyperLogLog counters",
+    "paper_id": "https://arxiv.org/abs/2101.04610",
+    "arxiv_id": "https://arxiv.org/abs/2101.04610",
+    "source": "arxiv",
+    "categories": [
+      "cs.SI",
+      "math.PR"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Lotte Weedage",
+      "Nelly Litvak",
+      "Clara Stegehuis"
+    ],
+    "abstract": "In this paper we introduce a new method to locate highly connected clusters in a network. Our proposed approach adapts the HyperBall algorithm to localize regions with a high density of small subgraph patterns in large graphs in a memory-efficient manner. We use this method to evaluate three measures of subgraph connectivity: conductance, the number of triangles, and transitivity. We demonstrate that our algorithm, applied to these measures, helps to identify clustered regions in graphs, and provides good seed sets for community detection algorithms such as PageRank-Nibble. We analytically obtain the performance guarantees of our new algorithms, and demonstrate their effectiveness in a series of numerical experiments on synthetic and real-world networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper applies HyperLogLog to network analysis, not improving its accuracy-memory trade-offs for streaming data estimation."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Average Distance Approximation for Static Large Graphs",
+    "paper_id": "https://arxiv.org/abs/2608.16916",
+    "arxiv_id": "https://arxiv.org/abs/2608.16916",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.AI",
+      "cs.CG"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Kartikey Ahlawat"
+    ],
+    "abstract": "Calculating average distances in large-scale networks is computationally intensive and constrained by limited main memory, posing a significant challenge in graph analytics. This study explores and evaluates two primary approaches for estimating average distances: a graph sampling-based method (Random Walk) and landmark-based methods, including the Size Estimation Framework (SEF) and the Eppstein-Wang (EW) algorithm. Random Walk was found to be unreliable for small sample sizes and computationally expensive for larger ones, requiring at least 15% of nodes for accuracy. Landmark-based approaches, leveraging probabilistic data structures like HyperLogLog for memory-efficient neighbor exploration, demonstrated superior performance. Among these, the SEF algorithm offers better memory efficiency, while the EW algorithm achieves higher accuracy with lower computation time. Experiments on static, undirected, and unweighted graphs (both unipartite and bipartite) revealed that the EW algorithm produced results with an error margin as low as 0.02%. Additionally, a subset of 100 randomly selected nodes was sufficient for accurate estimations in most large graphs. The findings indicate that the EW algorithm provides a practical and scalable solution for average distance estimation, with higher reliability on unipartite graphs compared to bipartite graphs.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on graph analytics using HyperLogLog but does not directly address HyperLogLog techniques for streaming data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Persistent Spread Measurement for Big Network Data Based on Register Intersection",
+    "paper_id": "https://arxiv.org/abs/1704.03911",
+    "arxiv_id": "https://arxiv.org/abs/1704.03911",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI",
+      "cs.PF"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "You Zhou",
+      "Yian Zhou",
+      "Min Chen",
+      "Shigang Chen"
+    ],
+    "abstract": "Persistent spread measurement is to count the number of distinct elements that persist in each network flow for predefined time periods. It has many practical applications, including detecting long-term stealthy network activities in the background of normal-user activities, such as stealthy DDoS attack, stealthy network scan, or faked network trend, which cannot be detected by traditional flow cardinality measurement. With big network data, one challenge is to measure the persistent spreads of a massive number of flows without incurring too much memory overhead as such measurement may be performed at the line speed by network processors with fast but small on-chip memory. We propose a highly compact Virtual Intersection HyperLogLog (VI-HLL) architecture for this purpose. It achieves far better memory efficiency than the best prior work of V-Bitmap, and in the meantime drastically extends the measurement range. Theoretical analysis and extensive experiments demonstrate that VI-HLL provides good measurement accuracy even in very tight memory space of less than 1 bit per flow.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper introduces a new HyperLogLog variant for network data but is focused on a specific application, making it tangentially relevant to improved HLL techniques."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Dashing: fast and accurate genomic distances with HyperLogLog",
+    "paper_id": "https://doi.org/10.1186/s13059-019-1875-0",
+    "arxiv_id": "https://doi.org/10.1186/s13059-019-1875-0",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Daniel N. Baker",
+      "Ben Langmead"
+    ],
+    "abstract": "Dashing is a fast and accurate software tool for estimating similarities of genomes or sequencing datasets. It uses the HyperLogLog sketch together with cardinality estimation methods that are specialized for set unions and intersections. Dashing summarizes genomes more rapidly than previous MinHash-based methods while providing greater accuracy across a wide range of input sizes and sketch sizes. It can sketch and calculate pairwise distances for over 87K genomes in 6 minutes. Dashing is open source and available at https://github.com/dnbaker/dashing.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper applies HyperLogLog techniques to genomic data, a specific application domain, rather than improving the techniques generally."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Genome biology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2992400060",
+      "cited_by_count": 120
+    }
+  },
+  {
+    "title": "Accelerating the HyperLogLog Cardinality Estimation Algorithm",
+    "paper_id": "https://doi.org/10.1155/2017/2040865",
+    "arxiv_id": "https://doi.org/10.1155/2017/2040865",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Cem Bozkus",
+      "Basilio B. Fraguela"
+    ],
+    "abstract": "In recent years, vast amounts of data of different kinds, from pictures and videos from our cameras to software logs from sensor networks and Internet routers operating day and night, are being generated. This has led to new big data problems, which require new algorithms to handle these large volumes of data and as a result are very computationally demanding because of the volumes to process. In this paper, we parallelize one of these new algorithms, namely, the HyperLogLog algorithm, which estimates the number of different items in a large data set with minimal memory usage, as it lowers the typical memory usage of this type of calculation from O(n) to O(1) . We have implemented parallelizations based on OpenMP and OpenCL and evaluated them in a standard multicore system, an Intel Xeon Phi, and two GPUs from different vendors. The results obtained in our experiments, in which we reach a speedup of 88.6 with respect to an optimized sequential implementation, are very positive, particularly taking into account the need to run this kind of algorithm on large amounts of data.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper accelerates HyperLogLog but does not focus on improving its techniques specifically."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Scientific Programming",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2754814717",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "A Fair and Memory/Time-efficient Hashmap",
+    "paper_id": "https://arxiv.org/abs/2307.11355",
+    "arxiv_id": "https://arxiv.org/abs/2307.11355",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Abolfazl Asudeh",
+      "Nima Shahbazi",
+      "Stavros Sintos"
+    ],
+    "abstract": "Hashmap is a fundamental data structure in computer science. There has been extensive research on constructing hashmaps that minimize the number of collisions leading to efficient lookup query time. Recently, the data-dependant approaches, construct hashmaps tailored for a target data distribution that guarantee to uniformly distribute data across different buckets and hence minimize the collisions. Still, to the best of our knowledge, none of the existing technique guarantees group fairness among different groups of items stored in the hashmap. Therefore, in this paper, we introduce FairHash, a data-dependant hashmap that guarantees uniform distribution at the group-level across hash buckets, and hence, satisfies the statistical parity notion of group fairness. We formally define, three notions of fairness and, unlike existing work, FairHash satisfies all three of them simultaneously. We propose three families of algorithms to design fair hashmaps, suitable for different settings. Our ranking-based algorithms reduce the unfairness of data-dependant hashmaps without any memory-overhead. The cut-based algorithms guarantee zero-unfairness in all cases, irrespective of how the data is distributed, but those introduce an extra memory-overhead. Last but not least, the discrepancy-based algorithms enable trading off between various fairness notions. In addition to the theoretical analysis, we perform extensive experiments to evaluate the efficiency and efficacy of our algorithms on real datasets. Our results verify the superiority of FairHash compared to the other baselines on fairness at almost no performance cost.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on fair hashing techniques, unrelated to HyperLogLog or Bloom filters and their improvements."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4385219711",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Efficient and Accurate Differentially Private Cardinality Continual Releases",
+    "paper_id": "https://doi.org/10.1145/3725288",
+    "arxiv_id": "https://doi.org/10.1145/3725288",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Dongdong Xie",
+      "Pinghui Wang",
+      "Quanqing Xu",
+      "Chuanhui Yang",
+      "Rundong Li"
+    ],
+    "abstract": "Accurately estimating the number of unique elements that appear in data streams in real time is a fundamental problem with applications including network traffic monitoring and real-time social media analytics. Traditional sketch-based algorithms such as FM Sketch and HyperLogLog offer memory-friendly solutions for cardinality estimation but fall short in scenarios where the stream elements are privacy-sensitive and require differential privacy. Although recent approaches have incorporated differential privacy into the above cardinality estimators, they are limited to single-query settings, restricting their applicability. Previous methods for private cardinality continual release settings-i.e., releasing the cardinality after each new element in the stream-demand large memory resources and are thus difficult to apply in practice. In this paper, we present a novel cardinality estimation framework, FC, which ensures differential privacy under continual releases while simultaneously achieving low memory usage, high accuracy, and efficient computation. Our approach innovatively leverages an efficient cardinality estimator and privacy-preserving mechanisms to overcome the limitations of existing methods. Comprehensive experiments demonstrate that our method reduces memory usage by up to 504 times compared to the best previous method while maintaining nearly the same accuracy. Additionally, under identical memory constraints, our method improves the estimation accuracy by orders of magnitude.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses improved cardinality estimation with differential privacy, using HyperLogLog techniques, relevant but not specifically focused on the improvements of HyperLogLog."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on Management of Data",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4411403445",
+      "cited_by_count": 1
+    }
+  }
+]

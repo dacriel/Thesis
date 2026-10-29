@@ -1,0 +1,1299 @@
+[
+  {
+    "title": "Optimizing Bloom Filter: Challenges, Solutions, and Comparisons",
+    "paper_id": "https://arxiv.org/abs/1804.04777",
+    "arxiv_id": "https://arxiv.org/abs/1804.04777",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Lailong Luo",
+      "Deke Guo",
+      "Richard T. B. Ma",
+      "Ori Rottenstreich",
+      "Xueshan Luo"
+    ],
+    "abstract": "Bloom filter (BF) has been widely used to support membership query, i.e., to judge whether a given element x is a member of a given set S or not. Recent years have seen a flourish design explosion of BF due to its characteristic of space-efficiency and the functionality of constant-time membership query. The existing reviews or surveys mainly focus on the applications of BF, but fall short in covering the current trends, thereby lacking intrinsic understanding of their design philosophy. To this end, this survey provides an overview of BF and its variants, with an emphasis on the optimization techniques. Basically, we survey the existing variants from two dimensions, i.e., performance and generalization. To improve the performance, dozens of variants devote themselves to reducing the false positives and implementation costs. Besides, tens of variants generalize the BF framework in more scenarios by diversifying the input sets and enriching the output functionalities. To summarize the existing efforts, we conduct an in-depth study of the existing literature on BF optimization, covering more than 60 variants. We unearth the design philosophy of these variants and elaborate how the employed optimization techniques improve BF. Furthermore, comprehensive analysis and qualitative comparison are conducted from the perspectives of BF components. Lastly, we highlight the future trends of designing BFs. This is, to the best of our knowledge, the first survey that accomplishes such goals.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper provides an in-depth study of Bloom filter variants and optimization techniques, directly addressing variations and enhancements, which aligns perfectly with the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "This paper examines the optimization of Bloom Filters (BF) and their variants focusing particularly on optimizing performance and generalization techniques. The research seeks to improve BF by reducing false positives, implementation costs, and expanding its use over diverse datasets and functionalities. Understanding and optimizing BF is crucial because of its widespread application in areas demanding space-efficiency and rapid membership queries. Furthermore, the paper addresses the limitations in current surveys by providing a comprehensive analysis of BF optimization techniques and possible future trends.",
+      "methodology": "The authors conducted a detailed survey of more than 60 Bloom Filter variants. They categorized and analyzed these variants by focusing on two primary dimensions, performance, and generalization. For performance optimization, they examined techniques aimed at reducing false positives and easing implementation. For generalization, they looked at how BFs are adapted to various datasets and functionalities. A systematic review was carried out to reveal the underlying design philosophies and actual improvements brought by different optimization techniques.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "This survey categorizes over 60 Bloom Filter variants based on their optimization techniques and provides a comprehensive analysis from the perspectives of performance and generalization. The paper highlights that through optimization, many variants were able to reduce false positives, which is one of the critical challenges in BF application. Furthermore, variants have extended the basic BF framework to support more complex functionalities and operate efficiently in diverse scenarios.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": [
+        "To improve the performance, dozens of variants devote themselves to reducing the false positives and implementation costs.",
+        "Basically, we survey the existing variants from two dimensions, i.e., performance and generalization.",
+        "Tens of variants generalize the BF framework in more scenarios by diversifying the input sets and enriching the output functionalities."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: This paper examines the optimization of Bloom Filters (BF) and their variants focusing particularly on optimizing performance and generalization techniques. The research seeks to improve BF by reducing false positives, implementation costs, and expanding its use over diverse datasets and functionalities. Understanding and optimizing BF is crucial because of its widespread application in areas demanding space-efficiency and rapid membership queries. Furthermore, the paper addresses the limitations in current surveys by providing a comprehensive analysis of BF optimization techniques and possible future trends.\n\nMETHODOLOGY: The authors conducted a detailed survey of more than 60 Bloom Filter variants. They categorized and analyzed these variants by focusing on two primary dimensions, performance, and generalization. For performance optimization, they examined techniques aimed at reducing false positives and easing implementation. For generalization, they looked at how BFs are adapted to various datasets and functionalities. A systematic review was carried out to reveal the underlying design philosophies and actual improvements brought by different optimization techniques.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: This survey categorizes over 60 Bloom Filter variants based on their optimization techniques and provides a comprehensive analysis from the perspectives of performance and generalization. The paper highlights that through optimization, many variants were able to reduce false positives, which is one of the critical challenges in BF application. Furthermore, variants have extended the basic BF framework to support more complex functionalities and operate efficiently in diverse scenarios.\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"To improve the performance, dozens of variants devote themselves to reducing the false positives and implementation costs.\"\n- \"Basically, we survey the existing variants from two dimensions, i.e., performance and generalization.\"\n- \"Tens of variants generalize the BF framework in more scenarios by diversifying the input sets and enriching the output functionalities.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Communications Surveys & Tutorials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2964277307",
+      "cited_by_count": 240
+    }
+  },
+  {
+    "title": "Hash Adaptive Bloom Filter",
+    "paper_id": "https://arxiv.org/abs/2106.07037",
+    "arxiv_id": "https://arxiv.org/abs/2106.07037",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Rongbiao Xie",
+      "Meng Li",
+      "Zheyu Miao",
+      "Rong Gu",
+      "He Huang",
+      "Haipeng Dai",
+      "Guihai Chen"
+    ],
+    "abstract": "Bloom filter is a compact memory-efficient probabilistic data structure supporting membership testing, i.e., to check whether an element is in a given set. However, as Bloom filter maps each element with uniformly random hash functions, few flexibilities are provided even if the information of negative keys (elements are not in the set) are available. The problem gets worse when the misidentification of negative keys brings different costs. To address the above problems, we propose a new Hash Adaptive Bloom Filter (HABF) that supports the customization of hash functions for keys. The key idea of HABF is to customize the hash functions for positive keys (elements are in the set) to avoid negative keys with high cost, and pack customized hash functions into a lightweight data structure named HashExpressor. Then, given an element at query time, HABF follows a two-round pattern to check whether the element is in the set. Further, we theoretically analyze the performance of HABF and bound the expected false positive rate. We conduct extensive experiments on representative datasets, and the results show that HABF outperforms the standard Bloom filter and its cutting-edge variants on the whole in terms of accuracy, construction time, query time, and memory space consumption (Note that source codes are available in [1]).",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper specifically addresses variations and enhancements of Bloom Filters, which is the subonderwerp, by introducing a Hash Adaptive Bloom Filter."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the problem of improving the Bloom filter by customizing hash functions to reduce false positives involving negative keys, particularly under conditions where negative keys carry different costs. This is significant because traditional Bloom filters do not differentiate between keys based on cost and frequently use a uniform set of hash functions, leading to inefficiencies in various applications such as intrusion detection and databases where cost varies.",
+      "methodology": "The Hash Adaptive Bloom Filter (HABF) approach involves customizing hash functions for positive keys to minimize false positives from expensive negative keys. It introduces a novel data structure, HashExpressor, designed to store these customized hash functions efficiently. The technical core involves a two-round querying mechanism and the optimization of hash functions using a Two-Phase Joint Optimization (TPJO) algorithm, which is a greedy method with a performance bound. This method avoids the pitfalls of brute-force or computationally intensive models that were deemed impractical.",
+      "experimental_setup": "The experiments utilized datasets like Shalla's Blacklists and YCSB, structured with both uniform and skewed cost distributions. Various Bloom filter variants such as Xor filter, Weighted Bloom Filter, and multiple learned Bloom filters like LBF, Ada-BF, and SLBF were employed as baselines. Metrics included weighted false positive rates, construction time, query latency, and memory consumption, conducted on a server with Intel Xeon processors and NVIDIA GPUs.",
+      "results": "HABF consistently outperformed both traditional and learned Bloom filter variants in weighted FPR, particularly under skewed distributions. For instance, HABF achieved a weighted FPR improvement from 2.81% to 0.036% on the Shalla dataset when compared to standard Bloom filters. Moreover, f-HABF provided similar performance with reduced computational overhead. Overall, HABF exhibited lower space consumption while maintaining high accuracy and efficiency.",
+      "limitations": "The authors recognize limitations related to computational overhead in hash function selection, specifically, brute-force and machine learning-based approaches are impractical due to the high computational and memory costs. Additionally, space allocation within HashExpressor affects the probability of failure in hash function storage, highlighting the need for an optimal allocation strategy.",
+      "key_numbers": [
+        {
+          "metric": "Construction time",
+          "value": "1,411ns",
+          "condition": "Shalla dataset HABF"
+        },
+        {
+          "metric": "Query latency",
+          "value": "338ns",
+          "condition": "Shalla dataset HABF"
+        }
+      ],
+      "quotes": [
+        "\"The key idea of HABF is to customize the hash functions for positive keys...\"",
+        "\"...how to build a practical filter that takes advantage of the negative keys information remains unknown.\"",
+        "\"...there is no prior work on customizing hash functions for keys to address the defined problem above.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [],
+      "numbers_removed": [
+        {
+          "metric": "Weighted FPR",
+          "value": "0.036%",
+          "condition": "Shalla dataset with HABF at 1.5MB space size"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of improving the Bloom filter by customizing hash functions to reduce false positives involving negative keys, particularly under conditions where negative keys carry different costs. This is significant because traditional Bloom filters do not differentiate between keys based on cost and frequently use a uniform set of hash functions, leading to inefficiencies in various applications such as intrusion detection and databases where cost varies.\n\nMETHODOLOGY: The Hash Adaptive Bloom Filter (HABF) approach involves customizing hash functions for positive keys to minimize false positives from expensive negative keys. It introduces a novel data structure, HashExpressor, designed to store these customized hash functions efficiently. The technical core involves a two-round querying mechanism and the optimization of hash functions using a Two-Phase Joint Optimization (TPJO) algorithm, which is a greedy method with a performance bound. This method avoids the pitfalls of brute-force or computationally intensive models that were deemed impractical.\n\nEXPERIMENTAL SETUP: The experiments utilized datasets like Shalla's Blacklists and YCSB, structured with both uniform and skewed cost distributions. Various Bloom filter variants such as Xor filter, Weighted Bloom Filter, and multiple learned Bloom filters like LBF, Ada-BF, and SLBF were employed as baselines. Metrics included weighted false positive rates, construction time, query latency, and memory consumption, conducted on a server with Intel Xeon processors and NVIDIA GPUs.\n\nRESULTS: HABF consistently outperformed both traditional and learned Bloom filter variants in weighted FPR, particularly under skewed distributions. For instance, HABF achieved a weighted FPR improvement from 2.81% to 0.036% on the Shalla dataset when compared to standard Bloom filters. Moreover, f-HABF provided similar performance with reduced computational overhead. Overall, HABF exhibited lower space consumption while maintaining high accuracy and efficiency.\n\nKEY NUMBERS (verified to appear in the paper):\n- Construction time: 1,411ns (Shalla dataset HABF)\n- Query latency: 338ns (Shalla dataset HABF)\n\nLIMITATIONS: The authors recognize limitations related to computational overhead in hash function selection, specifically, brute-force and machine learning-based approaches are impractical due to the high computational and memory costs. Additionally, space allocation within HashExpressor affects the probability of failure in hash function storage, highlighting the need for an optimal allocation strategy.\n\nQUOTES (verified verbatim):\n- \"\"The key idea of HABF is to customize the hash functions for positive keys...\"\"\n- \"\"...how to build a practical filter that takes advantage of the negative keys information remains unknown.\"\"\n- \"\"...there is no prior work on customizing hash functions for keys to address the defined problem above.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE International Conference on Data Engineering (ICDE)",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3174745385",
+      "cited_by_count": 26
+    }
+  },
+  {
+    "title": "Autoscaling Bloom Filter: Controlling Trade-off Between True and False Positives",
+    "paper_id": "https://arxiv.org/abs/1705.03934",
+    "arxiv_id": "https://arxiv.org/abs/1705.03934",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Denis Kleyko",
+      "Abbas Rahimi",
+      "Ross W. Gayler",
+      "Evgeny Osipov"
+    ],
+    "abstract": "A Bloom filter is a simple data structure supporting membership queries on a set. The standard Bloom filter does not support the delete operation, therefore, many applications use a counting Bloom filter to enable deletion. This paper proposes a generalization of the counting Bloom filter approach, called \"autoscaling Bloom filters\", which allows adjustment of its capacity with probabilistic bounds on false positives and true positives. In essence, the autoscaling Bloom filter is a binarized counting Bloom filter with an adjustable binarization threshold. We present the mathematical analysis of the performance as well as give a procedure for minimization of the false positive rate.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper specifically addresses variations and enhancements of Bloom Filters, discussing a generalized approach to manage false and true positives, aligning perfectly with the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research explores the challenge of optimizing Bloom filters (BFs) to control the trade-off between true and false positives. The conventional Bloom filter lacks flexibility in adjusting the number of hash functions or the filter size once constructed. This limitation makes it difficult to adapt to dynamic changes in the number of stored elements. Autoscaling Bloom Filters (ABFs) are proposed as a novel solution, allowing probabilistic control over false positive rates without the need to reconstruct the entire filter, thus addressing practical adaptability issues in varied applications.",
+      "methodology": "The paper introduces the Autoscaling Bloom Filter (ABF), which generalizes the counting Bloom filter (CBF) by incorporating a dynamic binarization threshold. This threshold allows adjustments in response to variances in the number of stored elements while maintaining probabilistic bounds on false and true positives. The ABF operates with fixed hardware resources and variables, namely the binarization threshold (Θ) and the decision threshold (T), which can be adjusted dynamically. By optimizing these parameters, ABF minimizes false positives and operates efficiently without needing to rebuild the filter.",
+      "experimental_setup": "The experiments involve comparing the ABF with three other filters: an optimized BF, a nonoptimized BF, and a nonoptimized Retouched Bloom Filter (RBF) across a range of stored elements (50 to 5,000) with a fixed filter size (m = 10,000). The study also considers the optimization of ABF parameters (Θ, T) for varying numbers of elements, maintaining LTPR (lowest acceptable true positive rate) at 0.9. Parameters such as hash functions (k) are evaluated for their effect on performance metrics, including false positive rate (FPR) and accuracy (ACC).",
+      "results": "The ABF shows significant improvements in minimizing false positives. For example, with Θ = 4, the FPR drops from 0.52 (at Θ = 0) to 0.04, while maintaining a TPR of 0.98, improving accuracy by 31%. As the number of elements increases, ABF's FPR remains lower compared to nonoptimized BF and RBF, indicating superior performance over a wide range of dynamic input sizes. Furthermore, unlike optimized BFs which require frequent rebuilding, ABFs dynamically adjust thresholds without restructuring.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "False Positive Rate (FPR)",
+          "value": "0.04",
+          "condition": "ABF with Θ = 4"
+        },
+        {
+          "metric": "True Positive Rate (TPR)",
+          "value": "0.98",
+          "condition": "ABF with Θ = 4"
+        },
+        {
+          "metric": "Accuracy (ACC)",
+          "value": "0.97",
+          "condition": "ABF with Θ = 4"
+        },
+        {
+          "metric": "Optimal Threshold (Topt)",
+          "value": "100",
+          "condition": "SBF with k = 100"
+        },
+        {
+          "metric": "False Positive Rate (FPR)",
+          "value": "0.24",
+          "condition": "ABF with Θ = 1"
+        },
+        {
+          "metric": "True Positive Rate (TPR)",
+          "value": "0.97",
+          "condition": "ABF with Θ = 1"
+        },
+        {
+          "metric": "Accuracy Improvement",
+          "value": "31%",
+          "condition": "ABF with Θ = 4"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "This paper proposes a generalization of the counting Bloom filter approach.",
+        "The reduction in false positive rate is achieved by optimizing a threshold parameter.",
+        "In general, both parameters of the ABF, Θ and T, can be optimized."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research explores the challenge of optimizing Bloom filters (BFs) to control the trade-off between true and false positives. The conventional Bloom filter lacks flexibility in adjusting the number of hash functions or the filter size once constructed. This limitation makes it difficult to adapt to dynamic changes in the number of stored elements. Autoscaling Bloom Filters (ABFs) are proposed as a novel solution, allowing probabilistic control over false positive rates without the need to reconstruct the entire filter, thus addressing practical adaptability issues in varied applications.\n\nMETHODOLOGY: The paper introduces the Autoscaling Bloom Filter (ABF), which generalizes the counting Bloom filter (CBF) by incorporating a dynamic binarization threshold. This threshold allows adjustments in response to variances in the number of stored elements while maintaining probabilistic bounds on false and true positives. The ABF operates with fixed hardware resources and variables, namely the binarization threshold (Θ) and the decision threshold (T), which can be adjusted dynamically. By optimizing these parameters, ABF minimizes false positives and operates efficiently without needing to rebuild the filter.\n\nEXPERIMENTAL SETUP: The experiments involve comparing the ABF with three other filters: an optimized BF, a nonoptimized BF, and a nonoptimized Retouched Bloom Filter (RBF) across a range of stored elements (50 to 5,000) with a fixed filter size (m = 10,000). The study also considers the optimization of ABF parameters (Θ, T) for varying numbers of elements, maintaining LTPR (lowest acceptable true positive rate) at 0.9. Parameters such as hash functions (k) are evaluated for their effect on performance metrics, including false positive rate (FPR) and accuracy (ACC).\n\nRESULTS: The ABF shows significant improvements in minimizing false positives. For example, with Θ = 4, the FPR drops from 0.52 (at Θ = 0) to 0.04, while maintaining a TPR of 0.98, improving accuracy by 31%. As the number of elements increases, ABF's FPR remains lower compared to nonoptimized BF and RBF, indicating superior performance over a wide range of dynamic input sizes. Furthermore, unlike optimized BFs which require frequent rebuilding, ABFs dynamically adjust thresholds without restructuring.\n\nKEY NUMBERS (verified to appear in the paper):\n- False Positive Rate (FPR): 0.04 (ABF with Θ = 4)\n- True Positive Rate (TPR): 0.98 (ABF with Θ = 4)\n- Accuracy (ACC): 0.97 (ABF with Θ = 4)\n- Optimal Threshold (Topt): 100 (SBF with k = 100)\n- False Positive Rate (FPR): 0.24 (ABF with Θ = 1)\n- True Positive Rate (TPR): 0.97 (ABF with Θ = 1)\n- Accuracy Improvement: 31% (ABF with Θ = 4)\n\nLIMITATIONS: Not mentioned in the text.",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Repository for Publications and Research Data (ETH Zurich)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3101009183",
+      "cited_by_count": 25
+    }
+  },
+  {
+    "title": "scaleBF: A High Scalable Membership Filter using 3D Bloom Filter",
+    "paper_id": "https://arxiv.org/abs/1903.06570",
+    "arxiv_id": "https://arxiv.org/abs/1903.06570",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DB"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Ripon Patgiri",
+      "Sabuzima Nayak",
+      "Samir Kumar Borgohain"
+    ],
+    "abstract": "Bloom Filter is extensively deployed data structure in various applications and research domain since its inception. Bloom Filter is able to reduce the space consumption in an order of magnitude. Thus, Bloom Filter is used to keep information of a very large scale data. There are numerous variants of Bloom Filters available, however, scalability is a serious dilemma of Bloom Filter for years. To solve this dilemma, there are also diverse variants of Bloom Filter. However, the time complexity and space complexity become the key issue again. In this paper, we present a novel Bloom Filter to address the scalability issue without compromising the performance, called scaleBF. scaleBF deploys many 3D Bloom Filter to filter the set of items. In this paper, we theoretically compare the contemporary Bloom Filter for scalability and scaleBF outperforms in terms of time complexity.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper specifically addresses enhancements of Bloom Filters, which directly relates to variations and enhancements of Bloom Filters, the given subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the scalability issue of the Bloom Filter, a common data structure for membership queries. Current Bloom Filter variants struggle with scalability due to high time and space complexities, particularly in hierarchical configurations that incur O(logn) time complexity for lookup and insertion operations. This is significant as Bloom Filters are widely used in fields like Big Data, Cloud Computing, and Network Security where managing large datasets is crucial. Therefore, achieving scalability without compromising performance is essential for their continued applicability.",
+      "methodology": "The proposed scaleBF employs a novel approach by utilizing a 3D Bloom Filter (3DBF) which uses a static 3D array for scalability. Unlike traditional Bloom Filters that rely on multiple hash functions, 3DBF uses modulus operations with prime numbers to reduce false positives. ScaleBF uses a chaining mechanism akin to conventional hash tables, where each Bloom Filter consists of three 3DBFs linked for enhanced scalability. This architecture permits dynamic memory allocation and O(1) time complexity for both lookup and insertion on average.",
+      "experimental_setup": "The paper includes a quantitative analysis of the scaleBF's probability of false positives, scalability, and time complexity. The setup involves mathematical derivations using δ-transformation for false positive probabilities, with time complexities assessed through computational expressions. There is no mention of practical experiments involving datasets or hardware usage.",
+      "results": "The scaleBF achieves constant time complexity O(1) for lookup and insertion operations in average cases, which significantly outperforms existing hierarchical models that require O(logn). ScaleBF's false positive probability is derived theoretically, with results indicating improved space efficiency due to its use of 3DBFs. The chain structure's distribution of data ensures minimal memory usage while maintaining performance, overcoming the limitations of other scalable Bloom Filters such as Bloofi and BloomFlash.",
+      "limitations": "The paper mentions that scaleBF does not support the deletion of items, leading to no false negatives but limiting potential use cases. Additionally, the initial cost of memory consumption might be high, as new 3DBFs need to be created with each first-time insertion, which could be inefficient.",
+      "key_numbers": [
+        {
+          "metric": "Time complexity for lookup and insertion",
+          "value": "O(1)",
+          "condition": "average case in scaleBF"
+        },
+        {
+          "metric": "False positive probability",
+          "value": "calculated through Equation (4)",
+          "condition": "scaleBF with three 3DBFs"
+        }
+      ],
+      "quotes": [
+        "scaleBF takes O(1) time complexity in lookup and insertion operations",
+        "3DBF enhances the performance by reducing the total number of complex arithmetic operations."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "scaleBF deploys chaining hash data structure for implementing the scalability"
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Time complexity for lookup and insertion",
+          "value": "O(logn)",
+          "condition": "existing hierarchical Bloom Filters"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the scalability issue of the Bloom Filter, a common data structure for membership queries. Current Bloom Filter variants struggle with scalability due to high time and space complexities, particularly in hierarchical configurations that incur O(logn) time complexity for lookup and insertion operations. This is significant as Bloom Filters are widely used in fields like Big Data, Cloud Computing, and Network Security where managing large datasets is crucial. Therefore, achieving scalability without compromising performance is essential for their continued applicability.\n\nMETHODOLOGY: The proposed scaleBF employs a novel approach by utilizing a 3D Bloom Filter (3DBF) which uses a static 3D array for scalability. Unlike traditional Bloom Filters that rely on multiple hash functions, 3DBF uses modulus operations with prime numbers to reduce false positives. ScaleBF uses a chaining mechanism akin to conventional hash tables, where each Bloom Filter consists of three 3DBFs linked for enhanced scalability. This architecture permits dynamic memory allocation and O(1) time complexity for both lookup and insertion on average.\n\nEXPERIMENTAL SETUP: The paper includes a quantitative analysis of the scaleBF's probability of false positives, scalability, and time complexity. The setup involves mathematical derivations using δ-transformation for false positive probabilities, with time complexities assessed through computational expressions. There is no mention of practical experiments involving datasets or hardware usage.\n\nRESULTS: The scaleBF achieves constant time complexity O(1) for lookup and insertion operations in average cases, which significantly outperforms existing hierarchical models that require O(logn). ScaleBF's false positive probability is derived theoretically, with results indicating improved space efficiency due to its use of 3DBFs. The chain structure's distribution of data ensures minimal memory usage while maintaining performance, overcoming the limitations of other scalable Bloom Filters such as Bloofi and BloomFlash.\n\nKEY NUMBERS (verified to appear in the paper):\n- Time complexity for lookup and insertion: O(1) (average case in scaleBF)\n- False positive probability: calculated through Equation (4) (scaleBF with three 3DBFs)\n\nLIMITATIONS: The paper mentions that scaleBF does not support the deletion of items, leading to no false negatives but limiting potential use cases. Additionally, the initial cost of memory consumption might be high, as new 3DBFs need to be created with each first-time insertion, which could be inefficient.\n\nQUOTES (verified verbatim):\n- \"scaleBF takes O(1) time complexity in lookup and insertion operations\"\n- \"3DBF enhances the performance by reducing the total number of complex arithmetic operations.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Advanced Computer Science and Applications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2907487133",
+      "cited_by_count": 5
+    }
+  },
+  {
+    "title": "The Power of 1 + α for Memory-Efficient Bloom Filters",
+    "paper_id": "https://doi.org/10.1080/15427951.2011.560785",
+    "arxiv_id": "https://doi.org/10.1080/15427951.2011.560785",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2011,
+    "authors": [
+      "Evgeni Krimer",
+      "Mattan Erez"
+    ],
+    "abstract": "This paper presents a cache-aware Bloom-filter algorithm with improved cache behavior and lower false-positive rates compared to prior work. The algorithm relies on the power-of-two choice principle to provide a better distribution of set elements in a blocked Bloom filter. Instead of choosing a single block, we insert new elements into the less-loaded of two blocks to achieve a low false-positive rate while performing only two memory accesses on each insert or query operation. The paper also discusses an optimization technique to balance cache effectiveness with the false-positive rate to fine-tune the Bloom-filter properties.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper directly addresses variations and enhancements of Bloom filters by introducing a memory-efficient algorithm with improved performance characteristics, which is exactly the subtopic in question."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the problem of improving the cache behavior and lowering the false-positive rates of Bloom filters while maintaining efficient memory usage. Bloom filters are widely used for probabilistic membership queries, but their performance can be hindered by inefficient locality leading to increased memory accesses. The research explores how optimally balancing the tradeoff between false-positive rate and cache efficiency can improve the performance of Bloom filters, particularly for network and web applications where these metrics critically impact overall system performance.",
+      "methodology": "The authors propose a cache-aware Bloom filter algorithm using the power-of-(1 + α) choice principle to enhance distribution across blocks, thus improving both locality and false-positive rate. They build upon a blocked Bloom filter approach and enhance it with power-of-two choice to select between two blocks, targeting load balance. Additionally, they introduce the power-of-(1 + α) blocked Bloom filter, combining the benefits of blocked and power-of-two filters, allowing fine-tuning of the tradeoff between performance metrics.",
+      "experimental_setup": "Simulations are performed using a C++ simulator on an Intel Core CPU with datasets comprising 1 million elements and varied memory configurations. The linear congruential algorithm with 48-bit integer arithmetic generates pseudorandom numbers for hashing. Each configuration is repeated 100 times, with analyses performed for configurations with 13 to 40 bits per element. False-positive rates (FPR) and distribution balance across blocks are the primary metrics evaluated.",
+      "results": "The simulations demonstrate that the power-of-two blocked Bloom filter achieves better load balance and reduced FPR compared to the blocked Bloom filter, especially for configurations with 17 or more bits per element. The power-of-(1 + α) approach further enhances performance, offering superior FPR for certain configurations. Specifically, for configurations where c (bits per element) ranges between 13 and 20, the power-of-(1 + α) filter yields optimal results with an FPR improvement shown against classical and blocked filters.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "False Positive Rate",
+          "value": "1e-09",
+          "condition": "c=40, power-of-1+α, α=0.3"
+        },
+        {
+          "metric": "False Positive Rate",
+          "value": "0.01",
+          "condition": "c=20, blocked Bloom filter"
+        },
+        {
+          "metric": "Optimal α",
+          "value": "0.3",
+          "condition": "c=16"
+        },
+        {
+          "metric": "Optimal α",
+          "value": "0.4",
+          "condition": "c=18"
+        },
+        {
+          "metric": "Optimal α",
+          "value": "0.5",
+          "condition": "c=20"
+        }
+      ],
+      "quotes": [
+        "This paper presents a cache-aware Bloom-filter algorithm with improved cache behavior and lower false-positive rates compared to prior work."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "We develop the power-of-(1 + α) blocked Bloom filter, which enables a smooth tradeoff curve between the locality and the FPR.",
+        "Figure 2 clearly shows the disadvantage of the blocked BF against the power-of-two blocked BF for configurations with c≥17."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of improving the cache behavior and lowering the false-positive rates of Bloom filters while maintaining efficient memory usage. Bloom filters are widely used for probabilistic membership queries, but their performance can be hindered by inefficient locality leading to increased memory accesses. The research explores how optimally balancing the tradeoff between false-positive rate and cache efficiency can improve the performance of Bloom filters, particularly for network and web applications where these metrics critically impact overall system performance.\n\nMETHODOLOGY: The authors propose a cache-aware Bloom filter algorithm using the power-of-(1 + α) choice principle to enhance distribution across blocks, thus improving both locality and false-positive rate. They build upon a blocked Bloom filter approach and enhance it with power-of-two choice to select between two blocks, targeting load balance. Additionally, they introduce the power-of-(1 + α) blocked Bloom filter, combining the benefits of blocked and power-of-two filters, allowing fine-tuning of the tradeoff between performance metrics.\n\nEXPERIMENTAL SETUP: Simulations are performed using a C++ simulator on an Intel Core CPU with datasets comprising 1 million elements and varied memory configurations. The linear congruential algorithm with 48-bit integer arithmetic generates pseudorandom numbers for hashing. Each configuration is repeated 100 times, with analyses performed for configurations with 13 to 40 bits per element. False-positive rates (FPR) and distribution balance across blocks are the primary metrics evaluated.\n\nRESULTS: The simulations demonstrate that the power-of-two blocked Bloom filter achieves better load balance and reduced FPR compared to the blocked Bloom filter, especially for configurations with 17 or more bits per element. The power-of-(1 + α) approach further enhances performance, offering superior FPR for certain configurations. Specifically, for configurations where c (bits per element) ranges between 13 and 20, the power-of-(1 + α) filter yields optimal results with an FPR improvement shown against classical and blocked filters.\n\nKEY NUMBERS (verified to appear in the paper):\n- False Positive Rate: 1e-09 (c=40, power-of-1+α, α=0.3)\n- False Positive Rate: 0.01 (c=20, blocked Bloom filter)\n- Optimal α: 0.3 (c=16)\n- Optimal α: 0.4 (c=18)\n- Optimal α: 0.5 (c=20)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"This paper presents a cache-aware Bloom-filter algorithm with improved cache behavior and lower false-positive rates compared to prior work.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Internet Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1989923557",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "The Distributed Bloom Filter",
+    "paper_id": "https://arxiv.org/abs/1910.07782",
+    "arxiv_id": "https://arxiv.org/abs/1910.07782",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DC"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Lum Ramabaja",
+      "Arber Avdullahu"
+    ],
+    "abstract": "The Distributed Bloom Filter is a space-efficient, probabilistic data structure designed to perform more efficient set reconciliations in distributed systems. It guarantees eventual consistency of states between nodes in a system, while still keeping bloom filter sizes as compact as possible. The eventuality can be tweaked as desired, by tweaking the distributed bloom filter's parameters. The scalability, as well as accuracy of the data structure is made possible by combining two novel ideas: The first idea introduces a new, computationally inexpensive way for populating bloom filters, making it possible to quickly compute new bloom filters when interacting with peers. The second idea introduces the concept of unique bloom filter mappings between peers. By applying these two simple ideas, one can achieve incredibly bandwidth-efficient set reconciliation in networks. Instead of trying to minimize the false positive rate of a single bloom filter, we use the unique bloom filter mappings to increase the probability for an element to propagate through a network. We compare the standard bloom filter with the distributed bloom filter and show that even with a false positive rate of 50%, i.e. even with a very small bloom filter size, the distributed bloom filter still manages to reach complete set reconciliation across the network in a highly space-efficient, as well as time-efficient way.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses an enhancement of Bloom filters for set reconciliation, relevant to Bloom filter variations."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2981246969",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "RobustBF: A High Accuracy and Memory Efficient 2D Bloom Filter",
+    "paper_id": "https://arxiv.org/abs/2106.04365",
+    "arxiv_id": "https://arxiv.org/abs/2106.04365",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Sabuzima Nayak",
+      "Ripon Patgiri"
+    ],
+    "abstract": "Bloom Filter is an important probabilistic data structure to reduce memory consumption for membership filters. It is applied in diverse domains such as Computer Networking, Network Security and Privacy, IoT, Edge Computing, Cloud Computing, Big Data, and Biometrics. But Bloom Filter has an issue of the false positive probability. To address this issue, we propose a novel robust Bloom Filter, robustBF for short. robustBF is a 2D Bloom Filter, capable of filtering millions of data with high accuracy without compromising the performance. Our proposed system is presented in two-fold. Firstly, we modify the murmur hash function, and test all modified hash functions for improvements and select the best-modified hash function experimentally. Secondly, we embed the modified hash functions in 2D Bloom Filter. Our experimental results show that robustBF is better than standard Bloom Filter and counting Bloom Filter in every aspect. robustBF exhibits nearly zero false positive probability with more than $10\\times$ and $44\\times$ lower memory consumption than standard Bloom filter and counting Bloom Filter, respectively.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses variations and enhancements of Bloom Filters, making it relevant to the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3169933933",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "Shed More Light on Bloom Filter's Variants",
+    "paper_id": "https://arxiv.org/abs/1903.12525",
+    "arxiv_id": "https://arxiv.org/abs/1903.12525",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Ripon Patgiri",
+      "Sabuzima Nayak",
+      "Samir Kumar Borgohain"
+    ],
+    "abstract": "Bloom Filter is a probabilistic membership data structure and it is excessively used data structure for membership query. Bloom Filter becomes the predominant data structure in approximate membership filtering. Bloom Filter extremely enhances the query response time, and the response time is very fast. Bloom filter (BF) is used to detect whether an element belongs to a given set or not. The Bloom Filter returns True Positive (TP), False Positive (FP), or True Negative (TN). The Bloom Filter is widely adapted in numerous areas to enhance the performance of a system. In this paper, we present a) in-depth insight on the Bloom Filter,and b) the prominent variants of the Bloom Filters.",
+    "relevant": false,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper provides in-depth insights and discusses prominent variants of Bloom Filters, precisely addressing the subtopic of variations and enhancements of Bloom Filters."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2933986550",
+      "cited_by_count": 7
+    }
+  },
+  {
+    "title": "Preventing DDoS using Bloom Filter: A Survey",
+    "paper_id": "https://arxiv.org/abs/1810.06689",
+    "arxiv_id": "https://arxiv.org/abs/1810.06689",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI",
+      "cs.CR"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Ripon Patgiri",
+      "Sabuzima Nayak",
+      "Samir Kumar Borgohain"
+    ],
+    "abstract": "Distributed Denial-of-Service (DDoS) is a menace for service provider and prominent issue in network security. Defeating or defending the DDoS is a prime challenge. DDoS make a service unavailable for a certain time. This phenomenon harms the service providers, and hence, loss of business revenue. Therefore, DDoS is a grand challenge to defeat. There are numerous mechanism to defend DDoS, however, this paper surveys the deployment of Bloom Filter in defending a DDoS attack. The Bloom Filter is a probabilistic data structure for membership query that returns either true or false. Bloom Filter uses tiny memory to store information of large data. Therefore, packet information is stored in Bloom Filter to defend and defeat DDoS. This paper presents a survey on DDoS defending technique using Bloom Filter.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses Bloom Filters in a specific application (DDoS defense) rather than focusing on variations or enhancements for memory and accuracy trade-offs."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Superbloom: Bloom filter meets Transformer",
+    "paper_id": "https://arxiv.org/abs/2002.04723",
+    "arxiv_id": "https://arxiv.org/abs/2002.04723",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CL",
+      "stat.ML"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "John Anderson",
+      "Qingqing Huang",
+      "Walid Krichene",
+      "Steffen Rendle",
+      "Li Zhang"
+    ],
+    "abstract": "We extend the idea of word pieces in natural language models to machine learning tasks on opaque ids. This is achieved by applying hash functions to map each id to multiple hash tokens in a much smaller space, similarly to a Bloom filter. We show that by applying a multi-layer Transformer to these Bloom filter digests, we are able to obtain models with high accuracy. They outperform models of a similar size without hashing and, to a large degree, models of a much larger size trained using sampled softmax with the same computational budget. Our key observation is that it is important to use a multi-layer Transformer for Bloom filter digests to remove ambiguity in the hashed input. We believe this provides an alternative method to solving problems with large vocabulary size.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper introduces a novel approach combining Bloom filters with Transformers for processing opaque ids, not focusing on variations or enhancements specific to traditional Bloom filters."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Longest prefix matching using bloom filters",
+    "paper_id": "https://doi.org/10.1109/tnet.2006.872576",
+    "arxiv_id": "https://doi.org/10.1109/tnet.2006.872576",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2006,
+    "authors": [
+      "Sarang Dharmapurikar",
+      "P. Krishnamurthy",
+      "David E. Taylor"
+    ],
+    "abstract": "We introduce the first algorithm that we are aware of to employ Bloom filters for longest prefix matching (LPM). The algorithm performs parallel queries on Bloom filters, an efficient data structure for membership queries, in order to determine address prefix membership in sets of prefixes sorted by prefix length. We show that use of this algorithm for Internet Protocol (IP) routing lookups results in a search engine providing better performance and scalability than TCAM-based approaches. The key feature of our technique is that the performance, as determined by the number of dependent memory accesses per lookup, can be held constant for longer address lengths or additional unique address prefix lengths in the forwarding table given that memory resources scale linearly with the number of prefixes in the forwarding table. Our approach is equally attractive for Internet Protocol Version 6 (IPv6) which uses 128-bit destination addresses, four times longer than IPv4. We present a basic version of our approach along with optimizations leveraging previous advances in LPM algorithms. We also report results of performance simulations of our system using snapshots of IPv4 BGP tables and extend the results to IPv6. Using less than 2 Mb of embedded RAM and a commodity SRAM device, our technique achieves average performance of one hash probe per lookup and a worst case of two hash probes and one array access per lookup.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper uses Bloom filters for longest prefix matching in IP routing, which shares a general topic term but does not focus on variations or enhancements specific to Bloom filter efficiency in memory and accuracy trade-offs for streaming data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE/ACM Transactions on Networking",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2142269587",
+      "cited_by_count": 230
+    }
+  },
+  {
+    "title": "Optimizing Bloom Filters on Modern GPUs",
+    "paper_id": "https://arxiv.org/abs/2512.15595",
+    "arxiv_id": "https://arxiv.org/abs/2512.15595",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Jünger, Daniel",
+      "Kristensen, Kevin",
+      "Wang, Yunsong",
+      "Xiangyao Yu",
+      "Schmidt, Bertil"
+    ],
+    "abstract": "Bloom filters are a fundamental data structure for approximate membership queries in applications ranging from analytics and databases to genomics. Deployed as prefilters, they eliminate irrelevant data before expensive downstream processing. As data-processing pipelines move onto GPUs, filtering must remain GPU-resident and keep pace with other stages. Although Bloom filters have been extensively optimized for CPUs, few implementations target GPUs, where fixed SIMD layouts map poorly to SIMT hardware and leave performance potential on the table. We present an architecture-aware GPU Bloom filter with tunable vectorization for performance portability across workloads, memory regimes, and GPU architectures. On NVIDIA B200, it sustains over $92\\%$ of the measured random-access bound. At comparable false-positive rates, it outperforms the state-of-the-art GPU baseline by $15.4\\times$ for lookup and $11.35\\times$ for construction. These gains bring accurate Bloom filters to GPU-scale throughput previously reserved for high-error variants. The implementation is openly available in NVIDIA's cuCollections library: https://github.com/NVIDIA/cuCollections.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses optimizations of Bloom filters, relevant for the subtopic, but focuses on GPU implementations, not directly on variations or enhancements of Bloom filters."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7116052759",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Bloom Filters Optimized Wu-Manber for Intrusion Detection",
+    "paper_id": "https://doi.org/10.15394/jdfsl.2016.1427",
+    "arxiv_id": "https://doi.org/10.15394/jdfsl.2016.1427",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "Monther Aldwairia",
+      "Koloud N. Alkhamaiseh",
+      "Fatima Alharbi",
+      "Babar Shah"
+    ],
+    "abstract": "With increasing number and severity of attacks, monitoring ingress and egress network traffic is becoming essential everyday task. Intrusion detection systems are the main tools for capturing and searching network traffic for potential harm. Signature-based intrusion detection systems are the most widely used, and they simply use a pattern matching algorithms to locate attack signatures in intercepted network traffic. Pattern matching algorithms are very expensive in terms of running time and memory usage, leaving intrusion detection systems unable to detect attacks in real-time. We propose a Bloom filters optimized Wu-Manber pattern matching algorithm to speed up intrusion detection. The Bloom filter programs the hash table into a vector, which is quickly queried to exclude unnecessary searches. On average hash table searches are avoided 10.6% of the time. The proposed algorithm achieves a best-case speedup of 66% and worst-case speedup of 33% over Wu-Manber at the cost of 0.33% memory usage increase.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on a Wu-Manber algorithm optimized using Bloom filters in the context of intrusion detection, which touches on Bloom filter variations, but in a specific application domain and not general streaming data estimation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The journal of digital forensics, security and law",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2615290700",
+      "cited_by_count": 13
+    }
+  },
+  {
+    "title": "Role of Bloom Filter in Big Data Research: A Survey",
+    "paper_id": "https://arxiv.org/abs/1903.06565",
+    "arxiv_id": "https://arxiv.org/abs/1903.06565",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Ripon Patgiri",
+      "Sabuzima Nayak",
+      "Samir Kumar"
+    ],
+    "abstract": "Big Data is the most popular emerging trends that becomes a blessing for human kinds and it is the necessity of day-to-day life. For example, Facebook. Every person involves with producing data either directly or indirectly. Thus, Big Data is a high volume of data with exponential growth rate that consists of a variety of data. Big Data touches all fields, including Government sector, IT industry, Business, Economy, Engineering, Bioinformatics, and other basic sciences. Thus, Big Data forms a data silo. Most of the data are duplicates and unstructured. To deal with such kind of data silo, Bloom Filter is a precious resource to filter out the duplicate data. Also, Bloom Filter is inevitable in a Big Data storage system to optimize the memory consumption. Undoubtedly, Bloom Filter uses a tiny amount of memory space to filter a very large data size and it stores information of a large set of data. However, functionality of the Bloom Filter is limited to membership filter, but it can be adapted in various applications. Besides, the Bloom Filter is deployed in diverse field, and also used in the interdisciplinary research area. Bioinformatics, for instance. In this article, we expose the usefulness of Bloom Filter in Big Data research.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses the role of Bloom Filters in Big Data generally, not specific variants or enhancements."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Advanced Computer Science and Applications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2902101153",
+      "cited_by_count": 28
+    }
+  },
+  {
+    "title": "Network Applications of Bloom Filters: A Survey",
+    "paper_id": "https://doi.org/10.1080/15427951.2004.10129096",
+    "arxiv_id": "https://doi.org/10.1080/15427951.2004.10129096",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2004,
+    "authors": [
+      "Andrei Broder",
+      "Michael Mitzenmacher"
+    ],
+    "abstract": "A Bloom filter is a simple space-efficient randomized data structure for representing a set in order to support membership queries. Bloom filters allow false positives but the space savings often outweigh this drawback when the probability of an error is controlled. Bloom filters have been used in database applications since the 1970s, but only in recent years have they become popular in the networking literature. The aim of this paper is to survey the ways in which Bloom filters have been used and modified in a variety of network problems, with the aim of providing a unified mathematical and practical framework for understanding them and stimulating their use in future applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper covers Bloom filter modifications but focuses on network applications, not streaming data for membership and cardinality estimation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Internet Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1993284846",
+      "cited_by_count": 2001
+    }
+  },
+  {
+    "title": "Bin Bloom Filter Using Heuristic Optimization Techniques For Spam Detection",
+    "paper_id": "https://doi.org/10.5281/zenodo.1095922",
+    "arxiv_id": "https://doi.org/10.5281/zenodo.1095922",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "N. Arulanand",
+      "K. Premalatha"
+    ],
+    "abstract": "Bloom filter is a probabilistic and memory efficient data structure designed to answer rapidly whether an element is present in a set. It tells that the element is definitely not in the set but its presence is with certain probability. The trade-off to use Bloom filter is a certain configurable risk of false positives. The odds of a false positive can be made very low if the number of hash function is sufficiently large. For spam detection, weight is attached to each set of elements. The spam weight for a word is a measure used to rate the e-mail. Each word is assigned to a Bloom filter based on its weight. The proposed work introduces an enhanced concept in Bloom filter called Bin Bloom Filter (BBF). The performance of BBF over conventional Bloom filter is evaluated under various optimization techniques. Real time data set and synthetic data sets are used for experimental analysis and the results are demonstrated for bin sizes 4, 5, 6 and 7. Finally analyzing the results, it is found that the BBF which uses heuristic techniques performs better than the traditional Bloom filter in spam detection.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses an enhancement of Bloom filters, but focuses on spam detection rather than general applications in streaming data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1414284632",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Internet of Things: A Survey on Enabling Technologies, Protocols, and Applications",
+    "paper_id": "https://doi.org/10.1109/comst.2015.2444095",
+    "arxiv_id": "https://doi.org/10.1109/comst.2015.2444095",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Ala Al‐Fuqaha",
+      "Mohsen Guizani",
+      "Mehdi Mohammadi",
+      "Mohammed Aledhari",
+      "Moussa Ayyash"
+    ],
+    "abstract": "This paper provides an overview of the Internet of Things (IoT) with emphasis on enabling technologies, protocols, and application issues. The IoT is enabled by the latest developments in RFID, smart sensors, communication technologies, and Internet protocols. The basic premise is to have smart sensors collaborate directly without human involvement to deliver a new class of applications. The current revolution in Internet, mobile, and machine-to-machine (M2M) technologies can be seen as the first phase of the IoT. In the coming years, the IoT is expected to bridge diverse technologies to enable new applications by connecting physical objects together in support of intelligent decision making. This paper starts by providing a horizontal overview of the IoT. Then, we give an overview of some technical details that pertain to the IoT enabling technologies, protocols, and applications. Compared to other survey papers in the field, our objective is to provide a more thorough summary of the most relevant protocols and application issues to enable researchers and application developers to get up to speed quickly on how the different protocols fit together to deliver desired functionalities without having to go through RFCs and the standards specifications. We also provide an overview of some of the key IoT challenges presented in the recent literature and provide a summary of related research work. Moreover, we explore the relation between the IoT and other emerging technologies including big data analytics and cloud and fog computing. We also present the need for better horizontal integration among IoT services. Finally, we present detailed service use-cases to illustrate how the different protocols presented in the paper fit together to deliver desired IoT services.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on IoT technologies, not on Bloom filters or enhancements relevant to the accuracy-memory trade-offs in data streaming."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Communications Surveys & Tutorials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2134295053",
+      "cited_by_count": 8625
+    }
+  },
+  {
+    "title": "The Immune Landscape of Cancer",
+    "paper_id": "https://doi.org/10.1016/j.immuni.2018.03.023",
+    "arxiv_id": "https://doi.org/10.1016/j.immuni.2018.03.023",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Vésteinn Thórsson",
+      "David L. Gibbs",
+      "Scott D. Brown",
+      "Denise M. Wolf",
+      "Dante S. Bortone",
+      "Tai-Hsien Ou Yang",
+      "Eduard Porta‐Pardo",
+      "Galen F Gao",
+      "Christopher L. Plaisier",
+      "James A. Eddy",
+      "Elad Ziv",
+      "Aedín C. Culhane",
+      "Evan Paull",
+      "I.K. Ashok Sivakumar",
+      "Andrew J. Gentles",
+      "Raunaq Malhotra",
+      "Farshad Farshidfar",
+      "Antonio Colaprico",
+      "Joel S. Parker",
+      "Lisle E. Mose",
+      "Nam Sy Vo",
+      "Yuexin Liu",
+      "Yuexin Liu",
+      "Janet Sue Rader",
+      "Varsha Dhankani",
+      "Sheila M. Reynolds",
+      "Reanne Bowlby",
+      "Andrea Califano",
+      "Andrew D. Cherniack",
+      "Dimitris Anastassiou",
+      "Davide Bedognetti",
+      "Younes Mokrab",
+      "Aaron M. Newman",
+      "Arvind Rao",
+      "Ken Chen",
+      "Alexander Krasnitz",
+      "Hai Hu",
+      "Tathiane Maistro Malta",
+      "Houtan Noushmehr",
+      "Chandra Sekhar Pedamallu",
+      "Susan Bullman",
+      "Akinyemi I. Ojesina",
+      "Andrew E. Lamb",
+      "Wanding Zhou",
+      "Hui Shen",
+      "Toni K. Choueiri",
+      "John N. Weinstein",
+      "Justin Guinney",
+      "Joel Saltz",
+      "Robert A. Holt",
+      "Charles S. Rabkin",
+      "Rory Johnson",
+      "John A. Demchok",
+      "Ina Felau",
+      "Melpomeni Kasapi",
+      "Martin L. Ferguson",
+      "Carolyn M. Hutter",
+      "Heidi J. Sofia",
+      "Roy W Tarnuzzer",
+      "Liming Yang",
+      "Liming Yang",
+      "Jean C. Zenklusen",
+      "Jiashan Zhang",
+      "Sudha Chudamani",
+      "Jia Liu",
+      "Laxmi Lolla",
+      "Rashi Naresh",
+      "Todd Pihl",
+      "Qiang Sun",
+      "Ye Wu",
+      "Ye Wu",
+      "Juok Cho",
+      "Timothy Defreitas",
+      "Scott Frazer",
+      "Nils Gehlenborg",
+      "Gad A. Getz",
+      "David I. Heiman",
+      "Jaegil Kim",
+      "Michael S. Lawrence",
+      "Pei Lin",
+      "Sam Meier",
+      "Michael S. Noble",
+      "Gordon Saksena",
+      "Doug Voet",
+      "Hailei Zhang",
+      "Brady Bernard",
+      "Nyasha Chambwe",
+      "Varsha Dhankani",
+      "Theo Knijnenburg",
+      "Roger Kramer",
+      "Kalle Leinonen",
+      "Yuexin Liu",
+      "Michael Miller",
+      "Sheila Reynolds",
+      "Ilya Shmulevich C",
+      "Vésteinn Thorsson",
+      "Wei Zhang",
+      "Rehan Akbani",
+      "Bradley M. Broom",
+      "Apurva M. Hegde"
+    ],
+    "abstract": "We performed an extensive immunogenomic analysis of more than 10,000 tumors comprising 33 diverse cancer types by utilizing data compiled by TCGA. Across cancer types, we identified six immune subtypes-wound healing, IFN-γ dominant, inflammatory, lymphocyte depleted, immunologically quiet, and TGF-β dominant-characterized by differences in macrophage or lymphocyte signatures, Th1:Th2 cell ratio, extent of intratumoral heterogeneity, aneuploidy, extent of neoantigen load, overall cell proliferation, expression of immunomodulatory genes, and prognosis. Specific driver mutations correlated with lower (CTNNB1, NRAS, or IDH1) or higher (BRAF, TP53, or CASP8) leukocyte levels across all cancers. Multiple control modalities of the intracellular and extracellular networks (transcription, microRNAs, copy number, and epigenetic processes) were involved in tumor-immune cell interactions, both across and within immune subtypes. Our immunogenomics pipeline to characterize these heterogeneous tumors and the resulting data are intended to serve as a resource for future targeted studies to further advance the field.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on cancer immunogenomics, which is unrelated to Bloom filter variations for streaming data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Immunity",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2796207838",
+      "cited_by_count": 5864
+    }
+  },
+  {
+    "title": "Software-Defined Networking: A Comprehensive Survey",
+    "paper_id": "https://doi.org/10.1109/jproc.2014.2371999",
+    "arxiv_id": "https://doi.org/10.1109/jproc.2014.2371999",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Diego Kreutz",
+      "Fernando M. V. Ramos",
+      "Paulo Esteves Veríssimo",
+      "Christian Esteve Rothenberg",
+      "Siamak Azodolmolky",
+      "Steve Uhlig"
+    ],
+    "abstract": "The Internet has led to the creation of a digital society, where (almost) everything is connected and is accessible from anywhere. However, despite their widespread adoption, traditional IP networks are complex and very hard to manage. It is both difficult to configure the network according to predefined policies, and to reconfigure it to respond to faults, load, and changes. To make matters even more difficult, current networks are also vertically integrated: the control and data planes are bundled together. Software-defined networking (SDN) is an emerging paradigm that promises to change this state of affairs, by breaking vertical integration, separating the network's control logic from the underlying routers and switches, promoting (logical) centralization of network control, and introducing the ability to program the network. The separation of concerns, introduced between the definition of network policies, their implementation in switching hardware, and the forwarding of traffic, is key to the desired flexibility: by breaking the network control problem into tractable pieces, SDN makes it easier to create and introduce new abstractions in networking, simplifying network management and facilitating network evolution. In this paper, we present a comprehensive survey on SDN. We start by introducing the motivation for SDN, explain its main concepts and how it differs from traditional networking, its roots, and the standardization activities regarding this novel paradigm. Next, we present the key building blocks of an SDN infrastructure using a bottom-up, layered approach. We provide an in-depth analysis of the hardware infrastructure, southbound and northbound application programming interfaces (APIs), network virtualization layers, network operating systems (SDN controllers), network programming languages, and network applications. We also look at cross-layer problems such as debugging and troubleshooting. In an effort to anticipate the future evolution of this new paradigm, we discuss the main ongoing research efforts and challenges of SDN. In particular, we address the design of switches and control platforms - with a focus on aspects such as resiliency, scalability, performance, security, and dependability - as well as new opportunities for carrier transport networks and cloud providers. Last but not least, we analyze the position of SDN as a key enabler of a software-defined environment.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on software-defined networking and does not address Bloom filters or streaming data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the IEEE",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2040340473",
+      "cited_by_count": 5039
+    }
+  },
+  {
+    "title": "Multimodal Machine Learning: A Survey and Taxonomy",
+    "paper_id": "https://arxiv.org/abs/1705.09406",
+    "arxiv_id": "https://arxiv.org/abs/1705.09406",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Tadas Baltrušaitis",
+      "Chaitanya Ahuja",
+      "Louis‐Philippe Morency"
+    ],
+    "abstract": "Our experience of the world is multimodal - we see objects, hear sounds, feel texture, smell odors, and taste flavors. Modality refers to the way in which something happens or is experienced and a research problem is characterized as multimodal when it includes multiple such modalities. In order for Artificial Intelligence to make progress in understanding the world around us, it needs to be able to interpret such multimodal signals together. Multimodal machine learning aims to build models that can process and relate information from multiple modalities. It is a vibrant multi-disciplinary field of increasing importance and with extraordinary potential. Instead of focusing on specific multimodal applications, this paper surveys the recent advances in multimodal machine learning itself and presents them in a common taxonomy. We go beyond the typical early and late fusion categorization and identify broader challenges that are faced by multimodal machine learning, namely: representation, translation, alignment, fusion, and co-learning. This new taxonomy will enable researchers to better understand the state of the field and identify directions for future research.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on multimodal machine learning, which is not relevant to the topic of Bloom filter variations or memory trade-offs."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2619383789",
+      "cited_by_count": 5007
+    }
+  },
+  {
+    "title": "LLaMA: Open and Efficient Foundation Language Models",
+    "paper_id": "https://arxiv.org/abs/2302.13971",
+    "arxiv_id": "https://arxiv.org/abs/2302.13971",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Hugo Touvron",
+      "Thibaut Lavril",
+      "Gautier Izacard",
+      "Xavier Martinet",
+      "Marie-Anne Lachaux",
+      "Timothée Lacroix",
+      "Baptiste Rozière",
+      "Naman Goyal",
+      "Eric Hambro",
+      "Azhar, Faisal",
+      "Aurelien Rodriguez",
+      "Armand Joulin",
+      "Édouard Grave",
+      "Guillaume Lample"
+    ],
+    "abstract": "We introduce LLaMA, a collection of foundation language models ranging from 7B to 65B parameters. We train our models on trillions of tokens, and show that it is possible to train state-of-the-art models using publicly available datasets exclusively, without resorting to proprietary and inaccessible datasets. In particular, LLaMA-13B outperforms GPT-3 (175B) on most benchmarks, and LLaMA-65B is competitive with the best models, Chinchilla-70B and PaLM-540B. We release all our models to the research community.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on language models and does not discuss Bloom filters or their variations."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4322718191",
+      "cited_by_count": 4529
+    }
+  },
+  {
+    "title": "Beyond bloom filters",
+    "paper_id": "https://doi.org/10.1145/1151659.1159950",
+    "arxiv_id": "https://doi.org/10.1145/1151659.1159950",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2006,
+    "authors": [
+      "Flavio Bonomi",
+      "Michael Mitzenmacher",
+      "Rina Panigrah",
+      "Sushil Kumar Singh",
+      "George Varghese"
+    ],
+    "abstract": "Many networking applications require fast state lookups in a concurrent state machine,which tracks the state of a large number of flows simultaneously.We consider the question of how to compactly represent such concurrent state machines. To achieve compactness,we consider data structures for Approximate Concurrent State Machines (ACSMs)that can return false positives,false negatives,or a \"don 't know \"response.We describe three techniques based on Bloom filters and hashing,and evaluate them using both theoretical analysis and simulation.Our analysis leads us to an extremely efficient hashing-based scheme with several parameters that can be chosen to trade off space,computation,and the pact of errors.Our hashing approach also yields a simple alternative structure with the same functionality as a counting Bloom filter that uses much less space.We show how ACSMs can be used for video congestion control.Using an ACSM,a router can implement sophisticated Active Queue Management (AQM)techniques for video traffic (without the need for standards changes to mark packets or change video formats),with a factor of four reduction in memory compared to full-state schemes and with very little error.We also show that ACSMs show promise for real-time detection of P2P traffic.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses variations of Bloom filters in a networking context, applying them to concurrent state machines, which is related but specific to a different application domain."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM SIGCOMM Computer Communication Review",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2103644027",
+      "cited_by_count": 183
+    }
+  },
+  {
+    "title": "Technical Report: Modeling Average False Positive Rates of Recycling Bloom Filters",
+    "paper_id": "https://arxiv.org/abs/2401.02647",
+    "arxiv_id": "https://arxiv.org/abs/2401.02647",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Kahlil Dozier",
+      "Loqman Salamatian",
+      "Dan Rubenstein"
+    ],
+    "abstract": "Bloom Filters are a space-efficient data structure used for the testing of membership in a set that errs only in the False Positive direction. However, the standard analysis that measures this False Positive rate provides a form of worst case bound that is both overly conservative for the majority of network applications that utilize Bloom Filters, and reduces accuracy by not taking into account the actual state (number of bits set) of the Bloom Filter after each arrival. In this paper, we more accurately characterize the False Positive dynamics of Bloom Filters as they are commonly used in networking applications. In particular, network applications often utilize a Bloom Filter that \"recycles\": it repeatedly fills, and upon reaching a certain level of saturation, empties and fills again. In this context, it makes more sense to evaluate performance using the average False Positive rate instead of the worst case bound. We show how to efficiently compute the average False Positive rate of recycling Bloom Filter variants via renewal and Markov models. We apply our models to both the standard Bloom Filter and a \"two-phase\" variant, verify the accuracy of our model with simulations, and find that the previous analysis' worst-case formulation leads to up to a 30\\% reduction in the efficiency of Bloom Filter when applied in network applications, while two-phase overhead diminishes as the needed False Positive rate is tightened.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses variations and enhancements of Bloom Filters, but focuses on networking applications, which is a specific domain."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4390690129",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Using the Power of Two Choices to Improve Bloom Filters",
+    "paper_id": "https://doi.org/10.1080/15427951.2007.10129136",
+    "arxiv_id": "https://doi.org/10.1080/15427951.2007.10129136",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2007,
+    "authors": [
+      "Steve S. Lumetta",
+      "Michael Mitzenmacher"
+    ],
+    "abstract": "We consider the combination of two ideas from the hashing literature: the power of two choices and Bloom filters. Specifically, we show via simulations that, in comparison with a standard Bloom filter, using the power of two choices can yield modest reductions in the false positive probability using the same amount of space and more hashing. While the improvements are sufficiently small that they may not be useful in most practical situations, the combination of ideas is instructive; in particular, it suggests that there may be ways to obtain improved results for Bloom filters while using the same basic approach they employ, as opposed to designing new, more complex data structures for the problem.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it discusses a specific variation of Bloom filters aimed at improving their performance, which aligns with the subtopic on variations and enhancements."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Internet Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2115297415",
+      "cited_by_count": 49
+    }
+  },
+  {
+    "title": "Performance Analysis of Bloom Filter for Big Data Analytics",
+    "paper_id": "https://doi.org/10.1155/2022/2414605",
+    "arxiv_id": "https://doi.org/10.1155/2022/2414605",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Suliman A. Alsuhibany",
+      "Mohammed Alsuhaibani",
+      "Rehan Ullah Khan",
+      "Ali Mustafa Qamar"
+    ],
+    "abstract": "The rapid rise of data value, such as social media and mobile applications, results in large volumes of data, which is what the term \"big data\" refers to. The increased rate of data growth makes handling big data very challenging. Despite a Bloom filter (BF) technique having previously been proposed as a space-and-time efficient probabilistic method, this proposal has not yet been evaluated in terms of big data. This study, thus, evaluates the BF technique by conducting an experimental study with a large amount of data. The results revealed that BF overcomes the efficiency not present in the space-and-time of indexing and examining big data. Moreover, to address the increase of false-positive rate in using BF with big data, a novel false-positive rate reduction approach is proposed in this paper. The initial experimental results of evaluating this method are very promising. The novel approach helped to reduce the false-positive rate by more than 70%.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses enhancements to the Bloom filter related to false-positive rate reduction, which is relevant to the subtopic of variations and enhancements of Bloom filters."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computational Intelligence and Neuroscience",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4312190926",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Bloom Filter Implementation in Cache with Low Level of False Positive",
+    "paper_id": "https://doi.org/10.12928/telkomnika.v15i4.4447",
+    "arxiv_id": "https://doi.org/10.12928/telkomnika.v15i4.4447",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Andri Hidayat",
+      "Fahren Bukhari",
+      "Heru Sukoco"
+    ],
+    "abstract": "Searching techniques significantly determine the speed of getting the information or objects. Finding an object in a set is related to membership checking. In the case of massive data, it needs an appropriate technique to search an object accurately and faster. This research implements searching methods, namely Bloom Filter and Sequential Search algorithms, to find objects in a set of data. It aims to improve our system getting a proper item. Due to the possibility of False-Positive existence as a result of Bloom filter technique, there is a potentially inaccurate representation to object sought. Some parameters are influencing False-Positive, namely the number of objects, available bits, and the number of mapped-bit. A Combination of those parameters could decrease the level of False-Positive and improve their accuracy and faster accessibility. In this research, we use three data object variations with the biggest object size of 2000000. Cached objects used in our experiments is between 2 – 20% of variation from the generated objects. The best results with the lowest False-Positive is a combination of bit = 8, mapped bit = 7, and 6% of cache size from 2000000 generated objects.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses improvements in Bloom Filter accuracy by adjusting parameters, which is somewhat relevant to variations and enhancements, but it focuses on cache implementation specifics."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "TELKOMNIKA (Telecommunication Computing Electronics and Control)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2781661111",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "BLESS: Bloom filter-based error correction solution for high-throughput sequencing reads",
+    "paper_id": "https://doi.org/10.1093/bioinformatics/btu030",
+    "arxiv_id": "https://doi.org/10.1093/bioinformatics/btu030",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Yun Heo",
+      "Xiao-Long Wu",
+      "Deming Chen",
+      "Jian Ma",
+      "Wen‐mei Hwu"
+    ],
+    "abstract": "MOTIVATION: Rapid advances in next-generation sequencing (NGS) technology have led to exponential increase in the amount of genomic information. However, NGS reads contain far more errors than data from traditional sequencing methods, and downstream genomic analysis results can be improved by correcting the errors. Unfortunately, all the previous error correction methods required a large amount of memory, making it unsuitable to process reads from large genomes with commodity computers. RESULTS: We present a novel algorithm that produces accurate correction results with much less memory compared with previous solutions. The algorithm, named BLoom-filter-based Error correction Solution for high-throughput Sequencing reads (BLESS), uses a single minimum-sized Bloom filter, and is also able to tolerate a higher false-positive rate, thus allowing us to correct errors with a 40× memory usage reduction on average compared with previous methods. Meanwhile, BLESS can extend reads like DNA assemblers to correct errors at the end of reads. Evaluations using real and simulated reads showed that BLESS could generate more accurate results than existing solutions. After errors were corrected using BLESS, 69% of initially unaligned reads could be aligned correctly. Additionally, de novo assembly results became 50% longer with 66% fewer assembly errors. AVAILABILITY AND IMPLEMENTATION: Freely available at http://sourceforge.net/p/bless-ec CONTACT: dchen@illinois.edu SUPPLEMENTARY INFORMATION: Supplementary data are available at Bioinformatics online.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a variation of Bloom filters but in the context of genomic data analysis, not general membership and cardinality estimation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2121530737",
+      "cited_by_count": 145
+    }
+  }
+]

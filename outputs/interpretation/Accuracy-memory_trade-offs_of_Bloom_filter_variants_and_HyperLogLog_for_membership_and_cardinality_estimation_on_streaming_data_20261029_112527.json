@@ -1,0 +1,183 @@
+{
+  "topic": "Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality estimation on streaming data",
+  "generated_at": "2026-10-29T11:25:27.063232",
+  "spec": {
+    "topic": "Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality estimation on streaming data",
+    "experiment_type": "Comparative Benchmarking",
+    "research_question": "Does a combined approach using Autoscaling Bloom Filters (ABF) and standard HyperLogLog outperform standalone implementations in terms of maintaining low false positive rates and accurate cardinality estimates across varying data stream conditions?",
+    "rationale": "The hypothesis suggests that combining the strengths of Autoscaling Bloom Filters and HyperLogLog can provide an improved balance between false positive rates for membership queries and accurate cardinality estimation over varying conditions within streaming data. This experiment will compare the combined and standalone methods using controlled synthetic data to systematically test this claim.",
+    "requires_external_dataset": false,
+    "dataset_justification": "Synthetically generated data is used to have precise control over specific properties such as cardinality and membership, which is crucial for accurately benchmarking the performance of these estimation algorithms under varied conditions. This approach allows for reproducible and systematic testing of the hypothesis.",
+    "required_tools_or_libraries": [
+      "numpy",
+      "scipy",
+      "pandas"
+    ],
+    "steps": [
+      "1. Implement the Autoscaling Bloom Filter (ABF) in Python using numpy for bit manipulations to allow dynamic resizing based on the stream's characteristics.",
+      "2. Validate that the ABF can dynamically adjust its parameters to maintain a target false positive rate (initially set to 1%).",
+      "3. Implement the standard HyperLogLog as previously done in experiment 2's protocol.",
+      "4. Use the synthetically generated streaming data from experiment 2, consisting of unique integers over a controlled range, up to cardinalities above 1.2 billion.",
+      "5. Set up combined ABF and HyperLogLog instances for each seed, simulating checkpoints at intervals as defined in the effective settings, to handle membership and cardinality queries.",
+      "6. For each configuration, compare false positive rates and cardinality estimates against those made by standalone implementations of ABF and HyperLogLog. Repeat using seeds [1, 2, 3, 4, 5, 6, 7, 8] for reliability.",
+      "7. Measure memory usage for each algorithm configuration and compare it against the target memory use (<0.5% overall system memory).",
+      "8. Evaluate the false positive rate and cardinality accuracy of the combined approach, calculating both mean and standard deviation across seeds. Use these metrics to perform a paired t-test with a Holm-Bonferroni correction, as compared to standalone algorithms.",
+      "9. Validate that the models are achieving results above the realistic baseline comparisons and are converging properly based on the nature of the datasets.",
+      "10. Conclude whether the combined approach statistically outperforms the standalones based on the full array of measurements and calculated p-values after multiple hypothesis correction."
+    ],
+    "expected_output": "A detailed analysis of the false positive rate and cardinality estimate accuracy, alongside memory usage statistics for each configuration, ultimately determining if the combined ABF and HyperLogLog approach outperforms or matches standalone variations under different conditions.",
+    "estimated_feasibility": "This experiment should be feasible within the computational limits, as it requires mainly memory-related computation and synthetic data generation, which are manageable within the provided resources. Memory and performance metrics can be collected efficiently through strategically chosen checkpoints.",
+    "potential_risks_or_limitations": "Our comparison checks use proxies for real-world applicability: the methods operate on controlled data rather than real-world noisy data streams. Validation of the ABF implementation's adaptability must be accurate to avoid under/overestimating its enhancements. Furthermore, the synthetic dataset generation assumes ideal hash distribution, which may differ in real scenarios.",
+    "hypothesis": "A combined approach using Autoscaling Bloom Filters (ABF) and standard HyperLogLog algorithms will outperform standalone implementations in terms of maintaining low false positive rates and accurate cardinality estimates across varying data stream conditions.",
+    "protocol_reference_experiment": 2
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Gedeeltelijk: de gecombineerde ABF+HLL aanpak presteerde duidelijk beter dan standalone ABF op false positives bij grotere checkpoints, maar niet beter dan standalone HLL op cardinaliteitsfout. Concreet daalde de gemiddelde FPR van 0.0199–0.0202 (standalone ABF) naar 0.0100–0.0101 (combined) op 10M, 100M en 1.2B items (gemiddeld verschil ongeveer -0.01; Holm-gecorrigeerde p-waarden 0.0). Op 1M waren beide ~0.0 FPR (geen significant verschil; p_holm=1.0). Voor cardinaliteit waren combined en standalone HLL identiek op alle checkpoints (gemiddelde absolute relatieve fout: 0.0067, 0.0039, 0.0050, 0.0064; paired verschillen 0.0; p_holm=1.0). Geheugen bleef binnen doel: combined peak 8,404,992 bytes < 10,737,418 bytes (0.5% systeemgeheugen).",
+    "hypothesis_verdict": {
+      "verdict": "gedeeltelijk_bevestigd",
+      "explanation": "De hypothese verwachtte outperformen op zowel lage FPR als accurate cardinaliteit. Dat gebeurde voor FPR (sterke en significante verbetering t.o.v. standalone ABF op 3/4 checkpoints), maar niet voor cardinaliteit (geen verbetering t.o.v. standalone HLL; exact gelijke fouten en p=1.0)."
+    },
+    "key_findings": [
+      "FPR: combined ~0.0100–0.0101 vs standalone ABF ~0.0199–0.0202 vanaf 10M items; Holm-gecorrigeerd significant (p=0.0).",
+      "Cardinaliteit: combined en standalone HLL leverden identieke schattingen/fouten op alle checkpoints (mean difference 0.0; p_holm=1.0).",
+      "Geheugen: combined peak 8,404,992 bytes, onder de limiet van 10,737,418 bytes; sanity check memory_below_0_5pct_system = true."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "gedeeltelijk",
+        "evidence": "ABF-achtige structuur geïmplementeerd als RollingAutoscalingBloomFilter met filter-rotatie/evictie (_new_filter, add_values), maar geen echte bit-array resize; per-filter m_bits/capacity liggen vast bij initialisatie."
+      },
+      {
+        "step": "2",
+        "status": "gedeeltelijk",
+        "evidence": "FPR-validatie gebeurt via query_fpr en aggregaten per checkpoint; target_fpr=0.01 staat in config. Combined haalt ~0.01, maar standalone zit rond ~0.02 op grote checkpoints; geen expliciete online parameterbijsturing op basis van gemeten FPR."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Klasse HyperLogLog met standaard registers/alpha/correcties (add_hashed_batch, estimate) en config p=14."
+      },
+      {
+        "step": "4",
+        "status": "gedeeltelijk",
+        "evidence": "Er wordt synthetische unieke integerstream gebruikt (dataset_used, data_inspection), met checkpoints [1e6, 1e7, 1e8, 1.2e9]; niet boven 1.2 miljard."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Per seed en checkpoint worden combined instanties geëvalueerd: hll_combined + abf_c in hoofdloop; checkpoints uit experiment['checkpoints']."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Vergelijking combined vs standalone ABF/HLL gebeurt per configuratie; seeds exact [1..8] in code en output."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "memory_summary bevat piekgeheugen per configuratie en vergelijking met target_0_5pct_bytes; alle within_target=true."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Aggregaten met mean/std per checkpoint; paired_t_test en holm_correction toegepast op 8 toetsen (statistical_tests.holm_family_size=8)."
+      },
+      {
+        "step": "9",
+        "status": "gedeeltelijk",
+        "evidence": "Baselines en sanity checks uitgevoerd (sanity_checks allemaal passes=true), maar 'converging properly' is als not_applicable gemarkeerd in training_convergence."
+      },
+      {
+        "step": "10",
+        "status": "geimplementeerd",
+        "evidence": "Automatische conclusie in hypothesis_evaluation met verdict='partially_confirmed' op basis van effectrichting en Holm-gecorrigeerde p-waarden."
+      }
+    ],
+    "undeclared_deviations": [
+      "Stap 4 vroeg cardinaliteiten boven 1.2 miljard; uitgevoerd tot exact 1.2 miljard (checkpoints eindigen op 1,200,000,000), zonder melding in deviations.",
+      "Stap 4 vroeg expliciet de synthetische stream van experiment 2; code genereert intern een nieuwe arange+offset-stream en verwijst niet naar een hergebruikte exp2-dataset/pipeline."
+    ],
+    "gap_impacts": [
+      {
+        "gap": "Stap 1 slechts gedeeltelijk: rolling filter-rotatie i.p.v. echte dynamische resize op streamkarakteristieken",
+        "affects_conclusion": true,
+        "reason": "De geteste ABF-variant kan ander FPR/geheugengedrag hebben dan de gespecificeerde autoscaling-resizebenadering."
+      },
+      {
+        "gap": "Stap 2 slechts gedeeltelijk: geen expliciete adaptieve bijregeling op gemeten FPR",
+        "affects_conclusion": true,
+        "reason": "Zonder gesloten-lus adaptatie is de claim over 'dynamisch target FPR handhaven' minder sterk en mogelijk anders bij veranderende streams."
+      },
+      {
+        "gap": "Stap 4 gedeeltelijk: niet boven 1.2 miljard getest",
+        "affects_conclusion": true,
+        "reason": "Resultaten dekken het gevraagde extreme regime boven 1.2B niet; schaalgedrag daar blijft onbekend."
+      },
+      {
+        "gap": "Niet-gemelde afwijking: interne streamgeneratie i.p.v. expliciet experiment-2 streambron",
+        "affects_conclusion": true,
+        "reason": "Zelfs met vergelijkbare vorm kan een andere generator/pipeline subtiele verschillen in distributie of reproduceerbaarheid geven."
+      },
+      {
+        "gap": "Stap 9 gedeeltelijk: convergentie niet van toepassing verklaard",
+        "affects_conclusion": false,
+        "reason": "Voor streaming datastructuren zonder trainingslus is dit vooral een administratieve mismatch; de kernvergelijking (FPR/cardinaliteit/memory) blijft intact."
+      }
+    ],
+    "fidelity_to_specification": {
+      "assessment": "gedeeltelijk",
+      "explanation": "Meeste kernstappen zijn uitgevoerd (6/10 volledig), inclusief seeds, checkpoints, vergelijkingen, geheugenmeting en statistische toetsing. Er zijn echter inhoudelijke vereenvoudigingen/afwijkingen (ABF-implementatievorm, niet boven 1.2B, exp2-databron niet expliciet hergebruikt) en die zijn niet gerapporteerd in deviations."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "Baseline boven triviale baseline",
+          "observed": "sanity_checks: membership_fpr_beats_always_positive_baseline=true (baseline FPR=1.0) en hll_cardinality_beats_zero_baseline=true (baseline abs rel err=1.0), alle seeds passeren",
+          "ok": true
+        },
+        {
+          "check": "Echt geleerd/geconvergeerd of equivalent",
+          "observed": "training_convergence.not_applicable=true met reden: geen epoch-gebaseerde training",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen/seeds voldoende voor gebruikte statistiek",
+          "observed": "8 seeds; paired t-tests per checkpoint met n=8 en gerapporteerde std/verschillen",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "5 sanity checks aanwezig; allemaal passes=true",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting is geschikt voor deze niet-trainende streaming-vergelijking: baselines zijn gehaald, meerdere seeds zijn gebruikt met gepaste paired tests en alle sanity checks slagen. De conclusies gelden wel binnen de gebruikte synthetische setup."
+    },
+    "limitations": [
+      "Data is synthetisch en gecontroleerd; geen real-world ruis/patronen (ook vooraf als risico genoemd).",
+      "Hashgedrag benadert ideale distributie; absolute FPR kan in praktijk afwijken (vooraf risico + warning).",
+      "ABF-adaptiviteit is geïmplementeerd als rolling evictie, niet als volledige dynamische resize op streamkarakteristieken.",
+      "Mogelijke false negatives op oude items door evicties zijn expliciet genoemd in warnings maar niet gemeten.",
+      "Testbereik gaat tot exact 1.2 miljard, niet boven 1.2 miljard zoals gespecificeerd.",
+      "Combined gebruikt dezelfde HLL-kern als standalone HLL; daardoor is cardinaliteitsverbetering structureel niet te verwachten in deze opzet."
+    ],
+    "confidence_caveat": "Sterk als benchmark dat de pipeline werkt en dat de gekozen combined-configuratie de ABF-FPR ongeveer halveert onder geheugenbudget, maar beperkt voor brede claims over 'outperformen' in het algemeen, omdat cardinaliteit niet verbeterde en enkele specificatiepunten vereenvoudigd waren.",
+    "suggested_next_steps": [
+      "Implementeer een echte resize-gebaseerde ABF (niet enkel rolling subfilters) met expliciete feedbacklus die parameters bijstuurt op gemeten FPR.",
+      "Voer extra checkpoints boven 1.2 miljard uit en rapporteer schaalgedrag expliciet.",
+      "Gebruik exact dezelfde streamgenerator/pipeline als experiment 2 (of documenteer formeel equivalentie) en vermeld eventuele afwijkingen in deviations.",
+      "Meet naast FPR ook false negatives over oude en recente vensters om impact van evicties te kwantificeren.",
+      "Voeg realistischere streamscenario’s toe (duplicaten, burstiness, niet-uniforme sleutels) om generaliseerbaarheid te testen."
+    ],
+    "quality_gate": {
+      "passed": false,
+      "reason": "impact niet beoordeeld voor elke afwijking (5 van 6)"
+    },
+    "duration_seconds": 53.45
+  }
+}

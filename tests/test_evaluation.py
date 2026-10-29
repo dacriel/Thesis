@@ -42,6 +42,13 @@ rows = at.claim_sample({"discussion": "Mixup helps (Zhang et al., 2018). Accurac
                        [{"cite_as": "(Zhang et al., 2018)", "title": "mixup", "paper_id": "x", "results": "r"}], 10, 0)
 check("claimsteekproef: enkel auteur-jaar-citaten", sorted(r["citation"] for r in rows) == ["Gao, 2025", "Zhang et al., 2018"], rows)
 check("claimsteekproef: bewijs gekoppeld", any(r["paper_title"] == "mixup" for r in rows), rows)
+cites = at.intext_citations("Flajolet et al. (2007) introduced HLL; Karppa and Pagh (2022) and Ertl's (2017) work. "
+                            "Mixup (Zhang et al., 2018; Gao, 2025). SD (0.0138).")
+check("citaten: verhalend en tussen haakjes", sorted(cites) == sorted(
+    ["Flajolet et al., 2007", "Karppa and Pagh, 2022", "Ertl, 2017", "Zhang et al., 2018", "Gao, 2025"]), cites)
+nrows = at.claim_sample({"literature_review": "Flajolet et al. (2007) introduced HyperLogLog."},
+                        [{"cite_as": "(Flajolet et al., 2007)", "title": "HyperLogLog", "paper_id": "y"}], 5, 0)
+check("claimsteekproef: verhalend citaat gekoppeld aan bewijs", nrows and nrows[0]["paper_title"] == "HyperLogLog", nrows)
 with tempfile.TemporaryDirectory() as d:
     p = os.path.join(d, "c.csv")
     for i, r in enumerate(rows): r["label"] = "supported" if i == 0 else "not_supported"

@@ -1,0 +1,40 @@
+{
+  "topic": "Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality estimation on streaming data",
+  "overarching_question": "How do various Bloom filter variants and HyperLogLog implementations balance accuracy and memory efficiency in streaming data environments?",
+  "programme_rationale": "This research program aims to evaluate the accuracy-memory efficiency trade-offs of Bloom filters and HyperLogLog techniques. We start by assessing the baseline trade-offs in HyperLogLog and progress to evaluate variations and optimizations in Bloom filters. Lastly, we compare the performance of a combined approach to observe potential improvements in both cardinality and membership estimation.",
+  "hypotheses": [
+    {
+      "hypothesis": "The standard HyperLogLog algorithm, using a stochastic averaging approach as described by Flajolet et al. (2007), will achieve a standard error of 1.04/√m while maintaining a memory usage of approximately 1.5 kilobytes for cardinalities above 10^9, thereby demonstrating an efficient trade-off between accuracy and memory usage.",
+      "rationale_for_hypothesis": "Flajolet et al. (2007) established HyperLogLog as a highly efficient method for cardinality estimation, offering substantial improvements over previous techniques in terms of memory usage without a significant loss in accuracy. Testing this hypothesis will provide a baseline reference for further variations and comparisons.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "(Flajolet et al., 2007)"
+      ],
+      "relation_to_other_hypotheses": "Establishes the baseline memory-accuracy trade-offs for HyperLogLog to be used as a comparator for subsequent Bloom filter experiments."
+    },
+    {
+      "hypothesis": "The implementation of the Hash Adaptive Bloom Filter (HABF), as described by Xie et al. (2021), will result in a weighted false positive rate of less than 0.5% when applied to skewed datasets, thereby demonstrating an improved accuracy while maintaining efficiency in memory usage.",
+      "rationale_for_hypothesis": "Based on Xie et al. (2021), who highlight significant accuracy improvements using HABF through optimized hash functions. This hypothesis examines a specific Bloom filter variant under conditions that previously demonstrated effectiveness in reducing false positive rates, contrasting its performance with the baseline HyperLogLog.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "(Xie et al., 2021)"
+      ],
+      "relation_to_other_hypotheses": "Tests Bloom filter innovations against the baseline HyperLogLog, focusing on accuracy improvements in skewed datasets."
+    },
+    {
+      "hypothesis": "A combined approach using Autoscaling Bloom Filters (ABF) and standard HyperLogLog algorithms will outperform standalone implementations in terms of maintaining low false positive rates and accurate cardinality estimates across varying data stream conditions.",
+      "rationale_for_hypothesis": "Kleyko et al. (2017) documented the advantages of dynamic threshold-based adaptations in ABFs, which suggest potential for enhanced accuracy when combined with the high cardinality estimation precision of HyperLogLog.",
+      "based_on_literature": true,
+      "literature_papers_cited": [
+        "(Kleyko et al., 2017)"
+      ],
+      "relation_to_other_hypotheses": "Integrates insights from previous hypotheses to assess combined performance improvements, examining both cardinality estimation and membership checking together."
+    }
+  ],
+  "literature_source_path": "outputs\\literature\\chapters\\Accuracy-memory_trade-offs_of_Bloom_filter_variants_and_HyperLogLog_for_membership_and_cardinality_estimation_on_streaming_data_20261029_003136.md",
+  "evidence_table_path": "outputs\\literature\\chapters\\Accuracy-memory_trade-offs_of_Bloom_filter_variants_and_HyperLogLog_for_membership_and_cardinality_estimation_on_streaming_data_20261029_003136_evidence.json",
+  "citation_check": {
+    "problems": [],
+    "invalid_citations_removed": false
+  }
+}

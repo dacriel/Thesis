@@ -54,8 +54,28 @@ THRESHOLDS = {"result_numbers_traceable": 0.95, "nonexistent_references": 0, "cl
               "claims_not_supported_max": 0.05}
 
 _CITATION_RE = re.compile(r"\(([^()]*\d{4}[a-z]?[^()]*)\)")
-_AUTHOR_YEAR_RE = re.compile(r"^[A-Z][\w\-']+(?:\s+et al\.?|\s+(?:and|&)\s+[A-Z][\w\-']+)?,?\s*\d{4}[a-z]?$")
-_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[])|\n+")
+_AUTHOR_YEAR_RE = re.compile(r"^[A-ZÀ-ÞĀ-ſ][\w\-']+(?:\s+et al\.?|\s+(?:and|&)\s+[A-ZÀ-ÞĀ-ſ][\w\-']+)?,?\s*\d{4}[a-z]?$")
+# Hoofdletters ook met diakritische tekens (Łukasiewicz). Verhalende vorm, zoals de schrijfstap citeert:
+# "Flajolet et al. (2007)", "Karppa and Pagh (2022)", "Ertl's (2017)".
+_NARRATIVE_RE = re.compile(r"\b([A-ZÀ-ÞĀ-ſ][\w\-]+)(?:'s)?(\s+et al\.?|\s+(?:and|&)\s+[A-ZÀ-ÞĀ-ſ][\w\-]+)?\s*\((\d{4}[a-z]?)\)")
+
+
+def intext_citations(text: str) -> list[str]:
+    """Alle citaten in een tekst, genormaliseerd naar "Naam et al., 2007" (zowel tussen haakjes als verhalend)."""
+    found = []
+    for group in _CITATION_RE.findall(text or ""):
+        for part in group.split(";"):
+            if _AUTHOR_YEAR_RE.match(part.strip()):
+                found.append(part.strip())
+    for name, rest, year in _NARRATIVE_RE.findall(text or ""):
+        rest = rest.strip()
+        rest = " et al." if rest.startswith("et al") else (f" and {rest.split()[-1]}" if rest else "")
+        found.append(f"{name}{rest}, {year}")
+    return found
+
+
+# Niet splitsen na "et al." (anders valt "Flajolet et al. (2007)" in twee zinnen).
+_SENTENCE_SPLIT = re.compile(r"(?<!\bal\.)(?<=[.!?])\s+(?=[A-Z(\[])|\n+")
 
 
 # ---------------------------------------------------------
@@ -222,6 +242,12 @@ def check_references(references_text: str, cited_text: str, offline: bool = Fals
     from openalex import looks_like_non_paper
 
     entries = cb.extract_reference_entries(references_text or "")
+    for e in entries:
+        # De pipeline zet de titel cursief: die vorm is betrouwbaarder dan knippen op de eerste punt (een titel die
+        # op een afkorting eindigt, zoals "... and PCSA.", nam anders de link en de noot mee in de zoekopdracht).
+        m = re.search(r"\*([^*]+)\*", e["raw"])
+        if m:
+            e["title"] = m.group(1).strip().rstrip(".")
     cache = _load_cache()
     checked = []
     for e in entries:
@@ -236,8 +262,15 @@ def check_references(references_text: str, cited_text: str, offline: bool = Fals
     counts = {}
     for c in checked:
         counts[c["status"]] = counts.get(c["status"], 0) + 1
-    citations = cb.extract_author_year_citations(cited_text)
-    linked = cb.link_intext_citations(citations, entries)
+    citations = sorted(set(intext_citations(cited_text)))
+    # Eigen koppeling (familienaam van de eerste auteur + jaar): die van compare_baseline aanvaardt enkel A-Z.
+    from openalex import normalize as _n
+    linked = {}
+    for c in citations:
+        m = re.match(r"^(\S+)(?:\s+et al\.?|\s+(?:and|&)\s+\S+)?,?\s*(\d{4})", c)
+        name, year = (m.group(1), int(m.group(2))) if m else ("", 0)
+        linked[c] = next((i for i, e in enumerate(entries)
+                          if _n(name) and _n(name) in _n(e["first_author"]).split() and e["year"] == year), None)
     return {"n_references": len(entries), "status_counts": counts,
             "nonexistent": sum(1 for c in checked if c["status"] == "not_found"),
             "non_papers": [c["title"] for c in checked if c["non_paper"]],
@@ -261,10 +294,8 @@ def claim_sample(chapters: dict[str, str], evidence: list[dict], n: int, seed: i
         for sent in _sentences(text):
             if sent.lstrip().startswith("#"):
                 continue
-            for group in _CITATION_RE.findall(sent):
-                for part in group.split(";"):
-                    if _AUTHOR_YEAR_RE.match(part.strip()):
-                        cands.append((ch, sent, part.strip()))
+            for cite in dict.fromkeys(intext_citations(sent)):
+                cands.append((ch, sent, cite))
     random.Random(seed).shuffle(cands)
     rows = []
     for i, (ch, sent, cite) in enumerate(cands[:n], start=1):

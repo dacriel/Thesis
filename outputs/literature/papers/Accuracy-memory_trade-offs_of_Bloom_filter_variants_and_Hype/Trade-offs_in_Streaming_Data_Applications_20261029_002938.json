@@ -1,0 +1,1313 @@
+[
+  {
+    "title": "Stable learned bloom filters for data streams",
+    "paper_id": "https://doi.org/10.14778/3407790.3407830",
+    "arxiv_id": "https://doi.org/10.14778/3407790.3407830",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Qiyu Liu",
+      "Libin Zheng",
+      "Yanyan Shen",
+      "Lei Chen"
+    ],
+    "abstract": "Bloom filter and its variants are elegant space-efficient probabilistic data structures for approximate set membership queries. It has been recently shown that the space cost of Bloom filters can be significantly reduced via a combination with pre-trained machine learning models, named Learned Bloom filters (LBF). LBF eases the space requirement of a Bloom filter by undertaking part of the queries using a classifier. However, current LBF structures generally target a static member set. Their performances would inevitably decay when there is a member update on the set, while this update requirement is not uncommon for real-world data streaming applications such as duplicate item detection, malicious URL checking, and web caching. To adapt LBF to data streams, we propose the Stable Learned Bloom Filters (SLBF) which addresses the performance decay issue on intensive insertion workloads by combining classifier with updatable backup filters. Specifically, we propose two SLBF structures, Single SLBF (s-SLBF) and Grouping SLBF (g-SLBF). The theoretical analysis on these two structures shows that the expected false positive rate (FPR) of SLBF is asymptotically a constant over the insertion of new members. Extensive experiments on real-world datasets show that SLBF introduces a similar level of false negative rate (FNR) but yields a better FPR/storage trade-off compared with the state-of-the-art (non-learned) Bloom filters optimized on data streams.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is clearly relevant as it addresses trade-offs in accuracy and storage for learned Bloom filters in streaming data applications, focusing on membership queries."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The research question addresses the challenge of adapting Learned Bloom Filters (LBF) for data streams where the member set is dynamic and subject to updates. This is important as current LBFs are not well-suited for applications like duplicate item detection, malicious URL checking, and web caching, where data updates are frequent. The goal is to develop a stable LBF that can handle intensive insertion workloads without a performance decay, specifically targeting efficient false positive rate (FPR) and storage usage without significantly increasing the false negative rate (FNR).",
+      "methodology": "The authors propose the Stable Learned Bloom Filters (SLBF) to handle dynamic data streams. SLBF reduces performance decay by integrating an updatable backup filter with a classifier. Two specific structures, Single SLBF (s-SLBF) and Grouping SLBF (g-SLBF), are introduced. The focus is on combining learned models with a backup filter to maintain efficiency as the set of data changes. Theoretical analysis is provided to show that SLBF maintains an asymptotically constant expected false positive rate over time.",
+      "experimental_setup": "The experiments utilize real-world datasets, although specific dataset names and sizes are not mentioned in the text. The baselines include state-of-the-art non-learned Bloom filters optimized for data streams. Metrics evaluated include false positive rate (FPR) and false negative rate (FNR), focusing on the trade-offs between storage and query accuracy.",
+      "results": "The SLBF structures, both s-SLBF and g-SLBF, maintain a stable false positive rate (FPR) while offering a better FPR/storage trade-off compared to state-of-the-art non-learned Bloom filters. The false negative rate (FNR) introduced by SLBF is similar to that of existing solutions, indicating an efficient balance between accuracy and resource utilization.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [],
+      "quotes": [
+        "Bloom filter and its variants are elegant space-efficient probabilistic data structures",
+        "LBF eases the space requirement of a Bloom filter by undertaking part of the queries using a classifier."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "SLBF introduces a similar level of false negative rate (FNR) but yields a better FPR/storage trade-off."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research question addresses the challenge of adapting Learned Bloom Filters (LBF) for data streams where the member set is dynamic and subject to updates. This is important as current LBFs are not well-suited for applications like duplicate item detection, malicious URL checking, and web caching, where data updates are frequent. The goal is to develop a stable LBF that can handle intensive insertion workloads without a performance decay, specifically targeting efficient false positive rate (FPR) and storage usage without significantly increasing the false negative rate (FNR).\n\nMETHODOLOGY: The authors propose the Stable Learned Bloom Filters (SLBF) to handle dynamic data streams. SLBF reduces performance decay by integrating an updatable backup filter with a classifier. Two specific structures, Single SLBF (s-SLBF) and Grouping SLBF (g-SLBF), are introduced. The focus is on combining learned models with a backup filter to maintain efficiency as the set of data changes. Theoretical analysis is provided to show that SLBF maintains an asymptotically constant expected false positive rate over time.\n\nEXPERIMENTAL SETUP: The experiments utilize real-world datasets, although specific dataset names and sizes are not mentioned in the text. The baselines include state-of-the-art non-learned Bloom filters optimized for data streams. Metrics evaluated include false positive rate (FPR) and false negative rate (FNR), focusing on the trade-offs between storage and query accuracy.\n\nRESULTS: The SLBF structures, both s-SLBF and g-SLBF, maintain a stable false positive rate (FPR) while offering a better FPR/storage trade-off compared to state-of-the-art non-learned Bloom filters. The false negative rate (FNR) introduced by SLBF is similar to that of existing solutions, indicating an efficient balance between accuracy and resource utilization.\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"Bloom filter and its variants are elegant space-efficient probabilistic data structures\"\n- \"LBF eases the space requirement of a Bloom filter by undertaking part of the queries using a classifier.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3082379938",
+      "cited_by_count": 41
+    }
+  },
+  {
+    "title": "Autoscaling Bloom Filter: Controlling Trade-off Between True and False Positives",
+    "paper_id": "https://arxiv.org/abs/1705.03934",
+    "arxiv_id": "https://arxiv.org/abs/1705.03934",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Denis Kleyko",
+      "Abbas Rahimi",
+      "Ross W. Gayler",
+      "Evgeny Osipov"
+    ],
+    "abstract": "A Bloom filter is a simple data structure supporting membership queries on a set. The standard Bloom filter does not support the delete operation, therefore, many applications use a counting Bloom filter to enable deletion. This paper proposes a generalization of the counting Bloom filter approach, called \"autoscaling Bloom filters\", which allows adjustment of its capacity with probabilistic bounds on false positives and true positives. In essence, the autoscaling Bloom filter is a binarized counting Bloom filter with an adjustable binarization threshold. We present the mathematical analysis of the performance as well as give a procedure for minimization of the false positive rate.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper addresses trade-offs in Bloom filter design, relevant to trade-offs in streaming data applications."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research explores the challenge of optimizing Bloom filters (BFs) to control the trade-off between true and false positives. The conventional Bloom filter lacks flexibility in adjusting the number of hash functions or the filter size once constructed. This limitation makes it difficult to adapt to dynamic changes in the number of stored elements. Autoscaling Bloom Filters (ABFs) are proposed as a novel solution, allowing probabilistic control over false positive rates without the need to reconstruct the entire filter, thus addressing practical adaptability issues in varied applications.",
+      "methodology": "The paper introduces the Autoscaling Bloom Filter (ABF), which generalizes the counting Bloom filter (CBF) by incorporating a dynamic binarization threshold. This threshold allows adjustments in response to variances in the number of stored elements while maintaining probabilistic bounds on false and true positives. The ABF operates with fixed hardware resources and variables, namely the binarization threshold (Θ) and the decision threshold (T), which can be adjusted dynamically. By optimizing these parameters, ABF minimizes false positives and operates efficiently without needing to rebuild the filter.",
+      "experimental_setup": "The experiments involve comparing the ABF with three other filters: an optimized BF, a nonoptimized BF, and a nonoptimized Retouched Bloom Filter (RBF) across a range of stored elements (50 to 5,000) with a fixed filter size (m = 10,000). The study also considers the optimization of ABF parameters (Θ, T) for varying numbers of elements, maintaining LTPR (lowest acceptable true positive rate) at 0.9. Parameters such as hash functions (k) are evaluated for their effect on performance metrics, including false positive rate (FPR) and accuracy (ACC).",
+      "results": "The ABF shows significant improvements in minimizing false positives. For example, with Θ = 4, the FPR drops from 0.52 (at Θ = 0) to 0.04, while maintaining a TPR of 0.98, improving accuracy by 31%. As the number of elements increases, ABF's FPR remains lower compared to nonoptimized BF and RBF, indicating superior performance over a wide range of dynamic input sizes. Furthermore, unlike optimized BFs which require frequent rebuilding, ABFs dynamically adjust thresholds without restructuring.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "False Positive Rate (FPR)",
+          "value": "0.04",
+          "condition": "ABF with Θ = 4"
+        },
+        {
+          "metric": "True Positive Rate (TPR)",
+          "value": "0.98",
+          "condition": "ABF with Θ = 4"
+        },
+        {
+          "metric": "Accuracy (ACC)",
+          "value": "0.97",
+          "condition": "ABF with Θ = 4"
+        },
+        {
+          "metric": "Optimal Threshold (Topt)",
+          "value": "100",
+          "condition": "SBF with k = 100"
+        },
+        {
+          "metric": "False Positive Rate (FPR)",
+          "value": "0.24",
+          "condition": "ABF with Θ = 1"
+        },
+        {
+          "metric": "True Positive Rate (TPR)",
+          "value": "0.97",
+          "condition": "ABF with Θ = 1"
+        },
+        {
+          "metric": "Accuracy Improvement",
+          "value": "31%",
+          "condition": "ABF with Θ = 4"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "This paper proposes a generalization of the counting Bloom filter approach.",
+        "The reduction in false positive rate is achieved by optimizing a threshold parameter.",
+        "In general, both parameters of the ABF, Θ and T, can be optimized."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research explores the challenge of optimizing Bloom filters (BFs) to control the trade-off between true and false positives. The conventional Bloom filter lacks flexibility in adjusting the number of hash functions or the filter size once constructed. This limitation makes it difficult to adapt to dynamic changes in the number of stored elements. Autoscaling Bloom Filters (ABFs) are proposed as a novel solution, allowing probabilistic control over false positive rates without the need to reconstruct the entire filter, thus addressing practical adaptability issues in varied applications.\n\nMETHODOLOGY: The paper introduces the Autoscaling Bloom Filter (ABF), which generalizes the counting Bloom filter (CBF) by incorporating a dynamic binarization threshold. This threshold allows adjustments in response to variances in the number of stored elements while maintaining probabilistic bounds on false and true positives. The ABF operates with fixed hardware resources and variables, namely the binarization threshold (Θ) and the decision threshold (T), which can be adjusted dynamically. By optimizing these parameters, ABF minimizes false positives and operates efficiently without needing to rebuild the filter.\n\nEXPERIMENTAL SETUP: The experiments involve comparing the ABF with three other filters: an optimized BF, a nonoptimized BF, and a nonoptimized Retouched Bloom Filter (RBF) across a range of stored elements (50 to 5,000) with a fixed filter size (m = 10,000). The study also considers the optimization of ABF parameters (Θ, T) for varying numbers of elements, maintaining LTPR (lowest acceptable true positive rate) at 0.9. Parameters such as hash functions (k) are evaluated for their effect on performance metrics, including false positive rate (FPR) and accuracy (ACC).\n\nRESULTS: The ABF shows significant improvements in minimizing false positives. For example, with Θ = 4, the FPR drops from 0.52 (at Θ = 0) to 0.04, while maintaining a TPR of 0.98, improving accuracy by 31%. As the number of elements increases, ABF's FPR remains lower compared to nonoptimized BF and RBF, indicating superior performance over a wide range of dynamic input sizes. Furthermore, unlike optimized BFs which require frequent rebuilding, ABFs dynamically adjust thresholds without restructuring.\n\nKEY NUMBERS (verified to appear in the paper):\n- False Positive Rate (FPR): 0.04 (ABF with Θ = 4)\n- True Positive Rate (TPR): 0.98 (ABF with Θ = 4)\n- Accuracy (ACC): 0.97 (ABF with Θ = 4)\n- Optimal Threshold (Topt): 100 (SBF with k = 100)\n- False Positive Rate (FPR): 0.24 (ABF with Θ = 1)\n- True Positive Rate (TPR): 0.97 (ABF with Θ = 1)\n- Accuracy Improvement: 31% (ABF with Θ = 4)\n\nLIMITATIONS: Not mentioned in the text.",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Repository for Publications and Research Data (ETH Zurich)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3101009183",
+      "cited_by_count": 25
+    }
+  },
+  {
+    "title": "New cardinality estimation algorithms for HyperLogLog sketches",
+    "paper_id": "https://arxiv.org/abs/1702.01284",
+    "arxiv_id": "https://arxiv.org/abs/1702.01284",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Otmar Ertl"
+    ],
+    "abstract": "This paper presents new methods to estimate the cardinalities of data sets recorded by HyperLogLog sketches. A theoretically motivated extension to the original estimator is presented that eliminates the bias for small and large cardinalities. Based on the maximum likelihood principle a second unbiased method is derived together with a robust and efficient numerical algorithm to calculate the estimate. The maximum likelihood approach can also be applied to more than a single HyperLogLog sketch. In particular, it is shown that it gives more precise cardinality estimates for union, intersection, or relative complements of two sets that are both represented by HyperLogLog sketches compared to the conventional technique using the inclusion-exclusion principle. All the new methods are demonstrated and verified by extensive simulations.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it focuses on improving accuracy for cardinality estimation with HyperLogLog sketches, a task directly related to trade-offs in streaming data applications."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the problem of cardinality estimation of datasets recorded by HyperLogLog sketches. Effective cardinality estimation is crucial for big data processing as it impacts the space efficiency of data storage and query. Traditional methods have biases, especially at small and large cardinalities, that need addressing to improve accuracy across a full range of cardinalities. The study proposes new algorithms that aim to remove these biases and provides accurate estimates, even when applied to singular or combined sketches.",
+      "methodology": "The paper extends the original HyperLogLog estimator by introducing theoretically grounded methods aimed at reducing estimation bias. It develops an improved raw estimator using a Poisson model, and further, a maximum likelihood estimator is derived for more precise results. These approaches take advantage of the established properties of HyperLogLog's probabilistic counting methodology while leveraging numerical optimization techniques to reduce error. Key improvements include minimizing bias for small and large cardinalities and ensuring applicability for a wide range of set operations like intersections and complements.",
+      "experimental_setup": "The algorithms are verified through extensive simulation experiments. Synthetic datasets are generated to test the estimators over a broad range of cardinalities, up to 50 billion insertions into HyperLogLog sketches with parameters like p = 12 and q = 20. The simulations evaluate estimation accuracy and bias across varying parameters, comparing different correction and estimation strategies. The experimental framework utilizes a performance benchmarking setup to measure computation times.",
+      "results": "The improved raw estimator accurately estimates cardinalities up to about 2^(p+q), showing unbiased performance across entire cardinality ranges, outperforming empirical bias correction methods. The maximum likelihood estimator further increases accuracy, offering slightly reduced bias and standard deviation errors across trials. Performance evaluations exhibit computation times under 700 ns per operation, suggesting practical applicability across large datasets.",
+      "limitations": "The paper highlights limitations related to trade-offs between memory efficiency and estimator accuracy. Larger hash values and certain register saturations can constrain the practical cardinality upper limits. Moreover, memory usage increases significantly if additional structures are incorporated for better Jaccard index estimations, influencing the space-accuracy trade-off essential in implementation contexts.",
+      "key_numbers": [
+        {
+          "metric": "Estimation range",
+          "value": "up to about 2^(p+q)",
+          "condition": "Improved raw estimator"
+        },
+        {
+          "metric": "Execution time",
+          "value": "under 700 ns",
+          "condition": "Maximum likelihood estimator"
+        }
+      ],
+      "quotes": [
+        "The maximum likelihood approach can also be applied to more than a single HyperLogLog sketch.",
+        "The algorithm guarantees monotonicity of the cardinality estimate."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "Therefore, the asymptotic relative bias of the improved raw estimator is bounded."
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Standard deviation",
+          "value": "slightly reduced",
+          "condition": "Maximum likelihood estimator vs Improved raw estimator"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of cardinality estimation of datasets recorded by HyperLogLog sketches. Effective cardinality estimation is crucial for big data processing as it impacts the space efficiency of data storage and query. Traditional methods have biases, especially at small and large cardinalities, that need addressing to improve accuracy across a full range of cardinalities. The study proposes new algorithms that aim to remove these biases and provides accurate estimates, even when applied to singular or combined sketches.\n\nMETHODOLOGY: The paper extends the original HyperLogLog estimator by introducing theoretically grounded methods aimed at reducing estimation bias. It develops an improved raw estimator using a Poisson model, and further, a maximum likelihood estimator is derived for more precise results. These approaches take advantage of the established properties of HyperLogLog's probabilistic counting methodology while leveraging numerical optimization techniques to reduce error. Key improvements include minimizing bias for small and large cardinalities and ensuring applicability for a wide range of set operations like intersections and complements.\n\nEXPERIMENTAL SETUP: The algorithms are verified through extensive simulation experiments. Synthetic datasets are generated to test the estimators over a broad range of cardinalities, up to 50 billion insertions into HyperLogLog sketches with parameters like p = 12 and q = 20. The simulations evaluate estimation accuracy and bias across varying parameters, comparing different correction and estimation strategies. The experimental framework utilizes a performance benchmarking setup to measure computation times.\n\nRESULTS: The improved raw estimator accurately estimates cardinalities up to about 2^(p+q), showing unbiased performance across entire cardinality ranges, outperforming empirical bias correction methods. The maximum likelihood estimator further increases accuracy, offering slightly reduced bias and standard deviation errors across trials. Performance evaluations exhibit computation times under 700 ns per operation, suggesting practical applicability across large datasets.\n\nKEY NUMBERS (verified to appear in the paper):\n- Estimation range: up to about 2^(p+q) (Improved raw estimator)\n- Execution time: under 700 ns (Maximum likelihood estimator)\n\nLIMITATIONS: The paper highlights limitations related to trade-offs between memory efficiency and estimator accuracy. Larger hash values and certain register saturations can constrain the practical cardinality upper limits. Moreover, memory usage increases significantly if additional structures are incorporated for better Jaccard index estimations, influencing the space-accuracy trade-off essential in implementation contexts.\n\nQUOTES (verified verbatim):\n- \"The maximum likelihood approach can also be applied to more than a single HyperLogLog sketch.\"\n- \"The algorithm guarantees monotonicity of the cardinality estimate.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2593397259",
+      "cited_by_count": 24
+    }
+  },
+  {
+    "title": "A Bloom Filter Survey: Variants for Different Domain Applications",
+    "paper_id": "https://arxiv.org/abs/2106.12189",
+    "arxiv_id": "https://arxiv.org/abs/2106.12189",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DB"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Anes Abdennebi",
+      "Kamer Kaya"
+    ],
+    "abstract": "There is a plethora of data structures, algorithms, and frameworks dealing with major data-stream problems like estimating the frequency of items, answering set membership, association and multiplicity queries, and several other statistics that can be extracted from voluminous data streams. In this survey, we are focusing on exploring randomized data structures called Bloom Filters. This data structure answers whether an item exists or not in a data stream with a false positive probability fpp. In this survey, many variants of the Bloom filter will be covered by showing the strengths of each structure and its drawbacks i.e. some Bloom filters deal with insertion and deletions and others don't, some variants use the memory efficiently but increase the fpp where others pay the trade-off in the reversed way. Furthermore, in each Bloom filter structure, the false positive probability will be highlighted alongside the most important technical details showing the improvement it is presenting, while the main aim of this work is to provide an overall comparison between the variants of the Bloom filter structure according to the application domain that it fits in.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it discusses trade-offs of Bloom filter variants, but it focuses on different domain applications rather than streaming data specifically."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper aims to explore the various variants of Bloom Filters (BFs) that have been developed to address different application domains. Bloom Filters are a fundamental data structure used in many areas such as network applications, databases, and privacy-preserving schemes, but they suffer from false positives. The research is significant because it provides a structured comparison of these variants, focusing on improvements in memory efficiency, false positive probability, and adaptability to dynamic data streams.",
+      "methodology": "The survey categorizes Bloom Filter variants based on the main feature each improves upon: reducing false positive rates, managing dynamic datasets, improving memory efficiency, and customizing for different application requirements. It discusses technical details like increasing hash functions, using additional structures like Yes-No filters, or employing advanced counting mechanisms. The paper also proposes a library that compiles existing implementations to facilitate empirical evaluation, showcasing how these variants perform across different parameters and environments.",
+      "experimental_setup": "The survey references multiple studies but doesn't specify its own experimental datasets or baselines. It mentions the development of a parallelized Bloom Filter library and evaluates variants in terms of performance and accuracy on a single-node server and single-board computers, intending to account for scenarios with limited memory capacity.",
+      "results": "The paper does not provide concrete numerical results for specific Bloom Filter variants as it is a survey. However, it discusses various strategies like increasing bit vector size or using fingerprint methods to reduce false positives, with some methods achieving improvements in a false positive rate by factors of seven or more compared to standard Bloom Filters.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": [
+        "\"We propose an open-source, high-performance, parallelized BF library which contains the implementations of all the existing proposals.\"",
+        "\"The main aim of this work is to provide an overall comparison between the variants of the Bloom filter structure according to the application domain that it fits in.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"A Bloom Filter (BF) is a compact data structure which can answer membership queries on infinite streams having a large number of unique items.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper aims to explore the various variants of Bloom Filters (BFs) that have been developed to address different application domains. Bloom Filters are a fundamental data structure used in many areas such as network applications, databases, and privacy-preserving schemes, but they suffer from false positives. The research is significant because it provides a structured comparison of these variants, focusing on improvements in memory efficiency, false positive probability, and adaptability to dynamic data streams.\n\nMETHODOLOGY: The survey categorizes Bloom Filter variants based on the main feature each improves upon: reducing false positive rates, managing dynamic datasets, improving memory efficiency, and customizing for different application requirements. It discusses technical details like increasing hash functions, using additional structures like Yes-No filters, or employing advanced counting mechanisms. The paper also proposes a library that compiles existing implementations to facilitate empirical evaluation, showcasing how these variants perform across different parameters and environments.\n\nEXPERIMENTAL SETUP: The survey references multiple studies but doesn't specify its own experimental datasets or baselines. It mentions the development of a parallelized Bloom Filter library and evaluates variants in terms of performance and accuracy on a single-node server and single-board computers, intending to account for scenarios with limited memory capacity.\n\nRESULTS: The paper does not provide concrete numerical results for specific Bloom Filter variants as it is a survey. However, it discusses various strategies like increasing bit vector size or using fingerprint methods to reduce false positives, with some methods achieving improvements in a false positive rate by factors of seven or more compared to standard Bloom Filters.\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"\"We propose an open-source, high-performance, parallelized BF library which contains the implementations of all the existing proposals.\"\"\n- \"\"The main aim of this work is to provide an overall comparison between the variants of the Bloom filter structure according to the application domain that it fits in.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3176416739",
+      "cited_by_count": 7
+    }
+  },
+  {
+    "title": "New Cardinality Estimation Methods for HyperLogLog Sketches",
+    "paper_id": "https://arxiv.org/abs/1706.07290",
+    "arxiv_id": "https://arxiv.org/abs/1706.07290",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Otmar Ertl"
+    ],
+    "abstract": "This work presents new cardinality estimation methods for data sets recorded by HyperLogLog sketches. A simple derivation of the original estimator was found, that also gives insight how to correct its deficiencies. The result is an improved estimator that is unbiased over the full cardinality range, is easy computable, and does not rely on empirically determined data as previous approaches. Based on the maximum likelihood principle a second unbiased estimation method is presented which can also be extended to estimate cardinalities of union, intersection, or relative complements of two sets that are both represented as HyperLogLog sketches. Experimental results show that this approach is more precise than the conventional technique using the inclusion-exclusion principle.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper addresses cardinality estimation methods in HyperLogLog sketches, which is relevant to the trade-offs in streaming data applications involving such data structures."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper explores new methods for cardinality estimation in data sets recorded by HyperLogLog (HLL) sketches, addressing the limitations of existing estimators in terms of bias and precision. Accurate cardinality estimation is crucial in big data processing for tasks such as estimating the number of distinct elements in a data stream with minimal space complexity. Current methods using HLL sketches suffer from bias across the cardinality range due to reliance on empirical corrections. The research intends to develop unbiased, theoretically sound estimation approaches that improve accuracy and simplicity.",
+      "methodology": "The study introduces two novel cardinality estimation methods for HLL sketches. The first method derives an improved estimator by addressing the biases of the original estimator with theoretically derived correction terms. This enhanced estimator is designed to be unbiased and straightforward to compute without empirically determined corrections. The second method leverages the maximum likelihood (ML) principle to develop an unbiased estimator, applicable to not only single sets but also operations like union, intersection, and relative complements of two sets represented as HLL sketches. The ML method is shown to offer better precision for intersections compared to traditional inclusion-exclusion-based approaches.",
+      "experimental_setup": "The experimental setup involves simulations where 10,000 HLL sketches are populated with up to 50 billion distinct elements using a uniform hash function simulated by the Mersenne Twister generator from the C++ standard library. Test conditions include various parameters (e.g., p = 12, q = 20), and results are compared against standard methods employing hardware setups typical for simulation, though not explicitly detailed. Evaluation metrics include relative estimation errors and standard deviations across cardinality ranges.",
+      "results": "Results indicate that the newly proposed improved estimator is unbiased for cardinalities up to 10 billion, outperforming the original raw estimator. For instance, the improved estimator achieves lower relative errors for a configuration of p = 12 and q = 20, with a reduction in standard deviation for small cardinalities previously requiring linear counting estimators. The ML estimator also shows marginally better precision than the improved estimator in certain cardinality ranges. Overall, the new methods show substantial improvements over existing practices, especially in terms of consistent unbiased performance.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Relative error",
+          "value": "4.83E−3",
+          "condition": "Inclusion-exclusion estimation for |A| = 69,051"
+        },
+        {
+          "metric": "Relative error",
+          "value": "3.35E−3",
+          "condition": "Maximum likelihood estimation for |A| = 69,051"
+        },
+        {
+          "metric": "Relative error",
+          "value": "4.57E−3",
+          "condition": "ML estimator for p = 12, q = 20"
+        }
+      ],
+      "quotes": [
+        "The new ML estimation approach improves the precision for all investigated cases."
+      ]
+    },
+    "reliability": {
+      "reliable": false,
+      "initial_issues": 1,
+      "issues_remaining": [
+        {
+          "field": "limitations",
+          "claim": "Not mentioned in the text",
+          "problem": "The limitations are indeed mentioned in the text. For example, the text discusses the increased computational expense for joint cardinality estimation and potential numerical issues when calculating certain functions."
+        }
+      ],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "The experimental results show that new estimator is unbiased up to cardinalities of 10 billions.",
+        "This Poisson approximation works well over the full cardinality range."
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Improvement factor",
+          "value": "0.10",
+          "condition": "Improved vs. previous in simulations"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper explores new methods for cardinality estimation in data sets recorded by HyperLogLog (HLL) sketches, addressing the limitations of existing estimators in terms of bias and precision. Accurate cardinality estimation is crucial in big data processing for tasks such as estimating the number of distinct elements in a data stream with minimal space complexity. Current methods using HLL sketches suffer from bias across the cardinality range due to reliance on empirical corrections. The research intends to develop unbiased, theoretically sound estimation approaches that improve accuracy and simplicity.\n\nMETHODOLOGY: The study introduces two novel cardinality estimation methods for HLL sketches. The first method derives an improved estimator by addressing the biases of the original estimator with theoretically derived correction terms. This enhanced estimator is designed to be unbiased and straightforward to compute without empirically determined corrections. The second method leverages the maximum likelihood (ML) principle to develop an unbiased estimator, applicable to not only single sets but also operations like union, intersection, and relative complements of two sets represented as HLL sketches. The ML method is shown to offer better precision for intersections compared to traditional inclusion-exclusion-based approaches.\n\nEXPERIMENTAL SETUP: The experimental setup involves simulations where 10,000 HLL sketches are populated with up to 50 billion distinct elements using a uniform hash function simulated by the Mersenne Twister generator from the C++ standard library. Test conditions include various parameters (e.g., p = 12, q = 20), and results are compared against standard methods employing hardware setups typical for simulation, though not explicitly detailed. Evaluation metrics include relative estimation errors and standard deviations across cardinality ranges.\n\nRESULTS: Results indicate that the newly proposed improved estimator is unbiased for cardinalities up to 10 billion, outperforming the original raw estimator. For instance, the improved estimator achieves lower relative errors for a configuration of p = 12 and q = 20, with a reduction in standard deviation for small cardinalities previously requiring linear counting estimators. The ML estimator also shows marginally better precision than the improved estimator in certain cardinality ranges. Overall, the new methods show substantial improvements over existing practices, especially in terms of consistent unbiased performance.\n\nKEY NUMBERS (verified to appear in the paper):\n- Relative error: 4.83E−3 (Inclusion-exclusion estimation for |A| = 69,051)\n- Relative error: 3.35E−3 (Maximum likelihood estimation for |A| = 69,051)\n- Relative error: 4.57E−3 (ML estimator for p = 12, q = 20)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"The new ML estimation approach improves the precision for all investigated cases.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2719363210",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Retouched Bloom Filters: Allowing Networked Applications to Flexibly Trade Off False Positives Against False Negatives",
+    "paper_id": "https://arxiv.org/abs/cs/0607038",
+    "arxiv_id": "https://arxiv.org/abs/cs/0607038",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI"
+    ],
+    "published_year": 2006,
+    "authors": [
+      "Benoit Donnet",
+      "Bruno Baynat",
+      "Timur Friedman"
+    ],
+    "abstract": "  Where distributed agents must share voluminous set membership information, Bloom filters provide a compact, though lossy, way for them to do so. Numerous recent networking papers have examined the trade-offs between the bandwidth consumed by the transmission of Bloom filters, and the error rate, which takes the form of false positives, and which rises the more the filters are compressed. In this paper, we introduce the retouched Bloom filter (RBF), an extension that makes the Bloom filter more flexible by permitting the removal of selected false positives at the expense of generating random false negatives. We analytically show that RBFs created through a random process maintain an overall error rate, expressed as a combination of the false positive rate and the false negative rate, that is equal to the false positive rate of the corresponding Bloom filters. We further provide some simple heuristics and improved algorithms that decrease the false positive rate more than than the corresponding increase in the false negative rate, when creating RBFs. Finally, we demonstrate the advantages of an RBF over a Bloom filter in a distributed network topology measurement application, where information about large stop sets must be shared among route tracing monitors.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses trade-offs in Bloom filters used in networking, which is related but in a different application domain than the general streaming data focus."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Adversarially Robust Bloom Filters: Privacy, Reductions, and Open Problems",
+    "paper_id": "https://arxiv.org/abs/2501.15751",
+    "arxiv_id": "https://arxiv.org/abs/2501.15751",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Hayder Tirmazi"
+    ],
+    "abstract": "A Bloom filter is a space-efficient probabilistic data structure that represents a set $S$ of elements from a larger universe $U$. This efficiency comes with a trade-off, namely, it allows for a small chance of false positives. When you query the Bloom filter about an element x, the filter will respond 'Yes' if $x \\in S$. If $x \\notin S$, it may still respond 'Yes' with probability at most $\\varepsilon$. We investigate the adversarial robustness and privacy of Bloom filters, addressing open problems across three prominent frameworks: the game-based model of Naor-Oved-Yogev (NOY), the simulator-based model of Filic et. al., and learning-augmented variants. We prove the first formal connection between the Filic and NOY models, showing that Filic correctness implies AB-test resilience. We resolve a longstanding open question by proving that PRF-backed Bloom filters fail the NOY model's stronger BP-test. Finally, we introduce the first private Bloom filters with differential privacy guarantees, including constructions applicable to learned Bloom filters. Our taxonomy organizes the space of robustness and privacy guarantees, clarifying relationships between models and constructions.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on robustness and privacy of Bloom filters, not specifically on accuracy-memory trade-offs in streaming applications."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Learned LSM-trees: Two Approaches Using Learned Bloom Filters",
+    "paper_id": "https://arxiv.org/abs/2508.00882",
+    "arxiv_id": "https://arxiv.org/abs/2508.00882",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Nicholas Fidalgo",
+      "Puyuan Ye"
+    ],
+    "abstract": "Modern key-value stores rely heavily on Log-Structured Merge (LSM) trees for write optimization, but this design introduces significant read amplification. Auxiliary structures like Bloom filters help, but impose memory costs that scale with tree depth and dataset size. Recent advances in learned data structures suggest that machine learning models can augment or replace these components, trading handcrafted heuristics for data-adaptive behavior. In this work, we explore two approaches for integrating learned predictions into the LSM-tree lookup path. The first uses a classifier to selectively bypass Bloom filter probes for irrelevant levels, aiming to reduce average-case query latency. The second replaces traditional Bloom filters with compact learned models and small backup filters, targeting memory footprint reduction without compromising correctness. We implement both methods atop a Monkey-style LSM-tree with leveled compaction, per-level Bloom filters, and realistic workloads. Our experiments show that the classifier reduces GET latency by up to 2.28x by skipping over 30% of Bloom filter checks with high precision, though it incurs a modest false-negative rate. The learned Bloom filter design achieves zero false negatives and retains baseline latency while cutting memory usage per level by 70-80%. Together, these designs illustrate complementary trade-offs between latency, memory, and correctness, and highlight the potential of learned index components in write-optimized storage systems.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses trade-offs using learned Bloom filters in key-value stores, which is a related but different domain than streaming data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Distance Sensitive Bloom Filters Without False Negatives",
+    "paper_id": "https://arxiv.org/abs/1607.05451",
+    "arxiv_id": "https://arxiv.org/abs/1607.05451",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2016,
+    "authors": [
+      "Mayank Goswami",
+      "Rasmus Pagh",
+      "Francesco Silvestri",
+      "Johan Sivertsen"
+    ],
+    "abstract": "A Bloom filter is a widely used data-structure for representing a set $S$ and answering queries of the form \"Is $x$ in $S$?\". By allowing some false positive answers (saying \"yes\" when the answer is in fact `no') Bloom filters use space significantly below what is required for storing $S$. In the distance sensitive setting we work with a set $S$ of (Hamming) vectors and seek a data structure that offers a similar trade-off, but answers queries of the form \"Is $x$ close to an element of $S$?\" (in Hamming distance). Previous work on distance sensitive Bloom filters have accepted false positive and false negative answers. Absence of false negatives is of critical importance in many applications of Bloom filters, so it is natural to ask if this can be also achieved in the distance sensitive setting. Our main contributions are upper and lower bounds (that are tight in several cases) for space usage in the distance sensitive setting where false negatives are not allowed.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on distance-sensitive Bloom filters and their space usage but does not address streaming data applications or explore accuracy-memory trade-offs in such contexts."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "BloomCoreset: Fast Coreset Sampling using Bloom Filters for Fine-Grained Self-Supervised Learning",
+    "paper_id": "https://arxiv.org/abs/2412.16942",
+    "arxiv_id": "https://arxiv.org/abs/2412.16942",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Prajwal Singh",
+      "Gautam Vashishtha",
+      "Indra Deep Mastan",
+      "Shanmuganathan Raman"
+    ],
+    "abstract": "The success of deep learning in supervised fine-grained recognition for domain-specific tasks relies heavily on expert annotations. The Open-Set for fine-grained Self-Supervised Learning (SSL) problem aims to enhance performance on downstream tasks by strategically sampling a subset of images (the Core-Set) from a large pool of unlabeled data (the Open-Set). In this paper, we propose a novel method, BloomCoreset, that significantly reduces sampling time from Open-Set while preserving the quality of samples in the coreset. To achieve this, we utilize Bloom filters as an innovative hashing mechanism to store both low- and high-level features of the fine-grained dataset, as captured by Open-CLIP, in a space-efficient manner that enables rapid retrieval of the coreset from the Open-Set. To show the effectiveness of the sampled coreset, we integrate the proposed method into the state-of-the-art fine-grained SSL framework, SimCore [1]. The proposed algorithm drastically outperforms the sampling strategy of the baseline in SimCore [1] with a $98.5\\%$ reduction in sampling time with a mere $0.83\\%$ average trade-off in accuracy calculated across $11$ downstream datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper uses Bloom filters in a different context (image sampling for self-supervised learning) than the core subject of accuracy-memory trade-offs in streaming data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Hidden Sketch: A Space-Efficient Reversible Sketch for Tracking Frequent Items in Data Streams",
+    "paper_id": "https://arxiv.org/abs/2505.12293",
+    "arxiv_id": "https://arxiv.org/abs/2505.12293",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Zicang Xu",
+      "Yuxuan Tian",
+      "Yuhan Wu",
+      "Tong Yang"
+    ],
+    "abstract": "Modern data stream applications demand memory-efficient solutions for accurately tracking frequent items, such as heavy hitters and heavy changers, under strict resource constraints. Traditional sketches face inherent accuracy-memory trade-offs: they either lose precision to reduce memory usage or inflate memory costs to enable high recording capacity. This paper introduces Hidden Sketch, a space-efficient reversible data structure for key and frequency encoding. Our design uniquely combines a Reversible Bloom Filter (RBF) and a Count-Min (CM) Sketch for invertible key and frequency storage, enabling precise reconstruction for both keys and their frequencies with minimal memory. Theoretical analysis establishes Hidden Sketch's space complexity and guaranteed reversibility, while extensive experiments demonstrate its substantial improvements in accuracy and space efficiency in frequent item tracking tasks. By eliminating the trade-off between reversibility and space efficiency, Hidden Sketch provides a scalable foundation for real-time stream analytics in resource-constrained environments.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses a different task focused on tracking frequent items rather than membership or cardinality estimation."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Efficient Histogram Estimation for Smart Grid Data Processing With the Loglog-Bloom-Filter",
+    "paper_id": "https://doi.org/10.1109/tsg.2014.2343997",
+    "arxiv_id": "https://doi.org/10.1109/tsg.2014.2343997",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Yanjun Yao",
+      "Sisi Xiong",
+      "Hairong Qi",
+      "Yilu Liu",
+      "Leon M. Tolbert",
+      "Qing Cao"
+    ],
+    "abstract": "With the emerging area of smart grids, one critical challenge faced by administrators of wide-area measurement systems is to analyze and model streaming data with limited resources on their embedded controllers. Usually, streaming data can be modeled as a multiset where each data item has its own frequency. In this paper, we study the problem on how to generate histograms of data items based on their frequency, so we can identify various issues such as power line tripping or line faults under constraints. The primary challenge for achieving this goal using conventional methods is that keeping an individual counter for each unique type of data is too memory-consuming, slow, and costly. In this paper, we describe a novel data structure and its associated algorithms, called the loglog bloom filter, for this purpose. This data structure extends the classical bloom filter with a recent technique called probabilistic counting, so it can effectively generate histograms for streaming data in one pass with sub-linear overhead. Therefore, this method is suitable for data processing in smart grids, where limited computational resources are available on the controllers. We analyze the performance, trade-offs, and capacity of this data structure, and evaluate it with real data traces collected through the frequency disturbance recorders deployed for the FNET/GridEye infrastructure. We demonstrate that this method can identify the frequencies of all unique items with high accuracy and low memory overhead, so that data outliers can be conveniently identified.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses trade-offs in streaming data applications but focuses specifically on smart grids, using a bloom filter variant."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Smart Grid",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2092968099",
+      "cited_by_count": 14
+    }
+  },
+  {
+    "title": "Straggler Identification in Round-Trip Data Streams via Newton's Identities and Invertible Bloom Filters",
+    "paper_id": "https://arxiv.org/abs/0704.3313",
+    "arxiv_id": "https://arxiv.org/abs/0704.3313",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2010,
+    "authors": [
+      "David Eppstein",
+      "Michael T. Goodrich"
+    ],
+    "abstract": "In this paper, we study the straggler identification problem, in which an algorithm must determine the identities of the remaining members of a set after it has had a large number of insertion and deletion operations performed on it, and now has relatively few remaining members. The goal is to do this in o(n) space, where n is the total number of identities. Straggler identification has applications, for example, in determining the unacknowledged packets in a high-bandwidth multicast data stream. We provide a deterministic solution to the straggler identification problem that uses only O(d log n) bits, based on a novel application of Newton's identities for symmetric polynomials. This solution can identify any subset of d stragglers from a set of n O(log n)-bit identifiers, assuming that there are no false deletions of identities not already in the set. Indeed, we give a lower bound argument that shows that any small-space deterministic solution to the straggler identification problem cannot be guaranteed to handle false deletions. Nevertheless, we provide a simple randomized solution, using O(d log n log (1/∈)) bits that can maintain a multiset and solve the straggler identification problem, tolerating false deletions, where ∈ > 0 is a user-defined parameter bounding the probability of an incorrect response. This randomized solution is based on a new type of Bloom filter, which we call the invertible Bloom filter.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper examines invertible Bloom filters for straggler identification in data streams, touching on trade-offs but focuses on a specific application, making it indirectly relevant."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Knowledge and Data Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2043020364",
+      "cited_by_count": 71
+    }
+  },
+  {
+    "title": "In-stream Probabilistic Cardinality Estimation for Bloom Filters",
+    "paper_id": "https://arxiv.org/abs/2210.15630",
+    "arxiv_id": "https://arxiv.org/abs/2210.15630",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Rémy Scholler",
+      "Jean-François Couchot",
+      "Oumaïma Alaoui-Ismaïli",
+      "Denis Renaud",
+      "Éric Ballot"
+    ],
+    "abstract": "The amount of data coming from different sources such as IoT-sensors, social networks, cellular networks, has increased exponentially during the last few years. Probabilistic Data Structures (PDS) are efficient alternatives to deterministic data structures suitable for large data processing and streaming applications. They are mainly used for approximate membership queries, frequency count, cardinality estimation and similarity research. Finding the number of distinct elements in a large dataset or in streaming data is an active research area. In this work, we show that usual methods based on Bloom filters for this kind of cardinality estimation are relatively accurate on average but have a high variance. Therefore, reducing this variance is interesting to obtain accurate statistics. We propose a probabilistic approach to estimate more accurately the cardinality of a Bloom filter based on its parameters, i.e., number of hash functions $k$, size $m$, and a counter $s$ which is incremented whenever an element is not in the filter (i.e., when the result of the membership query for this element is negative). The value of the counter can never be larger than the exact cardinality due to the Bloom filter's nature, but hash collisions can cause it to underestimate it. This creates a counting error that we estimate accurately, in-stream, along with its standard deviation. We also discuss a way to optimize the parameters of a Bloom filter based on its counting error. We evaluate our approach with synthetic data created from an analysis of a real mobility dataset provided by a mobile network operator in the form of displacement matrices computed from mobile phone records. The approach proposed here performs at least as well on average and has a much lower variance (about 6 to 7 times less) than state of the art methods.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper addresses trade-offs in cardinality estimation using Bloom filters for streaming data, relevant for the subtopic."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4320724471",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Optimizing Bloom Filter: Challenges, Solutions, and Comparisons",
+    "paper_id": "https://arxiv.org/abs/1804.04777",
+    "arxiv_id": "https://arxiv.org/abs/1804.04777",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Lailong Luo",
+      "Deke Guo",
+      "Richard T. B. Ma",
+      "Ori Rottenstreich",
+      "Xueshan Luo"
+    ],
+    "abstract": "Bloom filter (BF) has been widely used to support membership query, i.e., to judge whether a given element x is a member of a given set S or not. Recent years have seen a flourish design explosion of BF due to its characteristic of space-efficiency and the functionality of constant-time membership query. The existing reviews or surveys mainly focus on the applications of BF, but fall short in covering the current trends, thereby lacking intrinsic understanding of their design philosophy. To this end, this survey provides an overview of BF and its variants, with an emphasis on the optimization techniques. Basically, we survey the existing variants from two dimensions, i.e., performance and generalization. To improve the performance, dozens of variants devote themselves to reducing the false positives and implementation costs. Besides, tens of variants generalize the BF framework in more scenarios by diversifying the input sets and enriching the output functionalities. To summarize the existing efforts, we conduct an in-depth study of the existing literature on BF optimization, covering more than 60 variants. We unearth the design philosophy of these variants and elaborate how the employed optimization techniques improve BF. Furthermore, comprehensive analysis and qualitative comparison are conducted from the perspectives of BF components. Lastly, we highlight the future trends of designing BFs. This is, to the best of our knowledge, the first survey that accomplishes such goals.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to Bloom filter optimization, which is relevant to trade-offs in streaming data applications, but it does not focus specifically on trade-offs in streaming data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Communications Surveys & Tutorials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2964277307",
+      "cited_by_count": 240
+    }
+  },
+  {
+    "title": "Efficient counting of k-mers in DNA sequences using a bloom filter",
+    "paper_id": "https://doi.org/10.1186/1471-2105-12-333",
+    "arxiv_id": "https://doi.org/10.1186/1471-2105-12-333",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2011,
+    "authors": [
+      "Páll Melsted",
+      "Jonathan K. Pritchard"
+    ],
+    "abstract": "BACKGROUND: Counting k-mers (substrings of length k in DNA sequence data) is an essential component of many methods in bioinformatics, including for genome and transcriptome assembly, for metagenomic sequencing, and for error correction of sequence reads. Although simple in principle, counting k-mers in large modern sequence data sets can easily overwhelm the memory capacity of standard computers. In current data sets, a large fraction-often more than 50%-of the storage capacity may be spent on storing k-mers that contain sequencing errors and which are typically observed only a single time in the data. These singleton k-mers are uninformative for many algorithms without some kind of error correction. RESULTS: We present a new method that identifies all the k-mers that occur more than once in a DNA sequence data set. Our method does this using a Bloom filter, a probabilistic data structure that stores all the observed k-mers implicitly in memory with greatly reduced memory requirements. We then make a second sweep through the data to provide exact counts of all nonunique k-mers. For example data sets, we report up to 50% savings in memory usage compared to current software, with modest costs in computational speed. This approach may reduce memory requirements for any algorithm that starts by counting k-mers in sequence data with errors. CONCLUSIONS: A reference implementation for this methodology, BFCounter, is written in C++ and is GPL licensed. It is available for free download at http://pritch.bsd.uchicago.edu/bfcounter.html.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses Bloom filter trade-offs in memory usage within bioinformatics, a specific domain, which is tangentially relevant to streaming data applications."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "BMC Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2163584430",
+      "cited_by_count": 283
+    }
+  },
+  {
+    "title": "Deterministic vs. Probabilistic Models in High-Volume Stream Processing: Trade-offs in Financial and Advertising Systems",
+    "paper_id": "https://doi.org/10.51483/ijaiml.6.9s.2026.824-832",
+    "arxiv_id": "https://doi.org/10.51483/ijaiml.6.9s.2026.824-832",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Ravindra Motiram Gurnani"
+    ],
+    "abstract": "High-volume data streams in financial trading and programmatic advertising routinely deliver millions of events per second, imposing constraints on memory, latency, and throughput that render exact, deterministic computation impractical in many operational contexts. This paper examines the fundamental trade-offs between deterministic and probabilistic approaches to stream processing, with emphasis on three probabilistic data structures that have achieved broad industrial adoption: HyperLogLog (HLL) for cardinality estimation, Bloom filters for set-membership testing, and Count-Min Sketch (CMS) for frequency estimation. For each structure we discuss the accuracy trade-offs and memory efficiency relative to deterministic counterparts, and situate their application within realistic financial and advertising workloads. We introduce a comparative framework that maps workload requirements—cardinality of the key space, acceptable error tolerance, regulatory constraints, and latency budgets—to the appropriate computational paradigm. Our analysis demonstrates that hybrid architectures, in which probabilistic structures handle hot-path approximation while deterministic subsystems maintain audit-grade records, offer the most pragmatic solution for regulated industries. The paper further considers integration patterns with widely deployed stream-processing runtimes, including Apache Flink and Apache Kafka, and discusses operational factors such as register sizing, hash-function selection, and counter saturation. The paper closes by outlining unresolved challenges, notably the need to address concept drift in deployed models and to meet interpretability standards demanded by financial oversight bodies.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses trade-offs involving probabilistic data structures like HyperLogLog and Bloom filters relevant to membership and cardinality estimation, but in the specific context of financial and advertising stream processing, which limits its direct applicability."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Artificial Intelligence and Machine Learning",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7211972862",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Software-Defined Networking: A Comprehensive Survey",
+    "paper_id": "https://doi.org/10.1109/jproc.2014.2371999",
+    "arxiv_id": "https://doi.org/10.1109/jproc.2014.2371999",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Diego Kreutz",
+      "Fernando M. V. Ramos",
+      "Paulo Esteves Veríssimo",
+      "Christian Esteve Rothenberg",
+      "Siamak Azodolmolky",
+      "Steve Uhlig"
+    ],
+    "abstract": "The Internet has led to the creation of a digital society, where (almost) everything is connected and is accessible from anywhere. However, despite their widespread adoption, traditional IP networks are complex and very hard to manage. It is both difficult to configure the network according to predefined policies, and to reconfigure it to respond to faults, load, and changes. To make matters even more difficult, current networks are also vertically integrated: the control and data planes are bundled together. Software-defined networking (SDN) is an emerging paradigm that promises to change this state of affairs, by breaking vertical integration, separating the network's control logic from the underlying routers and switches, promoting (logical) centralization of network control, and introducing the ability to program the network. The separation of concerns, introduced between the definition of network policies, their implementation in switching hardware, and the forwarding of traffic, is key to the desired flexibility: by breaking the network control problem into tractable pieces, SDN makes it easier to create and introduce new abstractions in networking, simplifying network management and facilitating network evolution. In this paper, we present a comprehensive survey on SDN. We start by introducing the motivation for SDN, explain its main concepts and how it differs from traditional networking, its roots, and the standardization activities regarding this novel paradigm. Next, we present the key building blocks of an SDN infrastructure using a bottom-up, layered approach. We provide an in-depth analysis of the hardware infrastructure, southbound and northbound application programming interfaces (APIs), network virtualization layers, network operating systems (SDN controllers), network programming languages, and network applications. We also look at cross-layer problems such as debugging and troubleshooting. In an effort to anticipate the future evolution of this new paradigm, we discuss the main ongoing research efforts and challenges of SDN. In particular, we address the design of switches and control platforms - with a focus on aspects such as resiliency, scalability, performance, security, and dependability - as well as new opportunities for carrier transport networks and cloud providers. Last but not least, we analyze the position of SDN as a key enabler of a software-defined environment.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on Software-Defined Networking, not on Bloom filter variants, HyperLogLog, or trade-offs in streaming data applications."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the IEEE",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2040340473",
+      "cited_by_count": 5039
+    }
+  },
+  {
+    "title": "THE LARGE AREA TELESCOPE ON THE FERMI GAMMA-RAY SPACE TELESCOPE MISSION",
+    "paper_id": "https://arxiv.org/abs/0902.1089",
+    "arxiv_id": "https://arxiv.org/abs/0902.1089",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2009,
+    "authors": [
+      "William B. Atwood",
+      "A. A. Abdo",
+      "M. Ackermann",
+      "William E. Althouse",
+      "B. Anderson",
+      "M. Axelsson",
+      "L. Baldini",
+      "J. Ballet",
+      "D. L. Band",
+      "Guido Barbiellini",
+      "J. Bartelt",
+      "D. Bastieri",
+      "B. M. Baughman",
+      "K. Bechtol",
+      "D. Bédérède",
+      "F. Bellardi",
+      "R. Bellazzini",
+      "B. Berenji",
+      "G. F. Bignami",
+      "Dario Bisello",
+      "E. Bissaldi",
+      "Roger D. Blandford",
+      "E. D. Bloom",
+      "J. R. Bogart",
+      "E. Bonamente",
+      "J. T. Bonnell",
+      "A. W. Borgland",
+      "Aurelien Bouvier",
+      "J. Bregeon",
+      "A. Brez",
+      "Monica Brigida",
+      "P. Bruel",
+      "T. H. Burnett",
+      "G. Busetto",
+      "G. A. Caliandro",
+      "R. A. Cameron",
+      "P. A. Caraveo",
+      "Staffan Carius",
+      "P. Carlson",
+      "J. M. Casandjian",
+      "E. Cavazzuti",
+      "M. Ceccanti",
+      "Claudia Cecchi A",
+      "E. Charles",
+      "Alexandre Chekhtman",
+      "C. C. Cheung",
+      "J. Chiang",
+      "R. Chipaux",
+      "Analia N. Cillis",
+      "S. Ciprini",
+      "R. Claus",
+      "J. Cohen-Tanugi",
+      "Shantha Condamoor",
+      "J. Conrad",
+      "R. H. D. Corbet",
+      "L. Corucci",
+      "L. Costamante",
+      "S. Cutini",
+      "David S. Davis",
+      "David Decotigny",
+      "M. DeKlotz",
+      "CHARLES D. DERMER",
+      "Alessandro De Angelis",
+      "Seth William Digel",
+      "E. do Couto e Silva",
+      "Persis S. Drell",
+      "R. Dubois",
+      "D. Dumora",
+      "Y. Edmonds",
+      "D. Fabiani",
+      "Christian Farnier",
+      "Cecilia Favuzzi",
+      "Daniel L. Flath",
+      "P. Fleury",
+      "Warren B. Focke",
+      "S. Funk",
+      "P. Fusco",
+      "F. Gargano",
+      "D. Gasparrini",
+      "Neil A. Gehrels",
+      "F. X. Gentit",
+      "S. Germani",
+      "Berrie Giebels",
+      "N. Giglietto",
+      "Paolo Giommi B",
+      "F. Giordano",
+      "Tom Glanzman",
+      "Gary L. Godfrey",
+      "I. A. Grenier",
+      "M.-H. Grondin",
+      "J. E. Grove",
+      "Lucas Guillemot",
+      "S. Guiriec",
+      "Gunther M. Haller",
+      "Alice Kust Harding",
+      "Philip Adam Hart",
+      "Elizabeth A. Hays",
+      "S. E. Healey",
+      "Masaharu Hirayama",
+      "L. Hjalmarsdotter"
+    ],
+    "abstract": "The Large Area Telescope ( Fermi /LAT, hereafter LAT), the primary instrument on the Fermi Gamma-ray Space Telescope ( Fermi ) mission, is an imaging, wide field-of-view (FoV), high-energy γ-ray telescope, covering the energy range from below 20 MeV to more than 300 GeV. The LAT was built by an international collaboration with contributions from space agencies, high-energy particle physics institutes, and universities in France, Italy, Japan, Sweden, and the United States. This paper describes the LAT, its preflight expected performance, and summarizes the key science objectives that will be addressed. On-orbit performance will be presented in detail in a subsequent paper. The LAT is a pair-conversion telescope with a precision tracker and calorimeter, each consisting of a 4 × 4 array of 16 modules, a segmented anticoincidence detector that covers the tracker array, and a programmable trigger and data acquisition system. Each tracker module has a vertical stack of 18 ( x , y ) tracking planes, including two layers ( x and y ) of single-sided silicon strip detectors and high- Z converter material (tungsten) per tray. Every calorimeter module has 96 CsI(Tl) crystals, arranged in an eight-layer hodoscopic configuration with a total depth of 8.6 radiation lengths, giving both longitudinal and transverse information about the energy deposition pattern. The calorimeter's depth and segmentation enable the high-energy reach of the LAT and contribute significantly to background rejection. The aspect ratio of the tracker (height/width) is 0.4, allowing a large FoV (2.4 sr) and ensuring that most pair-conversion showers initiated in the tracker will pass into the calorimeter for energy measurement. Data obtained with the LAT are intended to (1) permit rapid notification of high-energy γ-ray bursts and transients and facilitate monitoring of variable sources, (2) yield an extensive catalog of several thousand high-energy sources obtained from an all-sky survey, (3) measure spectra from 20 MeV to more than 50 GeV for several hundred sources, (4) localize point sources to 0.3–2 arcmin, (5) map and obtain spectra of extended sources such as SNRs, molecular clouds, and nearby galaxies, (6) measure the diffuse isotropic γ-ray background up to TeV energies, and (7) explore the discovery space for dark matter.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on the Fermi Gamma-ray Space Telescope and does not address accuracy-memory trade-offs in streaming data applications."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The Astrophysical Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2167277890",
+      "cited_by_count": 4197
+    }
+  },
+  {
+    "title": "The role of hydrogen and fuel cells in the global energy system",
+    "paper_id": "https://doi.org/10.1039/c8ee01157e",
+    "arxiv_id": "https://doi.org/10.1039/c8ee01157e",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Iain Staffell",
+      "Daniel P. Scamman",
+      "Anthony Velazquez Abad",
+      "Paul Balcombe",
+      "Paul E. Dodds",
+      "Paul Ekins",
+      "Nilay Shah",
+      "Kate R. Ward"
+    ],
+    "abstract": "Hydrogen has been ‘just around the corner’ for decades, but now offers serious alternatives for decarbonising global heat, power and transport.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about hydrogen and fuel cells in the energy system, not about Bloom filters, HyperLogLog, or streaming data applications."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Energy & Environmental Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2905218447",
+      "cited_by_count": 4174
+    }
+  },
+  {
+    "title": "Emerging threats and persistent conservation challenges for freshwater biodiversity",
+    "paper_id": "https://doi.org/10.1111/brv.12480",
+    "arxiv_id": "https://doi.org/10.1111/brv.12480",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Andrea J. Reid",
+      "Andrew K. Carlson",
+      "Irena F. Creed",
+      "Erika J. Eliason",
+      "Peter Gell",
+      "Pieter T. J. Johnson",
+      "Karen A. Kidd",
+      "Tyson James MacCormack",
+      "Julian D. Olden",
+      "Steve J. Ormerod",
+      "John P. Smol",
+      "William W. L. Taylor",
+      "Klement Tockner",
+      "Jesse C. Vermaire",
+      "David L. Dudgeon",
+      "Steven J. Cooke"
+    ],
+    "abstract": "In the 12 years since Dudgeon et al. (2006) reviewed major pressures on freshwater ecosystems, the biodiversity crisis in the world's lakes, reservoirs, rivers, streams and wetlands has deepened. While lakes, reservoirs and rivers cover only 2.3% of the Earth's surface, these ecosystems host at least 9.5% of the Earth's described animal species. Furthermore, using the World Wide Fund for Nature's Living Planet Index, freshwater population declines (83% between 1970 and 2014) continue to outpace contemporaneous declines in marine or terrestrial systems. The Anthropocene has brought multiple new and varied threats that disproportionately impact freshwater systems. We document 12 emerging threats to freshwater biodiversity that are either entirely new since 2006 or have since intensified: (i) changing climates; (ii) e-commerce and invasions; (iii) infectious diseases; (iv) harmful algal blooms; (v) expanding hydropower; (vi) emerging contaminants; (vii) engineered nanomaterials; (viii) microplastic pollution; (ix) light and noise; (x) freshwater salinisation; (xi) declining calcium; and (xii) cumulative stressors. Effects are evidenced for amphibians, fishes, invertebrates, microbes, plants, turtles and waterbirds, with potential for ecosystem-level changes through bottom-up and top-down processes. In our highly uncertain future, the net effects of these threats raise serious concerns for freshwater ecosystems. However, we also highlight opportunities for conservation gains as a result of novel management tools (e.g. environmental flows, environmental DNA) and specific conservation-oriented actions (e.g. dam removal, habitat protection policies, managed relocation of species) that have been met with varying levels of success. Moving forward, we advocate hybrid approaches that manage fresh waters as crucial ecosystems for human life support as well as essential hotspots of biodiversity and ecological function. Efforts to reverse global trends in freshwater degradation now depend on bridging an immense gap between the aspirations of conservation biologists and the accelerating rate of species endangerment.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on freshwater biodiversity threats, unrelated to data streaming applications or Bloom filters."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Biological reviews/Biological reviews of the Cambridge Philosophical Society",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2901199346",
+      "cited_by_count": 3636
+    }
+  },
+  {
+    "title": "Lexicon-Based Methods for Sentiment Analysis",
+    "paper_id": "https://doi.org/10.1162/coli_a_00049",
+    "arxiv_id": "https://doi.org/10.1162/coli_a_00049",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2011,
+    "authors": [
+      "Maite Taboada",
+      "Julian Brooke",
+      "Milan Tofiloski",
+      "Kimberly D. Voll",
+      "Manfred Stede"
+    ],
+    "abstract": "We present a lexicon-based approach to extracting sentiment from text. The Semantic Orientation CALculator (SO-CAL) uses dictionaries of words annotated with their semantic orientation (polarity and strength), and incorporates intensification and negation. SO-CAL is applied to the polarity classification task, the process of assigning a positive or negative label to a text that captures the text's opinion towards its main subject matter. We show that SO-CAL's performance is consistent across domains and in completely unseen data. Additionally, we describe the process of dictionary creation, and our use of Mechanical Turk to check dictionaries for consistency and reliability.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on sentiment analysis using lexicon-based methods, which is not relevant to the trade-offs of Bloom filters and HyperLogLog in streaming data applications."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computational Linguistics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2084046180",
+      "cited_by_count": 3300
+    }
+  },
+  {
+    "title": "HyperLogLog for probabilists",
+    "paper_id": "https://arxiv.org/abs/2607.22063",
+    "arxiv_id": "https://arxiv.org/abs/2607.22063",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "math.PR"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Lucas Gerin"
+    ],
+    "abstract": "HyperLogLog is a now classic probabilistic algorithm that provides an approximation of the number of distinct elements in a massive dataset, using only one pass over the data. In the original article, Flajolet, Fusy, Gandouet, Meunier (2007) provided a sharp analysis of the expectation and variance of the output, using explicit formulas analyzed using poissonization and Mellin transform. In this short article, we revisit the analysis of HyperLogLog with a more probabilistic viewpoint. This allows us to establish exponential deviation inequalities for the HyperLogLog estimator. The methods are elementary, but the estimates are non-asymptotic and totally explicit.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper provides a probabilistic analysis of HyperLogLog but lacks direct focus on trade-offs in streaming data applications."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "HyperLogLog (HLL) Security: Inflating Cardinality Estimates",
+    "paper_id": "https://arxiv.org/abs/2011.10355",
+    "arxiv_id": "https://arxiv.org/abs/2011.10355",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.DS"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Pedro Reviriego",
+      "Pablo Adell",
+      "Daniel Ting"
+    ],
+    "abstract": "Counting the number of distinct elements on a set is needed in many applications, for example to track the number of unique users in Internet services or the number of distinct flows on a network. In many cases, an estimate rather than the exact value is sufficient and thus many algorithms for cardinality estimation that significantly reduce the memory and computation requirements have been proposed. Among them, Hyperloglog has been widely adopted in both software and hardware implementations. The security of Hyperloglog has been recently studied showing that an attacker can create a set of elements that produces a cardinality estimate that is much smaller than the real cardinality of the set. This set can be used for example to evade detection systems that use Hyperloglog. In this paper, the security of Hyperloglog is considered from the opposite angle: the attacker wants to create a small set that when inserted on the Hyperloglog produces a large cardinality estimate. This set can be used to trigger false alarms in detection systems that use Hyperloglog but more interestingly, it can be potentially used to inflate the visits to websites or the number of hits of online advertisements. Our analysis shows that an attacker can create a set with a number of elements equal to the number of registers used in the Hyperloglog implementation that produces any arbitrary cardinality estimate. This has been validated in two commercial implementations of Hyperloglog: Presto and Redis. Based on those results, we also consider the protection of Hyperloglog against such an attack.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses security vulnerabilities in HyperLogLog, which indirectly touches on its trade-offs related to accuracy but is more focused on security than streaming data application trade-offs directly."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "HyperLogLog Sketch Acceleration on FPGA",
+    "paper_id": "https://arxiv.org/abs/2005.13332",
+    "arxiv_id": "https://arxiv.org/abs/2005.13332",
+    "source": "arxiv",
+    "categories": [
+      "cs.DC"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Amit Kulkarni",
+      "Monica Chiosa",
+      "Thomas B. Preußer",
+      "Kaan Kara",
+      "David Sidler",
+      "Gustavo Alonso"
+    ],
+    "abstract": "Data sketches are a set of widely used approximated data summarizing techniques. Their fundamental property is sub-linear memory complexity on the input cardinality, an important aspect when processing streams or data sets with a vast base domain (URLs, IP addresses, user IDs, etc.). Among the many data sketches available, HyperLogLog has become the reference for cardinality counting (how many distinct data items there are in a data set). Although it does not count every data item (to reduce memory consumption), it provides probabilistic guarantees on the result, and it is, thus, often used to analyze data streams. In this paper, we explore how to implement HyperLogLog on an FPGA to benefit from the parallelism available and the ability to process data streams coming from high-speed networks. Our multi-pipelined high-cardinality HyperLogLog implementation delivers 1.8x higher throughput than an optimized HyperLogLog running on a dual-socket Intel Xeon E5-2630 v3 system with a total of 16 cores and 32 hyper-threads.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses HyperLogLog implementation on FPGA, relevant to streaming data applications, but focuses on hardware acceleration rather than accuracy-memory trade-offs."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "SetSketch: Filling the Gap between MinHash and HyperLogLog",
+    "paper_id": "https://arxiv.org/abs/2101.00314",
+    "arxiv_id": "https://arxiv.org/abs/2101.00314",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DB"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Otmar Ertl"
+    ],
+    "abstract": "MinHash and HyperLogLog are sketching algorithms that have become indispensable for set summaries in big data applications. While HyperLogLog allows counting different elements with very little space, MinHash is suitable for the fast comparison of sets as it allows estimating the Jaccard similarity and other joint quantities. This work presents a new data structure called SetSketch that is able to continuously fill the gap between both use cases. Its commutative and idempotent insert operation and its mergeable state make it suitable for distributed environments. Fast, robust, and easy-to-implement estimators for cardinality and joint quantities, as well as the ability to use SetSketch for similarity search, enable versatile applications. The presented joint estimator can also be applied to other data structures such as MinHash, HyperLogLog, or HyperMinHash, where it even performs better than the corresponding state-of-the-art estimators in many cases.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a data structure relevant for cardinality and similarity in streaming data, but focuses on bridging capabilities between MinHash and HyperLogLog, not directly on accuracy-memory trade-offs."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Simpler and Better Cardinality Estimators for HyperLogLog and PCSA",
+    "paper_id": "https://arxiv.org/abs/2208.10578",
+    "arxiv_id": "https://arxiv.org/abs/2208.10578",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Seth Pettie",
+      "Dingyu Wang"
+    ],
+    "abstract": "\\emph{Cardinality Estimation} (aka \\emph{Distinct Elements}) is a classic problem in sketching with many industrial applications. Although sketching \\emph{algorithms} are fairly simple, analyzing the cardinality \\emph{estimators} is notoriously difficult, and even today the state-of-the-art sketches such as HyperLogLog and (compressed) \\PCSA{} are not covered in graduate level Big Data courses.\n  In this paper we define a class of \\emph{generalized remaining area} (\\tGRA) estimators, and observe that HyperLogLog, LogLog, and some estimators for PCSA are merely instantiations of \\tGRA{} for various integral values of $τ$. We then analyze the limiting relative variance of \\tGRA{} estimators. It turns out that the standard estimators for HyperLogLog and PCSA can be improved by choosing a \\emph{fractional} value of $τ$. The resulting estimators come \\emph{very} close to the Cramér-Rao lower bounds for HyperLogLog{} and PCSA derived from their Fisher information. Although the Cramér-Rao lower bound \\emph{can} be achieved with the Maximum Likelihood Estimator (MLE), the MLE is cumbersome to compute and dynamically update. In contrast, \\tGRA{} estimators are trivial to update in constant time.\n  Our presentation assumes only basic calculus and probability, not any complex analysis~\\cite{FlajoletM85,DurandF03,FlajoletFGM07}.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses improvements in cardinality estimators for HyperLogLog but focuses on estimation accuracy rather than trade-offs in streaming data applications."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Cardinalities estimation under sliding time window by sharing HyperLogLog Counter",
+    "paper_id": "https://arxiv.org/abs/1810.13132",
+    "arxiv_id": "https://arxiv.org/abs/1810.13132",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI",
+      "cs.DC"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Jie Xu"
+    ],
+    "abstract": "Cardinalities estimation is an important research topic in network management and security. How to solve this problem under sliding time window is a hot topic. HyperLogLog is a memory efficient algorithm work under a fixed time window. A sliding version of HyperLogLog can work under sliding time window by replacing every counter of HyperLogLog with a list of feature possible maxim (LFPM). But LFPM is a dynamic structure whose size is variable at running time. This paper proposes a novel counter for HyperLogLog which consumes smaller size of memory than that of LFPM. Our counter is called bit distance recorder BDR, because it maintains the distance of every left most \"1\" bit position. The size of BDR is fixed. Based on BDR, we design a multi hosts' cardinalities estimation algorithm under sliding time window, virtual bit distance recorder VBDR. VBDR allocate a virtual vector of BDR for every host and every physical BDR is shared by several hosts to improve the memory usage. After a small modifcation, we propose another two parallel versions of VBDR which can run on GPU to handle high speed traffic. One of these parallel VBDR is fast in IP pair scanning and the other one is memory efficient. BDR is also suitable for other cardinality estimation algorithms such as PCSA, LogLog.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses memory-efficient algorithms like HyperLogLog in the context of network management, which is relevant but focuses on a specific application domain and does not directly address trade-offs in streaming data applications broadly."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Dashing: fast and accurate genomic distances with HyperLogLog",
+    "paper_id": "https://doi.org/10.1186/s13059-019-1875-0",
+    "arxiv_id": "https://doi.org/10.1186/s13059-019-1875-0",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Daniel N. Baker",
+      "Ben Langmead"
+    ],
+    "abstract": "Dashing is a fast and accurate software tool for estimating similarities of genomes or sequencing datasets. It uses the HyperLogLog sketch together with cardinality estimation methods that are specialized for set unions and intersections. Dashing summarizes genomes more rapidly than previous MinHash-based methods while providing greater accuracy across a wide range of input sizes and sketch sizes. It can sketch and calculate pairwise distances for over 87K genomes in 6 minutes. Dashing is open source and available at https://github.com/dnbaker/dashing.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses HyperLogLog in the context of genomic data, which is a specific application domain not directly related to streaming data applications in general."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Genome biology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2992400060",
+      "cited_by_count": 120
+    }
+  },
+  {
+    "title": "Expected 10-anonymity of HyperLogLog sketches for federated queries of clinical data repositories",
+    "paper_id": "https://doi.org/10.1093/bioinformatics/btab292",
+    "arxiv_id": "https://doi.org/10.1093/bioinformatics/btab292",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Ziye Tao",
+      "Griffin M. Weber",
+      "Yun William Yu"
+    ],
+    "abstract": "MOTIVATION: The rapid growth in of electronic medical records provide immense potential to researchers, but are often silo-ed at separate hospitals. As a result, federated networks have arisen, which allow simultaneously querying medical databases at a group of connected institutions. The most basic such query is the aggregate count-e.g. How many patients have diabetes? However, depending on the protocol used to estimate that total, there is always a tradeoff in the accuracy of the estimate against the risk of leaking confidential data. Prior work has shown that it is possible to empirically control that tradeoff by using the HyperLogLog (HLL) probabilistic sketch. RESULTS: In this article, we prove complementary theoretical bounds on the k-anonymity privacy risk of using HLL sketches, as well as exhibit code to efficiently compute those bounds. AVAILABILITY AND IMPLEMENTATION: https://github.com/tzyRachel/K-anonymity-Expectation.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses trade-offs of HyperLogLog sketches in a specific application (clinical data repositories), which is relevant but specific to medical data, not general streaming data applications."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3180876344",
+      "cited_by_count": 13
+    }
+  }
+]
