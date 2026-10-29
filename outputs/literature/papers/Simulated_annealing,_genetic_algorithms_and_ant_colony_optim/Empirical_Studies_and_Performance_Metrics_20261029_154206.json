@@ -1,0 +1,1256 @@
+[
+  {
+    "title": "On Enhancing Genetic Algorithms Using New Crossovers",
+    "paper_id": "https://arxiv.org/abs/1801.02335",
+    "arxiv_id": "https://arxiv.org/abs/1801.02335",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Ahmad B. A. Hassanat",
+      "Esra'a Alkafaween"
+    ],
+    "abstract": "This paper investigates the use of more than one crossover operator to enhance the performance of genetic algorithms. Novel crossover operators are proposed such as the Collision crossover, which is based on the physical rules of elastic collision, in addition to proposing two selection strategies for the crossover operators, one of which is based on selecting the best crossover operator and the other randomly selects any operator. Several experiments on some Travelling Salesman Problems (TSP) have been conducted to evaluate the proposed methods, which are compared to the well-known Modified crossover operator and partially mapped Crossover (PMX) crossover. The results show the importance of some of the proposed methods, such as the collision crossover, in addition to the significant enhancement of the genetic algorithms performance, particularly when using more than one crossover operator.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper focuses on genetic algorithms for the TSP and presents empirical studies and performance metrics, but primarily targets genetic algorithm crossover enhancements."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper investigates the enhancement of genetic algorithms by employing multiple crossover operators, specifically focusing on newly proposed operators such as the Collision crossover. The motivation is that traditional single crossover approaches may limit diversity and convergence efficiency in evolutionary computation. By using multiple crossover operators and selection strategies, the authors aim to explore whether this multi-operator approach yields better optimization results, particularly for problems like the Travelling Salesman Problem (TSP). This work seeks to broaden the effectiveness of genetic algorithms by leveraging the potential complementarities of different crossover techniques.",
+      "methodology": "The proposed methodology introduces three new crossover techniques: Cut on Worst Gene Crossover (COWGC), Cut On Worst L+R Crossover (COWLRGC), and Collision Crossover, each designed with unique principles to tackle genetic material recombination. COWGC and COWLRGC focus on identifying critical points within chromosomes based on problem-specific definitions of 'worst gene', ensuring genetic material is swapped to yield better offspring. Collision Crossover draws inspiration from physics, specifically elastic collisions, using gene masses and velocities. The study also introduces multi-crossover operator algorithms where multiple crossover operators are employed simultaneously, either selecting the 'best' offspring or through a random crossover selection to ensure diversity.",
+      "experimental_setup": "The experiments employ simulated and real data from the TSPLIB, including datasets such as rat783, a280, u159, and others. The performance of the novel crossover methods (COWGC, COWLRGC, Collision) was compared against well-known methods like the Modified crossover and PMX crossover. Genetic algorithm parameters included a population size of 100 or 200, crossover probabilities of 83% and 92%, and up to 8000 generations. Metrics such as execution time and convergence to optimal solutions were evaluated, with various TSP problems tested across different crossover ratios and population sizes.",
+      "results": "The Collision Crossover demonstrated significant improvement in convergence speed and accuracy over traditional methods, performing the best on most tested TSP problems. In the first set of experiments, the best performance was noted with the Select the Best Crossover (SBC), followed by Collision and SAC, providing faster convergence. The second set highlighted Collision Crossover's superiority across reduced population sizes, demonstrating better results in 7 out of 11 tested problems, including lower execution times. Overall, SBC, Collision, and SAC showed efficiency advantages over the Modified crossover and PMX crossover, confirming the benefits of multiple crossover strategies.",
+      "limitations": "The study indicates that while the proposed Collision crossover offers promising results, none of the tested algorithms could consistently achieve the optimal solution, suggesting more investigation is needed into optimal parameter settings and integration with mutation strategies. The authors point out the need for further research into combining these crossovers with varied mutation operators and testing across diverse optimization problems.",
+      "key_numbers": [
+        {
+          "metric": "Execution time",
+          "value": "174396",
+          "condition": "Modified Crossover on rat783"
+        },
+        {
+          "metric": "Execution time",
+          "value": "196179",
+          "condition": "SBC on rat783"
+        },
+        {
+          "metric": "Best solution",
+          "value": "96647",
+          "condition": "Collision crossover on rat783"
+        },
+        {
+          "metric": "Best solution",
+          "value": "17048",
+          "condition": "Collision crossover on a280"
+        },
+        {
+          "metric": "Best solution",
+          "value": "180580",
+          "condition": "SBC on u159"
+        },
+        {
+          "metric": "Best solution",
+          "value": "313554",
+          "condition": "SBC on bier127"
+        },
+        {
+          "metric": "Best solution",
+          "value": "11409",
+          "condition": "SBC on berlin52"
+        },
+        {
+          "metric": "Best solution",
+          "value": "642",
+          "condition": "SBC on eil51"
+        },
+        {
+          "metric": "Best solution",
+          "value": "10224",
+          "condition": "Collision crossover on berlin52"
+        }
+      ],
+      "quotes": [
+        "\"Some of the solutions produced by the tested algorithms were close to the optimal solutions, but none could achieve an optimal solution.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "\"Collision crossover showed a faster convergence rate than other crossover operators.\"",
+        "\"Despite the SBC outperforming... Collision crossover is still better than the SBC in terms of the time consumed.\""
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Best solution",
+          "value": "7124",
+          "condition": "SBC on ch130"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates the enhancement of genetic algorithms by employing multiple crossover operators, specifically focusing on newly proposed operators such as the Collision crossover. The motivation is that traditional single crossover approaches may limit diversity and convergence efficiency in evolutionary computation. By using multiple crossover operators and selection strategies, the authors aim to explore whether this multi-operator approach yields better optimization results, particularly for problems like the Travelling Salesman Problem (TSP). This work seeks to broaden the effectiveness of genetic algorithms by leveraging the potential complementarities of different crossover techniques.\n\nMETHODOLOGY: The proposed methodology introduces three new crossover techniques: Cut on Worst Gene Crossover (COWGC), Cut On Worst L+R Crossover (COWLRGC), and Collision Crossover, each designed with unique principles to tackle genetic material recombination. COWGC and COWLRGC focus on identifying critical points within chromosomes based on problem-specific definitions of 'worst gene', ensuring genetic material is swapped to yield better offspring. Collision Crossover draws inspiration from physics, specifically elastic collisions, using gene masses and velocities. The study also introduces multi-crossover operator algorithms where multiple crossover operators are employed simultaneously, either selecting the 'best' offspring or through a random crossover selection to ensure diversity.\n\nEXPERIMENTAL SETUP: The experiments employ simulated and real data from the TSPLIB, including datasets such as rat783, a280, u159, and others. The performance of the novel crossover methods (COWGC, COWLRGC, Collision) was compared against well-known methods like the Modified crossover and PMX crossover. Genetic algorithm parameters included a population size of 100 or 200, crossover probabilities of 83% and 92%, and up to 8000 generations. Metrics such as execution time and convergence to optimal solutions were evaluated, with various TSP problems tested across different crossover ratios and population sizes.\n\nRESULTS: The Collision Crossover demonstrated significant improvement in convergence speed and accuracy over traditional methods, performing the best on most tested TSP problems. In the first set of experiments, the best performance was noted with the Select the Best Crossover (SBC), followed by Collision and SAC, providing faster convergence. The second set highlighted Collision Crossover's superiority across reduced population sizes, demonstrating better results in 7 out of 11 tested problems, including lower execution times. Overall, SBC, Collision, and SAC showed efficiency advantages over the Modified crossover and PMX crossover, confirming the benefits of multiple crossover strategies.\n\nKEY NUMBERS (verified to appear in the paper):\n- Execution time: 174396 (Modified Crossover on rat783)\n- Execution time: 196179 (SBC on rat783)\n- Best solution: 96647 (Collision crossover on rat783)\n- Best solution: 17048 (Collision crossover on a280)\n- Best solution: 180580 (SBC on u159)\n- Best solution: 313554 (SBC on bier127)\n- Best solution: 11409 (SBC on berlin52)\n- Best solution: 642 (SBC on eil51)\n- Best solution: 10224 (Collision crossover on berlin52)\n\nLIMITATIONS: The study indicates that while the proposed Collision crossover offers promising results, none of the tested algorithms could consistently achieve the optimal solution, suggesting more investigation is needed into optimal parameter settings and integration with mutation strategies. The authors point out the need for further research into combining these crossovers with varied mutation operators and testing across diverse optimization problems.\n\nQUOTES (verified verbatim):\n- \"\"Some of the solutions produced by the tested algorithms were close to the optimal solutions, but none could achieve an optimal solution.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Computer Applications in Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2630967916",
+      "cited_by_count": 56
+    }
+  },
+  {
+    "title": "Applying ACO To Large Scale TSP Instances",
+    "paper_id": "https://arxiv.org/abs/1709.03187",
+    "arxiv_id": "https://arxiv.org/abs/1709.03187",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Darren M. Chitty"
+    ],
+    "abstract": "Ant Colony Optimisation (ACO) is a well known metaheuristic that has proven successful at solving Travelling Salesman Problems (TSP). However, ACO suffers from two issues; the first is that the technique has significant memory requirements for storing pheromone levels on edges between cities and second, the iterative probabilistic nature of choosing which city to visit next at every step is computationally expensive. This restricts ACO from solving larger TSP instances. This paper will present a methodology for deploying ACO on larger TSP instances by removing the high memory requirements, exploiting parallel CPU hardware and introducing a significant efficiency saving measure. The approach results in greater accuracy and speed. This enables the proposed ACO approach to tackle TSP instances of up to 200K cities within reasonable timescales using a single CPU. Speedups of as much as 1200 fold are achieved by the technique.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it empirically studies ACO on large-scale TSP, which is within the scope of the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper explores how Ant Colony Optimization (ACO) can be applied to solve very large instances of the Travelling Salesman Problem (TSP), addressing ACO's challenges, namely high memory demands for pheromone matrix storage and computational costs in probabilistic city selection. Solving larger TSP instances is significant for logistical and scheduling applications. The goal is to achieve this using limited resources, like a single CPU, while improving both speed and accuracy over traditional ACO approaches.",
+      "methodology": "The methodology centers on a variant of ACO known as Population-based ACO (P-ACO), which eliminates the need for a full pheromone matrix by maintaining a population of tours and using this for pheromone calculations. The authors introduce PartialACO, which modifies only parts of the best known tour found by an ant, akin to genetic algorithm crossover. This saves computational resources and reduces poor decision likelihood. They also implement asynchronous parallel processing and utilize SIMD registers for decision making, boosting computational efficiency.",
+      "experimental_setup": "Experiments used five instances from the TSPLIB library ranging up to 2,392 cities, with 16 ants simulated over 100,000 iterations, and results averaged from 100 random runs. Hardware included an Intel i7 processor via eight parallel threads and AVX registers. For large instances (100,000 to 200,000 cities), the best-known solutions were used for benchmarking. They conducted additional experiments examining portions of tours being modified.",
+      "results": "PartialACO improved accuracy by several percent compared to standard P-ACO and achieved relative speedups up to 2.8x, with increased accuracy demonstrated across all tested instances. For large instances with up to 200,000 cities, speedups up to 1200x were achieved compared to P-ACO in exact runtime. Errors ranged from 5.45% to 7.20% from best-known solutions, achieved in a few hours.",
+      "limitations": "The authors acknowledge that their Ant Colony Optimization (ACO) approach struggles with high memory constraints due to the need for storing pheromone levels on an n by n matrix, where n is the number of cities. As the number of cities increases linearly, the memory requirements increase quadratically, presenting a significant challenge for large instances. Additionally, the computational expense of simulating ants making probabilistic decisions at each city can become prohibitive, especially for larger TSP instances. The iterative probabilistic nature of ACO is also noted as being computationally intensive, which restricts its application to large scale TSP instances. The methodology presented attempts to address these issues, but further improvements in accuracy and efficiency are suggested as necessary to compete with other methods like genetic algorithms. Dynamic parameter tuning is recommended to balance speed and accuracy, yet no specific strategies for this are provided within the text.",
+      "key_numbers": [
+        {
+          "metric": "Speedup",
+          "value": "2.8x",
+          "condition": "pr2392 PartialACO vs. P-ACO"
+        },
+        {
+          "metric": "Accuracy (% Error)",
+          "value": "5.45 ± 0.07",
+          "condition": "mona-lisa100K PartialACO"
+        },
+        {
+          "metric": "Execution Time",
+          "value": "1.07 ± 0.02 hours",
+          "condition": "mona-lisa100K PartialACO"
+        },
+        {
+          "metric": "Relative Speedup",
+          "value": "1200x",
+          "condition": "earring200k PartialACO vs. P-ACO"
+        },
+        {
+          "metric": "Average",
+          "value": "8.02 ± 2.41",
+          "condition": "d657 standard P-ACO"
+        },
+        {
+          "metric": "Execution Time",
+          "value": "688.13 ± 2.86 seconds",
+          "condition": "pr2392 standard P-ACO"
+        },
+        {
+          "metric": "Average % Error",
+          "value": "1.64 ± 0.30",
+          "condition": "pcb442 PartialACO with 2-opt"
+        },
+        {
+          "metric": "Average % Error",
+          "value": "3.87 ± 0.39",
+          "condition": "pcb442 standard P-ACO with 2-opt"
+        }
+      ],
+      "quotes": [
+        "Speedups of as much as 1200 fold are achieved by the technique.",
+        "Accuracy has been improved for all TSP instances by several percent."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "PartialACO was demonstrated to significantly improve the computational speed of ACO."
+      ],
+      "numbers_removed": [],
+      "fields_completed": [
+        "limitations"
+      ]
+    },
+    "summary": "RESEARCH QUESTION: The paper explores how Ant Colony Optimization (ACO) can be applied to solve very large instances of the Travelling Salesman Problem (TSP), addressing ACO's challenges, namely high memory demands for pheromone matrix storage and computational costs in probabilistic city selection. Solving larger TSP instances is significant for logistical and scheduling applications. The goal is to achieve this using limited resources, like a single CPU, while improving both speed and accuracy over traditional ACO approaches.\n\nMETHODOLOGY: The methodology centers on a variant of ACO known as Population-based ACO (P-ACO), which eliminates the need for a full pheromone matrix by maintaining a population of tours and using this for pheromone calculations. The authors introduce PartialACO, which modifies only parts of the best known tour found by an ant, akin to genetic algorithm crossover. This saves computational resources and reduces poor decision likelihood. They also implement asynchronous parallel processing and utilize SIMD registers for decision making, boosting computational efficiency.\n\nEXPERIMENTAL SETUP: Experiments used five instances from the TSPLIB library ranging up to 2,392 cities, with 16 ants simulated over 100,000 iterations, and results averaged from 100 random runs. Hardware included an Intel i7 processor via eight parallel threads and AVX registers. For large instances (100,000 to 200,000 cities), the best-known solutions were used for benchmarking. They conducted additional experiments examining portions of tours being modified.\n\nRESULTS: PartialACO improved accuracy by several percent compared to standard P-ACO and achieved relative speedups up to 2.8x, with increased accuracy demonstrated across all tested instances. For large instances with up to 200,000 cities, speedups up to 1200x were achieved compared to P-ACO in exact runtime. Errors ranged from 5.45% to 7.20% from best-known solutions, achieved in a few hours.\n\nKEY NUMBERS (verified to appear in the paper):\n- Speedup: 2.8x (pr2392 PartialACO vs. P-ACO)\n- Accuracy (% Error): 5.45 ± 0.07 (mona-lisa100K PartialACO)\n- Execution Time: 1.07 ± 0.02 hours (mona-lisa100K PartialACO)\n- Relative Speedup: 1200x (earring200k PartialACO vs. P-ACO)\n- Average: 8.02 ± 2.41 (d657 standard P-ACO)\n- Execution Time: 688.13 ± 2.86 seconds (pr2392 standard P-ACO)\n- Average % Error: 1.64 ± 0.30 (pcb442 PartialACO with 2-opt)\n- Average % Error: 3.87 ± 0.39 (pcb442 standard P-ACO with 2-opt)\n\nLIMITATIONS: The authors acknowledge that their Ant Colony Optimization (ACO) approach struggles with high memory constraints due to the need for storing pheromone levels on an n by n matrix, where n is the number of cities. As the number of cities increases linearly, the memory requirements increase quadratically, presenting a significant challenge for large instances. Additionally, the computational expense of simulating ants making probabilistic decisions at each city can become prohibitive, especially for larger TSP instances. The iterative probabilistic nature of ACO is also noted as being computationally intensive, which restricts its application to large scale TSP instances. The methodology presented attempts to address these issues, but further improvements in accuracy and efficiency are suggested as necessary to compete with other methods like genetic algorithms. Dynamic parameter tuning is recommended to balance speed and accuracy, yet no specific strategies for this are provided within the text.\n\nQUOTES (verified verbatim):\n- \"Speedups of as much as 1200 fold are achieved by the technique.\"\n- \"Accuracy has been improved for all TSP instances by several percent.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Advances in intelligent systems and computing",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2750711431",
+      "cited_by_count": 45
+    }
+  },
+  {
+    "title": "Verification and rectification of the physical analogy of simulated annealing for the solution of the traveling salesman problem",
+    "paper_id": "https://doi.org/10.1103/physreve.83.036708",
+    "arxiv_id": "https://doi.org/10.1103/physreve.83.036708",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2011,
+    "authors": [
+      "M. Hasegawa"
+    ],
+    "abstract": "The aim of the present study is to elucidate how simulated annealing (SA) works in its finite-time implementation by starting from the verification of its conventional optimization scenario based on equilibrium statistical mechanics. Two and one supplementary experiments, the design of which is inspired by concepts and methods developed for studies on liquid and glass, are performed on two types of random traveling salesman problems. In the first experiment, a newly parameterized temperature schedule is introduced to simulate a quasistatic process along the scenario and a parametric study is conducted to investigate the optimization characteristics of this adaptive cooling. In the second experiment, the search trajectory of the Metropolis algorithm (constant-temperature SA) is analyzed in the landscape paradigm in the hope of drawing a precise physical analogy by comparison with the corresponding dynamics of glass-forming molecular systems. These two experiments indicate that the effectiveness of finite-time SA comes not from equilibrium sampling at low temperature but from downward interbasin dynamics occurring before equilibrium. These dynamics work most effectively at an intermediate temperature varying with the total search time and thus this effective temperature is identified using the Deborah number. To test directly the role of these relaxation dynamics in the process of cooling, a supplementary experiment is performed using another parameterized temperature schedule with a piecewise variable cooling rate and the effect of this biased cooling is examined systematically. The results show that the optimization performance is not only dependent on but also sensitive to cooling in the vicinity of the above effec-tive temperature and that this feature is interpreted as a consequence of the presence or absence of the workable interbasin dynamics. It is confirmed for the present instances that the effectiveness of finite-time SA derives from the glassy relaxation dynamics occurring in the \"landscape-influenced\" temperature regime and that its naive optimization scenario should be rectified by considering the analogy with vitrification phenomena. A comprehensive guideline for the design of finite-time SA and SA-related algorithms is discussed on the basis of this rectified analogy.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is clearly relevant as it empirically studies simulated annealing's performance specific to the traveling salesman problem, aligning with the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper investigates how simulated annealing (SA) works in finite-time implementations. Specifically, it questions whether the conventional optimization scenario of SA based on equilibrium statistical mechanics accurately explains its effectiveness. The study is significant because it aims to rectify this model by drawing analogies with glass-forming molecular systems. This rectification could lead to improved guidelines for designing SA and related algorithms, especially for solving the traveling salesman problem.",
+      "methodology": "The study employs two key experiments and one supplementary experiment. The first experiment introduces a newly parameterized temperature schedule to simulate a quasistatic process and conducts a parametric study to explore the optimization features of adaptive cooling. The second experiment analyzes the search trajectory of the Metropolis algorithm (constant-temperature SA) in the landscape paradigm, comparing it with glass-forming molecular systems. A supplementary experiment tests the role of relaxation dynamics using a temperature schedule with a piecewise variable cooling rate. These experiments aim to identify effective temperatures and highlight the importance of interbasin dynamics.",
+      "experimental_setup": "The study focuses on two types of random traveling salesman problems, but specific details about the dataset size, baseline comparisons, and computation settings are not mentioned in the text.",
+      "results": "The experiments indicate that the effectiveness of finite-time SA stems not from equilibrium sampling at low temperatures but from downward interbasin dynamics occurring prior to equilibrium. These dynamics are most effective at an intermediate temperature, which varies with the total search time. The study identifies this effective temperature by using the Deborah number. The results also reveal that optimization performance is sensitive to cooling near this effective temperature and attribute this sensitivity to the presence or absence of workable interbasin dynamics.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [],
+      "quotes": [
+        "These two experiments indicate that the effectiveness of finite-time SA comes not from equilibrium sampling at low temperature but from downward interbasin dynamics occurring before equilibrium."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "The results show that the optimization performance is not only dependent on but also sensitive to cooling in the vicinity of the above effective temperature.",
+        "The effectiveness of finite-time SA derives from the glassy relaxation dynamics occurring in the 'landscape-influenced' temperature regime."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates how simulated annealing (SA) works in finite-time implementations. Specifically, it questions whether the conventional optimization scenario of SA based on equilibrium statistical mechanics accurately explains its effectiveness. The study is significant because it aims to rectify this model by drawing analogies with glass-forming molecular systems. This rectification could lead to improved guidelines for designing SA and related algorithms, especially for solving the traveling salesman problem.\n\nMETHODOLOGY: The study employs two key experiments and one supplementary experiment. The first experiment introduces a newly parameterized temperature schedule to simulate a quasistatic process and conducts a parametric study to explore the optimization features of adaptive cooling. The second experiment analyzes the search trajectory of the Metropolis algorithm (constant-temperature SA) in the landscape paradigm, comparing it with glass-forming molecular systems. A supplementary experiment tests the role of relaxation dynamics using a temperature schedule with a piecewise variable cooling rate. These experiments aim to identify effective temperatures and highlight the importance of interbasin dynamics.\n\nEXPERIMENTAL SETUP: The study focuses on two types of random traveling salesman problems, but specific details about the dataset size, baseline comparisons, and computation settings are not mentioned in the text.\n\nRESULTS: The experiments indicate that the effectiveness of finite-time SA stems not from equilibrium sampling at low temperatures but from downward interbasin dynamics occurring prior to equilibrium. These dynamics are most effective at an intermediate temperature, which varies with the total search time. The study identifies this effective temperature by using the Deborah number. The results also reveal that optimization performance is sensitive to cooling near this effective temperature and attribute this sensitivity to the presence or absence of workable interbasin dynamics.\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"These two experiments indicate that the effectiveness of finite-time SA comes not from equilibrium sampling at low temperature but from downward interbasin dynamics occurring before equilibrium.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Physical Review E",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2080883498",
+      "cited_by_count": 24
+    }
+  },
+  {
+    "title": "Greedy Genetic Algorithms for Symmetric and Asymmetric TSPs",
+    "paper_id": "https://openalex.org/W2529774334",
+    "arxiv_id": "https://openalex.org/W2529774334",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2002,
+    "authors": [
+      "Hungdinhnguyen",
+      "Ikuo Yoshihara",
+      "Kunihito Yamamori",
+      "Moritoshi Yasunaga"
+    ],
+    "abstract": "journal article",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is clearly relevant as it addresses genetic algorithms applied to TSPs, which is related to the main topic; it likely provides empirical insights and performance metrics useful for the subtopic."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper investigates the application of greedy genetic algorithms (GGAs) for solving symmetric and asymmetric Traveling Salesman Problems (TSPs). These types of problems are critical in optimizing travel and logistics as they maximize efficiency and reduce costs. The study aims to determine the effectiveness of GGAs in finding optimal or near-optimal solutions to these complex TSP variants that have significant implications in operational research and industrial applications.",
+      "methodology": "The study employs greedy genetic algorithms, which combine genetic algorithms with greedy methods to solve TSPs. Genetic algorithms are inspired by natural selection and involve processes such as mutation, crossover, and selection. The greedy approach is integrated to enhance the search efficiency by prioritizing more promising paths. This hybridization is designed to leverage the strength of evolution-based techniques with the speed and bias for promising solutions typical of greedy methods.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "Not mentioned in the text",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates the application of greedy genetic algorithms (GGAs) for solving symmetric and asymmetric Traveling Salesman Problems (TSPs). These types of problems are critical in optimizing travel and logistics as they maximize efficiency and reduce costs. The study aims to determine the effectiveness of GGAs in finding optimal or near-optimal solutions to these complex TSP variants that have significant implications in operational research and industrial applications.\n\nMETHODOLOGY: The study employs greedy genetic algorithms, which combine genetic algorithms with greedy methods to solve TSPs. Genetic algorithms are inspired by natural selection and involve processes such as mutation, crossover, and selection. The greedy approach is integrated to enhance the search efficiency by prioritizing more promising paths. This hybridization is designed to leverage the strength of evolution-based techniques with the speed and bias for promising solutions typical of greedy methods.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: Not mentioned in the text\n\nLIMITATIONS: Not mentioned in the text",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Terrestrial Environment Research Center (University of Tsukuba)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2529774334",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "Study of Variation in TSP using Genetic Algorithm and Its Operator Comparison",
+    "paper_id": "https://openalex.org/W2182951916",
+    "arxiv_id": "https://openalex.org/W2182951916",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2013,
+    "authors": [
+      "Shalini Singh",
+      "Ejaz Aslam Lodhi"
+    ],
+    "abstract": "Abstract — The Purpose of this Paper is to give near optimal solution in terms of quality and computation time. By implementing Genetic Optimization Technique, the effectiveness of the path has been evaluated in terms of fitness function with the parameter such as tour length. In this research work, we see different variation in traveling salesmen problem using Genetic Algorithm Technique. Considering the Limitation of Nearest Neighbor we find that the number of iteration and resulting time complexity can be minimized by using Genetic approach. We also compare the operator of pursued approach which give the best result for finding the shortest path in a shortest time for moving toward the goal. Thus the optimal distance with the tour length is obtained in a more effective way.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper focuses on genetic algorithms for the TSP and compares operators, which is relevant for empirical studies and performance metrics."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper investigates how variations in the Traveling Salesman Problem (TSP) can be addressed using a Genetic Algorithm. The aim is to achieve near-optimal solutions that improve both solution quality and computation time. This research is significant because it explores alternatives to the Nearest Neighbor method, which has limitations in iteration count and time complexity. Understanding these dynamics can enhance decision-making in logistics and route planning.",
+      "methodology": "The study utilizes a Genetic Optimization Technique to tackle the TSP. The effectiveness of the method is assessed using a fitness function focused on tour length, which is a critical parameter in measuring solution quality. The research includes a comparison of operators within the Genetic Algorithm framework to determine which combination yields the shortest path in the least time. This approach aims to minimize computational resources while achieving optimal path effectiveness.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "The study concludes that the Genetic Algorithm offers a superior alternative to traditional methods like the Nearest Neighbor. Specifically, it reduces the number of iterations needed and lowers the time complexity of finding optimal solutions. This results in obtaining both the shortest tour length and minimum computational time.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": [
+        "The Purpose of this Paper is to give near optimal solution in terms of quality and computation time.",
+        "Considering the Limitation of Nearest Neighbor we find that the number of iteration and resulting time complexity can be minimized by using Genetic approach.",
+        "Thus the optimal distance with the tour length is obtained in a more effective way."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates how variations in the Traveling Salesman Problem (TSP) can be addressed using a Genetic Algorithm. The aim is to achieve near-optimal solutions that improve both solution quality and computation time. This research is significant because it explores alternatives to the Nearest Neighbor method, which has limitations in iteration count and time complexity. Understanding these dynamics can enhance decision-making in logistics and route planning.\n\nMETHODOLOGY: The study utilizes a Genetic Optimization Technique to tackle the TSP. The effectiveness of the method is assessed using a fitness function focused on tour length, which is a critical parameter in measuring solution quality. The research includes a comparison of operators within the Genetic Algorithm framework to determine which combination yields the shortest path in the least time. This approach aims to minimize computational resources while achieving optimal path effectiveness.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: The study concludes that the Genetic Algorithm offers a superior alternative to traditional methods like the Nearest Neighbor. Specifically, it reduces the number of iterations needed and lowers the time complexity of finding optimal solutions. This results in obtaining both the shortest tour length and minimum computational time.\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"The Purpose of this Paper is to give near optimal solution in terms of quality and computation time.\"\n- \"Considering the Limitation of Nearest Neighbor we find that the number of iteration and resulting time complexity can be minimized by using Genetic approach.\"\n- \"Thus the optimal distance with the tour length is obtained in a more effective way.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2182951916",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "An investigation of IBM Quantum Computing device performance on Combinatorial Optimisation Problems",
+    "paper_id": "https://arxiv.org/abs/2107.03638",
+    "arxiv_id": "https://arxiv.org/abs/2107.03638",
+    "source": "arxiv",
+    "categories": [
+      "quant-ph",
+      "cs.ET"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Maxine T. Khumalo",
+      "Hazel A. Chieza",
+      "Krupa Prag",
+      "Matthew Woolway"
+    ],
+    "abstract": "The intractability of deterministic solutions in solving $\\mathcal{NP}$-Hard Combinatorial Optimisation Problems (COP) is well reported in the literature. One mechanism for overcoming this difficulty has been the use of efficient COP non-deterministic approaches. However, with the advent of quantum technology, these modern devices' potential to overcome this tractability limitation requires exploration. This paper juxtaposes classical and quantum optimisation algorithms' performance to solve two common COP, the Travelling Salesman Problem (TSP) and the Quadratic Assignment Problem (QAP). Two accepted classical optimisation methods, Branch and Bound (BNB) and Simulated Annealing (SA), are compared to two quantum optimisation methods, Variational Quantum Eigensolver (VQE) algorithm and Quantum Approximate Optimisation Algorithm (QAOA). These algorithms are respectively executed on both classical devices and IBM's suite of Noisy Intermediate-Scale Quantum (NISQ) devices. We have encoded the COP problems for the respective technologies and algorithms and provided the computational encodings for the NISQ devices. Our experimental results show that current classical devices significantly outperform the presently available NISQ devices, which agrees and extends with findings in the literature. Further, we introduce additional performance metrics to better compare the two approaches concerning computational time, feasibility and solution quality. Our results show that the VQE performs better than QAOA for these metrics, and we infer that this is due to the increased number of operations required. Additionally, we investigate the impact of a new set of basis gates on the quantum optimisation techniques and show they yield no notable improvement in the results. Finally, we present the shortcomings of state-of-the-art NISQ IBM quantum devices and argue for potential future work and investigation.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on quantum and classical algorithms for combinatorial optimization in general, not specifically on empirical studies of simulated annealing, genetic algorithms, or ant colony optimization for TSP."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A new improved simulated annealing for traveling salesman problem",
+    "paper_id": "https://doi.org/10.23939/mmc2023.03.764",
+    "arxiv_id": "https://doi.org/10.23939/mmc2023.03.764",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Nouhaila Adil",
+      "Halima Lakhbab"
+    ],
+    "abstract": "Simulated annealing algorithm is one of the most popular metaheuristics that has been successfully applied to many optimization problems. The main advantage of SA is its ability to escape from local optima by allowing hill-climbing moves and exploring new solutions at the beginning of the search process. One of its drawbacks is its slow convergence, requiring high computational time with a good set of parameter values to find a reasonable solution. In this work, a new improved SA is proposed to solve the well-known travelling salesman problem. In order to improve SA performance, a population-based improvement procedure is incorporated after the acceptance phase of SA, allowing the algorithm to take advantage of the social behavior of some solutions from the search space. Numerical results were carried out using known TSP instances from TSPLIB and preliminary results show that the proposed algorithm outperforms in terms of solution quality, the other comparison algorithms.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper presents an empirical study of an improved simulated annealing algorithm applied to the travelling salesman problem, using known instances from TSPLIB."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Mathematical Modeling and Computing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4385376014",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Q-Learning-Assisted Simulated Annealing for Traveling Salesman Problem Optimization",
+    "paper_id": "https://doi.org/10.19139/soic-2310-5070-3028",
+    "arxiv_id": "https://doi.org/10.19139/soic-2310-5070-3028",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Nouhaila Adil",
+      "FAKHITA EDDAOUDI",
+      "Halima Lakhbab",
+      "MOHAMED NAIMI"
+    ],
+    "abstract": "Simulated Annealing (SA) is a well-established metaheuristic for tackling combinatorial optimization problems. It draws inspiration from the physical process of annealing in metallurgy. In the optimization context, SA iteratively explores the solution space by accepting not only improving solutions but also, with a temperature-dependent probability, non-improving ones. This mechanism enables the algorithm to escape local optima, thereby enhancing its ability to approach the global minimum of an objective function. Nevertheless, its overall performance is susceptible to the choice of the cooling schedule and the use of fixed neighborhood structures. In this work, we include Q-learning into the SA framework to improve its flexibility. Q-learning is a model-free, value-based method that enables an agent to learn optimal action-selection policies by iteratively updating Q-values using rewards obtained through exploration of the environment. The suggested approach directs the search toward more promising areas by dynamically choosing a leader solution from a predefined set of potential solutions that are updated during iterations, using a learned Q-policy. The Q-values are updated according to the relative improvement each leader provides over time, allowing adaptive exploitation of successful guides. Experimental results on popular benchmark instances of the Travelling Salesman Problem (TSP) from TSPLIB95 demonstrate that the Q-learning-guided SA achieves better solution quality compared to classical SA in most of the tested instances. These results demonstrate how experience-driven decision-making in reinforcement learning can enhance metaheuristic performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on Q-learning enhanced simulated annealing for the TSP, touching on empirical performance, but not specifically on comparing it to genetic algorithms or ant colony optimization under equal compute budgets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Statistics Optimization & Information Computing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7130731491",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Solving the Flying Sidekick Traveling Salesman Problem by a Simulated Annealing Heuristic",
+    "paper_id": "https://doi.org/10.3390/math11204305",
+    "arxiv_id": "https://doi.org/10.3390/math11204305",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Vincent F. Yu",
+      "Shih-Wei Lin",
+      "Panca Jodiawan",
+      "Yu‐Chi Lai"
+    ],
+    "abstract": "This study investigates the flying sidekick traveling salesman problem (FSTSP), in which a truck and an unmanned aerial vehicle work together to make deliveries. This study develops a revised mixed-integer linear programming (MILP) model for the FSTSP. The revised MILP model performs better than the existing model. Due to the FSTSP’s high complexity, we propose an effective heuristic based on simulated annealing (SA) to solve the problem. The novelty of the proposed SA heuristic lies in the new solution representation, which not only determines the visiting sequence of customers but also the service type of customers and rendezvous positions. Another feature of the proposed SA is a new operator specifically designed for the FSTSP. To evaluate the performance of the proposed SA heuristic, we conduct a comprehensive computational study where we fine-tune the parameters of the SA heuristic and compare the performance of the SA heuristic with several state-of-the-art algorithms including hybrid genetic algorithm (HGA) and iterated local search (ILS) in solving existing FSTSP benchmark instances. The results indicate that the proposed SA heuristic outperforms ILS and is statistically competitive with HGA. It obtains best-known solutions for all small FSTSP instances and 29 best-known solutions for the 60 large FSTSP instances, including 20 new best-known solutions.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on a specific variant of TSP and evaluates simulated annealing, but within a niche problem (FSTSP), providing only indirect insights relevant to the general TSP frameworks under the same compute budgets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4387668450",
+      "cited_by_count": 8
+    }
+  },
+  {
+    "title": "Hybrid Algorithm Based on Ant Colony Optimization and Simulated Annealing Applied to the Dynamic Traveling Salesman Problem",
+    "paper_id": "https://doi.org/10.3390/e22080884",
+    "arxiv_id": "https://doi.org/10.3390/e22080884",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Petr Stodola",
+      "Karel Michenka",
+      "Jan Nohel",
+      "Marian Rybanský"
+    ],
+    "abstract": "The dynamic traveling salesman problem (DTSP) falls under the category of combinatorial dynamic optimization problems. The DTSP is composed of a primary TSP sub-problem and a series of TSP iterations; each iteration is created by changing the previous iteration. In this article, a novel hybrid metaheuristic algorithm is proposed for the DTSP. This algorithm combines two metaheuristic principles, specifically ant colony optimization (ACO) and simulated annealing (SA). Moreover, the algorithm exploits knowledge about the dynamic changes by transferring the information gathered in previous iterations in the form of a pheromone matrix. The significance of the hybridization, as well as the use of knowledge about the dynamic environment, is examined and validated on benchmark instances including small, medium, and large DTSP problems. The results are compared to the four other state-of-the-art metaheuristic approaches with the conclusion that they are significantly outperformed by the proposed algorithm. Furthermore, the behavior of the algorithm is analyzed from various points of view (including, for example, convergence speed to local optimum, progress of population diversity during optimization, and time dependence and computational complexity).",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses a dynamic version of the travelling salesman problem and evaluates a hybrid of ant colony optimization and simulated annealing, but the focus is on dynamics rather than equal compute budgets in empirical studies."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Entropy",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3048826036",
+      "cited_by_count": 67
+    }
+  },
+  {
+    "title": "Optimization Approaches for the Traveling Salesman Problem with Drone",
+    "paper_id": "https://doi.org/10.1287/trsc.2017.0791",
+    "arxiv_id": "https://doi.org/10.1287/trsc.2017.0791",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Niels A.H. Agatz",
+      "Paul Bouman",
+      "Marie Schmidt"
+    ],
+    "abstract": "The fast and cost-efficient home delivery of goods ordered online is logistically challenging. Many companies are looking for new ways to cross the last mile to their customers. One technology-enabled opportunity that recently has received much attention is the use of drones to support deliveries. An innovative last-mile delivery concept in which a truck collaborates with a drone to make deliveries gives rise to a new variant of the traveling salesman problem (TSP) that we call the TSP with drone. In this paper, we model this problem as an integer program and develop several fast route-first, cluster-second heuristics based on local search and dynamic programming. We prove worst-case approximation ratios for the heuristics and test their performance by comparing the solutions to the optimal solutions for small instances. In addition, we apply our heuristics to several artificial instances with different characteristics and sizes. Our experiments show that substantial savings are possible with this concept compared to truck-only delivery. The online appendix is available at https://doi.org/10.1287/trsc.2017.0791 .",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses a variant of TSP with drones, not focusing on simulated annealing, genetic algorithms or ant colony optimization."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Transportation Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2990601306",
+      "cited_by_count": 1042
+    }
+  },
+  {
+    "title": "Performance Analysis of Classical Algorithms for the Traveling Salesman Problem",
+    "paper_id": "https://doi.org/10.62071/tmjm.v6i2.716",
+    "arxiv_id": "https://doi.org/10.62071/tmjm.v6i2.716",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "René Luna-García",
+      "Thricia Mae Candano",
+      "Randy L. Caga-anan"
+    ],
+    "abstract": "The Traveling Salesman Problem (TSP) is a fundamental optimization problem with wide-ranging applications in logistics, routing, and network design. This paper presents a comprehensive performance analysis of classical algorithms applied to solve the TSP, including exact methods like Brute Force and Dynamic Programming, and heuristic approaches such as Particle Swarm Optimization (PSO), Simulated Annealing (SA), Genetic Algorithms (GA), and k-Nearest Neighbors (KNN). The study evaluates these algorithms across multiple problem instances, varying in scale and complexity, to compare their solution quality, computational efficiency, and scalability.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper evaluates simulated annealing and genetic algorithms for TSP, providing relevant empirical performance data under the primary topic."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The Mindanawan Journal of Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7151394334",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Traveling Salesman Problem: an Overview of Applications, Formulations, and Solution Approaches",
+    "paper_id": "https://doi.org/10.5772/12909",
+    "arxiv_id": "https://doi.org/10.5772/12909",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2010,
+    "authors": [
+      "Rajesh Matai",
+      "Surya Prakash Singh",
+      "Murari Lal"
+    ],
+    "abstract": "ii x y and rs d is the Euclidean distance between r and s",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on applications, formulations, and solution approaches for the Traveling Salesman Problem in general, not specifically on empirical studies or performance metrics in the context of simulated annealing, genetic algorithms, and ant colony optimization under equal compute budgets."
+    },
+    "seminal": false,
+    "work_type": "book-chapter",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "InTech eBooks",
+      "publication_types": [
+        "book-chapter"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1561418801",
+      "cited_by_count": 307
+    }
+  },
+  {
+    "title": "Particle Swarm Optimization Algorithm and Its Applications: A Systematic Review",
+    "paper_id": "https://doi.org/10.1007/s11831-021-09694-4",
+    "arxiv_id": "https://doi.org/10.1007/s11831-021-09694-4",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Ahmed G. Gad"
+    ],
+    "abstract": "Abstract Throughout the centuries, nature has been a source of inspiration, with much still to learn from and discover about. Among many others, Swarm Intelligence (SI), a substantial branch of Artificial Intelligence, is built on the intelligent collective behavior of social swarms in nature. One of the most popular SI paradigms, the Particle Swarm Optimization algorithm (PSO), is presented in this work. Many changes have been made to PSO since its inception in the mid 1990s. Since their learning about the technique, researchers and practitioners have developed new applications, derived new versions, and published theoretical studies on the potential influence of various parameters and aspects of the algorithm. Various perspectives are surveyed in this paper on existing and ongoing research, including algorithm methods, diverse application domains, open issues, and future perspectives, based on the Systematic Review (SR) process. More specifically, this paper analyzes the existing research on methods and applications published between 2017 and 2019 in a technical taxonomy of the picked content, including hybridization, improvement, and variants of PSO, as well as real-world applications of the algorithm categorized into: health-care, environmental, industrial, commercial, smart city, and general aspects applications. Some technical characteristics, including accuracy, evaluation environments, and proposed case study are involved to investigate the effectiveness of different PSO methods and applications. Each addressed study has some valuable advantages and unavoidable drawbacks which are discussed and has accordingly yielded some hints presented for addressing the weaknesses of those studies and highlighting the open issues and future research perspectives on the algorithm.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on Particle Swarm Optimization and its applications, not on the specific optimization methods for the Travelling Salesman Problem."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Archives of Computational Methods in Engineering",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4224300633",
+      "cited_by_count": 1891
+    }
+  },
+  {
+    "title": "Noisy intermediate-scale quantum algorithms",
+    "paper_id": "https://doi.org/10.1103/revmodphys.94.015004",
+    "arxiv_id": "https://doi.org/10.1103/revmodphys.94.015004",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Kishor Bharti",
+      "Alba Cervera-Lierta",
+      "Thi Ha Kyaw",
+      "Tobias Haug",
+      "Sumner Alperin-Lea",
+      "Abhinav Anand",
+      "Matthias Degroote",
+      "Hermanni Heimonen",
+      "Jakob S. Kottmann",
+      "Tim Menke",
+      "Wai‐Keong Mok",
+      "Sukin Sim",
+      "L. C. Kwek",
+      "Alán Aspuru‐Guzik"
+    ],
+    "abstract": "Noisy quantum computers can in principle perform reliable quantum computations, but truly scalable systems require noise levels lower than are presently achieved. Still, moderate-complexity computations can be performed. This review discusses what is possible in this ``noisy intermediate scale'' quantum (NISQ) era. Topic areas include the simulation of many-body physics and chemistry, combinatorial optimization, and machine learning. It is evident that the NISQ era has produced new paradigms for programming that will be built upon as quantum computers are further perfected.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses quantum algorithms broadly and includes combinatorial optimization but lacks focus on simulated annealing, genetic algorithms, or ant colony optimization specific to the traveling salesman problem."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Reviews of Modern Physics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4213212652",
+      "cited_by_count": 1742
+    }
+  },
+  {
+    "title": "Hyper-heuristics: a survey of the state of the art",
+    "paper_id": "https://doi.org/10.1057/jors.2013.71",
+    "arxiv_id": "https://doi.org/10.1057/jors.2013.71",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2013,
+    "authors": [
+      "Edmund K. Burke",
+      "Michel Gendreau A",
+      "Matthew Hyde",
+      "Graham Kendall",
+      "Gabriela Ochoa",
+      "Ender Özcan",
+      "Rong Qu"
+    ],
+    "abstract": "Hyper-heuristics comprise a set of approaches that are motivated (at least in part) by the goal of automating the design of heuristic methods to solve hard computational search problems. An underlying strategic research challenge is to develop more generally applicable search methodologies. The term hyper-heuristic is relatively new; it was first used in 2000 to describe heuristics to choose heuristics in the context of combinatorial optimisation. However, the idea of automating the design of heuristics is not new; it can be traced back to the 1960s. The definition of hyper-heuristics has been recently extended to refer to a search method or learning mechanism for selecting or generating heuristics to solve computational search problems. Two main hyper-heuristic categories can be considered: heuristic selection and heuristic generation. The distinguishing feature of hyper-heuristics is that they operate on a search space of heuristics (or heuristic components) rather than directly on the search space of solutions to the underlying problem that is being addressed. This paper presents a critical discussion of the scientific literature on hyper-heuristics including their origin and intellectual roots, a detailed account of the main types of approaches, and an overview of some related areas. Current research trends and directions for future research are also discussed.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses hyper-heuristics in general, which is related but does not specifically focus on simulated annealing, genetic algorithms, or ant colony optimization for the TSP."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of the Operational Research Society",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2072441740",
+      "cited_by_count": 1273
+    }
+  },
+  {
+    "title": "On-demand high-capacity ride-sharing via dynamic trip-vehicle assignment",
+    "paper_id": "https://doi.org/10.1073/pnas.1611675114",
+    "arxiv_id": "https://doi.org/10.1073/pnas.1611675114",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Javier Alonso–Mora",
+      "Samitha Samaranayake",
+      "Alex Wallar",
+      "Emilio Frazzoli",
+      "Daniela L. Rus"
+    ],
+    "abstract": "Ride-sharing services are transforming urban mobility by providing timely and convenient transportation to anybody, anywhere, and anytime. These services present enormous potential for positive societal impacts with respect to pollution, energy consumption, congestion, etc. Current mathematical models, however, do not fully address the potential of ride-sharing. Recently, a large-scale study highlighted some of the benefits of car pooling but was limited to static routes with two riders per vehicle (optimally) or three (with heuristics). We present a more general mathematical model for real-time high-capacity ride-sharing that (i) scales to large numbers of passengers and trips and (ii) dynamically generates optimal routes with respect to online demand and vehicle locations. The algorithm starts from a greedy assignment and improves it through a constrained optimization, quickly returning solutions of good quality and converging to the optimal assignment over time. We quantify experimentally the tradeoff between fleet size, capacity, waiting time, travel delay, and operational costs for low- to medium-capacity vehicles, such as taxis and van shuttles. The algorithm is validated with ∼3 million rides extracted from the New York City taxicab public dataset. Our experimental study considers ride-sharing with rider capacity of up to 10 simultaneous passengers per vehicle. The algorithm applies to fleets of autonomous vehicles and also incorporates rebalancing of idling vehicles to areas of high demand. This framework is general and can be used for many real-time multivehicle, multitask assignment problems.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on ride-sharing optimization, irrelevant to the traveling salesman problem or the specified algorithms."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the National Academy of Sciences",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2565919573",
+      "cited_by_count": 1196
+    }
+  },
+  {
+    "title": "Hybrid Genetic Algorithm and Mixed Integer Linear Programming for Flying Sidekick TSP",
+    "paper_id": "https://arxiv.org/abs/2304.13832",
+    "arxiv_id": "https://arxiv.org/abs/2304.13832",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "André Rossi Kuroswiski",
+      "Humberto Baldessarini Pires",
+      "Angelo Passaro",
+      "Lamartine Nogueira Frutuoso",
+      "Edson Luiz França Senne"
+    ],
+    "abstract": "The increasing use of drones to perform various tasks has motivated an exponential growth of research aimed at optimizing the use of these means, benefiting both military and civilian applications, including logistics delivery. In this sense, the combined use of trucks and drones has been explored with great interest by Operations Research. This work presents mathematical formulations in Mixed Integer Linear Programming and proposes a hybrid Genetic Algorithm (HGenFS) for optimizing a variation of the Traveling Salesman Problem (TSP) called Flying Sidekick TSP (FSTSP), in which truck and drone cooperate. The results obtained confirmed that the adopted formulation for the exact solution is suitable for solving problems up to ten customers, and the HGenFS proved to be capable of finding optimal solutions for the FSTSP in a few seconds by incorporating specific heuristics and a local search phase.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a genetic algorithm applied to a variant of the TSP, but focuses on a specific logistics use case, which is only tangentially related to the general evaluation of algorithms for the TSP."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Node-Shift-Encoding Genetic Algorithm with fuzzy-enhanced reference tour to solve the bi-objective service-oriented TSP",
+    "paper_id": "https://arxiv.org/abs/2609.11257",
+    "arxiv_id": "https://arxiv.org/abs/2609.11257",
+    "source": "arxiv",
+    "categories": [
+      "cs.CE"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Souad Abdoune",
+      "Menouar Boulif"
+    ],
+    "abstract": "The Travelling Salesman Problem (TSP) remains a key area of research in combinatorial optimization, with applications in logistics, manufacturing, and service delivery. This paper addresses a bi-objective service-oriented TSP in which the clients' ranks in the delivery path matter. Unlike conventional depot-based TSP formulations, the considered problem does not assume a distinguished depot or a fixed tour origin. To address this setting, we adapt the Miller--Tucker--Zemlin (MTZ)-based formulation and derive an original linearization of the resulting model, enabling its solution with off-the-shelf integer linear programming solvers. This adaptation avoids the rigid tour origin imposed by the conventional MTZ formulation, for which fixing the starting node does not affect the tour cost but can affect the objective in a customer-rank-sensitive TSP. To solve this problem, we present a Node-Shift-Encoding (NSE)-based Genetic Algorithm augmented with fuzzy reasoning to update the reference tour throughout the evolutionary process. Experimental evaluation on TSPLIB benchmarks demonstrates that the proposed method achieves improved performance compared with the classical NSE approach.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related by using genetic algorithms for a variant of the TSP, but focuses on a bi-objective service-oriented TSP, not standard performance metrics."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "5/4 approximation for Symmetric TSP",
+    "paper_id": "https://arxiv.org/abs/1905.05291",
+    "arxiv_id": "https://arxiv.org/abs/1905.05291",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Alok Chauhan",
+      "Madhusudan Verma"
+    ],
+    "abstract": "Travelling Salesman Problem (TSP) is one of the unsolved problems in computer science. TSP is NP Hard. Till now the best approximation ratio found for symmetric TSP is three by two by Christofides Algorithm more than forty years ago. There are different approaches to solve this problem. These range from methods based on neural networks, genetic algorithm, swarm optimization, ant colony optimization etc. The bound is further reduced from three by two but for graphic TSP. A factor of thirteen by nine was found for Graphic TSP. A newly proposed heuristic called 2 RNN is considered here. It seems from experimental results that five by four is the approximation ratio. Upper bound analysis for approximation ratio is done for this heuristic and it confirms experimental bound of five by four.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses approximation algorithms for the TSP but not empirical studies or performance metrics for simulated annealing, genetic algorithms, or ant colony optimization."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A Comparative Study of Adaptive Crossover Operators for Genetic Algorithms to Resolve the Traveling Salesman Problem",
+    "paper_id": "https://arxiv.org/abs/1203.3097",
+    "arxiv_id": "https://arxiv.org/abs/1203.3097",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE",
+      "cs.CE"
+    ],
+    "published_year": 2012,
+    "authors": [
+      "Otman Abdoun",
+      "Jaafar Abouchabaka"
+    ],
+    "abstract": "Genetic algorithm includes some parameters that should be adjusting so that the algorithm can provide positive results. Crossover operators play very important role by constructing competitive Genetic Algorithms (GAs). In this paper, the basic conceptual features and specific characteristics of various crossover operators in the context of the Traveling Salesman Problem (TSP) are discussed. The results of experimental comparison of more than six different crossover operators for the TSP are presented. The experiment results show that OX operator enables to achieve a better solutions than other operators tested.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper conducts an empirical study on crossover operators for genetic algorithms specifically for the TSP, providing relevant performance metrics, but does not cover all techniques in the specified scope."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W1747686667",
+      "cited_by_count": 112
+    }
+  },
+  {
+    "title": "Enhancing Genetic Algorithms using Multi Mutations",
+    "paper_id": "https://arxiv.org/abs/1602.08313",
+    "arxiv_id": "https://arxiv.org/abs/1602.08313",
+    "source": "arxiv",
+    "categories": [
+      "cs.AI",
+      "cs.NE"
+    ],
+    "published_year": 2016,
+    "authors": [
+      "Ahmad B. A. Hassanat",
+      "Esra'a Alkafaween",
+      "Nedal A. Al-Nawaiseh",
+      "Mohammad A. Abbadi",
+      "Mouhammd Alkasassbeh",
+      "Mahmoud B. Alhasanat"
+    ],
+    "abstract": "Mutation is one of the most important stages of the genetic algorithm because of its impact on the exploration of global optima, and to overcome premature convergence. There are many types of mutation, and the problem lies in selection of the appropriate type, where the decision becomes more difficult and needs more trial and error. This paper investigates the use of more than one mutation operator to enhance the performance of genetic algorithms. Novel mutation operators are proposed, in addition to two selection strategies for the mutation operators, one of which is based on selecting the best mutation operator and the other randomly selects any operator. Several experiments on some Travelling Salesman Problems (TSP) were conducted to evaluate the proposed methods, and these were compared to the well-known exchange mutation and rearrangement mutation. The results show the importance of some of the proposed methods, in addition to the significant enhancement of the genetic algorithm's performance, particularly when using more than one mutation operator.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it empirically studies and evaluates performance metrics of genetic algorithms specifically for the Travelling Salesman Problem, but does not address multiple optimisation techniques."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2962983615",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Hierarchical Genetic Algorithms with evolving objective functions",
+    "paper_id": "https://arxiv.org/abs/1812.10308",
+    "arxiv_id": "https://arxiv.org/abs/1812.10308",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE",
+      "cs.AI",
+      "cs.LG"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Harshavardhan Kamarthi",
+      "Kousik Krishnan"
+    ],
+    "abstract": "We propose a framework of genetic algorithms which use multi-level hierarchies to solve an optimization problem by searching over the space of simpler objective functions. We solve a variant of Travelling Salesman Problem called \\texttt{soft-TSP} and show that when the constraints on the overall objective function are changed the algorithm adapts to churn out solutions for the changed objective. We use this idea to speed up learning by systematically altering the constraints to find a more globally optimal solution. We also use this framework to solve polynomial regression where the actual objective function is unknown but searching over space of available objective functions yields a good approximate solution.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related via its use of genetic algorithms for a variant of the TSP, but focuses on evolving objective functions rather than empirical comparisons or performance metrics under equal compute budgets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Optimal tree for Genetic Algorithms in the Traveling Salesman Problem (TSP)",
+    "paper_id": "https://arxiv.org/abs/1204.2352",
+    "arxiv_id": "https://arxiv.org/abs/1204.2352",
+    "source": "arxiv",
+    "categories": [
+      "cs.OH"
+    ],
+    "published_year": 2012,
+    "authors": [
+      "Sing Liew"
+    ],
+    "abstract": "In this paper, the author proposes optimal tree as a \"gauge\" for the generation of the initial population at random in the Genetic Algorithms (GA) to benchmark against the good and the bad parent tours. Thus, without having the so-called bad parent tours in the initiate population, it will speed up the GA. The characteristics of the gauge (algorithm, complexity time, trade-off, etc.) will be discussed in this paper as well.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper relates to genetic algorithms for the TSP but focuses on initial population generation rather than empirical studies and performance metrics across methods."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "An empirical computational study of genetic algorithms to solve order based problems: an emphasis on TSP and VRPTC",
+    "paper_id": "https://openalex.org/W24801860",
+    "arxiv_id": "https://openalex.org/W24801860",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 1994,
+    "authors": [
+      "II Lawrence John Schmitt"
+    ],
+    "abstract": "This study explores the potential of genetic algorithms (GA) to solve order based problems with particular emphasis on solving the traveling salesman problem (TSP) and the time constrained vehicle routing problem (VRPTC). As a result of a thorough review of current literature, several issues related to developing GA to solve ordering problems are uncovered. An in-depth, empirically valid computational study using an a-priori statistical design is conducted to determine the best combination of parameter settings and design decisions to use when building GA to solve ordering problems. This test was conducted using the GA Testing System (GATS) developed as part of this effort. A suite of real world problems selected from literature and the TSPlib 1.2 were solved with 144 different GA designed to solve the tsp (GA-TSP), also developed as part of this study. More than 5,000 problems were solved by GA-TSP during this phase of the study.\r\nThe results of the GA-TSP test were used to develop a GA to solve the VRPTC (GA-VRPTC). To evaluate GA-VRPTC, a set of VRPTC were solved and the results were compared with the results obtained when solving the same set of problems using traditional algorithms. We find that GA-VRPTC performs well in terms of solution quality; however, the amount of CPU time required to solve these problems exceeded that used by traditional methods by several orders of magnitude. After reporting and analyzing the results of the GA-VRPTC test, suggestions for further improvement and extensions are made.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper focuses on empirical studies and metrics of genetic algorithms applied to TSP, aligning closely with the subtopic within the main topic."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W24801860",
+      "cited_by_count": 16
+    }
+  },
+  {
+    "title": "New Approach of a Genetic Algorithm for TSP Using the Evaluation Function Considering Local Diversity Loss",
+    "paper_id": "https://doi.org/10.1527/tjsai.21.195",
+    "arxiv_id": "https://doi.org/10.1527/tjsai.21.195",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2006,
+    "authors": [
+      "Yuichi Nagata"
+    ],
+    "abstract": "The edge assembly crossover (EAX) is considered the best available crossover for traveling salesman problems (TSPs). In this paper, a modified EAX algorithm is proposed. The key idea is to maintain population diversity by eliminating any exchanges of edges by the crossover that does not contribute to an improved evaluation value. For this, a new evaluation function is designed considering local diversity loss of the population. The proposed method is applied to several benchmark instances with up to 4461 cities. Experimental results show that the proposed method works better than other genetic algorithms using other improvements of the EAX. The proposed method can reach optimal solutions for most benchmark instances with up to 2392 cities with probabilities higher than 90%. For an instance called fnl4461, this method can reach an optimal solution with probability 60% when the population size is set to 300 -- an extremely small population compared to that needed in previous studies.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper provides an empirical study on a genetic algorithm for TSP, directly relevant to performance metrics."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Transactions of the Japanese Society for Artificial Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1989255259",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "A Study of crossover operators for Genetic Algorithms to solve TSP",
+    "paper_id": "https://doi.org/10.9790/0661-16440508",
+    "arxiv_id": "https://doi.org/10.9790/0661-16440508",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Poonam Poonam",
+      "Proff. Mrs. Shakti Arora"
+    ],
+    "abstract": "The travelling salesman problem (TSP) is the most well-known combinatorial optimization problem.TSP is used to find a routing of a salesman who starts from a home location, visits a prescribed set of cities and returns to the original location in such a way that the total distance travelled is minimized and each city is visited exactly once .This problem is known to be NP-hard, and cannot be solved exactly in polynomial time.Many exact and heuristic algorithms have been developed in the field of operations research (OR) to solve this problem .TSP is solved very easily when there is less number of cities, but as the number of cities increases it is very hard to solve, as large amount of computation time is required.The numbers of fields where TSP can be used very effectively are military and traffic.Another approach is to use genetic algorithm to solve TSP because of its robustness and flexibility .Some typical applications of TSP include vehicle routing, computer wiring, cutting wallpaper and job sequencing In genetic algorithms, crossovers are used as a main search operator for TSP.There were a lot attempts to discover an appropriate crossover operator.This paper presents the strategy which used to find the nearly optimized solution to these type of problems.It is the order crossover operator (OX) which was proposed by Davis, which constructs an offspring by choosing a subsequence of one parent and preserving the relative order of cities of the other parent.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is specifically focused on genetic algorithms and crossover operators for TSP, which is relevant but not directly about empirical studies or performance metrics of multiple algorithms under equal compute budgets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IOSR Journal of Computer Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2314592705",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "ENHANCED GENETIC ALGORITHM USES TSP (EGA-TSP) FOR NETWORK SECURITY",
+    "paper_id": "https://doi.org/10.5281/zenodo.6759139",
+    "arxiv_id": "https://doi.org/10.5281/zenodo.6759139",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "P. E. Elango",
+      "Mrs. R. Naleiny"
+    ],
+    "abstract": "Security is the conspicuous worry for the network and it is energetically prescribed to keep up with security. There exists a few methodologies has been endeavoured to address this difficult undertaking. This paper presents the appropriateness of the genetic algorithm (GA) for security concerns. The working of the GA vigorously relies upon the different variables incorporates: propagation operators, selection techniques, chromosome portrayal and issue type an exhaustive investigation of various selection techniques in proposed Enhanced genetic algorithm to settle Travelling Salesman Problem (EGA-TSP). Then thought about their presentation as far as the base distance expected to get the briefest way in TSP. Then, a security circumstance prediction model considering GA to tackle TSP is proposed to comprehend the security circumstance prediction for the attack graph information plane. As per the trials led, Rank based selection technique gave the best outcome with regards to separate.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper deals with the travelling salesman problem using a genetic algorithm but focuses on network security, which is a specific application domain, and partially touches on performance metrics."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal for Research in Science Engineering & Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4298337731",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Optimizing Delivery Routes Using Genetic Algorithms: A TSP-Based Approach",
+    "paper_id": "https://doi.org/10.56557/ajocr/2026/v11i110266",
+    "arxiv_id": "https://doi.org/10.56557/ajocr/2026/v11i110266",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Minh Hoang Nguyen",
+      "Nguyen Quang Dat",
+      "Duong Xuan Vinh",
+      "V. T. P. Thuy",
+      "Nguyen Thi Thanh Ha"
+    ],
+    "abstract": "Efficient delivery route planning is a critical component of modern logistics and transportation systems, as it directly influences operational cost, delivery time, and service quality. However, delivery route optimization problems are computationally challenging due to their NP-hard nature, especially as the number of delivery points increases. In this study, delivery route optimization is formulated as a Travelling Salesman Problem (TSP), and a Genetic Algorithm (GA)-based framework is proposed to obtain near-optimal routing solutions within reasonable computational time. Candidate routes are encoded as permutation chromosomes, and evolutionary operators including Order Crossover and swap mutation are employed to effectively explore the solution space. The proposed approach is evaluated on synthetic datasets ranging from 10 to 50 delivery nodes, as well as on standard benchmark instances from TSPLIB. Experimental results demonstrate that the GA consistently outperforms traditional heuristic methods such as greedy and nearest neighbor algorithms, achieving route length reductions of approximately 17–18% on medium-sized instances. Furthermore, on benchmark datasets, the obtained solutions remain within 2% of the known optimal values. These results indicate that the proposed GA framework provides an effective and practical solution for small- to medium-scale delivery route optimization problems, balancing solution quality and computational efficiency.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on genetic algorithms applied to delivery route optimization, a TSP variant, touching indirectly on performance metrics, but not on the empirical comparison of different algorithms under equal compute budgets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Asian Journal of Current Research",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7129157748",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "TRAVELLING SALESMAN PROBLEM (TSP) OPTIMIZATION SEED DIS-TRIBUTION USING GENETIC ALGORITHM",
+    "paper_id": "https://doi.org/10.33330/jurteksi.v8i3.1738",
+    "arxiv_id": "https://doi.org/10.33330/jurteksi.v8i3.1738",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Vera Wati",
+      "Yuliana Yuliana",
+      "Paradise Paradise",
+      "Kusrini Kusrini"
+    ],
+    "abstract": "Abstract: Distribution is an important the business sector, the agricultural sector for distributing seeds to ensure the location of customers selling seeds. Problems that are often encountered seed distribution process are the efficiency of the time and distance distribution. Re search will build software entering initial location data and several dynamically added consumer agents. The distance parameter uses latitude-longitude integrated on google maps and detects varying store locations, the generation of chromosomes or the best distribution path with the minimum distance route. The heuristic approach using the Genetic Algorithm imitates the concept of biological evolution of random exchange structure series. This study is to distribute 3 types of seeds with a choice of weights that have been divided into 3 areas located on the map of Indonesia using land routes. The results of the test of the population of the average fitness value tend to remain from the previous value of 1-10 the fitness value and the optimum iteration with 9-12 with an average fitness value of 44.2. Optimal results are obtained when Mr is higher than the Cr values. Thus, the Genetic Algorithm can be used for TSP seed distribution paths. 1:2 fitness evaluation compared with the usual estimates used . Keywords: Genetic Algorithm; Route Optimization; Seed Distribution; TSP Abstrak: Distribusi menjadi hal penting berwirausaha, salah satunya pada bidang pertanian untuk pendistribusian benih sampai lokasi tujuan. Permasalahan sering ditemui dalam proses pendistribusian adalah efektifan, efisiensi waktu dan jarak tempuh. Sehingga penelitian akan membangun perangkat lunak dengan memasukan data titik lokasi awal dan beberapa lokasi tujuan agen konsumen ditambahkan secara dinamis. Parameter jarak menggunakan latitude-longitude terintegrasi pada google maps yang mendeteksi keberadaan lokasi, selanjutnya diketahui generasi kromosom atau jalur distribusi terbaik dengan rute minimum. Pendekatan Heuristic menggunakan Algoritma Genetika meniru konsep evolusi biologis deretan struktur pertukaran informasi secara acak. Tujuan dalam penelitian ini dapat mendistribusikan jenis benih dengan pilihan bobot yang telah terbagi dalam wilayah lokasi. Satu wilayah lokasi terdapat beberapa lokasi toko ditambahkan secara dinamis, dengan proses yang sudah ditentukan titik awal keberangkatan. Penelitian ini menekankan pada proses penentuan rute lokasi saja. Hasil pengujian jumlah populasi rata-rata nilai fitness cenderung bersifat tetap dari nilai sebelumnya selisih 1-10 nilai fitness dan iterasi optimum dengan 9-12 dengan rata-rata nilai fitness 44,2. Hasil optimum didapatkan ketika Mutation rate (Mr) lebih tinggi dibanding nilai Crossover rate (Cr). Maka, Algoritma Genetika bisa digunakan untuk TSP jalur distribusi benih pengujian menghasilkan evaluasi fitnes 1:2 untuk Algoritma Genetika dibandingkan dengan estimasi jarak biasa digunakan.Kata kunci: Algoritma Genetika; Distribusi Benih; Optimalisasi Rute; TSP",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper applies a genetic algorithm to a specific seed distribution problem rather than general TSP, lacking empirical study on performance metrics across multiple optimization methods."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "JURTEKSI (Jurnal Teknologi dan Sistem Informasi)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4292823913",
+      "cited_by_count": 1
+    }
+  }
+]

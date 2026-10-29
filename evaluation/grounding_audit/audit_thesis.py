@@ -270,7 +270,9 @@ def check_references(references_text: str, cited_text: str, offline: bool = Fals
         m = re.match(r"^(\S+)(?:\s+et al\.?|\s+(?:and|&)\s+\S+)?,?\s*(\d{4})", c)
         name, year = (m.group(1), int(m.group(2))) if m else ("", 0)
         linked[c] = next((i for i, e in enumerate(entries)
-                          if _n(name) and _n(name) in _n(e["first_author"]).split() and e["year"] == year), None)
+                          # familienaam = einde van de naam ("Al-Arbo" -> "al arbo", ook bij meerdelige namen)
+                          if _n(name) and f" {_n(e['first_author'])}".endswith(f" {_n(name)}") and e["year"] == year),
+                         None)
     return {"n_references": len(entries), "status_counts": counts,
             "nonexistent": sum(1 for c in checked if c["status"] == "not_found"),
             "non_papers": [c["title"] for c in checked if c["non_paper"]],
