@@ -28,6 +28,16 @@ GRADING = os.path.join(OUTPUTS, "grading")
 FINAL = os.path.join(OUTPUTS, "final")                        # eindpakket per run
 
 
+_FORBIDDEN = set('<>:"|?*') | {chr(92)}
+
+
+def safe_filename(text: str) -> str:
+    """Tekst (bv. een door het LLM bedachte subonderwerptitel) -> veilig stuk bestandsnaam (30 okt 2026). Windows
+    weigert < > : " | ? * en een backslash; een ":" schrijft zelfs stil naar een verborgen 'alternate data stream',
+    waarna het bestand niet meer te vinden is (evaluatierun 3: "Performance Comparison: Learned Indexes vs. B-Trees")."""
+    return "".join("_" if c in _FORBIDDEN else c for c in text.replace(" ", "_").replace("/", "_"))
+
+
 def topic_folder(base: str, topic: str) -> str:
     """Map per onderwerp (bv. de papers van de literatuurstudie). Ingekort tot 60 tekens: Windows staat
     standaard geen paden > 260 tekens toe, en een lang onderwerp + lange subonderwerptitel kwam daar

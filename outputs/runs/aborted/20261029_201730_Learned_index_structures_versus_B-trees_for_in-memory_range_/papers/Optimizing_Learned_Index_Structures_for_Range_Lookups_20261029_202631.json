@@ -1,0 +1,1272 @@
+[
+  {
+    "title": "Updatable learned index with precise positions",
+    "paper_id": "https://arxiv.org/abs/2104.05520",
+    "arxiv_id": "https://arxiv.org/abs/2104.05520",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Jiacheng Wu",
+      "Yong Zhang",
+      "Shimin Chen",
+      "Jin Wang",
+      "Yu Chen",
+      "Chunxiao Xing"
+    ],
+    "abstract": "Index plays an essential role in modern database engines to accelerate the query processing. The new paradigm of \"learned index\" has significantly changed the way of designing index structures in DBMS. The key insight is that indexes could be regarded as learned models that predict the position of a lookup key in the dataset. While such studies show promising results in both lookup time and index size, they cannot efficiently support update operations. Although recent studies have proposed some preliminary approaches to support update, they are at the cost of scarifying the lookup performance as they suffer from the overheads brought by imprecise predictions in the leaf nodes. In this paper, we propose LIPP, a brand new framework of learned index to address such issues. Similar with state-of-the-art learned index structures, LIPP is able to support all kinds of index operations, namely lookup query, range query, insert, delete, update and bulkload. Meanwhile, we overcome the limitations of previous studies by properly extending the tree structure when dealing with update operations so as to eliminate the deviation of location predicted by the models in the leaf nodes. Moreover, we further propose a dynamic adjustment strategy to ensure that the height of the tree index is tightly bounded and provide comprehensive theoretical analysis to illustrate it. We conduct an extensive set of experiments on several real-life and synthetic datasets. The results demonstrate that our method consistently outperforms state-of-the-art solutions, achieving by up to 4X for a broader class of workloads with different index operations.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses enhancing learned index structures, focusing on updates, which is relevant evidence for optimizing these structures for range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research addresses the challenge of developing an updatable learned index that maintains efficient lookup performance while supporting insertions, deletions, updates and bulkload operations. Traditional learned indexes excel in read-only scenarios but struggle with dynamic updates, leading to degraded performance due to imprecise predictions. The study's significance lies in overcoming these limitations to make learned indexes suitable for a wider range of real-world applications.",
+      "methodology": "The paper introduces LIPP (Learned Index with Precise Positions), a framework that extends traditional learned index structures to efficiently support updates without sacrificing lookup performance. LIPP integrates models that predict exact positions for keys, eliminating the need for extensive search procedures in nodes. It introduces a dynamic adjustment strategy to control and maintain the tree height, ensuring quick access times. The implementation involves kernelized linear models for mapping keys to positions, and methods to handle conflicting key predictions by creating additional nodes when necessary.",
+      "experimental_setup": "The experiments were conducted on datasets including Longitudes (1B keys), Longlat (200M keys), Lognormal (190M keys), and YCSB (200M keys), focusing on different workloads: read-only, read-heavy, write-heavy, and write-only. Baseline comparisons were made against B+Tree, ART, ALEX, PGM, and BwTree. Metrics for evaluation included throughput in operations per second, index size, and memory accesses. Analysis was performed on an Intel Core i7 machine using GCC 9.0.1.",
+      "results": "LIPP achieves significant performance improvements, demonstrating up to 2.8x higher throughput than ALEX, 6.3x than PGM, and 9.8x than B+Tree in read-only scenarios. LIPP's lookup performance is enhanced due to reduced in-node search and reduced tree height. For write-heavy workloads, LIPP outperforms ALEX by up to 2.9x. In terms of index size, LIPP maintains comparable or smaller sizes than ALEX and Learned Index, except in YCSB where perfect model fitting reduces ALEX's size advantage.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Read-only workload throughput improvement over ALEX",
+          "value": "2.8x",
+          "condition": "Read-Only Workloads"
+        },
+        {
+          "metric": "Read-only workload throughput improvement over PGM",
+          "value": "6.3x",
+          "condition": "Read-Only Workloads"
+        },
+        {
+          "metric": "Read-only workload throughput improvement over B+Tree",
+          "value": "9.8x",
+          "condition": "Read-Only Workloads"
+        },
+        {
+          "metric": "Write-heavy workload throughput improvement over ALEX",
+          "value": "2.9x",
+          "condition": "Write-Heavy Workloads"
+        }
+      ],
+      "quotes": [
+        "LIPP outperforms state-of-the-art learned index structures by an obvious margin."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "LIPP eliminates the 'last mile' search in the leaf nodes, thereby bounding the lookup cost to tree height."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research addresses the challenge of developing an updatable learned index that maintains efficient lookup performance while supporting insertions, deletions, updates and bulkload operations. Traditional learned indexes excel in read-only scenarios but struggle with dynamic updates, leading to degraded performance due to imprecise predictions. The study's significance lies in overcoming these limitations to make learned indexes suitable for a wider range of real-world applications.\n\nMETHODOLOGY: The paper introduces LIPP (Learned Index with Precise Positions), a framework that extends traditional learned index structures to efficiently support updates without sacrificing lookup performance. LIPP integrates models that predict exact positions for keys, eliminating the need for extensive search procedures in nodes. It introduces a dynamic adjustment strategy to control and maintain the tree height, ensuring quick access times. The implementation involves kernelized linear models for mapping keys to positions, and methods to handle conflicting key predictions by creating additional nodes when necessary.\n\nEXPERIMENTAL SETUP: The experiments were conducted on datasets including Longitudes (1B keys), Longlat (200M keys), Lognormal (190M keys), and YCSB (200M keys), focusing on different workloads: read-only, read-heavy, write-heavy, and write-only. Baseline comparisons were made against B+Tree, ART, ALEX, PGM, and BwTree. Metrics for evaluation included throughput in operations per second, index size, and memory accesses. Analysis was performed on an Intel Core i7 machine using GCC 9.0.1.\n\nRESULTS: LIPP achieves significant performance improvements, demonstrating up to 2.8x higher throughput than ALEX, 6.3x than PGM, and 9.8x than B+Tree in read-only scenarios. LIPP's lookup performance is enhanced due to reduced in-node search and reduced tree height. For write-heavy workloads, LIPP outperforms ALEX by up to 2.9x. In terms of index size, LIPP maintains comparable or smaller sizes than ALEX and Learned Index, except in YCSB where perfect model fitting reduces ALEX's size advantage.\n\nKEY NUMBERS (verified to appear in the paper):\n- Read-only workload throughput improvement over ALEX: 2.8x (Read-Only Workloads)\n- Read-only workload throughput improvement over PGM: 6.3x (Read-Only Workloads)\n- Read-only workload throughput improvement over B+Tree: 9.8x (Read-Only Workloads)\n- Write-heavy workload throughput improvement over ALEX: 2.9x (Write-Heavy Workloads)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"LIPP outperforms state-of-the-art learned index structures by an obvious margin.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3164254023",
+      "cited_by_count": 145
+    }
+  },
+  {
+    "title": "DILI: A Distribution-Driven Learned Index",
+    "paper_id": "https://doi.org/10.14778/3598581.3598593",
+    "arxiv_id": "https://doi.org/10.14778/3598581.3598593",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Pengfei Li",
+      "Hua Cai Lu",
+      "Rong Zhu",
+      "Bolin Ding",
+      "Long Yang",
+      "Gang Pan"
+    ],
+    "abstract": "Targeting in-memory one-dimensional search keys, we propose a novel DIstribution-driven Learned Index tree ( DILI ), where a concise and computation-efficient linear regression model is used for each node. An internal node's key range is equally divided by its child nodes such that a key search enjoys perfect model prediction accuracy to find the relevant leaf node. A leaf node uses machine learning models to generate searchable data layout and thus accurately predicts the data record position for a key. To construct DILI, we first build a bottom-up tree with linear regression models according to global and local key distributions. Using the bottom-up tree, we build DILI in a top-down manner, individualizing the fanouts for internal nodes according to local distributions. DILI strikes a good balance between the number of leaf nodes and the height of the tree, two critical factors of key search time. Moreover, we design flexible algorithms for DILI to efficiently insert and delete keys and automatically adjust the tree structure when necessary. Extensive experimental results show that DILI outperforms the state-of-the-art alternatives on different kinds of workloads.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper focuses on optimizing a learned index structure for range lookups, aligning with the subonderwerp but not specifically addressing the comparison with B-trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper addresses the problem of optimizing in-memory one-dimensional search keys by proposing a new type of index, the DIstribution-driven Learned Index tree (DILI). The focus is on improving the efficiency and accuracy of data searches by employing machine learning models to manage key distributions and searchable data layout. This research is significant as it offers a potentially faster and more accurate alternative to traditional indexing methods, which is crucial in applications requiring rapid data retrieval.",
+      "methodology": "The proposed DILI uses a linear regression model at each node to assist in the search process. The internal nodes divide the key range equally among their child nodes, allowing perfect model prediction to locate the correct leaf node. Leaf nodes employ machine learning models to predict data record positions. A bottom-up tree formation is used initially, based on both global and local key distributions, followed by a top-down structuring that adjusts individual node fanouts. This methodology aims to optimize the balance between the number of leaf nodes and the tree's height, impacting search times.",
+      "experimental_setup": "Not mentioned in the text.",
+      "results": "The experimental results demonstrate that DILI outperforms state-of-the-art alternatives across different workloads. However, specific quantitative results or figures are not provided in the abstract to detail the extent of improvement or performance metrics used.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [],
+      "quotes": [
+        "An internal node's key range is equally divided by its child nodes such that a key search enjoys perfect model prediction accuracy to find the relevant leaf node.",
+        "To construct DILI, we first build a bottom-up tree with linear regression models according to global and local key distributions.",
+        "Extensive experimental results show that DILI outperforms the state-of-the-art alternatives on different kinds of workloads."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of optimizing in-memory one-dimensional search keys by proposing a new type of index, the DIstribution-driven Learned Index tree (DILI). The focus is on improving the efficiency and accuracy of data searches by employing machine learning models to manage key distributions and searchable data layout. This research is significant as it offers a potentially faster and more accurate alternative to traditional indexing methods, which is crucial in applications requiring rapid data retrieval.\n\nMETHODOLOGY: The proposed DILI uses a linear regression model at each node to assist in the search process. The internal nodes divide the key range equally among their child nodes, allowing perfect model prediction to locate the correct leaf node. Leaf nodes employ machine learning models to predict data record positions. A bottom-up tree formation is used initially, based on both global and local key distributions, followed by a top-down structuring that adjusts individual node fanouts. This methodology aims to optimize the balance between the number of leaf nodes and the tree's height, impacting search times.\n\nEXPERIMENTAL SETUP: Not mentioned in the text.\n\nRESULTS: The experimental results demonstrate that DILI outperforms state-of-the-art alternatives across different workloads. However, specific quantitative results or figures are not provided in the abstract to detail the extent of improvement or performance metrics used.\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"An internal node's key range is equally divided by its child nodes such that a key search enjoys perfect model prediction accuracy to find the relevant leaf node.\"\n- \"To construct DILI, we first build a bottom-up tree with linear regression models according to global and local key distributions.\"\n- \"Extensive experimental results show that DILI outperforms the state-of-the-art alternatives on different kinds of workloads.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4383749424",
+      "cited_by_count": 31
+    }
+  },
+  {
+    "title": "HIRE: A Hybrid Learned Index for Robust and Efficient Performance under Mixed Workloads",
+    "paper_id": "https://arxiv.org/abs/2511.21307",
+    "arxiv_id": "https://arxiv.org/abs/2511.21307",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Xinyi Zhang",
+      "Liang Liang",
+      "Anastasia Ailamaki",
+      "Jianliang Xu"
+    ],
+    "abstract": "Indexes are critical for efficient data retrieval and updates in modern databases. Recent advances in machine learning have led to the development of learned indexes, which model the cumulative distribution function of data to predict search positions and accelerate query processing. While learned indexes substantially outperform traditional structures for point lookups, they often suffer from high tail latency, suboptimal range query performance, and inconsistent effectiveness across diverse workloads. To address these challenges, this paper proposes HIRE, a hybrid in-memory index structure designed to deliver efficient performance consistently. HIRE combines the structural and performance robustness of traditional indexes with the predictive power of model-based prediction to reduce search overhead while maintaining worst-case stability. Specifically, it employs (1) hybrid leaf nodes adaptive to varying data distributions and workloads, (2) model-accelerated internal nodes augmented by log-based updates for efficient updates, (3) a non-blocking, cost-driven recalibration mechanism for dynamic data, and (4) an inter-level optimized bulk-loading algorithm accounting for leaf and internal-node errors. Experimental results on multiple real-world datasets demonstrate that HIRE outperforms both state-of-the-art learned indexes and traditional structures in range-query throughput, tail latency, and overall stability. Compared to state-of-the-art learned indexes and traditional indexes, HIRE achieves up to 41.7x higher throughput under mixed workloads, reduces tail latency by up to 98% across varying scenarios.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses optimizing a hybrid learned index structure for range queries, relevant to the subtopic but not exclusively focused on learned structures."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the inefficiencies of learned indexes under mixed workloads, such as high tail latency, poor range query performance, and inconsistent effectiveness. This is significant as databases increasingly face diverse workloads demanding quick and stable data retrieval. By proposing the HIRE index, the authors aim to combine the robustness of traditional indexes with the predictive capability of learned indexes to handle mixed query environments efficiently.",
+      "methodology": "HIRE employs a hybrid approach combining traditional and learned indexes. It features hybrid leaf nodes for varying data distributions, model-accelerated internal nodes with log-based updates to enhance update efficiency, and a dynamic recalibration mechanism to maintain performance stability under mixed workloads. An optimized bulk-loading algorithm is incorporated to improve post-construction performance by minimizing error across layers.",
+      "experimental_setup": "The authors use six datasets from SOSD and GRE, each with 200 million 64-bit key-value pairs. They compare HIRE with ALEX, PGM, LIPP, and a B+-tree baseline using a balanced workload (1:1:1 ratio of queries, insertions, deletions). Metrics such as throughput, latency, and memory usage are evaluated. The experiments are conducted with a fanout of 256 for B+-tree, ensuring comparable conditions across the different index structures.",
+      "results": "HIRE achieves up to a 41.7× higher throughput and reduces tail latency by up to 98% compared to both state-of-the-art learned and traditional indexes. The paper specifically highlights HIRE’s consistent superiority in range-query throughput and latency stability, with substantial gains observed on range queries and mixed workloads across all evaluated datasets.",
+      "limitations": "The paper identifies several limitations and trade-offs in existing learned index designs but does not explicitly discuss specific weaknesses or limitations of the HIRE approach itself. It mentions inconsistent performance across different workloads, suboptimal performance for range queries, and unstable query/update latency in the context of learned indexes generally. Additionally, the paper highlights the challenge of maintaining data locality and balanced structures, which are crucial for minimizing performance variability and reducing tail latency in learned indexes. Moreover, the text suggests that learned indexes' performance may degrade when the data distribution does not closely match the assumed model, necessitating corrective searches or retraining. While these points provide context for the development of HIRE, the paper does not detail any direct shortcomings associated with the HIRE approach specifically.",
+      "key_numbers": [
+        {
+          "metric": "Throughput improvement",
+          "value": "41.7×",
+          "condition": "compared to state-of-the-art learned indexes under mixed workloads"
+        },
+        {
+          "metric": "Tail latency reduction",
+          "value": "up to 98%",
+          "condition": "across varying scenarios"
+        }
+      ],
+      "quotes": [
+        "reduces tail latency by up to 98% across varying scenarios."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "HIRE achieves up to 41.7× higher throughput under mixed workloads.",
+        "Experimental results on multiple real-world datasets demonstrate that HIRE outperforms both state-of-the-art learned indexes and traditional structures."
+      ],
+      "numbers_removed": [],
+      "fields_completed": [
+        "limitations"
+      ]
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the inefficiencies of learned indexes under mixed workloads, such as high tail latency, poor range query performance, and inconsistent effectiveness. This is significant as databases increasingly face diverse workloads demanding quick and stable data retrieval. By proposing the HIRE index, the authors aim to combine the robustness of traditional indexes with the predictive capability of learned indexes to handle mixed query environments efficiently.\n\nMETHODOLOGY: HIRE employs a hybrid approach combining traditional and learned indexes. It features hybrid leaf nodes for varying data distributions, model-accelerated internal nodes with log-based updates to enhance update efficiency, and a dynamic recalibration mechanism to maintain performance stability under mixed workloads. An optimized bulk-loading algorithm is incorporated to improve post-construction performance by minimizing error across layers.\n\nEXPERIMENTAL SETUP: The authors use six datasets from SOSD and GRE, each with 200 million 64-bit key-value pairs. They compare HIRE with ALEX, PGM, LIPP, and a B+-tree baseline using a balanced workload (1:1:1 ratio of queries, insertions, deletions). Metrics such as throughput, latency, and memory usage are evaluated. The experiments are conducted with a fanout of 256 for B+-tree, ensuring comparable conditions across the different index structures.\n\nRESULTS: HIRE achieves up to a 41.7× higher throughput and reduces tail latency by up to 98% compared to both state-of-the-art learned and traditional indexes. The paper specifically highlights HIRE’s consistent superiority in range-query throughput and latency stability, with substantial gains observed on range queries and mixed workloads across all evaluated datasets.\n\nKEY NUMBERS (verified to appear in the paper):\n- Throughput improvement: 41.7× (compared to state-of-the-art learned indexes under mixed workloads)\n- Tail latency reduction: up to 98% (across varying scenarios)\n\nLIMITATIONS: The paper identifies several limitations and trade-offs in existing learned index designs but does not explicitly discuss specific weaknesses or limitations of the HIRE approach itself. It mentions inconsistent performance across different workloads, suboptimal performance for range queries, and unstable query/update latency in the context of learned indexes generally. Additionally, the paper highlights the challenge of maintaining data locality and balanced structures, which are crucial for minimizing performance variability and reducing tail latency in learned indexes. Moreover, the text suggests that learned indexes' performance may degrade when the data distribution does not closely match the assumed model, necessitating corrective searches or retraining. While these points provide context for the development of HIRE, the paper does not detail any direct shortcomings associated with the HIRE approach specifically.\n\nQUOTES (verified verbatim):\n- \"reduces tail latency by up to 98% across varying scenarios.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on Management of Data",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4416788032",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Towards Practical Learned Indexing",
+    "paper_id": "https://arxiv.org/abs/2108.05117",
+    "arxiv_id": "https://arxiv.org/abs/2108.05117",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Mihail Stoian",
+      "Andreas Kipf",
+      "Ryan Marcus",
+      "Tim Kraska"
+    ],
+    "abstract": "Latest research proposes to replace existing index structures with learned models. However, current learned indexes tend to have many hyperparameters, often do not provide any error guarantees, and are expensive to build. We introduce Practical Learned Index (PLEX). PLEX only has a single hyperparameter $ε$ (maximum prediction error) and offers a better trade-off between build and lookup time than state-of-the-art approaches. Similar to RadixSpline, PLEX consists of a spline and a (multi-level) radix layer. It first builds a spline satisfying the given $ε$ and then performs an ad-hoc analysis of the distribution of spline points to quickly tune the radix layer.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is clearly relevant as it discusses learned indexing structures, focusing on optimizing aspects that relate to range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of making learned indexing structures practical, with a particular focus on reducing complexity and build time while maintaining efficiency. Traditional learned indexes often require extensive hyperparameter tuning, lack error guarantees, and incur high building costs. The introduction of PLEX aims to offer a simpler, more user-friendly alternative with a single hyperparameter, the maximum prediction error, ϵ, providing a balance between build and lookup times. By building upon existing models like RadixSpline and CHT, PLEX seeks to enhance the performance of learned indexing structures in real-world applications, demonstrating viability and improvement in practical database management.",
+      "methodology": "PLEX combines elements of RadixSpline and CHT to form a new learned index structure. It starts by constructing an error-bounded spline, matching the maximum error ϵ. This spline layer ensures the accurate approximation of data positions with minimal error. Subsequently, the spline points are indexed in a CHT, which involves iteratively building each level of the tree by analyzing key chunks. This approach efficiently handles datasets with challenging characteristics like outliers, where RadixSpline might struggle. An auto-tuner is introduced to optimize CHT configurations, further refining the lookup performance without manual hyperparameter tuning.",
+      "experimental_setup": "PLEX is evaluated using the SOSD benchmark, which includes four real-world datasets - amzn, face, osm, and wiki, each containing 200M key/value pairs (3.2 GiB). It is compared against indexes such as RadixSpline, CHT, PGM-index, RMI, ART, and BTree in terms of build time and lookup performance. The examination considers various trade-offs relating to build time, index size, and lookup efficiency on these datasets. Tests are carried out on a m5zn.metal AWS machine featuring 192 GiB of RAM and 48 vCPUs (4.5 GHz turbo).",
+      "results": "PLEX demonstrates efficient build times that include auto-tuning, showing better performance compared to indexes tuned offline, like RS and RMI. The benchmarks reveal that PLEX resolves the outlier issue present in RS, especially on the face dataset, maintaining RS performance on other datasets. Moreover, a consistent time offset of approximately 25ns is observed between PLEX and RMI on the amzn and face datasets. The auto-tuning mechanism in PLEX finds optimal configurations more effectively, sometimes outperforming manually-tuned alternatives, by exploring more parameter space.",
+      "limitations": "The text indicates plans to extend PLEX for supporting efficient updates, implying that current implementations do not focus on dynamic data modifications. Additionally, while PLEX handles certain key duplicates, its counterparts like the current CHT implementation do not, highlighting a potential area for future improvement.",
+      "key_numbers": [
+        {
+          "metric": "Build time offset",
+          "value": "≈25ns",
+          "condition": "between PLEX and RMI on amzn and face datasets"
+        },
+        {
+          "metric": "Dataset size",
+          "value": "200M key/value pairs (3.2 GiB)",
+          "condition": "for all four SOSD datasets"
+        }
+      ],
+      "quotes": [
+        "PLEX is easy to use, as its only hyperparameter is the maximum prediction error.",
+        "The auto-tuning of PLEX relies on the optimization of both the radix table and CHT."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 4,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "PLEX successfully solves the outlier problem of RS on the face dataset."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of making learned indexing structures practical, with a particular focus on reducing complexity and build time while maintaining efficiency. Traditional learned indexes often require extensive hyperparameter tuning, lack error guarantees, and incur high building costs. The introduction of PLEX aims to offer a simpler, more user-friendly alternative with a single hyperparameter, the maximum prediction error, ϵ, providing a balance between build and lookup times. By building upon existing models like RadixSpline and CHT, PLEX seeks to enhance the performance of learned indexing structures in real-world applications, demonstrating viability and improvement in practical database management.\n\nMETHODOLOGY: PLEX combines elements of RadixSpline and CHT to form a new learned index structure. It starts by constructing an error-bounded spline, matching the maximum error ϵ. This spline layer ensures the accurate approximation of data positions with minimal error. Subsequently, the spline points are indexed in a CHT, which involves iteratively building each level of the tree by analyzing key chunks. This approach efficiently handles datasets with challenging characteristics like outliers, where RadixSpline might struggle. An auto-tuner is introduced to optimize CHT configurations, further refining the lookup performance without manual hyperparameter tuning.\n\nEXPERIMENTAL SETUP: PLEX is evaluated using the SOSD benchmark, which includes four real-world datasets - amzn, face, osm, and wiki, each containing 200M key/value pairs (3.2 GiB). It is compared against indexes such as RadixSpline, CHT, PGM-index, RMI, ART, and BTree in terms of build time and lookup performance. The examination considers various trade-offs relating to build time, index size, and lookup efficiency on these datasets. Tests are carried out on a m5zn.metal AWS machine featuring 192 GiB of RAM and 48 vCPUs (4.5 GHz turbo).\n\nRESULTS: PLEX demonstrates efficient build times that include auto-tuning, showing better performance compared to indexes tuned offline, like RS and RMI. The benchmarks reveal that PLEX resolves the outlier issue present in RS, especially on the face dataset, maintaining RS performance on other datasets. Moreover, a consistent time offset of approximately 25ns is observed between PLEX and RMI on the amzn and face datasets. The auto-tuning mechanism in PLEX finds optimal configurations more effectively, sometimes outperforming manually-tuned alternatives, by exploring more parameter space.\n\nKEY NUMBERS (verified to appear in the paper):\n- Build time offset: ≈25ns (between PLEX and RMI on amzn and face datasets)\n- Dataset size: 200M key/value pairs (3.2 GiB) (for all four SOSD datasets)\n\nLIMITATIONS: The text indicates plans to extend PLEX for supporting efficient updates, implying that current implementations do not focus on dynamic data modifications. Additionally, while PLEX handles certain key duplicates, its counterparts like the current CHT implementation do not, highlighting a potential area for future improvement.\n\nQUOTES (verified verbatim):\n- \"PLEX is easy to use, as its only hyperparameter is the maximum prediction error.\"\n- \"The auto-tuning of PLEX relies on the optimization of both the radix table and CHT.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3214172782",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "A Pragmatic Approach to Learned Indexing in RocksDB: Targeted Optimizations with Minimal System Modification",
+    "paper_id": "https://arxiv.org/abs/2605.23815",
+    "arxiv_id": "https://arxiv.org/abs/2605.23815",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Shubham Vashisth",
+      "Olivier Michaud",
+      "Bettina Kemme",
+      "Oana Balmau"
+    ],
+    "abstract": "Learned indexes have emerged as a promising alternative to traditional index structures, offering higher throughput and lower memory usage by approximating the cumulative key distribution function with lightweight models. Despite these benefits, adoption in production systems remains limited, partly because learned indexes that support concurrency and persistence as effectively as, e.g., the B+-Tree, do not yet exist, while many research prototypes introduce substantial complexity. In this paper, we investigate whether off-the-shelf learned indexes can be integrated into a production database with minimal storage-engine redesign. Using RocksDB as a case study, we exploit its separation between in-memory Memtables and immutable on-disk files to deploy specialized indexes at each level. We show that directly applying existing learned indexes is insufficient under write-heavy workloads because frequent Memtable replacement prevents models from fully adapting. To address this, we introduce a reuse mechanism that preserves structural knowledge across Memtable instances. At the storage level, we replace RocksDB's disk index with a learned index without modifying the storage layer or read path. We further adapt a read-only learned index to be block-aware, enabling worst-case single-I/O lookups. We implement these techniques in MountDB, an extension of RocksDB. Experiments on large-scale workloads with diverse data distributions and access patterns show up to 1.5X higher write throughput and 2.1X higher read throughput than state-of-the-art systems, demonstrating that established learned indexes can be integrated into production systems with minimal overhead and substantial performance benefits.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper focuses on learned index structures, particularly optimizing their integration for range lookups within RocksDB, closely relevant to the subtopic."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper explores whether off-the-shelf learned indexes can be efficiently integrated into a production database system with minimal modifications to the storage system. This is significant because learned indexes offer higher throughput and reduced memory usage but are not commonly used in production due to challenges with updates and persistence, as well as complex integration processes.",
+      "methodology": "The authors propose MountDB, integrating learned indexing into RocksDB, a key-value store with an LSM architecture. They utilize ALEX+ as an updatable learned index for Memtables and a PGM-based static index for SSTs. Skeletonization is introduced to reuse index structures across Memtables, and block-aware adaptation of PGM is used for SSTs without changing their layout.",
+      "experimental_setup": "Experiments are conducted using RocksDB extended to MountDB compared to baselines DobLIX and TridentKV. The study uses six datasets (e.g., Amazon Reviews, Facebook, OSM) with roughly 55GB size, different read-write ratios following YCSB patterns, and varying access patterns. Tests include both runtime experimentation and various caching scenarios, with configurations having 64MB Memtables and a 32MB block cache.",
+      "results": "MountDB shows up to 1.5x faster writes and 2.1x faster reads compared to baseline systems. The system performs with consistent advantage (up to 1.5x better throughput) across different workloads, especially notable in write-heavy operations and with substantial cache improvements. PGM (Fence) shows small index overhead while maintaining efficient block predictions.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Write throughput improvement",
+          "value": "1.3x",
+          "condition": "Write-only workloads, YCSB dataset"
+        },
+        {
+          "metric": "Read throughput improvement",
+          "value": "1.58x",
+          "condition": "Read-only workloads, compared to TridentKV"
+        },
+        {
+          "metric": "Latency reduction",
+          "value": "1.3x",
+          "condition": "90th percentile, write-only, YCSB dataset"
+        },
+        {
+          "metric": "Index size",
+          "value": "172KB",
+          "condition": "Per SST for PGM (Fence)"
+        },
+        {
+          "metric": "Memtables flush time increase",
+          "value": "2.1%",
+          "condition": "With skeletonization"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": false,
+      "initial_issues": 1,
+      "issues_remaining": [
+        {
+          "field": "results",
+          "claim": "The system performs with consistent advantage (up to 1.5x better throughput) across different workloads, especially notable in write-heavy operations and with substantial cache improvements.",
+          "problem": "The text specifies improvement of up to 1.3x in write-only workloads and up to 1.5x in certain configurations, not uniformly across all workloads."
+        }
+      ],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "MountDB achieves up to 1.5× faster writes, and 2.1× faster reads compared to state-of-the-art systems.",
+        "MountDB introduces minimal modifications to the existing architecture.",
+        "ALEX+ delivers high throughput"
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper explores whether off-the-shelf learned indexes can be efficiently integrated into a production database system with minimal modifications to the storage system. This is significant because learned indexes offer higher throughput and reduced memory usage but are not commonly used in production due to challenges with updates and persistence, as well as complex integration processes.\n\nMETHODOLOGY: The authors propose MountDB, integrating learned indexing into RocksDB, a key-value store with an LSM architecture. They utilize ALEX+ as an updatable learned index for Memtables and a PGM-based static index for SSTs. Skeletonization is introduced to reuse index structures across Memtables, and block-aware adaptation of PGM is used for SSTs without changing their layout.\n\nEXPERIMENTAL SETUP: Experiments are conducted using RocksDB extended to MountDB compared to baselines DobLIX and TridentKV. The study uses six datasets (e.g., Amazon Reviews, Facebook, OSM) with roughly 55GB size, different read-write ratios following YCSB patterns, and varying access patterns. Tests include both runtime experimentation and various caching scenarios, with configurations having 64MB Memtables and a 32MB block cache.\n\nRESULTS: MountDB shows up to 1.5x faster writes and 2.1x faster reads compared to baseline systems. The system performs with consistent advantage (up to 1.5x better throughput) across different workloads, especially notable in write-heavy operations and with substantial cache improvements. PGM (Fence) shows small index overhead while maintaining efficient block predictions.\n\nKEY NUMBERS (verified to appear in the paper):\n- Write throughput improvement: 1.3x (Write-only workloads, YCSB dataset)\n- Read throughput improvement: 1.58x (Read-only workloads, compared to TridentKV)\n- Latency reduction: 1.3x (90th percentile, write-only, YCSB dataset)\n- Index size: 172KB (Per SST for PGM (Fence))\n- Memtables flush time increase: 2.1% (With skeletonization)\n\nLIMITATIONS: Not mentioned in the text",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7162332465",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Testing the Robustness of Learned Index Structures",
+    "paper_id": "https://arxiv.org/abs/2207.11575",
+    "arxiv_id": "https://arxiv.org/abs/2207.11575",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Matthias Bachfischer",
+      "Renata Borovica-Gajic",
+      "Benjamin I. P. Rubinstein"
+    ],
+    "abstract": "While early empirical evidence has supported the case for learned index structures as having favourable average-case performance, little is known about their worst-case performance. By contrast, classical structures are known to achieve optimal worst-case behaviour. This work evaluates the robustness of learned index structures in the presence of adversarial workloads. To simulate adversarial workloads, we carry out a data poisoning attack on linear regression models that manipulates the cumulative distribution function (CDF) on which the learned index model is trained. The attack deteriorates the fit of the underlying ML model by injecting a set of poisoning keys into the training dataset, which leads to an increase in the prediction error of the model and thus deteriorates the overall performance of the learned index structure. We assess the performance of various regression methods and the learned index implementations ALEX and PGM-Index. We show that learned index structures can suffer from a significant performance deterioration of up to 20% when evaluated on poisoned vs. non-poisoned datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses robustness of learned index structures against adversarial workloads, which is related but not directly about optimizing learned index structures for range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "UpLIF: An Updatable Self-Tuning Learned Index Framework",
+    "paper_id": "https://arxiv.org/abs/2408.04113",
+    "arxiv_id": "https://arxiv.org/abs/2408.04113",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG",
+      "math.OC"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Alireza Heidari",
+      "Amirhossein Ahmadi",
+      "Wei Zhang"
+    ],
+    "abstract": "The emergence of learned indexes has caused a paradigm shift in our perception of indexing by considering indexes as predictive models that estimate keys' positions within a data set, resulting in notable improvements in key search efficiency and index size reduction; however, a significant challenge inherent in learned index modeling is its constrained support for update operations, necessitated by the requirement for a fixed distribution of records. Previous studies have proposed various approaches to address this issue with the drawback of high overhead due to multiple model retraining. In this paper, we present UpLIF, an adaptive self-tuning learned index that adjusts the model to accommodate incoming updates, predicts the distribution of updates for performance improvement, and optimizes its index structure using reinforcement learning. We also introduce the concept of balanced model adjustment, which determines the model's inherent properties (i.e. bias and variance), enabling the integration of these factors into the existing index model without the need for retraining with new data. Our comprehensive experiments show that the system surpasses state-of-the-art indexing solutions (both traditional and ML-based), achieving an increase in throughput of up to 3.12 times with 1000 times less memory usage.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is relevant as it discusses optimizing learned index structures, but it focuses on updates rather than range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "LITS: An Optimized Learned Index for Strings (An Extended Version)",
+    "paper_id": "https://arxiv.org/abs/2407.11556",
+    "arxiv_id": "https://arxiv.org/abs/2407.11556",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Yifan Yang",
+      "Shimin Chen"
+    ],
+    "abstract": "Index is an important component in database systems. Learned indexes have been shown to outperform traditional tree-based index structures for fixed-sized integer or floating point keys. However, the application of the learned solution to variable-length string keys is under-researched. Our experiments show that existing learned indexes for strings fail to outperform traditional string indexes, such as HOT and ART. String keys are long and variable sized, and often contain skewed prefixes, which make the last-mile search expensive, and adversely impact the capability of learned models to capture the skewed distribution of string keys.\n  In this paper, we propose a novel learned index for string keys, LITS (Learned Index with Hash-enhanced Prefix Table and Sub-tries). We propose an optimized learned model, combining a global Hash-enhanced Prefix Table (HPT) and a per-node local linear model to better distinguish string keys. Moreover, LITS exploits compact leaf nodes and hybrid structures with a PMSS model for efficient point and range operations.\n  Our experimental results using eleven string data sets show that LITS achieves up to 2.43x and 2.27x improvement over HOT and ART for point operations, and attains comparable scan performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on learned index structures for string keys, whereas the subtopic specifically concerns optimizing learned index structures for range lookups on synthetic key distributions in general."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4401662000",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "DobLIX: A Dual-Objective Learned Index for Log-Structured Merge Trees",
+    "paper_id": "https://arxiv.org/abs/2502.05369",
+    "arxiv_id": "https://arxiv.org/abs/2502.05369",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG",
+      "math.OC"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Alireza Heidari",
+      "Amirhossein Ahmadi",
+      "Wei Zhang"
+    ],
+    "abstract": "In this paper, we introduce DobLIX, a dual-objective learned index specifically designed for Log-Structured Merge(LSM) tree-based key-value stores. Although traditional learned indexes focus exclusively on optimizing index lookups, they often overlook the impact of data access from storage, resulting in performance bottlenecks. DobLIX addresses this by incorporating a second objective, data access optimization, into the learned index training process. This dual-objective approach ensures that both index lookup efficiency and data access costs are minimized, leading to significant improvements in read performance while maintaining write efficiency in real-world LSM-tree systems. Additionally, DobLIX features a reinforcement learning agent that dynamically tunes the system parameters, allowing it to adapt to varying workloads in real-time. Experimental results using real-world datasets demonstrate that DobLIX reduces indexing overhead and improves throughput by 1.19 to 2.21 times compared to state-of-the-art methods within RocksDB, a widely used LSM-tree-based storage engine.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses learned index structures but focuses on LSM trees, which is a different context than the subtopic of optimizing learned index structures specifically for general range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "APEX: A High-Performance Learned Index on Persistent Memory",
+    "paper_id": "https://arxiv.org/abs/2105.00683",
+    "arxiv_id": "https://arxiv.org/abs/2105.00683",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Baotong Lu",
+      "Jialin Ding",
+      "Eric Lo",
+      "Umar Farooq Minhas",
+      "Tianzheng Wang"
+    ],
+    "abstract": "The recently released persistent memory (PM) offers high performance, persistence, and is cheaper than DRAM. This opens up new possibilities for indexes that operate and persist data directly on the memory bus. Recent learned indexes exploit data distribution and have shown great potential for some workloads. However, none support persistence or instant recovery, and existing PM-based indexes typically evolve B+-trees without considering learned indexes. This paper proposes APEX, a new PM-optimized learned index that offers high performance, persistence, concurrency, and instant recovery. APEX is based on ALEX, a state-of-the-art updatable learned index, to combine and adapt the best of past PM optimizations and learned indexes, allowing it to reduce PM accesses while still exploiting machine learning. Our evaluation on Intel DCPMM shows that APEX can perform up to ~15x better than existing PM indexes and can recover from failures in ~42ms.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses optimizing learned index structures for persistent memory, which is a related topic but does not focus specifically on range lookups in synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "DeeperImpact: Optimizing Sparse Learned Index Structures",
+    "paper_id": "https://arxiv.org/abs/2405.17093",
+    "arxiv_id": "https://arxiv.org/abs/2405.17093",
+    "source": "arxiv",
+    "categories": [
+      "cs.IR"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Soyuj Basnet",
+      "Jerry Gou",
+      "Antonio Mallia",
+      "Torsten Suel"
+    ],
+    "abstract": "A lot of recent work has focused on sparse learned indexes that use deep neural architectures to significantly improve retrieval quality while keeping the efficiency benefits of the inverted index. While such sparse learned structures achieve effectiveness far beyond those of traditional inverted index-based rankers, there is still a gap in effectiveness to the best dense retrievers, or even to sparse methods that leverage more expensive optimizations such as query expansion and query term weighting.\n  We focus on narrowing this gap by revisiting and optimizing DeepImpact, a sparse retrieval approach that uses DocT5Query for document expansion followed by a BERT language model to learn impact scores for document terms. We first reinvestigate the expansion process and find that the recently proposed Doc2Query -- query filtration does not enhance retrieval quality when used with DeepImpact. Instead, substituting T5 with a fine-tuned Llama 2 model for query prediction results in a considerable improvement. Subsequently, we study training strategies that have proven effective for other models, in particular the use of hard negatives, distillation, and pre-trained CoCondenser model initialization. Our results substantially narrow the effectiveness gap with the most effective versions of SPLADE.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on optimizing sparse learned index structures for information retrieval, not specifically for range lookups, making it irrelevant for the subtopic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "The Case for Learned Index Structures",
+    "paper_id": "https://arxiv.org/abs/1712.01208",
+    "arxiv_id": "https://arxiv.org/abs/1712.01208",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.DS",
+      "cs.NE"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Tim Kraska",
+      "Alex Beutel",
+      "Ed H. Chi",
+      "Jeffrey Dean",
+      "Neoklis Polyzotis"
+    ],
+    "abstract": "Indexes are models: a B-Tree-Index can be seen as a model to map a key to the position of a record within a sorted array, a Hash-Index as a model to map a key to a position of a record within an unsorted array, and a BitMap-Index as a model to indicate if a data record exists or not. In this exploratory research paper, we start from this premise and posit that all existing index structures can be replaced with other types of models, including deep-learning models, which we term learned indexes. The key idea is that a model can learn the sort order or structure of lookup keys and use this signal to effectively predict the position or existence of records. We theoretically analyze under which conditions learned indexes outperform traditional index structures and describe the main challenges in designing learned index structures. Our initial results show, that by using neural nets we are able to outperform cache-optimized B-Trees by up to 70% in speed while saving an order-of-magnitude in memory over several real-world data sets. More importantly though, we believe that the idea of replacing core components of a data management system through learned models has far reaching implications for future systems designs and that this work just provides a glimpse of what might be possible.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses learned index structures in general, relevant but does not focus specifically on optimizing them for range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "BLI: A High-performance Bucket-based Learned Index with Concurrency Support",
+    "paper_id": "https://arxiv.org/abs/2502.10597",
+    "arxiv_id": "https://arxiv.org/abs/2502.10597",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Huibing Dong",
+      "Wenlong Wang",
+      "Chun Liu",
+      "David Du"
+    ],
+    "abstract": "Learned indexes are promising to replace traditional tree-based indexes. They typically employ machine learning models to efficiently predict target positions in strictly sorted linear arrays. However, the strict sorted order 1) significantly increases insertion overhead, 2) makes it challenging to support lock-free concurrency, and 3) harms in-node lookup/insertion efficiency due to model inaccuracy.\\\n  In this paper, we introduce a \\textit{Bucket-based Learned Index (BLI)}, which is an updatable in-memory learned index that adopts a \"globally sorted, locally unsorted\" approach by replacing linear sorted arrays with \\textit{Buckets}. BLI optimizes the insertion throughput by only sorting Buckets, not the key-value pairs within a Bucket. BLI strategically balances three critical performance metrics: tree fanouts, lookup/insert latency for inner nodes, lookup/insert latency for leaf nodes, and memory consumption. To minimize maintenance costs, BLI performs lightweight bulk loading, insert, node scaling, node split, model retraining, and node merging adaptively. BLI supports lock-free concurrency thanks to the unsorted design with Buckets. Our results show that BLI achieves up to 2.21x better throughput than state-of-the-art learned indexes, with up to 3.91x gains under multi-threaded conditions.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it focuses on optimizing learned index structures for improved insertion and concurrency performance, which relates to range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4407683866",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "LETIndex: A Secure Learned Index with TEE",
+    "paper_id": "https://doi.org/10.14778/3750601.3750682",
+    "arxiv_id": "https://doi.org/10.14778/3750601.3750682",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Shuting Cao",
+      "Zeping Niu",
+      "Guoliang Li"
+    ],
+    "abstract": "Trusted execution environment (TEE) offers a promising approach to building encrypted databases, which keep data confidential for users. However, designing an efficient index for TEE databases remains a significant challenge. Due to the limited enclave memory and system call support in enclaves, traditional indexes incur massive context switches (including enclave entry and exiting), which cause performance regression. Existing approaches, such as introducing rich execution environment (REE) buffer pools or index parameter optimization, may not alleviate these problems effectively. To address these limitations, we propose LETIndex, an efficient learned dynamic index designed for TEE databases. LETIndex adopts LSM-structured Piecewise Geometric Model (PGM) indexes and an adaptive prefetch mechanism to support lookup, range queries, and updates with significantly reduced context switches and disk I/O overhead. Experimental results show that LETIndex achieves superior performance compared to existing approaches on the SOSD benchmark. We demonstrate LETIndex with two real scenarios, binary join and multi-tale join.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on secure learned indexes using trusted execution environments, which is a different context than optimizing learned index structures for range lookups in memory."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4414245090",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "WIPE: A Write-Optimized Learned Index for Persistent Memory",
+    "paper_id": "https://doi.org/10.1145/3634915",
+    "arxiv_id": "https://doi.org/10.1145/3634915",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Zhonghua Wang",
+      "Chen Ding",
+      "Fengguang Song",
+      "Kai Sheng Lu",
+      "Jiguang Wan",
+      "Zhihu Tan",
+      "Changsheng M. Xie",
+      "Guokuan Li"
+    ],
+    "abstract": "Learned Index, which utilizes effective machine learning models to accelerate locating sorted data positions, has gained increasing attention in many big data scenarios. Using efficient learned models, the learned indexes build large nodes and flat structures, thereby greatly improving the performance. However, most of the state-of-the-art learned indexes are designed for DRAM, and there is hence an urgent need to enable high-performance learned indexes for emerging Non-Volatile Memory (NVM). In this article, we first evaluate and analyze the performance of the existing learned indexes on NVM. We discover that these learned indexes encounter severe write amplification and write performance degradation due to the requirements of maintaining large sorted/semi-sorted data nodes. To tackle the problems, we propose a novel three-tiered architecture of write-optimized persistent learned index, which is named WIPE , by adopting unsorted fine-granularity data nodes to achieve high write performance on NVM. Thereinto, we devise a new root node construction algorithm to accelerate searching numerous small data nodes. The algorithm ensures stable flat structure and high read performance in large-size datasets by introducing an intermediate layer (i.e., index nodes) and achieving accurate prediction of index node positions from the root node. Our extensive experiments on Intel DCPMM show that WIPE can improve write throughput and read throughput by up to 3.9× and 7×, respectively, compared to the state-of-the-art learned indexes. Also, WIPE can recover from a system crash in ∼ 18 ms. WIPE is free as an open-source software package. 1",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "Focuses on write-optimization for persistent memory, not on optimizing learned index structures specifically for range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Architecture and Code Optimization",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4389098559",
+      "cited_by_count": 9
+    }
+  },
+  {
+    "title": "Enhancing In-Memory Spatial Indexing with Learned Search",
+    "paper_id": "https://arxiv.org/abs/2309.06354",
+    "arxiv_id": "https://arxiv.org/abs/2309.06354",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Varun Pandey",
+      "Alexander van Renen",
+      "Eleni Tzirita Zacharatou",
+      "Andreas Kipf",
+      "Ibrahim Sabek",
+      "Jialin Ding",
+      "Volker Markl",
+      "Alfons Kemper"
+    ],
+    "abstract": "Spatial data is ubiquitous. Massive amounts of data are generated every day from a plethora of sources such as billions of GPS-enabled devices (e.g., cell phones, cars, and sensors), consumer-based applications (e.g., Uber and Strava), and social media platforms (e.g., location-tagged posts on Facebook, Twitter, and Instagram). This exponential growth in spatial data has led the research community to build systems and applications for efficient spatial data processing. In this study, we apply a recently developed machine-learned search technique for single-dimensional sorted data to spatial indexing. Specifically, we partition spatial data using six traditional spatial partitioning techniques and employ machine-learned search within each partition to support point, range, distance, and spatial join queries. Adhering to the latest research trends, we tune the partitioning techniques to be instance-optimized. By tuning each partitioning technique for optimal performance, we demonstrate that: (i) grid-based index structures outperform tree-based index structures (from 1.23$\\times$ to 2.47$\\times$), (ii) learning-enhanced variants of commonly used spatial index structures outperform their original counterparts (from 1.44$\\times$ to 53.34$\\times$ faster), (iii) machine-learned search within a partition is faster than binary search by 11.79% - 39.51% when filtering on one dimension, (iv) the benefit of machine-learned search diminishes in the presence of other compute-intensive operations (e.g. scan costs in higher selectivity queries, Haversine distance computation, and point-in-polygon tests), and (v) index lookup is the bottleneck for tree-based structures, which could potentially be reduced by linearizing the indexed partitions.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on spatial indexing, which is a different task area from the main topic, despite using machine-learned techniques."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4386722074",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Enriching Word Vectors with Subword Information",
+    "paper_id": "https://doi.org/10.1162/tacl_a_00051",
+    "arxiv_id": "https://doi.org/10.1162/tacl_a_00051",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Piotr Bojanowski",
+      "Édouard Grave",
+      "Armand Joulin",
+      "Tomáš Mikolov"
+    ],
+    "abstract": "Continuous word representations, trained on large unlabeled corpora are useful for many natural language processing tasks. Popular models that learn such representations ignore the morphology of words, by assigning a distinct vector to each word. This is a limitation, especially for languages with large vocabularies and many rare words. In this paper, we propose a new approach based on the skipgram model, where each word is represented as a bag of character n-grams. A vector representation is associated to each character n-gram; words being represented as the sum of these representations. Our method is fast, allowing to train models on large corpora quickly and allows us to compute word representations for words that did not appear in the training data. We evaluate our word representations on nine different languages, both on word similarity and analogy tasks. By comparing to recently proposed morphological word representations, we show that our vectors achieve state-of-the-art performance on these tasks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses word vector enrichment in NLP, unrelated to database indexing."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Transactions of the Association for Computational Linguistics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2493916176",
+      "cited_by_count": 9657
+    }
+  },
+  {
+    "title": "Internet of Things: A Survey on Enabling Technologies, Protocols, and Applications",
+    "paper_id": "https://doi.org/10.1109/comst.2015.2444095",
+    "arxiv_id": "https://doi.org/10.1109/comst.2015.2444095",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Ala Al‐Fuqaha",
+      "Mohsen Guizani",
+      "Mehdi Mohammadi",
+      "Mohammed Aledhari",
+      "Moussa Ayyash"
+    ],
+    "abstract": "This paper provides an overview of the Internet of Things (IoT) with emphasis on enabling technologies, protocols, and application issues. The IoT is enabled by the latest developments in RFID, smart sensors, communication technologies, and Internet protocols. The basic premise is to have smart sensors collaborate directly without human involvement to deliver a new class of applications. The current revolution in Internet, mobile, and machine-to-machine (M2M) technologies can be seen as the first phase of the IoT. In the coming years, the IoT is expected to bridge diverse technologies to enable new applications by connecting physical objects together in support of intelligent decision making. This paper starts by providing a horizontal overview of the IoT. Then, we give an overview of some technical details that pertain to the IoT enabling technologies, protocols, and applications. Compared to other survey papers in the field, our objective is to provide a more thorough summary of the most relevant protocols and application issues to enable researchers and application developers to get up to speed quickly on how the different protocols fit together to deliver desired functionalities without having to go through RFCs and the standards specifications. We also provide an overview of some of the key IoT challenges presented in the recent literature and provide a summary of related research work. Moreover, we explore the relation between the IoT and other emerging technologies including big data analytics and cloud and fog computing. We also present the need for better horizontal integration among IoT services. Finally, we present detailed service use-cases to illustrate how the different protocols presented in the paper fit together to deliver desired IoT services.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on IoT technologies and does not address learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Communications Surveys & Tutorials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2134295053",
+      "cited_by_count": 8627
+    }
+  },
+  {
+    "title": "Advances and Open Problems in Federated Learning",
+    "paper_id": "https://arxiv.org/abs/1912.04977",
+    "arxiv_id": "https://arxiv.org/abs/1912.04977",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Peter Kairouz",
+      "H. Brendan McMahan",
+      "Brendan Avent",
+      "Aurélien Bellet",
+      "Mehdi Bennis",
+      "Arjun Nitin Bhagoji",
+      "Kallista Bonawitz",
+      "Zachary Charles",
+      "Graham Cormode",
+      "Rachel Cummings",
+      "Rafael G. L. D’Oliveira",
+      "Hubert Eichner",
+      "Salim El Rouayheb",
+      "David Evans",
+      "Joshua Gardner",
+      "Zachary Garrett",
+      "Adrià Gascón",
+      "Badih Ghazi",
+      "Phillip B. Gibbons",
+      "Marco Gruteser",
+      "Zaïd Harchaoui",
+      "Chaoyang He",
+      "Lie He",
+      "Zhouyuan Huo",
+      "Ben Hutchinson",
+      "Justin Hsu",
+      "Martin Jaggi",
+      "Tara Javidi",
+      "Gauri Joshi",
+      "Mikhail Khodak",
+      "Jakub Konečný",
+      "Aleksandra Korolova",
+      "Farinaz Koushanfar",
+      "Sanmi Koyejo",
+      "Tancrède Lepoint",
+      "Yang Liu",
+      "Prateek Mittal",
+      "Mehryar Mohri",
+      "Richard Nock",
+      "Ayfer Özgür",
+      "Rasmus Pagh",
+      "Hang Qi",
+      "Daniel Ramage",
+      "Ramesh Raskar",
+      "Mariana Raykova",
+      "Dawn Xiaodong Song",
+      "Weikang Song",
+      "Sebastian U. Stich",
+      "Ziteng Sun",
+      "Ananda Theertha Suresh",
+      "Florian Tramèr",
+      "Praneeth Vepakomma",
+      "Jianyu Wang",
+      "Li Xiong",
+      "Zheng Xu",
+      "Qiang Yang",
+      "Felix X. Yu",
+      "Han Yu",
+      "Sen Zhao"
+    ],
+    "abstract": "Federated learning (FL) is a machine learning setting where many clients (e.g., mobile devices or whole organizations) collaboratively train a model under the orchestration of a central server (e.g., service provider), while keeping the training data decentralized. FL embodies the principles of focused data collection and minimization, and can mitigate many of the systemic privacy risks and costs resulting from traditional, centralized machine learning and data science approaches. Motivated by the explosive growth in FL research, this monograph discusses recent advances and presents an extensive collection of open problems and challenges.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about federated learning, not relevant to learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Foundations and Trends® in Machine Learning",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2995022099",
+      "cited_by_count": 7736
+    }
+  },
+  {
+    "title": "ImageJ2: ImageJ for the next generation of scientific image data",
+    "paper_id": "https://doi.org/10.1186/s12859-017-1934-z",
+    "arxiv_id": "https://doi.org/10.1186/s12859-017-1934-z",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Curtis Rueden",
+      "Johannes Schindelin",
+      "Mark Hiner",
+      "Barry E. DeZonia",
+      "Alison Walter",
+      "Ellen T. Arena",
+      "Kevin W. Eliceiri"
+    ],
+    "abstract": "BACKGROUND: ImageJ is an image analysis program extensively used in the biological sciences and beyond. Due to its ease of use, recordable macro language, and extensible plug-in architecture, ImageJ enjoys contributions from non-programmers, amateur programmers, and professional developers alike. Enabling such a diversity of contributors has resulted in a large community that spans the biological and physical sciences. However, a rapidly growing user base, diverging plugin suites, and technical limitations have revealed a clear need for a concerted software engineering effort to support emerging imaging paradigms, to ensure the software's ability to handle the requirements of modern science. RESULTS: We rewrote the entire ImageJ codebase, engineering a redesigned plugin mechanism intended to facilitate extensibility at every level, with the goal of creating a more powerful tool that continues to serve the existing community while addressing a wider range of scientific requirements. This next-generation ImageJ, called \"ImageJ2\" in places where the distinction matters, provides a host of new functionality. It separates concerns, fully decoupling the data model from the user interface. It emphasizes integration with external applications to maximize interoperability. Its robust new plugin framework allows everything from image formats, to scripting languages, to visualization to be extended by the community. The redesigned data model supports arbitrarily large, N-dimensional datasets, which are increasingly common in modern image acquisition. Despite the scope of these changes, backwards compatibility is maintained such that this new functionality can be seamlessly integrated with the classic ImageJ interface, allowing users and developers to migrate to these new methods at their own pace. CONCLUSIONS: Scientific imaging benefits from open-source programs that advance new method development and deployment to a diverse audience. ImageJ has continuously evolved with this idea in mind; however, new and emerging scientific requirements have posed corresponding challenges for ImageJ's development. The described improvements provide a framework engineered for flexibility, intended to support these requirements as well as accommodate future needs. Future efforts will focus on implementing new algorithms in this framework and expanding collaborations with other popular scientific software suites.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image analysis software and is not relevant to learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "BMC Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2580035316",
+      "cited_by_count": 6009
+    }
+  },
+  {
+    "title": "Character-level Convolutional Networks for Text Classification",
+    "paper_id": "https://arxiv.org/abs/1509.01626",
+    "arxiv_id": "https://arxiv.org/abs/1509.01626",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Xiang Zhang",
+      "Junbo Zhao",
+      "Yann LeCun"
+    ],
+    "abstract": "This article offers an empirical exploration on the use of character-level convolutional networks (ConvNets) for text classification. We constructed several large-scale datasets to show that character-level convolutional networks could achieve state-of-the-art or competitive results. Comparisons are offered against traditional models such as bag of words, n-grams and their TFIDF variants, and deep learning models such as word-based ConvNets and recurrent neural networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on text classification with ConvNets, unrelated to learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2170240176",
+      "cited_by_count": 4204
+    }
+  },
+  {
+    "title": "Efficient search by optimized intermittent random walks",
+    "paper_id": "https://arxiv.org/abs/0909.1048",
+    "arxiv_id": "https://arxiv.org/abs/0909.1048",
+    "source": "arxiv",
+    "categories": [
+      "cond-mat.stat-mech",
+      "math.PR",
+      "q-bio.PE"
+    ],
+    "published_year": 2009,
+    "authors": [
+      "Gleb Oshanin",
+      "Katja Lindenberg",
+      "Horacio S Wio",
+      "Sergei Burlatsky"
+    ],
+    "abstract": "  We study the kinetics for the search of an immobile target by randomly moving searchers that detect it only upon encounter. The searchers perform intermittent random walks on a one-dimensional lattice. Each searcher can step on a nearest neighbor site with probability \"alpha\", or go off lattice with probability \"1 - α\" to move in a random direction until it lands back on the lattice at a fixed distance L away from the departure point. Considering \"alpha\" and L as optimization parameters, we seek to enhance the chances of successful detection by minimizing the probability P_N that the target remains undetected up to the maximal search time N. We show that even in this simple model a number of very efficient search strategies can lead to a decrease of P_N by orders of magnitude upon appropriate choices of \"alpha\" and L. We demonstrate that, in general, such optimal intermittent strategies are much more efficient than Brownian searches and are as efficient as search algorithms based on random walks with heavy-tailed Cauchy jump-length distributions. In addition, such intermittent strategies appear to be more advantageous than Levy-based ones in that they lead to more thorough exploration of visited regions in space and thus lend themselves to parallelization of the search processes.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses search kinetics using random walks, which is unrelated to optimizing learned index structures for range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Efficient search of active inference policy spaces using k-means",
+    "paper_id": "https://arxiv.org/abs/2209.02550",
+    "arxiv_id": "https://arxiv.org/abs/2209.02550",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Alex B. Kiefer",
+      "Mahault Albarracin"
+    ],
+    "abstract": "We develop an approach to policy selection in active inference that allows us to efficiently search large policy spaces by mapping each policy to its embedding in a vector space. We sample the expected free energy of representative points in the space, then perform a more thorough policy search around the most promising point in this initial sample. We consider various approaches to creating the policy embedding space, and propose using k-means clustering to select representative points. We apply our technique to a goal-oriented graph-traversal problem, for which naive policy selection is intractable for even moderately large graphs.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on active inference and policy selection which is irrelevant to learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Efficient Search of Comprehensively Robust Neural Architectures via Multi-fidelity Evaluation",
+    "paper_id": "https://arxiv.org/abs/2305.07308",
+    "arxiv_id": "https://arxiv.org/abs/2305.07308",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Jialiang Sun",
+      "Wen Yao",
+      "Tingsong Jiang",
+      "Xiaoqian Chen"
+    ],
+    "abstract": "Neural architecture search (NAS) has emerged as one successful technique to find robust deep neural network (DNN) architectures. However, most existing robustness evaluations in NAS only consider $l_{\\infty}$ norm-based adversarial noises. In order to improve the robustness of DNN models against multiple types of noises, it is necessary to consider a comprehensive evaluation in NAS for robust architectures. But with the increasing number of types of robustness evaluations, it also becomes more time-consuming to find comprehensively robust architectures. To alleviate this problem, we propose a novel efficient search of comprehensively robust neural architectures via multi-fidelity evaluation (ES-CRNA-ME). Specifically, we first search for comprehensively robust architectures under multiple types of evaluations using the weight-sharing-based NAS method, including different $l_{p}$ norm attacks, semantic adversarial attacks, and composite adversarial attacks. In addition, we reduce the number of robustness evaluations by the correlation analysis, which can incorporate similar evaluations and decrease the evaluation cost. Finally, we propose a multi-fidelity online surrogate during optimization to further decrease the search cost. On the basis of the surrogate constructed by low-fidelity data, the online high-fidelity data is utilized to finetune the surrogate. Experiments on CIFAR10 and CIFAR100 datasets show the effectiveness of our proposed method.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on neural architecture search and robust deep neural networks, unrelated to index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "An efficient search algorithm for inverting the sweep map on rational Dyck paths",
+    "paper_id": "https://arxiv.org/abs/1505.00823",
+    "arxiv_id": "https://arxiv.org/abs/1505.00823",
+    "source": "arxiv",
+    "categories": [
+      "math.CO"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Guoce Xin"
+    ],
+    "abstract": "Given a coprime pair $(m,n)$ of positive integers, rational $(m,n)$-Dyck paths are lattice paths in the $m\\times n$ rectangle that never go below the diagonal. The sweep map of a rational $(m,n)$-Dyck paths $D$ is the rational Dyck path $Φ(D)$ obtained by sorting the steps of $D$ according to the ranks of their starting points, where the rank of $(a,b)$ is $bm-an$. It is conjectured to be a bijection, but to this date, $Φ$ is only known to be bijective for the Fuss case ($m=kn\\pm 1$). In this paper we give an efficient search algorithm for inverting the $Φ$ map. Roughly speaking, given $σ\\in \\cal D_{m,n}$, by searching through a $d$-array tree of certain depth, we can output all $D$ such that $Φ(D)=σ$, where $d$ is the remainder of $m$ when divided by $n$. In particular, we show that $Φ$ is invertible for the Fuss case by giving a simple recursive construction for $Φ^{-1} (σ)$.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on lattice paths and mathematical algorithms unrelated to learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Characterization and Efficient Search of Non-Elementary Trapping Sets of LDPC Codes with Applications to Stopping Sets",
+    "paper_id": "https://arxiv.org/abs/1801.02028",
+    "arxiv_id": "https://arxiv.org/abs/1801.02028",
+    "source": "arxiv",
+    "categories": [
+      "cs.IT"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Yoones Hashemi",
+      "Amir H. Banihashemi"
+    ],
+    "abstract": "In this paper, we propose a characterization for non-elementary trapping sets (NETSs) of low-density parity-check (LDPC) codes. The characterization is based on viewing a NETS as a hierarchy of embedded graphs starting from an ETS. The characterization corresponds to an efficient search algorithm that under certain conditions is exhaustive. As an application of the proposed characterization/search, we obtain lower and upper bounds on the stopping distance $s_{min}$ of LDPC codes.\n  We examine a large number of regular and irregular LDPC codes, and demonstrate the efficiency and versatility of our technique in finding lower and upper bounds on, and in many cases the exact value of, $s_{min}$. Finding $s_{min}$, or establishing search-based lower or upper bounds, for many of the examined codes are out of the reach of any existing algorithm.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on LDPC codes and trapping sets, which is unrelated to learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "HyperSearch: Prediction of New Hyperedges through Unconstrained yet Efficient Search",
+    "paper_id": "https://arxiv.org/abs/2510.17153",
+    "arxiv_id": "https://arxiv.org/abs/2510.17153",
+    "source": "arxiv",
+    "categories": [
+      "cs.SI",
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Hyunjin Choo",
+      "Fanchen Bu",
+      "Hyunjin Hwang",
+      "Young-Gyu Yoon",
+      "Kijung Shin"
+    ],
+    "abstract": "Higher-order interactions (HOIs) in complex systems, such as scientific collaborations, multi-protein complexes, and multi-user communications, are commonly modeled as hypergraphs, where each hyperedge (i.e., a subset of nodes) represents an HOI among the nodes. Given a hypergraph, hyperedge prediction aims to identify hyperedges that are either missing or likely to form in the future, and it has broad applications, including recommending interest-based social groups, predicting collaborations, and uncovering functional complexes in biological systems. However, the vast search space of hyperedge candidates (i.e., all possible subsets of nodes) poses a significant computational challenge, making naive exhaustive search infeasible. As a result, existing approaches rely on either heuristic sampling to obtain constrained candidate sets or ungrounded assumptions on hypergraph structure to select promising hyperedges.\n  In this work, we propose HyperSearch, a search-based algorithm for hyperedge prediction that efficiently evaluates unconstrained candidate sets, by incorporating two key components: (1) an empirically grounded scoring function derived from observations in real-world hypergraphs and (2) an efficient search mechanism, where we derive and use an anti-monotonic upper bound of the original scoring function (which is not antimonotonic) to prune the search space. This pruning comes with theoretical guarantees, ensuring that discarded candidates are never better than the kept ones w.r.t. the original scoring function. In extensive experiments on 10 real-world hypergraphs across five domains, HyperSearch consistently outperforms state-of-the-art baselines, achieving higher accuracy in predicting new (i.e., not in the training set) hyperedges.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on hyperedge prediction in hypergraphs, which is unrelated to optimizing learned index structures for range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "An Efficient Search Strategy for Aggregation and Discretization of Attributes of Bayesian Networks Using Minimum Description Length",
+    "paper_id": "https://arxiv.org/abs/1404.0752",
+    "arxiv_id": "https://arxiv.org/abs/1404.0752",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML"
+    ],
+    "published_year": 2014,
+    "authors": [
+      "Jem Corcoran",
+      "Daniel Tran",
+      "Nicholas Levine"
+    ],
+    "abstract": "Bayesian networks are convenient graphical expressions for high dimensional probability distributions representing complex relationships between a large number of random variables. They have been employed extensively in areas such as bioinformatics, artificial intelligence, diagnosis, and risk management. The recovery of the structure of a network from data is of prime importance for the purposes of modeling, analysis, and prediction. Most recovery algorithms in the literature assume either discrete of continuous but Gaussian data. For general continuous data, discretization is usually employed but often destroys the very structure one is out to recover. Friedman and Goldszmidt suggest an approach based on the minimum description length principle that chooses a discretization which preserves the information in the original data set, however it is one which is difficult, if not impossible, to implement for even moderately sized networks. In this paper we provide an extremely efficient search strategy which allows one to use the Friedman and Goldszmidt discretization in practice.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on Bayesian networks and discretization strategies, which are not relevant to learned index structures for range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "LoRaCompass: Robust Reinforcement Learning to Efficiently Search for a LoRa Tag",
+    "paper_id": "https://arxiv.org/abs/2511.11190",
+    "arxiv_id": "https://arxiv.org/abs/2511.11190",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Tianlang He",
+      "Zhongming Lin",
+      "Tianrui Jiang",
+      "S. -H. Gary Chan"
+    ],
+    "abstract": "The Long-Range (LoRa) protocol, known for its extensive range and low power, has increasingly been adopted in tags worn by mentally incapacitated persons (MIPs) and others at risk of going missing. We study the sequential decision-making process for a mobile sensor to locate a periodically broadcasting LoRa tag with the fewest moves (hops) in general, unknown environments, guided by the received signal strength indicator (RSSI). While existing methods leverage reinforcement learning for search, they remain vulnerable to domain shift and signal fluctuation, resulting in cascading decision errors that culminate in substantial localization inaccuracies. To bridge this gap, we propose LoRaCompass, a reinforcement learning model designed to achieve robust and efficient search for a LoRa tag. For exploitation under domain shift and signal fluctuation, LoRaCompass learns a robust spatial representation from RSSI to maximize the probability of moving closer to a tag, via a spatially-aware feature extractor and a policy distillation loss function. It further introduces an exploration function inspired by the upper confidence bound (UCB) that guides the sensor toward the tag with increasing confidence. We have validated LoRaCompass in ground-based and drone-assisted scenarios within diverse unseen environments covering an area of over 80km^2. It has demonstrated high success rate (>90%) in locating the tag within 100m proximity (a 40% improvement over existing methods) and high efficiency with a search path length (in hops) that scales linearly with the initial distance.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on reinforcement learning techniques for locating LoRa tags, which is unrelated to learned index structures or range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A Learned Index for Exact Similarity Search in Metric Spaces",
+    "paper_id": "https://arxiv.org/abs/2204.10028",
+    "arxiv_id": "https://arxiv.org/abs/2204.10028",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Yao Tian",
+      "Tingyun Yan",
+      "Xi Zhao",
+      "Kai Huang",
+      "Xiaofang Zhou"
+    ],
+    "abstract": "Indexing is an effective way to support efficient query processing in large databases. Recently the concept oflearned index, which replaces or complements traditional index structures with machine learning models, has been actively explored to reduce storage and search costs. However, accurate and efficient similarity query processing in high-dimensional metric spaces remains to be an open challenge. In this paper, we propose a novel indexing approach called LIMS that uses data clustering, pivot-based data transformation techniques and learned indexes to support efficient similarity query processing in metric spaces. In LIMS, the underlying data is partitioned into clusters such that each cluster follows a relatively uniform data distribution. Data redistribution is achieved by utilizing a small number of pivots for each cluster. Similar data are mapped into compact regions and the mapped values are totally ordinal. Machine learning models are developed to approximate the position of each data record on disk. Efficient algorithms are designed for processing range queries and nearest neighbor queries based on LIMS, and for index maintenance with dynamic updates. Extensive experiments on real-world and synthetic datasets demonstrate the superiority of LIMS compared with traditional indexes and state-of-the-art learned indexes.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is about learned index structures, but in a different context (similarity search in metric spaces) than the specified task (range lookups on synthetic key distributions)."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Knowledge and Data Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4295789422",
+      "cited_by_count": 32
+    }
+  }
+]

@@ -116,5 +116,15 @@ parsed = wlp._parse_references(refs.replace("## References", ""))
 check("referenties (arXiv + OpenAlex) parseerbaar voor BibTeX", len(parsed) == 2 and
       parsed[1]["arxiv"] == "https://doi.org/10.1109/cvpr.2016.90", (refs, parsed))
 
+# subonderwerptitel met ":" (evaluatierun 3, 30 okt 2026): opslaan en terugvinden moet werken
+with tempfile.TemporaryDirectory() as d:
+    title = "Performance Comparison: Learned Indexes vs. B-Trees"
+    ls.save_results(title, [{"title": "p", "relevant": True}], folder=d)
+    try:
+        found = gc.find_subsection_file(d, title)
+    except FileNotFoundError:
+        found = None
+    check("subonderwerp met ':' opgeslagen en teruggevonden", found is not None and ":" not in os.path.basename(found), found)
+
 print("\nALLES OK" if not fails else f"\n{len(fails)} MISLUKT: {fails}")
 sys.exit(1 if fails else 0)

@@ -1,0 +1,1215 @@
+[
+  {
+    "title": "DILI: A Distribution-Driven Learned Index",
+    "paper_id": "https://doi.org/10.14778/3598581.3598593",
+    "arxiv_id": "https://doi.org/10.14778/3598581.3598593",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Pengfei Li",
+      "Hua Cai Lu",
+      "Rong Zhu",
+      "Bolin Ding",
+      "Long Yang",
+      "Gang Pan"
+    ],
+    "abstract": "Targeting in-memory one-dimensional search keys, we propose a novel DIstribution-driven Learned Index tree ( DILI ), where a concise and computation-efficient linear regression model is used for each node. An internal node's key range is equally divided by its child nodes such that a key search enjoys perfect model prediction accuracy to find the relevant leaf node. A leaf node uses machine learning models to generate searchable data layout and thus accurately predicts the data record position for a key. To construct DILI, we first build a bottom-up tree with linear regression models according to global and local key distributions. Using the bottom-up tree, we build DILI in a top-down manner, individualizing the fanouts for internal nodes according to local distributions. DILI strikes a good balance between the number of leaf nodes and the height of the tree, two critical factors of key search time. Moreover, we design flexible algorithms for DILI to efficiently insert and delete keys and automatically adjust the tree structure when necessary. Extensive experimental results show that DILI outperforms the state-of-the-art alternatives on different kinds of workloads.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper addresses handling synthetic key distributions within the context of learned index structures, directly aligning with the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper addresses the problem of optimizing in-memory one-dimensional search keys by proposing a new type of index, the DIstribution-driven Learned Index tree (DILI). The focus is on improving the efficiency and accuracy of data searches by employing machine learning models to manage key distributions and searchable data layout. This research is significant as it offers a potentially faster and more accurate alternative to traditional indexing methods, which is crucial in applications requiring rapid data retrieval.",
+      "methodology": "The proposed DILI uses a linear regression model at each node to assist in the search process. The internal nodes divide the key range equally among their child nodes, allowing perfect model prediction to locate the correct leaf node. Leaf nodes employ machine learning models to predict data record positions. A bottom-up tree formation is used initially, based on both global and local key distributions, followed by a top-down structuring that adjusts individual node fanouts. This methodology aims to optimize the balance between the number of leaf nodes and the tree's height, impacting search times.",
+      "experimental_setup": "Not mentioned in the text.",
+      "results": "The experimental results demonstrate that DILI outperforms state-of-the-art alternatives across different workloads. However, specific quantitative results or figures are not provided in the abstract to detail the extent of improvement or performance metrics used.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [],
+      "quotes": [
+        "An internal node's key range is equally divided by its child nodes such that a key search enjoys perfect model prediction accuracy to find the relevant leaf node.",
+        "To construct DILI, we first build a bottom-up tree with linear regression models according to global and local key distributions.",
+        "Extensive experimental results show that DILI outperforms the state-of-the-art alternatives on different kinds of workloads."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of optimizing in-memory one-dimensional search keys by proposing a new type of index, the DIstribution-driven Learned Index tree (DILI). The focus is on improving the efficiency and accuracy of data searches by employing machine learning models to manage key distributions and searchable data layout. This research is significant as it offers a potentially faster and more accurate alternative to traditional indexing methods, which is crucial in applications requiring rapid data retrieval.\n\nMETHODOLOGY: The proposed DILI uses a linear regression model at each node to assist in the search process. The internal nodes divide the key range equally among their child nodes, allowing perfect model prediction to locate the correct leaf node. Leaf nodes employ machine learning models to predict data record positions. A bottom-up tree formation is used initially, based on both global and local key distributions, followed by a top-down structuring that adjusts individual node fanouts. This methodology aims to optimize the balance between the number of leaf nodes and the tree's height, impacting search times.\n\nEXPERIMENTAL SETUP: Not mentioned in the text.\n\nRESULTS: The experimental results demonstrate that DILI outperforms state-of-the-art alternatives across different workloads. However, specific quantitative results or figures are not provided in the abstract to detail the extent of improvement or performance metrics used.\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"An internal node's key range is equally divided by its child nodes such that a key search enjoys perfect model prediction accuracy to find the relevant leaf node.\"\n- \"To construct DILI, we first build a bottom-up tree with linear regression models according to global and local key distributions.\"\n- \"Extensive experimental results show that DILI outperforms the state-of-the-art alternatives on different kinds of workloads.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4383749424",
+      "cited_by_count": 31
+    }
+  },
+  {
+    "title": "NFL: Robust Learned Index via Distribution Transformation",
+    "paper_id": "https://arxiv.org/abs/2205.11807",
+    "arxiv_id": "https://arxiv.org/abs/2205.11807",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Shangyu Wu",
+      "Yufei Cui",
+      "Jinghuan Yu",
+      "Xuan Sun",
+      "Tei-Wei Kuo",
+      "Chun Jason Xue"
+    ],
+    "abstract": "Recent works on learned index open a new direction for the indexing field. The key insight of the learned index is to approximate the mapping between keys and positions with piece-wise linear functions. Such methods require partitioning key space for a better approximation. Although lots of heuristics are proposed to improve the approximation quality, the bottleneck is that the segmentation overheads could hinder the overall performance. This paper tackles the approximation problem by applying a \\textit{distribution transformation} to the keys before constructing the learned index. A two-stage Normalizing-Flow-based Learned index framework (NFL) is proposed, which first transforms the original complex key distribution into a near-uniform distribution, then builds a learned index leveraging the transformed keys. For effective distribution transformation, we propose a Numerical Normalizing Flow (Numerical NF). Based on the characteristics of the transformed keys, we propose a robust After-Flow Learned Index (AFLI). To validate the performance, comprehensive evaluations are conducted on both synthetic and real-world workloads, which shows that the proposed NFL produces the highest throughput and the lowest tail latency compared to the state-of-the-art learned indexes.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper addresses handling synthetic key distributions through distribution transformation in learned index structures."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research explores the problem of enhancing Learned Index (LI) approximation via distribution transformation, specifically addressing the overhead associated with segmenting the key space using heuristic methods for better key-position mapping. The study is relevant as improved indexing leads to more efficient data retrieval processes, which is critical in handling large-scale databases effectively. This paper queries if a distribution transformation applied to original keys, making them more uniform, could improve the efficiency and accuracy of learned indexes. The approach potentially decreases the performance bottleneck caused by segmentation overheads and enhances throughput and latency metrics.",
+      "methodology": "The authors introduce a two-stage Normalizing-Flow-based Learned index framework (NFL) that transforms the complex key distribution into a near-uniform one and then utilizes the transformed keys to construct a learned index. The Numerical Normalizing Flow (Numerical NF) performs the distribution transformation, while an After-Flow Learned Index (AFLI) uses the transformed keys for CDF approximation. Numerical NF enriches features through a mechanism adapted to less complex numerical data compared to traditional NFs used in high-dimensional contexts. AFLI is designed to handle transformed keys' local conflicts efficiently, thereby enhancing the learned index's robustness.",
+      "experimental_setup": "Experiments involve both synthetic and real-world workloads covering datasets like longitudes, latitudes, amazon book sales, and facebook user IDs, each consisting of approximately 200 million keys. The proposed NFL is compared against state-of-the-art learned indexes such as ALEX, LIPP, PGM-Index, as well as B-Tree. Key metrics for evaluation include throughput, tail latency, index size, and bulk loading time. The hardware setup includes a machine with an Intel Core i7-10700 and 64GB memory, and NVIDIA GeForce RTX 3080 for training Normalizing Flows.",
+      "results": "The proposed NFL framework achieved significant improvements in performance metrics. It demonstrated an average 2.77x improvement in throughput and a 43% reduction in tail latency compared to existing learned indexes across various workloads. Specifically, the NFL framework showed remarkable performance on workloads with large conflict degrees, achieving up to 3.82x higher throughput than PGM-Index and notable reductions in conflict degrees, tail latency, and index size. The results indicate that the proposed transformation fundamentally enhances the approximation capabilities of learned indexes.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Throughput",
+          "value": "2.77x",
+          "condition": "average improvement"
+        },
+        {
+          "metric": "Tail Latency Reduction",
+          "value": "43%",
+          "condition": "average"
+        },
+        {
+          "metric": "Conflict Degree",
+          "value": "4",
+          "condition": "after transformation (LLT)"
+        },
+        {
+          "metric": "Bulk Loading Time",
+          "value": "13.42 seconds",
+          "condition": "100 million keys"
+        },
+        {
+          "metric": "Transformation Latency",
+          "value": "7.29 ns",
+          "condition": "1024 batch size"
+        }
+      ],
+      "quotes": [
+        "NFL can achieve 2.77x improvements on average in throughput",
+        "43% reductions on average in tail latency",
+        "proposed Numerical NF, for the efficacy of NFs"
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research explores the problem of enhancing Learned Index (LI) approximation via distribution transformation, specifically addressing the overhead associated with segmenting the key space using heuristic methods for better key-position mapping. The study is relevant as improved indexing leads to more efficient data retrieval processes, which is critical in handling large-scale databases effectively. This paper queries if a distribution transformation applied to original keys, making them more uniform, could improve the efficiency and accuracy of learned indexes. The approach potentially decreases the performance bottleneck caused by segmentation overheads and enhances throughput and latency metrics.\n\nMETHODOLOGY: The authors introduce a two-stage Normalizing-Flow-based Learned index framework (NFL) that transforms the complex key distribution into a near-uniform one and then utilizes the transformed keys to construct a learned index. The Numerical Normalizing Flow (Numerical NF) performs the distribution transformation, while an After-Flow Learned Index (AFLI) uses the transformed keys for CDF approximation. Numerical NF enriches features through a mechanism adapted to less complex numerical data compared to traditional NFs used in high-dimensional contexts. AFLI is designed to handle transformed keys' local conflicts efficiently, thereby enhancing the learned index's robustness.\n\nEXPERIMENTAL SETUP: Experiments involve both synthetic and real-world workloads covering datasets like longitudes, latitudes, amazon book sales, and facebook user IDs, each consisting of approximately 200 million keys. The proposed NFL is compared against state-of-the-art learned indexes such as ALEX, LIPP, PGM-Index, as well as B-Tree. Key metrics for evaluation include throughput, tail latency, index size, and bulk loading time. The hardware setup includes a machine with an Intel Core i7-10700 and 64GB memory, and NVIDIA GeForce RTX 3080 for training Normalizing Flows.\n\nRESULTS: The proposed NFL framework achieved significant improvements in performance metrics. It demonstrated an average 2.77x improvement in throughput and a 43% reduction in tail latency compared to existing learned indexes across various workloads. Specifically, the NFL framework showed remarkable performance on workloads with large conflict degrees, achieving up to 3.82x higher throughput than PGM-Index and notable reductions in conflict degrees, tail latency, and index size. The results indicate that the proposed transformation fundamentally enhances the approximation capabilities of learned indexes.\n\nKEY NUMBERS (verified to appear in the paper):\n- Throughput: 2.77x (average improvement)\n- Tail Latency Reduction: 43% (average)\n- Conflict Degree: 4 (after transformation (LLT))\n- Bulk Loading Time: 13.42 seconds (100 million keys)\n- Transformation Latency: 7.29 ns (1024 batch size)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"NFL can achieve 2.77x improvements on average in throughput\"\n- \"43% reductions on average in tail latency\"\n- \"proposed Numerical NF, for the efficacy of NFs\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4281559694",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "DILI: A Distribution-Driven Learned Index (Extended version)",
+    "paper_id": "https://arxiv.org/abs/2304.08817",
+    "arxiv_id": "https://arxiv.org/abs/2304.08817",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Pengfei Li",
+      "Hua Lu",
+      "Rong Zhu",
+      "Bolin Ding",
+      "Long Yang",
+      "Gang Pan"
+    ],
+    "abstract": "Targeting in-memory one-dimensional search keys, we propose a novel DIstribution-driven Learned Index tree (DILI), where a concise and computation-efficient linear regression model is used for each node. An internal node's key range is equally divided by its child nodes such that a key search enjoys perfect model prediction accuracy to find the relevant leaf node. A leaf node uses machine learning models to generate searchable data layout and thus accurately predicts the data record position for a key. To construct DILI, we first build a bottom-up tree with linear regression models according to global and local key distributions. Using the bottom-up tree, we build DILI in a top-down manner, individualizing the fanouts for internal nodes according to local distributions. DILI strikes a good balance between the number of leaf nodes and the height of the tree, two critical factors of key search time. Moreover, we design flexible algorithms for DILI to efficiently insert and delete keys and automatically adjust the tree structure when necessary. Extensive experimental results show that DILI outperforms the state-of-the-art alternatives on different kinds of workloads.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is directly relevant as it addresses handling synthetic key distributions, which is a crucial aspect of the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research addresses improving the efficiency and accuracy of learned indexes for in-memory one-dimensional search keys, which is crucial for database performance. Traditional indexes like B+Tree and recent learned indexes have limitations in model accuracy, flexibility in tree structure, and support for updates. These affect their performance on variable key distributions and dynamic data conditions. Hence, a more adaptable index structure that can leverage key distributions while allowing updates without loss of precision is essential.",
+      "methodology": "The paper proposes a novel distribution-driven learned index called DILI. Each node in DILI uses a linear regression model. Internal nodes split their range equally among child nodes, ensuring accurate model prediction. Leaf nodes utilize regression models for mapping keys to positions. DILI construction follows a two-phase bulk loading: a bottom-up tree is built first, and then DILI is formed by adapting this structure, ensuring efficient search by balancing leaf node number and tree height. Local optimizations ensure accurate key predictions, even during dynamic updates like insertions and deletions.",
+      "experimental_setup": "Experiments were conducted using datasets like FB, WikiTS, OSM, Books, and a synthetic Logn dataset, with sizes ranging from 200M to 800M keys. DILI's performance was compared against state-of-the-art learned indexes such as LIPP, ALEX, B+Tree, RMI, RS, and others. Metrics included lookup time, throughput, cache misses, and adaptation to various dataset distributions. Testing was done on an Ubuntu server with a 96-core Xeon CPU and sufficient memory to accommodate the datasets.",
+      "results": "DILI achieved a better balance of lookup time and memory consumption compared to other learned indexes. For instance, on the WikiTS dataset, DILI had a lookup time of 139 ns versus 152 ns for LIPP. The proposed index demonstrated a significant improvement in handling updates while maintaining low search time, consuming less memory than LIPP and avoiding local search within leaf nodes, thereby outperforming in average lookup time by 9% to 34%.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Lookup time",
+          "value": "139 ns",
+          "condition": "WikiTS dataset with DILI"
+        },
+        {
+          "metric": "Average performance improvement",
+          "value": "9% to 34%",
+          "condition": "compared to LIPP"
+        }
+      ],
+      "quotes": [
+        "DILI is built by considering the keys' distribution to reduce the expected lookup time of queries."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "DILI strikes a good balance between the number of leaf nodes and the height of the tree.",
+        "A simple calculation leads to knowing which child node covers a search key with a few simple calculations."
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Cache misses reduction",
+          "value": "not numerically specified",
+          "condition": "DILI compared to alternatives"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research addresses improving the efficiency and accuracy of learned indexes for in-memory one-dimensional search keys, which is crucial for database performance. Traditional indexes like B+Tree and recent learned indexes have limitations in model accuracy, flexibility in tree structure, and support for updates. These affect their performance on variable key distributions and dynamic data conditions. Hence, a more adaptable index structure that can leverage key distributions while allowing updates without loss of precision is essential.\n\nMETHODOLOGY: The paper proposes a novel distribution-driven learned index called DILI. Each node in DILI uses a linear regression model. Internal nodes split their range equally among child nodes, ensuring accurate model prediction. Leaf nodes utilize regression models for mapping keys to positions. DILI construction follows a two-phase bulk loading: a bottom-up tree is built first, and then DILI is formed by adapting this structure, ensuring efficient search by balancing leaf node number and tree height. Local optimizations ensure accurate key predictions, even during dynamic updates like insertions and deletions.\n\nEXPERIMENTAL SETUP: Experiments were conducted using datasets like FB, WikiTS, OSM, Books, and a synthetic Logn dataset, with sizes ranging from 200M to 800M keys. DILI's performance was compared against state-of-the-art learned indexes such as LIPP, ALEX, B+Tree, RMI, RS, and others. Metrics included lookup time, throughput, cache misses, and adaptation to various dataset distributions. Testing was done on an Ubuntu server with a 96-core Xeon CPU and sufficient memory to accommodate the datasets.\n\nRESULTS: DILI achieved a better balance of lookup time and memory consumption compared to other learned indexes. For instance, on the WikiTS dataset, DILI had a lookup time of 139 ns versus 152 ns for LIPP. The proposed index demonstrated a significant improvement in handling updates while maintaining low search time, consuming less memory than LIPP and avoiding local search within leaf nodes, thereby outperforming in average lookup time by 9% to 34%.\n\nKEY NUMBERS (verified to appear in the paper):\n- Lookup time: 139 ns (WikiTS dataset with DILI)\n- Average performance improvement: 9% to 34% (compared to LIPP)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"DILI is built by considering the keys' distribution to reduce the expected lookup time of queries.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4366458288",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Learned Indexes with Distribution Smoothing via Virtual Points",
+    "paper_id": "https://arxiv.org/abs/2408.06134",
+    "arxiv_id": "https://arxiv.org/abs/2408.06134",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Kasun Amarasinghe",
+      "Farhana Murtaza Choudhury",
+      "Jianzhong Qi",
+      "James Bailey"
+    ],
+    "abstract": "Recent research on learned indexes has created a new perspective for indexes as models that map keys to their respective storage locations. These learned indexes are created to approximate the cumulative distribution function of the key set, where using only a single model may have limited accuracy. To overcome this limitation, a typical method is to use multiple models, arranged in a hierarchical manner, where the query performance depends on two aspects: (i) traversal time to find the correct model and (ii) search time to find the key in the selected model. Such a method may cause some key space regions that are difficult to model to be placed at deeper levels in the hierarchy. To address this issue, we propose an alternative method that modifies the key space as opposed to any structural or model modifications. This is achieved through making the key set more learnable (i.e., smoothing the distribution) by inserting virtual points. Furthermore, we develop an algorithm named CSV to integrate our virtual point insertion method into existing learned indexes, reducing both their traversal and search time. We implement CSV on state-of-the-art learned indexes and evaluate them on real-world datasets. Extensive experimental results show significant query performance improvement for the keys in deeper levels of the index structures at a low storage cost.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is directly relevant as it deals with learned indexes and addresses handling synthetic key distributions, a key aspect of the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research paper addresses the challenge of improving query efficiency in learned indexes by smoothing the key distribution to make it more learnable. It proposes inserting 'virtual points' to achieve this goal, rather than utilizing complex hierarchical structures or functions. By smoothing the distribution of keys, the paper aims to reduce approximation errors in learned index models, thus enhancing both model prediction accuracy and query performance. The significance lies in optimizing existing learned index structures, reducing traversal and search time while keeping storage costs low.",
+      "methodology": "The proposed methodology involves the insertion of virtual points to smooth the cumulative distribution function (CDF) of a dataset's key space, thereby easing its approximation by indexing functions. The authors developed an algorithm called CDF Smoothing via Virtual Points (CSV), which integrates this technique into existing hierarchical learned indexes. CSV refits the indexing functions with the smoothed CDF to lower prediction errors. The method focuses on balancing traversal and search times via a cost model that considers node restructuring based on whether the reduced lookup costs offset higher node search times.",
+      "experimental_setup": "The experiments use four datasets, each with 200 million keys: Facebook user IDs, Covid tweet IDs, OpenStreetMap location IDs, and genome loci pairs. The performance of the CSV algorithm is evaluated by integrating it into three state-of-the-art learned indexes: ALEX, LIPP, and SALI. The experiments compare various smoothing thresholds, storage space increases, promoted data percentages, and total time savings. The setup involves executing the CSV optimization on the index structures followed by query performance evaluation, using an Ubuntu virtual machine equipped with an AMD EPYC 64-Core CPU and 128GB RAM.",
+      "results": "The CSV-enhanced indexes achieved query time improvements of up to 34% for promoted data across the datasets with up to a 15% increase in storage space in most cases, not exceeding 31%. LIPP and SALI indexes showed significant improvement in query time performance with easy datasets reaching up to 60% of promotable data shifted to upper levels, while challenging datasets like Genome saw a 57% promotion rate. ALEX showed consistent improvements despite its leaf-node search method, benefiting from the increased accuracy due to smoothed distributions.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Query time improvement",
+          "value": "34%",
+          "condition": "for promoted data using CSV on all datasets"
+        },
+        {
+          "metric": "Storage space increase",
+          "value": "less than 15%",
+          "condition": "in most settings with worst-case 31%"
+        },
+        {
+          "metric": "Promoted data",
+          "value": "60%",
+          "condition": "easy datasets using LIPP and SALI"
+        },
+        {
+          "metric": "Promoted data",
+          "value": "57%",
+          "condition": "Genome dataset using LIPP and SALI"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": false,
+      "initial_issues": 2,
+      "issues_remaining": [
+        {
+          "field": "limitations",
+          "claim": "Not mentioned in the text",
+          "problem": "The original text does not specify limitations; however, the extracted summary explicitly states 'Not mentioned in the text' as a limitation, which implies deficiencies that might not have been addressed by the authors."
+        }
+      ],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "CSV reports query time improvement of up to 34% for promoted data.",
+        "To show the applicability of our CSV algorithm, we integrate it with three recent learned indexes ALEX, LIPP, and SALI."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research paper addresses the challenge of improving query efficiency in learned indexes by smoothing the key distribution to make it more learnable. It proposes inserting 'virtual points' to achieve this goal, rather than utilizing complex hierarchical structures or functions. By smoothing the distribution of keys, the paper aims to reduce approximation errors in learned index models, thus enhancing both model prediction accuracy and query performance. The significance lies in optimizing existing learned index structures, reducing traversal and search time while keeping storage costs low.\n\nMETHODOLOGY: The proposed methodology involves the insertion of virtual points to smooth the cumulative distribution function (CDF) of a dataset's key space, thereby easing its approximation by indexing functions. The authors developed an algorithm called CDF Smoothing via Virtual Points (CSV), which integrates this technique into existing hierarchical learned indexes. CSV refits the indexing functions with the smoothed CDF to lower prediction errors. The method focuses on balancing traversal and search times via a cost model that considers node restructuring based on whether the reduced lookup costs offset higher node search times.\n\nEXPERIMENTAL SETUP: The experiments use four datasets, each with 200 million keys: Facebook user IDs, Covid tweet IDs, OpenStreetMap location IDs, and genome loci pairs. The performance of the CSV algorithm is evaluated by integrating it into three state-of-the-art learned indexes: ALEX, LIPP, and SALI. The experiments compare various smoothing thresholds, storage space increases, promoted data percentages, and total time savings. The setup involves executing the CSV optimization on the index structures followed by query performance evaluation, using an Ubuntu virtual machine equipped with an AMD EPYC 64-Core CPU and 128GB RAM.\n\nRESULTS: The CSV-enhanced indexes achieved query time improvements of up to 34% for promoted data across the datasets with up to a 15% increase in storage space in most cases, not exceeding 31%. LIPP and SALI indexes showed significant improvement in query time performance with easy datasets reaching up to 60% of promotable data shifted to upper levels, while challenging datasets like Genome saw a 57% promotion rate. ALEX showed consistent improvements despite its leaf-node search method, benefiting from the increased accuracy due to smoothed distributions.\n\nKEY NUMBERS (verified to appear in the paper):\n- Query time improvement: 34% (for promoted data using CSV on all datasets)\n- Storage space increase: less than 15% (in most settings with worst-case 31%)\n- Promoted data: 60% (easy datasets using LIPP and SALI)\n- Promoted data: 57% (Genome dataset using LIPP and SALI)\n\nLIMITATIONS: Not mentioned in the text",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4402387324",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Distributional Synthetic Controls",
+    "paper_id": "https://arxiv.org/abs/2001.06118",
+    "arxiv_id": "https://arxiv.org/abs/2001.06118",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Florian F. Gunsilius"
+    ],
+    "abstract": "The method of synthetic controls is a fundamental tool for evaluating causal effects of policy changes in settings with observational data. In many settings where it is applicable, researchers want to identify causal effects of policy changes on a treated unit at an aggregate level while having access to data at a finer granularity. This article proposes an extension of the synthetic controls estimator that takes advantage of this additional structure and provides nonparametric estimates of the heterogeneity within the aggregate unit. The idea is to replicate the quantile function associated with the treated unit by a weighted average of quantile functions of the control units. This estimator relies on the same mathematical theory as the changes‐in‐changes estimator and can be applied in both repeated cross‐sections and panel data with as little as a single pre‐treatment period. It also provides a unique counterfactual quantile function for any type of distribution.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on synthetic controls for causal effect evaluation, not on index structures or handling synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Econometrica",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3000472587",
+      "cited_by_count": 24
+    }
+  },
+  {
+    "title": "Robust and scalable content-and-structure indexing",
+    "paper_id": "https://doi.org/10.1007/s00778-022-00764-y",
+    "arxiv_id": "https://doi.org/10.1007/s00778-022-00764-y",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Kevin Wellenzohn",
+      "Michael H. Böhlen",
+      "Sven Helmer",
+      "Antoine Pietri",
+      "Stefano Zacchiroli"
+    ],
+    "abstract": "Abstract Frequent queries on semi-structured hierarchical data are Content-and-Structure (CAS) queries that filter data items based on their location in the hierarchical structure and their value for some attribute. We propose the Robust and Scalable Content-and-Structure (RSCAS) index to efficiently answer CAS queries on big semi-structured data. To get an index that is robust against queries with varying selectivities, we introduce a novel dynamic interleaving that merges the path and value dimensions of composite keys in a balanced manner. We store interleaved keys in our trie-based RSCAS index, which efficiently supports a wide range of CAS queries, including queries with wildcards and descendant axes. We implement RSCAS as a log-structured merge tree to scale it to data-intensive applications with a high insertion rate. We illustrate RSCAS’s robustness and scalability by indexing data from the Software Heritage (SWH) archive, which is the world’s largest, publicly available source code archive.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on indexing for semi-structured hierarchical data, which is not relevant to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The VLDB Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4297119521",
+      "cited_by_count": 5
+    }
+  },
+  {
+    "title": "Machine Learning and Deep Learning in Synthetic Biology: Key Architectures, Applications, and Challenges",
+    "paper_id": "https://doi.org/10.1021/acsomega.3c05913",
+    "arxiv_id": "https://doi.org/10.1021/acsomega.3c05913",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Manoj Kumar Goshisht"
+    ],
+    "abstract": "Machine learning (ML), particularly deep learning (DL), has made rapid and substantial progress in synthetic biology in recent years. Biotechnological applications of biosystems, including pathways, enzymes, and whole cells, are being probed frequently with time. The intricacy and interconnectedness of biosystems make it challenging to design them with the desired properties. ML and DL have a synergy with synthetic biology. Synthetic biology can be employed to produce large data sets for training models (for instance, by utilizing DNA synthesis), and ML/DL models can be employed to inform design (for example, by generating new parts or advising unrivaled experiments to perform). This potential has recently been brought to light by research at the intersection of engineering biology and ML/DL through achievements like the design of novel biological components, best experimental design, automated analysis of microscopy data, protein structure prediction, and biomolecular implementations of ANNs (Artificial Neural Networks). I have divided this review into three sections. In the first section, I describe predictive potential and basics of ML along with myriad applications in synthetic biology, especially in engineering cells, activity of proteins, and metabolic pathways. In the second section, I describe fundamental DL architectures and their applications in synthetic biology. Finally, I describe different challenges causing hurdles in the progress of ML/DL and synthetic biology along with their solutions.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about machine learning in synthetic biology and not about learned index structures or handling synthetic key distributions in databases."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACS Omega",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4391943312",
+      "cited_by_count": 163
+    }
+  },
+  {
+    "title": "An index structure based on learned hybrid space-filling curves",
+    "paper_id": "https://doi.org/10.1007/s44443-026-00850-z",
+    "arxiv_id": "https://doi.org/10.1007/s44443-026-00850-z",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Jie Zhou",
+      "Zhongbo Wu",
+      "Huaiguang Song",
+      "Meng Zeng",
+      "Zhao Wu",
+      "Min Wang"
+    ],
+    "abstract": "Multidimensional data are commonly indexed using space-filling curves (SFCs), which map data points from a multidimensional space to one-dimensional keys and store them in traditional index structures such as B \\(^+\\) -trees. However, most existing approaches adopt fixed mapping strategies, which struggle to adapt to complex data distributions and diverse query workloads, leading to degraded performance in high-dimensional or skewed settings. In this paper, we propose HSFC, a learned hybrid space-filling curve indexing framework that combines multi-level spatial partitioning with subspace-level curve optimization. HSFC first constructs a query-aware Multi-level Spatial Partitioning Tree (MSP-Tree) to recursively divide the global data space into localized subspaces. Within each subspace, a monotonic SFC is independently learned via Bayesian optimization, and a globally ordered one-dimensional key space is formed through prefix encoding mechanism from MSP-Tree. To further reduce false positives, we introduce a proactive query splitting strategy leveraging weight pruning that decomposes window queries into multiple subqueries with tighter projection intervals. Extensive experiments on the evaluated real-world and synthetic datasets show that HSFC outperforms the compared baselines, achieving 1.5 \\(\\times \\) –8.8 \\(\\times \\) reductions in query latency and 27%–88% reductions in false positives.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses handling complex data distributions using learned index structures, relevant to handling synthetic key distributions but focuses on multidimensional data with a different method."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of King Saud University - Computer and Information Sciences",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7161803537",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Synthetic Methods for Perovskite Materials; Structure and Morphology",
+    "paper_id": "https://doi.org/10.5772/36540",
+    "arxiv_id": "https://doi.org/10.5772/36540",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2012,
+    "authors": [
+      "Ana Ecija",
+      "Karmele Vidal",
+      "Aitor Larraaga",
+      "Luis Ortega‐San‐Martín",
+      "Mara Isabel"
+    ],
+    "abstract": "Advances in Crystallization Processes",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about synthetic methods for perovskite materials and crystallization processes, which is unrelated to learned index structures or handling synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "book-chapter",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "InTech eBooks",
+      "publication_types": [
+        "book-chapter"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1564158268",
+      "cited_by_count": 34
+    }
+  },
+  {
+    "title": "Zero-index structures as an alternative platform for quantum optics",
+    "paper_id": "https://doi.org/10.1073/pnas.1611924114",
+    "arxiv_id": "https://doi.org/10.1073/pnas.1611924114",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Iñigo Liberal",
+      "Nader Engheta"
+    ],
+    "abstract": "Vacuum fluctuations are one of the most distinctive aspects of quantum optics, being the trigger of multiple nonclassical phenomena. Thus, platforms like resonant cavities and photonic crystals that enable the inhibition and manipulation of vacuum fluctuations have been key to our ability to control light-matter interactions (e.g., the decay of quantum emitters). Here, we theoretically demonstrate that vacuum fluctuations may be naturally inhibited within bodies immersed in epsilon-and-mu-near-zero (EMNZ) media, while they can also be selectively excited via bound eigenmodes. Therefore, zero-index structures are proposed as an alternative platform to manipulate the decay of quantum emitters, possibly leading to the exploration of qualitatively different dynamics. For example, a direct modulation of the vacuum Rabi frequency is obtained by deforming the EMNZ region without detuning a bound eigenmode. Ideas for the possible implementation of these concepts using synthetic implementations based on structural dispersion are also proposed.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses quantum optics and vacuum fluctuations, which are not relevant to in-memory range lookups or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the National Academy of Sciences",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2574911270",
+      "cited_by_count": 78
+    }
+  },
+  {
+    "title": "Mobile Location Indexing Based On Synthetic Moving Objects",
+    "paper_id": "https://doi.org/10.11591/ijece.v9i4.pp2556-2563",
+    "arxiv_id": "https://doi.org/10.11591/ijece.v9i4.pp2556-2563",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Thu Thu Zan",
+      "Sabai Phyu"
+    ],
+    "abstract": "Today, the number of researches based on the data they move known as mobile objects indexing came out from the traditional static one. There are some indexing approaches to handle the complicated moving positions. One of the suitable ideas is pre-ordering these objects before building index structure. In this paper, a structure, a presorted-nearest index tree algorithm is proposed that allowed maintaining, updating, and range querying mobile objects within the desired period. Besides, it gives the advantage of an index structure to easy data access and fast query along with the retrieving nearest locations from a location point in the index structure. A synthetic mobile position dataset is also proposed for performance evaluation so that it is free from location privacy and confidentiality. The detail experimental results are discussed together with the performance evaluation of KDtree-based index structure. Both approaches are similarly efficient in range searching. However, the proposed approach is especially much more save time for the nearest neighbor search within a range than KD tree-based calculation.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on mobile location indexing with synthetic moving objects, sharing only a general term with synthetic key distribution handling in learned index structures."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Electrical and Computer Engineering (IJECE)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2982637876",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "First steps in synthetic guarded domain theory: step-indexing in the topos of trees",
+    "paper_id": "https://arxiv.org/abs/1208.3596",
+    "arxiv_id": "https://arxiv.org/abs/1208.3596",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2012,
+    "authors": [
+      "Lars Birkedal",
+      "Rasmus Ejlers Møgelberg",
+      "Jan Schwinghammer",
+      "Kristian Støvring"
+    ],
+    "abstract": "We present the topos S of trees as a model of guarded recursion. We study the internal dependently-typed higher-order logic of S and show that S models two modal operators, on predicates and types, which serve as guards in recursive definitions of terms, predicates, and types. In particular, we show how to solve recursive type equations involving dependent types. We propose that the internal logic of S provides the right setting for the synthetic construction of abstract versions of step-indexed models of programming languages and program logics. As an example, we show how to construct a model of a programming language with higher-order store and recursive types entirely inside the internal logic of S. Moreover, we give an axiomatic categorical treatment of models of synthetic guarded domain theory and prove that, for any complete Heyting algebra A with a well-founded basis, the topos of sheaves over A forms a model of synthetic guarded domain theory, generalizing the results for S.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on synthetic guarded domain theory and step-indexing in the topos of trees, unrelated to in-memory database indexing or handling synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Logical Methods in Computer Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2020900140",
+      "cited_by_count": 85
+    }
+  },
+  {
+    "title": "Initial sequencing and analysis of the human genome",
+    "paper_id": "https://doi.org/10.1038/35057062",
+    "arxiv_id": "https://doi.org/10.1038/35057062",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2001,
+    "authors": [
+      "Eric S. Lander",
+      "Lauren Linton",
+      "Bruce W. Birren",
+      "Chad Nusbaum",
+      "Michael C. Zody",
+      "Jennifer Baldwin",
+      "Keri L. Devon",
+      "Ken Dewar G",
+      "Michael Doyle",
+      "William FitzHugh",
+      "Roel Peter Funke",
+      "Diane Gage",
+      "Katrina L. Harris",
+      "Andrew Heaford",
+      "John G. Howland",
+      "Lisa M. Kann",
+      "Jessica A. Lehoczky",
+      "R Paul Levine",
+      "Paul McEwan",
+      "Kevin Judd McKernan",
+      "James C. Meldrim",
+      "Jill P. Mesirov",
+      "Cher Miranda",
+      "William Morris",
+      "Jerome W. Naylor",
+      "Christina Raymond",
+      "Mark Rosetti",
+      "Ralph Santos",
+      "Andrew Sheridan",
+      "Carrie L. Sougnez",
+      "Nicole Stange-Thomann",
+      "Nikola Stojanovic",
+      "Aravind Subramanian",
+      "Dudley Wyman",
+      "Jane Rogers",
+      "John Sulston",
+      "R. Ainscough",
+      "Stephan Beck",
+      "David Bentley",
+      "John H. Burton",
+      "Chris M. Clee",
+      "Nigel Carter",
+      "Alan R. Coulson",
+      "Rebecca Deadman",
+      "Panos Deloukas",
+      "Andrew Dunham",
+      "Ian Dunham",
+      "Richard Michael Durbin",
+      "Lisa French",
+      "Darren V. Grafham",
+      "Simon G. Gregory",
+      "Tim Hubbard",
+      "Sean Humphray",
+      "Adrienne R. Hunt",
+      "Matthew Clement Jones",
+      "Christine Lloyd",
+      "Amanda A. McMurray",
+      "Lucy H. Matthews",
+      "Simon Mercer",
+      "Sarah Milne",
+      "James C. Mullikin",
+      "Andrew J. J. Mungall",
+      "R. W. Plumb",
+      "Mark T. Ross",
+      "Ratna C. Shownkeen",
+      "Sarah K. Sims",
+      "R Waterston",
+      "Richard K. Wilson",
+      "LaDeana W. Hillier",
+      "John D. McPherson",
+      "Marco A. Marra",
+      "Elaine R. Mardis",
+      "Lucinda A. Fulton",
+      "Asif Chinwalla",
+      "Kymberlie Pepin",
+      "Warren R. Gish",
+      "Stephanie L. Chissoe",
+      "Michael C. Wendl",
+      "Kim D. Delehaunty",
+      "Tracie L. Miner",
+      "Andrew Delehaunty",
+      "Jason B. Kramer",
+      "Lisa L. Cook",
+      "Robert S. Fulton",
+      "D. Johnson",
+      "Patrick J. Minx",
+      "Sandra W. Clifton",
+      "Trevor L. Hawkins",
+      "Elbert Branscomb",
+      "Paul F. Predki",
+      "Paul Richardson",
+      "Sarah Wenning",
+      "Tom Slezak",
+      "Norman A. Doggett",
+      "Jan‐Fang Cheng",
+      "Anne S. Olsen",
+      "Susan M. Lucas",
+      "Christopher J. Elkin",
+      "Edward C. Uberbacher",
+      "M.E. Frazier"
+    ],
+    "abstract": "The human genome holds an extraordinary trove of information about human development, physiology, medicine and evolution. Here we report the results of an international collaboration to produce and make freely available a draft sequence of the human genome. We also present an initial analysis of the data, describing some of the insights that can be gleaned from the sequence.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about the sequencing and analysis of the human genome, which is not related to database indexing or handling synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nature",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2168909179",
+      "cited_by_count": 24213
+    }
+  },
+  {
+    "title": "SegNet: A Deep Convolutional Encoder-Decoder Architecture for Image Segmentation",
+    "paper_id": "https://arxiv.org/abs/1511.00561",
+    "arxiv_id": "https://arxiv.org/abs/1511.00561",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Vijay Badrinarayanan",
+      "Alex Kendall",
+      "Roberto Cipolla"
+    ],
+    "abstract": "We present a novel and practical deep fully convolutional neural network architecture for semantic pixel-wise segmentation termed SegNet. This core trainable segmentation engine consists of an encoder network, a corresponding decoder network followed by a pixel-wise classification layer. The architecture of the encoder network is topologically identical to the 13 convolutional layers in the VGG16 network [1] . The role of the decoder network is to map the low resolution encoder feature maps to full input resolution feature maps for pixel-wise classification. The novelty of SegNet lies is in the manner in which the decoder upsamples its lower resolution input feature map(s). Specifically, the decoder uses pooling indices computed in the max-pooling step of the corresponding encoder to perform non-linear upsampling. This eliminates the need for learning to upsample. The upsampled maps are sparse and are then convolved with trainable filters to produce dense feature maps. We compare our proposed architecture with the widely adopted FCN [2] and also with the well known DeepLab-LargeFOV [3] , DeconvNet [4] architectures. This comparison reveals the memory versus accuracy trade-off involved in achieving good segmentation performance. SegNet was primarily motivated by scene understanding applications. Hence, it is designed to be efficient both in terms of memory and computational time during inference. It is also significantly smaller in the number of trainable parameters than other competing architectures and can be trained end-to-end using stochastic gradient descent. We also performed a controlled benchmark of SegNet and other architectures on both road scenes and SUN RGB-D indoor scene segmentation tasks. These quantitative assessments show that SegNet provides good performance with competitive inference time and most efficient inference memory-wise as compared to other architectures. We also provide a Caffe implementation of SegNet and a web demo at http://mi.eng.cam.ac.uk/projects/segnet.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image segmentation, which is unrelated to learned index structures or handling synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1910657905",
+      "cited_by_count": 19628
+    }
+  },
+  {
+    "title": "2013 ESH/ESC Guidelines for the management of arterial hypertension",
+    "paper_id": "https://doi.org/10.1093/eurheartj/eht151",
+    "arxiv_id": "https://doi.org/10.1093/eurheartj/eht151",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2013,
+    "authors": [
+      "Authors Task Force Members",
+      "Giuseppe Mancia",
+      "Robert Fagard",
+      "Krzysztof Narkiewicz",
+      "Josep Redon",
+      "Alberto Zanchetti",
+      "Michael; https://orcid.org/0000-0002-2976-2514 Böhm",
+      "Thierry Christiaens",
+      "Renata Cífková",
+      "Guy De Backer",
+      "Anna F. Dominiczak",
+      "Maurizio Galderisi",
+      "Diederick E. Grobbee",
+      "Tiny Jaarsma",
+      "Paulus Kirchhof",
+      "Sverre Erik Kjeldsen",
+      "Stéphane Laurent",
+      "Athanasios John Manolis",
+      "Peter M. Nilsson",
+      "Luis Miguel Ruilope",
+      "Roland E. Schmieder",
+      "Per Anton Sirnes",
+      "Peter Sleight",
+      "Margus Viigimaa",
+      "Bernard Waeber",
+      "Faiez M. Zannad",
+      "Josep Redon",
+      "Anna F. Dominiczak",
+      "Krzysztof Narkiewicz",
+      "Peter M. Nilsson",
+      "Michel Burnier",
+      "Margus Viigimaa",
+      "Ettore Ambrosioni",
+      "Mark Caufield",
+      "António Coca",
+      "Michael Hecht Olsen",
+      "Roland E. Schmieder",
+      "Costas Tsioufis",
+      "Philippe van de Borne",
+      "Jose Luis Zamorano",
+      "Stephan Achenbach",
+      "Helmut Baumgartner",
+      "Jeroen Joost Bax",
+      "Héctor Bueno",
+      "Veronica Dean",
+      "Christi Deaton",
+      "Çetin Erol",
+      "Robert Fagard",
+      "Roberto Ferrari",
+      "David Hasdai",
+      "Arno Wilhelmus Hoes",
+      "Paulus Kirchhof",
+      "Juhani M. Knuuti",
+      "Philippe H. Kolh",
+      "Patrizio Lancellotti",
+      "Aleš Linhart",
+      "Petros Nihoyannopoulos",
+      "Massimo Francesco Piepoli",
+      "Piotr P. Ponikowski",
+      "Per Anton Sirnes",
+      "Juan Luis Tamargo",
+      "Michał Tendera",
+      "Adam Torbicki",
+      "William C. Wijns",
+      "Stephan Windecker",
+      "Document Reviewers",
+      "Denis L Clement",
+      "António Coca",
+      "Thierry C. Gillebert",
+      "Michał Tendera",
+      "Enrico Agabiti Rosei",
+      "Ettore Ambrosioni",
+      "Stefan D. Anker",
+      "Johann Bauersachs",
+      "Jana Brguljan Hitij",
+      "Mark J. Caulfield",
+      "Marc De Buyzere",
+      "Sabina de Geest",
+      "Geneviève Dérumeaux",
+      "Serap E. Erdine",
+      "Csaba Farsang",
+      "Christian Funck‐Brentano",
+      "Vjekoslav Gerc",
+      "Giuseppe Germano",
+      "Stephan Gielen",
+      "Herman Haller",
+      "Arno Wilhelmus Hoes",
+      "Jens Jordan",
+      "Thomas Kahan",
+      "Michel Komajda N",
+      "Dragan B. Lović",
+      "Heiko Mahrholdt",
+      "Michael Hecht Olsen",
+      "Jan Östergren",
+      "Gianfranco Parati",
+      "Joep Perk",
+      "Jorge Junqueira Polónia",
+      "Bogdan A. Popescu",
+      "Željko Reiner",
+      "Lars Rydén"
+    ],
+    "abstract": "The ESH/ESC Guidelines represent the views of the ESH and ESC and were arrived at after careful consideration of the available evidence at the time they were written.Health professionals are encouraged to take them fully into account when exercising their clinical judgement.The guidelines do not, however, override the individual responsibility of health professionals to make appropriate decisions in the circumstances of the individual patients, in consultation with that patient, and where appropriate and necessary the patient's guardian or carer.It is also the health professional's responsibility to verify the rules and regulations applicable to drugs and devices at the time of prescription.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on hypertension management guidelines, which is unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "European Heart Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2133416234",
+      "cited_by_count": 13646
+    }
+  },
+  {
+    "title": "CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes",
+    "paper_id": "https://doi.org/10.1101/gr.186072.114",
+    "arxiv_id": "https://doi.org/10.1101/gr.186072.114",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Donovan H. Parks",
+      "Michael Imelfort",
+      "Connor T. Skennerton",
+      "Philip Hugenholtz",
+      "Gene W. Tyson"
+    ],
+    "abstract": "Large-scale recovery of genomes from isolates, single cells, and metagenomic data has been made possible by advances in computational methods and substantial reductions in sequencing costs. Although this increasing breadth of draft genomes is providing key information regarding the evolutionary and functional diversity of microbial life, it has become impractical to finish all available reference genomes. Making robust biological inferences from draft genomes requires accurate estimates of their completeness and contamination. Current methods for assessing genome quality are ad hoc and generally make use of a limited number of \"marker\" genes conserved across all bacterial or archaeal genomes. Here we introduce CheckM, an automated method for assessing the quality of a genome using a broader set of marker genes specific to the position of a genome within a reference genome tree and information about the collocation of these genes. We demonstrate the effectiveness of CheckM using synthetic data and a wide range of isolate-, single-cell-, and metagenome-derived genomes. CheckM is shown to provide accurate estimates of genome completeness and contamination and to outperform existing approaches. Using CheckM, we identify a diverse range of errors currently impacting publicly available isolate genomes and demonstrate that genomes obtained from single cells and metagenomic data vary substantially in quality. In order to facilitate the use of draft genomes, we propose an objective measure of genome quality that can be used to select genomes suitable for specific gene- and genome-centric analyses of microbial communities.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on microbial genome quality assessment, unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Genome Research",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2112364185",
+      "cited_by_count": 12488
+    }
+  },
+  {
+    "title": "A Pragmatic Approach to Learned Indexing in RocksDB: Targeted Optimizations with Minimal System Modification",
+    "paper_id": "https://arxiv.org/abs/2605.23815",
+    "arxiv_id": "https://arxiv.org/abs/2605.23815",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.DC"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Shubham Vashisth",
+      "Olivier Michaud",
+      "Bettina Kemme",
+      "Oana Balmau"
+    ],
+    "abstract": "Learned indexes have emerged as a promising alternative to traditional index structures, offering higher throughput and lower memory usage by approximating the cumulative key distribution function with lightweight models. Despite these benefits, adoption in production systems remains limited, partly because learned indexes that support concurrency and persistence as effectively as, e.g., the B+-Tree, do not yet exist, while many research prototypes introduce substantial complexity. In this paper, we investigate whether off-the-shelf learned indexes can be integrated into a production database with minimal storage-engine redesign. Using RocksDB as a case study, we exploit its separation between in-memory Memtables and immutable on-disk files to deploy specialized indexes at each level. We show that directly applying existing learned indexes is insufficient under write-heavy workloads because frequent Memtable replacement prevents models from fully adapting. To address this, we introduce a reuse mechanism that preserves structural knowledge across Memtable instances. At the storage level, we replace RocksDB's disk index with a learned index without modifying the storage layer or read path. We further adapt a read-only learned index to be block-aware, enabling worst-case single-I/O lookups. We implement these techniques in MountDB, an extension of RocksDB. Experiments on large-scale workloads with diverse data distributions and access patterns show up to 1.5X higher write throughput and 2.1X higher read throughput than state-of-the-art systems, demonstrating that established learned indexes can be integrated into production systems with minimal overhead and substantial performance benefits.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on practical integration of learned indexes in production systems, rather than specifically handling synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Algorithmic Complexity Attacks on Dynamic Learned Indexes",
+    "paper_id": "https://arxiv.org/abs/2403.12433",
+    "arxiv_id": "https://arxiv.org/abs/2403.12433",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.CR"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Rui Yang",
+      "Evgenios M. Kornaropoulos",
+      "Yue Cheng"
+    ],
+    "abstract": "Learned Index Structures (LIS) view a sorted index as a model that learns the data distribution, takes a data element key as input, and outputs the predicted position of the key. The original LIS can only handle lookup operations with no support for updates, rendering it impractical to use for typical workloads. To address this limitation, recent studies have focused on designing efficient dynamic learned indexes. ALEX, as the pioneering dynamic learned index structures, enables dynamism by incorporating a series of design choices, including adaptive key space partitioning, dynamic model retraining, and sophisticated engineering and policies that prioritize read/write performance. While these design choices offer improved average-case performance, the emphasis on flexibility and performance increases the attack surface by allowing adversarial behaviors that maximize ALEX's memory space and time complexity in worst-case scenarios. In this work, we present the first systematic investigation of algorithmic complexity attacks (ACAs) targeting the worst-case scenarios of ALEX. We introduce new ACAs that fall into two categories, space ACAs and time ACAs, which target the memory space and time complexity, respectively. First, our space ACA on data nodes exploits ALEX's gapped array layout and uses Multiple-Choice Knapsack (MCK) to generate an optimal adversarial insertion plan for maximizing the memory consumption at the data node level. Second, our space ACA on internal nodes exploits ALEX's catastrophic cost mitigation mechanism, causing an out-of-memory error with only a few hundred adversarial insertions. Third, our time ACA generates pathological insertions to increase the disparity between the actual key distribution and the linear models of data nodes, deteriorating the runtime performance by up to 1,641X compared to ALEX operating under legitimate workloads.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on algorithmic complexity attacks on dynamic learned indexes, not on handling synthetic key distributions for range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Poisoning Learned Index Structures: Static and Dynamic Adversarial Attacks on ALEX",
+    "paper_id": "https://arxiv.org/abs/2604.24975",
+    "arxiv_id": "https://arxiv.org/abs/2604.24975",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.DB"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Allen Jue"
+    ],
+    "abstract": "Learned index structures achieve high performance by modeling the cumulative distribution function (CDF) of keys, but this reliance on data distributions introduces potential vulnerability to adversarial manipulation. Prior work has explored both static data poisoning and dynamic algorithmic complexity attacks (ACA), though evaluations are typically limited in scale or consider only one threat model. We present a systematic study of both attack paradigms on ALEX, a state-of-the-art dynamic learned index, under a unified and reproducible framework.\n  Our evaluation scales to realistic workloads with up to 200K adversarial inserts and includes multiple SOSD datasets with diverse key distributions, as well as a real-key baseline to isolate adversarial effects. Our results show a clear separation between threat models. Static poisoning has minimal impact on lookup performance in ALEX under bulk-loaded settings, while dynamic ACA induces substantial degradation, with up to 2--2.8x slowdown in lookup throughput. However, attack effectiveness is highly dataset-dependent: dense key distributions limit adversarial leverage due to duplicate-heavy insertions and ALEX's localized structure.\n  We highlight key evaluation considerations, including the need for control workloads and the mismatch between localized structural damage and global query metrics. These results show that robustness in learned indexes depends critically on the interaction between threat model, data distribution, and evaluation methodology.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses adversarial attacks on learned index structures, which shares a general context but doesn't focus directly on handling synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "From WiscKey to Bourbon: A Learned Index for Log-Structured Merge Trees",
+    "paper_id": "https://arxiv.org/abs/2005.14213",
+    "arxiv_id": "https://arxiv.org/abs/2005.14213",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Yifan Dai",
+      "Yien Xu",
+      "Aishwarya Ganesan",
+      "Ramnatthan Alagappan",
+      "Brian Kroth",
+      "Andrea C. Arpaci-Dusseau",
+      "Remzi H. Arpaci-Dusseau"
+    ],
+    "abstract": "We introduce BOURBON, a log-structured merge (LSM) tree that utilizes machine learning to provide fast lookups. We base the design and implementation of BOURBON on empirically-grounded principles that we derive through careful analysis of LSM design. BOURBON employs greedy piecewise linear regression to learn key distributions, enabling fast lookup with minimal computation, and applies a cost-benefit strategy to decide when learning will be worthwhile. Through a series of experiments on both synthetic and real-world datasets, we show that BOURBON improves lookup performance by 1.23x-1.78x as compared to state-of-the-art production LSMs.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses learned indices in the context of LSM trees, addressing synthetic key distributions but not directly comparing learned indices with B-trees specifically for in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "LITS: An Optimized Learned Index for Strings",
+    "paper_id": "https://doi.org/10.14778/3681954.3682010",
+    "arxiv_id": "https://doi.org/10.14778/3681954.3682010",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Yifan Yang",
+      "Shimin Chen"
+    ],
+    "abstract": "Index is an important component in database systems. Learned indexes have been shown to outperform traditional tree-based index structures for fixed-sized integer or floating point keys. However, the application of the learned solution to variable-length string keys is under-researched. Our experiments show that existing learned indexes for strings fail to outperform traditional string indexes, such as HOT and ART. String keys are long and variable sized, and often contain skewed prefixes, which make the last-mile search expensive, and adversely impact the capability of learned models to capture the skewed distribution of string keys. In this paper, we propose a novel learned index for string keys, LITS (Learned Index with Hash-enhanced Prefix Table and Subtries). We propose an optimized learned model, combining a global Hash-enhanced Prefix Table (HPT) and a per-node local linear model to better distinguish string keys. Moreover, LITS exploits compact leaf nodes and hybrid structures with a PMSS model for efficient point and range operations. Our experimental results using eleven string data sets show that LITS achieves up to 2.43x and 2.27x improvement over HOT and ART for point operations, and attains comparable scan performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on learned index structures for string keys, not synthetic key distributions, making it indirectly related by dealing with skewed distribution challenges."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4402043003",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "LIOF: Make the Learned Index Learn Faster With Higher Accuracy",
+    "paper_id": "https://doi.org/10.1109/tkde.2025.3548298",
+    "arxiv_id": "https://doi.org/10.1109/tkde.2025.3548298",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Tao Ji",
+      "Kai Zhong",
+      "Luming Sun",
+      "Yiyan Li",
+      "Cuiping Li",
+      "Hong Chen"
+    ],
+    "abstract": "Learned indexes, emerging as a promising alternative to traditional indexes like B+Tree, utilize machine learning models to enhance query performance and reduce memory usage. However, the widespread adoption of learned indexes is limited by their expensive training cost and the need for high accuracy of internal models. Although some studies attempt to optimize the building process of these learned indexes, existing methods are restrictive in scope and applicability. They are usually tailored to specific index types and heavily rely on pre-trained model knowledge, making deployment a challenging task. In this work, we introduce the Learned Index Optimization Framework (LIOF), a general and easily integrated solution aimed at expediting the training process and improving the accuracy of index model for one-dimensional and multi-dimensional learned indexes. The optimization of LIOF for the learned indexes is intuitive, directly providing optimized parameters for index models based on the distribution of node data. By leveraging the correlation between key distribution and node model parameters, LIOF significantly reduces the training epochs required for each node model. Initially, we introduce an optimization strategy inspired by optimization-based meta-learning to train the LIOF to generate optimized initial parameters for index node models. Subsequently, we present a data-driven encoder and a parameter-centric decoder network, which adaptively translate key distribution into a latent variable representation and decode it into optimized node model initialization. Additionally, to further utilize characteristics of key distribution, we propose a monotonic regularizer and focal loss, guiding LIOF training towards efficiency and precision. Through extensive experimentation on real-world and synthetic datasets, we demonstrate that LIOF provides substantial enhancements in both training efficiency and the predictive accuracy for learned indexes.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses learned index structures, focusing on training efficiency and accuracy, relevant to handling synthetic key distributions but not specifically tailored to this subtopic."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Knowledge and Data Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4408254217",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Updatable learned index with precise positions",
+    "paper_id": "https://arxiv.org/abs/2104.05520",
+    "arxiv_id": "https://arxiv.org/abs/2104.05520",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Jiacheng Wu",
+      "Yong Zhang",
+      "Shimin Chen",
+      "Jin Wang",
+      "Yu Chen",
+      "Chunxiao Xing"
+    ],
+    "abstract": "Index plays an essential role in modern database engines to accelerate the query processing. The new paradigm of \"learned index\" has significantly changed the way of designing index structures in DBMS. The key insight is that indexes could be regarded as learned models that predict the position of a lookup key in the dataset. While such studies show promising results in both lookup time and index size, they cannot efficiently support update operations. Although recent studies have proposed some preliminary approaches to support update, they are at the cost of scarifying the lookup performance as they suffer from the overheads brought by imprecise predictions in the leaf nodes. In this paper, we propose LIPP, a brand new framework of learned index to address such issues. Similar with state-of-the-art learned index structures, LIPP is able to support all kinds of index operations, namely lookup query, range query, insert, delete, update and bulkload. Meanwhile, we overcome the limitations of previous studies by properly extending the tree structure when dealing with update operations so as to eliminate the deviation of location predicted by the models in the leaf nodes. Moreover, we further propose a dynamic adjustment strategy to ensure that the height of the tree index is tightly bounded and provide comprehensive theoretical analysis to illustrate it. We conduct an extensive set of experiments on several real-life and synthetic datasets. The results demonstrate that our method consistently outperforms state-of-the-art solutions, achieving by up to 4X for a broader class of workloads with different index operations.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses learned index structures on synthetic datasets but doesn't specifically focus on handling synthetic key distributions, which is the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3164254023",
+      "cited_by_count": 145
+    }
+  },
+  {
+    "title": "LISK: A High-Performance In-Memory Learned Index for Variable-Length String Keys",
+    "paper_id": "https://doi.org/10.1109/tc.2026.3679553",
+    "arxiv_id": "https://doi.org/10.1109/tc.2026.3679553",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Zhaole Chu",
+      "Yigui Yuan",
+      "Junli Wang",
+      "Xiaoliang Wang",
+      "Peiquan Jin"
+    ],
+    "abstract": "Learned index has emerged as a new indexing technique that leverages machine learning to accelerate in-memory data processing. However, current learned indexes are primarily designed to index numeric keys and lack robust support for variable-length string keys. In this paper, we propose a novel in-memory learned index called LISK (LearnedIndex forStringKeys) to support string keys. The novelty of LISK is two-fold. First, we propose a trie-like structure to address the limitations of linear models in fitting string keys. Each trie node indexes 8-byte key slices, which are organized as learned sub-indexes or B+-trees. Second, we present a new structure for learned sub-indexes, namely TLS (Two-layerLearnedSubindex), which is tailored to handle the complex distribution of string keys. TLS utilizes three key designs to improve the overall performance: (1) a two-phase hybrid index construction, (2) a second-derivative-based data partitioning, and (3) a cachefriendly overflow node design. We conduct extensive experiments on five datasets and six workloads to compare LISK with seven existing indexes, including five trie-based indexes and the state-of-the-art learned index LITS. The experimental results show that LISK achieves an average 1.99× (up to 7.87×) higher throughput across the six workloads on real-world datasets. Specifically, compared with LITS, LISK achieves an average 1.42× (up to 1.91× ) higher throughput. The source code of LISK is available athttps://github.com/suibianll/LISK/tree/master.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses learned index structures but focuses on string keys, not synthetic key distributions in general."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Computers",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7147625705",
+      "cited_by_count": 1
+    }
+  }
+]

@@ -43,7 +43,7 @@ def find_chapter_output_folder(main_topic: str, base_output_folder: str = paths.
 
 
 def find_subsection_file(folder: str, subsection_title: str) -> str:
-    safe_title = subsection_title.replace(" ", "_").replace("/", "_")
+    safe_title = paths.safe_filename(subsection_title)
     files = glob.glob(os.path.join(folder, f"{safe_title}_*.json"))
     if not files:
         raise FileNotFoundError(

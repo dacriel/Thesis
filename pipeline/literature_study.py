@@ -717,7 +717,7 @@ def save_results(topic: str, results: list[dict], folder: str = paths.PAPERS):
     os.makedirs(folder, exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    safe_topic = topic.replace(" ", "_").replace("/", "_")
+    safe_topic = paths.safe_filename(topic)   # ook subonderwerptitels van het LLM (bv. met ":")
     filename = f"{folder}/{safe_topic}_{timestamp}.json"
 
     with open(filename, "w", encoding="utf-8") as f:
