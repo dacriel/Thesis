@@ -1,0 +1,2279 @@
+[
+  {
+    "title": "LIOF: Make the Learned Index Learn Faster With Higher Accuracy",
+    "paper_id": "https://doi.org/10.1109/tkde.2025.3548298",
+    "arxiv_id": "https://doi.org/10.1109/tkde.2025.3548298",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Tao Ji",
+      "Kai Zhong",
+      "Luming Sun",
+      "Yiyan Li",
+      "Cuiping Li",
+      "Hong Chen"
+    ],
+    "abstract": "Learned indexes, emerging as a promising alternative to traditional indexes like B+Tree, utilize machine learning models to enhance query performance and reduce memory usage. However, the widespread adoption of learned indexes is limited by their expensive training cost and the need for high accuracy of internal models. Although some studies attempt to optimize the building process of these learned indexes, existing methods are restrictive in scope and applicability. They are usually tailored to specific index types and heavily rely on pre-trained model knowledge, making deployment a challenging task. In this work, we introduce the Learned Index Optimization Framework (LIOF), a general and easily integrated solution aimed at expediting the training process and improving the accuracy of index model for one-dimensional and multi-dimensional learned indexes. The optimization of LIOF for the learned indexes is intuitive, directly providing optimized parameters for index models based on the distribution of node data. By leveraging the correlation between key distribution and node model parameters, LIOF significantly reduces the training epochs required for each node model. Initially, we introduce an optimization strategy inspired by optimization-based meta-learning to train the LIOF to generate optimized initial parameters for index node models. Subsequently, we present a data-driven encoder and a parameter-centric decoder network, which adaptively translate key distribution into a latent variable representation and decode it into optimized node model initialization. Additionally, to further utilize characteristics of key distribution, we propose a monotonic regularizer and focal loss, guiding LIOF training towards efficiency and precision. Through extensive experimentation on real-world and synthetic datasets, we demonstrate that LIOF provides substantial enhancements in both training efficiency and the predictive accuracy for learned indexes.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper addresses learned index structures in the context of synthetic datasets, focusing on improving accuracy and efficiency, which is relevant to the impact of synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper addresses how to reduce the training cost and improve the internal model accuracy of learned indexes, which are machine learning-based alternatives to traditional database indexes. This is significant because existing learned index methods often have limited applicability and depend on pre-trained model knowledge, complicating their deployment. The study aims to offer a general solution that can be integrated into various types of learned indexes, thereby accelerating their training process and improving their accuracy. The authors propose to achieve this by introducing a novel framework that leverages the correlation between key distribution and node model parameters.",
+      "methodology": "The authors present the Learned Index Optimization Framework (LIOF), which focuses on expediting training and enhancing accuracy for one-dimensional and multi-dimensional learned indexes. LIOF uses an optimization strategy inspired by meta-learning, facilitating optimized initial parameters for index node models. It includes a data-driven encoder and a parameter-centric decoder network, translating key distribution into a latent representation and decoding it into optimized parameters. Additionally, LIOF employs a monotonic regularizer and focal loss to guide training, utilizing key distribution characteristics for efficiency and precision.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "Through experiments on both real-world and synthetic datasets, the framework demonstrates significant improvements in training efficiency and predictive accuracy of learned indexes. However, the exact quantitative results are not provided in the abstract.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": [
+        "Learned indexes, emerging as a promising alternative to traditional indexes like B+Tree, utilize machine learning models to enhance query performance and reduce memory usage.",
+        "LIOF significantly reduces the training epochs required for each node model.",
+        "Through extensive experimentation on real-world and synthetic datasets, we demonstrate that LIOF provides substantial enhancements in both training efficiency and the predictive accuracy for learned indexes."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses how to reduce the training cost and improve the internal model accuracy of learned indexes, which are machine learning-based alternatives to traditional database indexes. This is significant because existing learned index methods often have limited applicability and depend on pre-trained model knowledge, complicating their deployment. The study aims to offer a general solution that can be integrated into various types of learned indexes, thereby accelerating their training process and improving their accuracy. The authors propose to achieve this by introducing a novel framework that leverages the correlation between key distribution and node model parameters.\n\nMETHODOLOGY: The authors present the Learned Index Optimization Framework (LIOF), which focuses on expediting training and enhancing accuracy for one-dimensional and multi-dimensional learned indexes. LIOF uses an optimization strategy inspired by meta-learning, facilitating optimized initial parameters for index node models. It includes a data-driven encoder and a parameter-centric decoder network, translating key distribution into a latent representation and decoding it into optimized parameters. Additionally, LIOF employs a monotonic regularizer and focal loss to guide training, utilizing key distribution characteristics for efficiency and precision.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: Through experiments on both real-world and synthetic datasets, the framework demonstrates significant improvements in training efficiency and predictive accuracy of learned indexes. However, the exact quantitative results are not provided in the abstract.\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"Learned indexes, emerging as a promising alternative to traditional indexes like B+Tree, utilize machine learning models to enhance query performance and reduce memory usage.\"\n- \"LIOF significantly reduces the training epochs required for each node model.\"\n- \"Through extensive experimentation on real-world and synthetic datasets, we demonstrate that LIOF provides substantial enhancements in both training efficiency and the predictive accuracy for learned indexes.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Knowledge and Data Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4408254217",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Testing the Robustness of Learned Index Structures",
+    "paper_id": "https://arxiv.org/abs/2207.11575",
+    "arxiv_id": "https://arxiv.org/abs/2207.11575",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Matthias Bachfischer",
+      "Renata Borovica-Gajic",
+      "Benjamin I. P. Rubinstein"
+    ],
+    "abstract": "While early empirical evidence has supported the case for learned index structures as having favourable average-case performance, little is known about their worst-case performance. By contrast, classical structures are known to achieve optimal worst-case behaviour. This work evaluates the robustness of learned index structures in the presence of adversarial workloads. To simulate adversarial workloads, we carry out a data poisoning attack on linear regression models that manipulates the cumulative distribution function (CDF) on which the learned index model is trained. The attack deteriorates the fit of the underlying ML model by injecting a set of poisoning keys into the training dataset, which leads to an increase in the prediction error of the model and thus deteriorates the overall performance of the learned index structure. We assess the performance of various regression methods and the learned index implementations ALEX and PGM-Index. We show that learned index structures can suffer from a significant performance deterioration of up to 20% when evaluated on poisoned vs. non-poisoned datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is about the robustness of learned index structures under adversarial conditions, touching on the manipulation of data distributions, but does not focus on synthetic key distributions specifically."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "NFL: Robust Learned Index via Distribution Transformation",
+    "paper_id": "https://arxiv.org/abs/2205.11807",
+    "arxiv_id": "https://arxiv.org/abs/2205.11807",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Shangyu Wu",
+      "Yufei Cui",
+      "Jinghuan Yu",
+      "Xuan Sun",
+      "Tei-Wei Kuo",
+      "Chun Jason Xue"
+    ],
+    "abstract": "Recent works on learned index open a new direction for the indexing field. The key insight of the learned index is to approximate the mapping between keys and positions with piece-wise linear functions. Such methods require partitioning key space for a better approximation. Although lots of heuristics are proposed to improve the approximation quality, the bottleneck is that the segmentation overheads could hinder the overall performance. This paper tackles the approximation problem by applying a \\textit{distribution transformation} to the keys before constructing the learned index. A two-stage Normalizing-Flow-based Learned index framework (NFL) is proposed, which first transforms the original complex key distribution into a near-uniform distribution, then builds a learned index leveraging the transformed keys. For effective distribution transformation, we propose a Numerical Normalizing Flow (Numerical NF). Based on the characteristics of the transformed keys, we propose a robust After-Flow Learned Index (AFLI). To validate the performance, comprehensive evaluations are conducted on both synthetic and real-world workloads, which shows that the proposed NFL produces the highest throughput and the lowest tail latency compared to the state-of-the-art learned indexes.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses learned index structures with a focus on distribution transformation, which is indirectly related to the impact of synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4281559694",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "SALI: A Scalable Adaptive Learned Index Framework based on Probability Models",
+    "paper_id": "https://arxiv.org/abs/2308.15012",
+    "arxiv_id": "https://arxiv.org/abs/2308.15012",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Jiake Ge",
+      "Huanchen Zhang",
+      "Boyu Shi",
+      "Yuanhui Luo",
+      "Yunda Guo",
+      "Yunpeng Chai",
+      "Yuxing Chen",
+      "Anqun Pan"
+    ],
+    "abstract": "The growth in data storage capacity and the increasing demands for high performance have created several challenges for concurrent indexing structures. One promising solution is learned indexes, which use a learning-based approach to fit the distribution of stored data and predictively locate target keys, significantly improving lookup performance. Despite their advantages, prevailing learned indexes exhibit constraints and encounter issues of scalability on multi-core data storage.\n  This paper introduces SALI, the Scalable Adaptive Learned Index framework, which incorporates two strategies aimed at achieving high scalability, improving efficiency, and enhancing the robustness of the learned index. Firstly, a set of node-evolving strategies is defined to enable the learned index to adapt to various workload skews and enhance its concurrency performance in such scenarios. Secondly, a lightweight strategy is proposed to maintain statistical information within the learned index, with the goal of further improving the scalability of the index. Furthermore, to validate their effectiveness, SALI applied the two strategies mentioned above to the learned index structure that utilizes fine-grained write locks, known as LIPP. The experimental results have demonstrated that SALI significantly enhances the insertion throughput with 64 threads by an average of 2.04x compared to the second-best learned index. Furthermore, SALI accomplishes a lookup throughput similar to that of LIPP+.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on scalability and concurrency performance of learned index structures, which is tangentially related to synthetic key distributions by addressing general workload skews."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Benchmarking Learned Indexes",
+    "paper_id": "https://arxiv.org/abs/2006.12804",
+    "arxiv_id": "https://arxiv.org/abs/2006.12804",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Ryan Marcus",
+      "Andreas Kipf",
+      "Alexander van Renen",
+      "Mihail Stoian",
+      "Sanchit Misra",
+      "Alfons Kemper",
+      "Thomas Neumann",
+      "Tim Kraska"
+    ],
+    "abstract": "Recent advancements in learned index structures propose replacing existing index structures, like B-Trees, with approximate learned models. In this work, we present a unified benchmark that compares well-tuned implementations of three learned index structures against several state-of-the-art \"traditional\" baselines. Using four real-world datasets, we demonstrate that learned index structures can indeed outperform non-learned indexes in read-only in-memory workloads over a dense array. We also investigate the impact of caching, pipelining, dataset size, and key size. We study the performance profile of learned index structures, and build an explanation for why learned models achieve such good performance. Finally, we investigate other important properties of learned index structures, such as their performance in multi-threaded systems and their build times.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper evaluates learned index structures against traditional indices but focuses on real-world datasets, not directly on synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "RadixSpline: A Single-Pass Learned Index",
+    "paper_id": "https://arxiv.org/abs/2004.14541",
+    "arxiv_id": "https://arxiv.org/abs/2004.14541",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Andreas Kipf",
+      "Ryan Marcus",
+      "Alexander van Renen",
+      "Mihail Stoian",
+      "Alfons Kemper",
+      "Tim Kraska",
+      "Thomas Neumann"
+    ],
+    "abstract": "Recent research has shown that learned models can outperform state-of-the-art index structures in size and lookup performance. While this is a very promising result, existing learned structures are often cumbersome to implement and are slow to build. In fact, most approaches that we are aware of require multiple training passes over the data.\n  We introduce RadixSpline (RS), a learned index that can be built in a single pass over the data and is competitive with state-of-the-art learned index models, like RMI, in size and lookup performance. We evaluate RS using the SOSD benchmark and show that it achieves competitive results on all datasets, despite the fact that it only has two parameters.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to learned index structures but does not explicitly address the impact of synthetic key distributions, focusing instead on the RadixSpline index method."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "ALEX: An Updatable Adaptive Learned Index",
+    "paper_id": "https://arxiv.org/abs/1905.08898",
+    "arxiv_id": "https://arxiv.org/abs/1905.08898",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.DS",
+      "cs.LG"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Jialin Ding",
+      "Umar Farooq Minhas",
+      "Jia Yu",
+      "Chi Wang",
+      "Jaeyoung Do",
+      "Yinan Li",
+      "Hantian Zhang",
+      "Badrish Chandramouli",
+      "Johannes Gehrke",
+      "Donald Kossmann",
+      "David Lomet",
+      "Tim Kraska"
+    ],
+    "abstract": "Recent work on \"learned indexes\" has changed the way we look at the decades-old field of DBMS indexing. The key idea is that indexes can be thought of as \"models\" that predict the position of a key in a dataset. Indexes can, thus, be learned. The original work by Kraska et al. shows that a learned index beats a B+Tree by a factor of up to three in search time and by an order of magnitude in memory footprint. However, it is limited to static, read-only workloads.\n  In this paper, we present a new learned index called ALEX which addresses practical issues that arise when implementing learned indexes for workloads that contain a mix of point lookups, short range queries, inserts, updates, and deletes. ALEX effectively combines the core insights from learned indexes with proven storage and indexing techniques to achieve high performance and low memory footprint. On read-only workloads, ALEX beats the learned index from Kraska et al. by up to 2.2X on performance with up to 15X smaller index size. Across the spectrum of read-write workloads, ALEX beats B+Trees by up to 4.1X while never performing worse, with up to 2000X smaller index size. We believe ALEX presents a key step towards making learned indexes practical for a broader class of database workloads with dynamic updates.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a learned index structure, ALEX, which may touch upon synthetic key distributions, but its primary focus is on dynamic updates, making it only zijdelings relevant to the impact of synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Updatable Learned Index with Precise Positions",
+    "paper_id": "https://arxiv.org/abs/2104.05520",
+    "arxiv_id": "https://arxiv.org/abs/2104.05520",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Jiacheng Wu",
+      "Yong Zhang",
+      "Shimin Chen",
+      "Jin Wang",
+      "Yu Chen",
+      "Chunxiao Xing"
+    ],
+    "abstract": "Index plays an essential role in modern database engines to accelerate the query processing. The new paradigm of \"learned index\" has significantly changed the way of designing index structures in DBMS. The key insight is that indexes could be regarded as learned models that predict the position of a lookup key in the dataset. While such studies show promising results in both lookup time and index size, they cannot efficiently support update operations. Although recent studies have proposed some preliminary approaches to support update, they are at the cost of scarifying the lookup performance as they suffer from the overheads brought by imprecise predictions in the leaf nodes.\n  In this paper, we propose LIPP, a brand new framework of learned index to address such issues. Similar with state-of-the-art learned index structures, LIPP is able to support all kinds of index operations, namely lookup query, range query, insert, delete, update and bulkload. Meanwhile, we overcome the limitations of previous studies by properly extending the tree structure when dealing with update operations so as to eliminate the deviation of location predicted by the models in the leaf nodes. Moreover, we further propose a dynamic adjustment strategy to ensure that the height of the tree index is tightly bounded and provide comprehensive theoretical analysis to illustrate it. We conduct an extensive set of experiments on several real-life and synthetic datasets. The results demonstrate that our method consistently outperforms state-of-the-art solutions, achieving by up to 4x for a broader class of workloads with different index operations.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses learned index structures with updates, mentioning experiments on synthetic datasets, but does not focus specifically on the impact of synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3164254023",
+      "cited_by_count": 145
+    }
+  },
+  {
+    "title": "LearnedKV: Integrating LSM and Learned Index for Superior Performance on Storage",
+    "paper_id": "https://arxiv.org/abs/2406.18892",
+    "arxiv_id": "https://arxiv.org/abs/2406.18892",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Wenlong Wang",
+      "David Hung-Chang Du"
+    ],
+    "abstract": "We present LearnedKV, a novel tiered key-value store that seamlessly integrates a Log-Structured Merge (LSM) tree with a Learned Index to achieve superior read and write performance on storage systems. While existing approaches use learned indexes primarily as auxiliary components within LSM trees, LearnedKV employs a two-tier design where the LSM tree handles recent write operations while a separate Learned Index accelerates read performance. Our design includes a non-blocking conversion mechanism that efficiently transforms LSM data into a Learned Index during garbage collection, maintaining high performance without interrupting operations. LearnedKV dramatically reduces LSM size through this tiered approach, leading to significant performance gains in both reads and writes. Extensive evaluations across diverse workloads show that LearnedKV outperforms state-of-the-art LSM-based solutions by up to 4.32x for read operations and 1.43x for writes. The system demonstrates robust performance across different data distributions, access patterns, and storage media including both SSDs and HDDs.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on storage system performance and LSM trees, not the impact of synthetic key distributions on learned index structures versus B-trees."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "TALI: An Update-Distribution-Aware Learned Index for Social Media Data",
+    "paper_id": "https://doi.org/10.3390/math10234507",
+    "arxiv_id": "https://doi.org/10.3390/math10234507",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Na Guo",
+      "Yaqi Wang",
+      "Haonan Jiang",
+      "Xiufeng Xia",
+      "Yu Gu"
+    ],
+    "abstract": "In the growing mass of social media data, how to efficiently extract the collection of interested concerns has become a research hotspot. Due to the large size and regularity of social media data, traditional indexing techniques are not applicable. Our “Learned Index”, which is a part of social media intelligence solutions, uses mathematical principles to summarize the laws from the data. It predicts the location of the data by learning the mathematical properties of the data distribution to build the model. Although existing methods over single dimension and multi-dimension such as setting gaps are proposed to further optimize the performance of index, they do not consider the update-distribution of data. In this paper, we propose an update-distribution-aware learned index for social media data (TALI) to support update operations and handle the data sliding. In TALI, underlying data are learned through machine learning models, and a recursive hierarchical model is built. It also learns the update-distribution of data to adjust the size of each leaf node. Thus, it can more effectively support all kinds of operations in databases due to the decrease of the leaf nodes’ sliding. In addition, TALI uses the model-based insertion method for bulkload and query, resulting in a small prediction error. Thus, exponential search is used to perform secondary lookup to improve query efficiency. Experiments were tested and compared on four realistic and synthetic social media datasets. Through extensive experiments, TALI performed better than the existing state-of-the-art learned index with less space occupancy on four realistic and synthetic social media datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on social media data indexing, which is a different domain than general in-memory range lookups; any mention of synthetic data is peripheral."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4310378691",
+      "cited_by_count": 8
+    }
+  },
+  {
+    "title": "Evaluating Learned Spatial Indexes",
+    "paper_id": "https://arxiv.org/abs/2606.19034",
+    "arxiv_id": "https://arxiv.org/abs/2606.19034",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Sachith Pai",
+      "Jie Yang",
+      "Michael Mathioudakis"
+    ],
+    "abstract": "Learned indexes improve query performance by adapting search structures to data and workload distributions. Although many learned indexes have been proposed, their trade-offs remain insufficiently understood for spatial range queries, where performance depends not only on model accuracy but also on data and query skew, layout granularity, selectivity, and storage behavior. In this work, we perform an experimental study of learned indexes for spatial range queries. We examine a representative set of indexes and address seven fundamental questions: (1) How does block size influence query latency, and what configurations yield optimal performance under varying selectivities? (2) How do skewed data and query distributions impact index performance? (3) How do indexes balance refinement and scan costs, and which designs favor one over the other? (4) How do disk-based storage conditions alter optimal block size and latency trade-offs compared to in-memory settings? (5) What are the construction costs of different indexes, and under what query volumes are these costs amortized? (6) For a given data and query workload, which index is expected to perform best? (7) Do index-selection insights learned from synthetic data generalize to real-world data distributions? To enable the analysis, we use a framework with a common storage backend, standardized query execution pipelines, and controlled variations in data and query skew. Our experiments reveal critical insights into refinement vs. scan trade-offs, the impact of block size, and the interplay between selectivity and layout effectiveness. We synthesize these findings into a workload-based decision tree for index selection and validate it on real OpenStreetMap point sets with synthetic queries, confirming that its recommendations exhibit minimal decision regret and typically yield near-optimal query performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper touches on the impact of synthetic data distributions but within the scope of spatial range queries, not learned indexes versus B-trees, making it only tangentially relevant."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7165196691",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "A Learned Index for Exact Similarity Search in Metric Spaces",
+    "paper_id": "https://arxiv.org/abs/2204.10028",
+    "arxiv_id": "https://arxiv.org/abs/2204.10028",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Yao Tian",
+      "Tingyun Yan",
+      "Xi Zhao",
+      "Kai Huang",
+      "Xiaofang Zhou"
+    ],
+    "abstract": "Indexing is an effective way to support efficient query processing in large databases. Recently the concept oflearned index, which replaces or complements traditional index structures with machine learning models, has been actively explored to reduce storage and search costs. However, accurate and efficient similarity query processing in high-dimensional metric spaces remains to be an open challenge. In this paper, we propose a novel indexing approach called LIMS that uses data clustering, pivot-based data transformation techniques and learned indexes to support efficient similarity query processing in metric spaces. In LIMS, the underlying data is partitioned into clusters such that each cluster follows a relatively uniform data distribution. Data redistribution is achieved by utilizing a small number of pivots for each cluster. Similar data are mapped into compact regions and the mapped values are totally ordinal. Machine learning models are developed to approximate the position of each data record on disk. Efficient algorithms are designed for processing range queries and nearest neighbor queries based on LIMS, and for index maintenance with dynamic updates. Extensive experiments on real-world and synthetic datasets demonstrate the superiority of LIMS compared with traditional indexes and state-of-the-art learned indexes.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses learned indexing, which is relevant, but focuses on similarity search in metric spaces, not in-memory range lookups for synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Knowledge and Data Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4295789422",
+      "cited_by_count": 32
+    }
+  },
+  {
+    "title": "WALDEN: Workload-Aware Learned Tree Index",
+    "paper_id": "https://doi.org/10.1007/s41019-025-00332-8",
+    "arxiv_id": "https://doi.org/10.1007/s41019-025-00332-8",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Hongtao Sun",
+      "Chen Zhang",
+      "Xinyu Zhang",
+      "Peng Cheng",
+      "Libin Zheng",
+      "Jian Ping Yin",
+      "Lei Chen"
+    ],
+    "abstract": "The rapid development of learned indexes brings a surge in the indexing performance of database management systems. It treats an index as a learned model and learns a mapping between keys and their values’ positions in the database. Existing works mainly focus on improving the regression accuracy of the model itself. However, we observe that the real-world query workload is biased and keys have different access frequencies, which indicates that keys are not equally important. Simply optimizing the regression accuracy by treating keys equivalently may not be the most effective for the workload. We propose the novel Workload-Aware Learned Tree Index (WALDEN) which sets weights to keys and arranges important keys into the shallower levels of the tree index. Specifically, an algorithm which minimizes keys’ weighted collision degree is devised to build this workload-aware tree index efficiently. Furthermore, we also design an index update mechanism to monitor and respond to any significant shift in the query workload distribution. Comprehensive evaluations are conducted on synthetic workloads on real datasets undercommon settings, which show that WALDEN outperforms the state-of-the-art learned indexes with an improvement between 9.7 and 500% in terms of the average throughput.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses workload-aware improvements for learned indexes, which conceptually relates to handling key distributions, but focuses more on workload rather than synthetic key distributions specifically."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Data Science and Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7152553564",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "SLBRIN: A Spatial Learned Index Based on BRIN",
+    "paper_id": "https://doi.org/10.3390/ijgi12040171",
+    "arxiv_id": "https://doi.org/10.3390/ijgi12040171",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Lijun Wang",
+      "Linshu Hu",
+      "Chenhua Fu",
+      "Yuhan Yu",
+      "Peng Tang",
+      "Feng Zhang",
+      "Renyi Liu"
+    ],
+    "abstract": "The spatial learned index constructs a spatial index by learning the spatial distribution, which performs a lower cost of storage and query than the spatial indices. The current update strategies of spatial learned indices can only solve limited updates at the cost of query performance. We propose a novel spatial learned index structure based on a Block Range Index (SLBRIN for short). Its core idea is to cooperate history range and current range to satisfy a fast spatial query and efficient index update simultaneously. SLBRIN deconstructs the update transaction into three parallel operations and optimizes them based on the temporal proximity of spatial distribution. SLBRIN also provides the spatial query strategy with the spatial learned index and spatial location code, including point query, range query and kNN query. Experiments on synthetic and real datasets demonstrate that SLBRIN clearly outperforms traditional spatial indices and state-of-the-art spatial learned indices in the cost of storage and query. Moreover, in the simulated real-time update scenario, SLBRIN has the faster and more stable query performance while satisfying efficient updates.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on spatial learned indices which is a weak connection to learned index structures for in-memory range lookups and synthetic distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ISPRS International Journal of Geo-Information",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4366091524",
+      "cited_by_count": 14
+    }
+  },
+  {
+    "title": "Initial sequencing and analysis of the human genome",
+    "paper_id": "https://doi.org/10.1038/35057062",
+    "arxiv_id": "https://doi.org/10.1038/35057062",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2001,
+    "authors": [
+      "Eric S. Lander",
+      "Lauren Linton",
+      "Bruce W. Birren",
+      "Chad Nusbaum",
+      "Michael C. Zody",
+      "Jennifer Baldwin",
+      "Keri L. Devon",
+      "Ken Dewar G",
+      "Michael Doyle",
+      "William FitzHugh",
+      "Roel Peter Funke",
+      "Diane Gage",
+      "Katrina L. Harris",
+      "Andrew Heaford",
+      "John G. Howland",
+      "Lisa M. Kann",
+      "Jessica A. Lehoczky",
+      "R Paul Levine",
+      "Paul McEwan",
+      "Kevin Judd McKernan",
+      "James C. Meldrim",
+      "Jill P. Mesirov",
+      "Cher Miranda",
+      "William Morris",
+      "Jerome W. Naylor",
+      "Christina Raymond",
+      "Mark Rosetti",
+      "Ralph Santos",
+      "Andrew Sheridan",
+      "Carrie L. Sougnez",
+      "Nicole Stange-Thomann",
+      "Nikola Stojanovic",
+      "Aravind Subramanian",
+      "Dudley Wyman",
+      "Jane Rogers",
+      "John Sulston",
+      "R. Ainscough",
+      "Stephan Beck",
+      "David Bentley",
+      "John H. Burton",
+      "Chris M. Clee",
+      "Nigel Carter",
+      "Alan R. Coulson",
+      "Rebecca Deadman",
+      "Panos Deloukas",
+      "Andrew Dunham",
+      "Ian Dunham",
+      "Richard Michael Durbin",
+      "Lisa French",
+      "Darren V. Grafham",
+      "Simon G. Gregory",
+      "Tim Hubbard",
+      "Sean Humphray",
+      "Adrienne R. Hunt",
+      "Matthew Clement Jones",
+      "Christine Lloyd",
+      "Amanda A. McMurray",
+      "Lucy H. Matthews",
+      "Simon Mercer",
+      "Sarah Milne",
+      "James C. Mullikin",
+      "Andrew J. J. Mungall",
+      "R. W. Plumb",
+      "Mark T. Ross",
+      "Ratna C. Shownkeen",
+      "Sarah K. Sims",
+      "R Waterston",
+      "Richard K. Wilson",
+      "LaDeana W. Hillier",
+      "John D. McPherson",
+      "Marco A. Marra",
+      "Elaine R. Mardis",
+      "Lucinda A. Fulton",
+      "Asif Chinwalla",
+      "Kymberlie Pepin",
+      "Warren R. Gish",
+      "Stephanie L. Chissoe",
+      "Michael C. Wendl",
+      "Kim D. Delehaunty",
+      "Tracie L. Miner",
+      "Andrew Delehaunty",
+      "Jason B. Kramer",
+      "Lisa L. Cook",
+      "Robert S. Fulton",
+      "D. Johnson",
+      "Patrick J. Minx",
+      "Sandra W. Clifton",
+      "Trevor L. Hawkins",
+      "Elbert Branscomb",
+      "Paul F. Predki",
+      "Paul Richardson",
+      "Sarah Wenning",
+      "Tom Slezak",
+      "Norman A. Doggett",
+      "Jan‐Fang Cheng",
+      "Anne S. Olsen",
+      "Susan M. Lucas",
+      "Christopher J. Elkin",
+      "Edward C. Uberbacher",
+      "M.E. Frazier"
+    ],
+    "abstract": "The human genome holds an extraordinary trove of information about human development, physiology, medicine and evolution. Here we report the results of an international collaboration to produce and make freely available a draft sequence of the human genome. We also present an initial analysis of the data, describing some of the insights that can be gleaned from the sequence.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on the human genome and does not address learned index structures, B-trees, or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nature",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2168909179",
+      "cited_by_count": 24213
+    }
+  },
+  {
+    "title": "Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data",
+    "paper_id": "https://openalex.org/W2147880316",
+    "arxiv_id": "https://openalex.org/W2147880316",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2001,
+    "authors": [
+      "John Lafferty",
+      "Andrew McCallum",
+      "Fernando C. N. Pereira"
+    ],
+    "abstract": "We present, a framework for building probabilistic models to segment and label sequence data. Conditional random fields offer several advantages over hidden Markov models and stochastic grammars for such tasks, including the ability to relax strong independence assumptions made in those models. Conditional random fields also avoid a fundamental limitation of maximum entropy Markov models (MEMMs) and other discriminative Markov models based on directed graphical models, which can be biased towards states with few successor states. We present iterative parameter estimation algorithms for conditional random fields and compare the performance of the resulting models to HMMs and MEMMs on synthetic and natural-language data. 1.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on conditional random fields for sequence data, unrelated to learned index structures or B-trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ScholarlyCommons (University of Pennsylvania)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2147880316",
+      "cited_by_count": 12953
+    }
+  },
+  {
+    "title": "Review of deep learning: concepts, CNN architectures, challenges, applications, future directions",
+    "paper_id": "https://doi.org/10.1186/s40537-021-00444-8",
+    "arxiv_id": "https://doi.org/10.1186/s40537-021-00444-8",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Laith Alzubaidi",
+      "Jinglan Zhang",
+      "Amjad J. Humaidi",
+      "Ayad Q. Al-Dujaili",
+      "Ye Duan",
+      "Omran Al-Shamma",
+      "José Santamaría",
+      "Mohammed Abdulraheem Fadhel",
+      "Muthana Al‐Amidie",
+      "Laith Farhan"
+    ],
+    "abstract": "In the last few years, the deep learning (DL) computing paradigm has been deemed the Gold Standard in the machine learning (ML) community. Moreover, it has gradually become the most widely used computational approach in the field of ML, thus achieving outstanding results on several complex cognitive tasks, matching or even beating those provided by human performance. One of the benefits of DL is the ability to learn massive amounts of data. The DL field has grown fast in the last few years and it has been extensively used to successfully address a wide range of traditional applications. More importantly, DL has outperformed well-known ML techniques in many domains, e.g., cybersecurity, natural language processing, bioinformatics, robotics and control, and medical information processing, among many others. Despite it has been contributed several works reviewing the State-of-the-Art on DL, all of them only tackled one aspect of the DL, which leads to an overall lack of knowledge about it. Therefore, in this contribution, we propose using a more holistic approach in order to provide a more suitable starting point from which to develop a full understanding of DL. Specifically, this review attempts to provide a more comprehensive survey of the most important aspects of DL and including those enhancements recently added to the field. In particular, this paper outlines the importance of DL, presents the types of DL techniques and networks. It then presents convolutional neural networks (CNNs) which the most utilized DL network type and describes the development of CNNs architectures together with their main features, e.g., starting with the AlexNet network and closing with the High-Resolution network (HR.Net). Finally, we further present the challenges and suggested solutions to help researchers understand the existing research gaps. It is followed by a list of the major DL applications. Computational tools including FPGA, GPU, and CPU are summarized along with a description of their influence on DL. The paper ends with the evolution matrix, benchmark datasets, and summary and conclusion.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is related to deep learning and CNN architectures, not to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal Of Big Data",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3140854437",
+      "cited_by_count": 7892
+    }
+  },
+  {
+    "title": "Advances and Open Problems in Federated Learning",
+    "paper_id": "https://arxiv.org/abs/1912.04977",
+    "arxiv_id": "https://arxiv.org/abs/1912.04977",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Peter Kairouz",
+      "H. Brendan McMahan",
+      "Brendan Avent",
+      "Aurélien Bellet",
+      "Mehdi Bennis",
+      "Arjun Nitin Bhagoji",
+      "Kallista Bonawitz",
+      "Zachary Charles",
+      "Graham Cormode",
+      "Rachel Cummings",
+      "Rafael G. L. D’Oliveira",
+      "Hubert Eichner",
+      "Salim El Rouayheb",
+      "David Evans",
+      "Joshua Gardner",
+      "Zachary Garrett",
+      "Adrià Gascón",
+      "Badih Ghazi",
+      "Phillip B. Gibbons",
+      "Marco Gruteser",
+      "Zaïd Harchaoui",
+      "Chaoyang He",
+      "Lie He",
+      "Zhouyuan Huo",
+      "Ben Hutchinson",
+      "Justin Hsu",
+      "Martin Jaggi",
+      "Tara Javidi",
+      "Gauri Joshi",
+      "Mikhail Khodak",
+      "Jakub Konečný",
+      "Aleksandra Korolova",
+      "Farinaz Koushanfar",
+      "Sanmi Koyejo",
+      "Tancrède Lepoint",
+      "Yang Liu",
+      "Prateek Mittal",
+      "Mehryar Mohri",
+      "Richard Nock",
+      "Ayfer Özgür",
+      "Rasmus Pagh",
+      "Hang Qi",
+      "Daniel Ramage",
+      "Ramesh Raskar",
+      "Mariana Raykova",
+      "Dawn Xiaodong Song",
+      "Weikang Song",
+      "Sebastian U. Stich",
+      "Ziteng Sun",
+      "Ananda Theertha Suresh",
+      "Florian Tramèr",
+      "Praneeth Vepakomma",
+      "Jianyu Wang",
+      "Li Xiong",
+      "Zheng Xu",
+      "Qiang Yang",
+      "Felix X. Yu",
+      "Han Yu",
+      "Sen Zhao"
+    ],
+    "abstract": "Federated learning (FL) is a machine learning setting where many clients (e.g., mobile devices or whole organizations) collaboratively train a model under the orchestration of a central server (e.g., service provider), while keeping the training data decentralized. FL embodies the principles of focused data collection and minimization, and can mitigate many of the systemic privacy risks and costs resulting from traditional, centralized machine learning and data science approaches. Motivated by the explosive growth in FL research, this monograph discusses recent advances and presents an extensive collection of open problems and challenges.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper on federated learning is not relevant to the topic of learned index structures versus B-trees for in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Foundations and Trends® in Machine Learning",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2995022099",
+      "cited_by_count": 7736
+    }
+  },
+  {
+    "title": "The Multimodal Brain Tumor Image Segmentation Benchmark (BRATS)",
+    "paper_id": "https://doi.org/10.1109/tmi.2014.2377694",
+    "arxiv_id": "https://doi.org/10.1109/tmi.2014.2377694",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Bjoern H. Menze",
+      "Jakab András",
+      "Stefan Bauer",
+      "Jayashree Kalpathy–Cramer",
+      "Keyvan Farahani",
+      "Justin Kirby",
+      "Yuliya Burren",
+      "Nicole Porz",
+      "Johannes Slotboom",
+      "Roland Wiest",
+      "Levente Lánczi",
+      "Elizabeth Robins Gerstner",
+      "Marc‐An﻿dré Weber",
+      "Tal Arbel",
+      "Brian Avants",
+      "Nicholas Ayache",
+      "Patricia Buendia",
+      "D. Louis Collins",
+      "Nicolas Cordier",
+      "Jason J. Corso",
+      "Antonio Criminisi",
+      "Tilak Das",
+      "Hervé Delingette",
+      "Çağatay Demiralp",
+      "Christopher R. Durst",
+      "Michel Dojat",
+      "Senan Doyle",
+      "Joana Festa",
+      "Florence Forbes",
+      "Ezequiel Geremia",
+      "Ben Glocker",
+      "Polina Golland",
+      "Xiaotao Guo",
+      "Andaç Hamamcı",
+      "Khan M. Iftekharuddin",
+      "Raj Jena",
+      "Nigel John",
+      "Ender Konukoglu A",
+      "Danial Lashkari A",
+      "José António Mariz",
+      "Raphael Meier",
+      "Sérgio Pereira",
+      "Doina Precup",
+      "Stephen John Price",
+      "Tammy Riklin Raviv",
+      "Syed M. S. Reza",
+      "Michael J. Ryan",
+      "Duygu Sarıkaya",
+      "Lawrence Howard Schwartz",
+      "Hoo-Chang Shin",
+      "Jamie Shotton",
+      "Carlos A. Silva",
+      "Nuno Sousa",
+      "Nagesh K. Subbanna",
+      "Gábor J. Székely",
+      "Thomas J. Taylor",
+      "Owen Thomas",
+      "Nicholas James Tustison",
+      "Gözde Ünal",
+      "Flor Vasseur",
+      "Max Wintermark",
+      "Dong Hye Ye",
+      "Liang Zhao",
+      "Binsheng Zhao",
+      "Darko Zikic",
+      "Marcel W. Prastawa",
+      "Mauricio Reyes",
+      "Koen Van Leemput"
+    ],
+    "abstract": "In this paper we report the set-up and results of the Multimodal Brain Tumor Image Segmentation Benchmark (BRATS) organized in conjunction with the MICCAI 2012 and 2013 conferences. Twenty state-of-the-art tumor segmentation algorithms were applied to a set of 65 multi-contrast MR scans of low- and high-grade glioma patients-manually annotated by up to four raters-and to 65 comparable scans generated using tumor image simulation software. Quantitative evaluations revealed considerable disagreement between the human raters in segmenting various tumor sub-regions (Dice scores in the range 74%-85%), illustrating the difficulty of this task. We found that different algorithms worked best for different sub-regions (reaching performance comparable to human inter-rater variability), but that no single algorithm ranked in the top for all sub-regions simultaneously. Fusing several good algorithms using a hierarchical majority vote yielded segmentations that consistently ranked above all individual algorithms, indicating remaining opportunities for further methodological improvements. The BRATS image data and manual annotations continue to be publicly available through an online evaluation system as an ongoing benchmarking resource.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on brain tumor image segmentation, unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Medical Imaging",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1641498739",
+      "cited_by_count": 6774
+    }
+  },
+  {
+    "title": "More Bang For Your Buck(et): Fast and Space-efficient Hardware-accelerated Coarse-granular Indexing on GPUs",
+    "paper_id": "https://arxiv.org/abs/2406.03965",
+    "arxiv_id": "https://arxiv.org/abs/2406.03965",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.GR"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Justus Henneberg",
+      "Felix Schuhknecht",
+      "Rosina Kharal",
+      "Trevor Brown"
+    ],
+    "abstract": "In recent work, we have shown that NVIDIA's raytracing cores on RTX video cards can be exploited to realize hardware-accelerated lookups for GPU-resident database indexes. On a high level, the concept materializes all keys as triangles in a 3D scene and indexes them. Lookups are performed by firing rays into the scene and utilizing the index structure to detect hits in a hardware-accelerated fashion. While this approach called RTIndeX (or short RX) is indeed promising, it currently suffers from three limitations: (1) significant memory overhead per key, (2) slow range-lookups, and (3) poor updateability. In this work, we show that all three problems can be tackled by a single design change: Generalizing RX to become a coarse-granular index cgRX. Instead of indexing individual keys, cgRX indexes buckets of keys which are post-filtered after retrieval. This drastically reduces the memory overhead, leads to the generation of a smaller and more efficient index structure, and enables fast range-lookups as well as updates. We will see that representing the buckets in the 3D space such that the lookup of a key is performed both correctly and efficiently requires the careful orchestration of firing rays in a specific sequence. Our experimental evaluation shows that cgRX offers the most bang for the buck(et) by providing a throughput in relation to the memory footprint that is 1.5-3x higher than for the comparable range-lookup supporting baselines. At the same time, cgRX improves the range-lookup performance over RX by up to 2x and offers practical updateability that is up to 5.6x faster than rebuilding from scratch.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on hardware-accelerated indexing on GPUs with coarse-granular techniques, not specifically on synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "bloomRF: On Performing Range-Queries in Bloom-Filters with Piecewise-Monotone Hash Functions and Prefix Hashing",
+    "paper_id": "https://arxiv.org/abs/2207.04789",
+    "arxiv_id": "https://arxiv.org/abs/2207.04789",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Bernhard Mößner",
+      "Christian Riegger",
+      "Arthur Bernhardt",
+      "Ilia Petrov"
+    ],
+    "abstract": "We introduce bloomRF as a unified method for approximate membership testing that supports both point- and range-queries. As a first core idea, bloomRF introduces novel prefix hashing to efficiently encode range information in the hash-code of the key itself. As a second key concept, bloomRF proposes novel piecewise-monotone hash-functions that preserve local order and support fast range-lookups with fewer memory accesses. bloomRF has near-optimal space complexity and constant query complexity. Although, bloomRF is designed for integer domains, it supports floating-points, and can serve as a multi-attribute filter. The evaluation in RocksDB and in a standalone library shows that it is more efficient and outperforms existing point-range-filters by up to 4x across a range of settings and distributions, while keeping the false-positive rate low.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on Bloom filters and range queries, not directly on learned index structures versus B-trees or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "RTIndeX: Exploiting Hardware-Accelerated GPU Raytracing for Database Indexing",
+    "paper_id": "https://arxiv.org/abs/2303.01139",
+    "arxiv_id": "https://arxiv.org/abs/2303.01139",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.GR"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Justus Henneberg",
+      "Felix Schuhknecht"
+    ],
+    "abstract": "Data management on GPUs has become increasingly relevant due to a tremendous rise in processing power and available GPU memory. Similar to main-memory systems, there is a need for performant GPU-resident index structures to speed up query processing. Unfortunately, mapping indexes efficiently to the highly parallel and hard-to-program hardware is challenging and often fails to yield the desired performance and flexibility. Instead of proposing yet another hand-tailored index, we investigate whether we can exploit an indexing mechanism that is already built into modern GPUs: The raytracing hardware accelerator provided by NVIDIA RTX GPUs. To do so, we re-phrase the database indexing problem as a raytracing problem, where we express the dataset to be indexed as objects in a 3D scene, and point/range lookups as rays across the scene. In this combination, coined RX in the following, lookups are performed as intersection tests in hardware by dedicated raytracing cores. To analyze the pros, cons, and usefulness of the raytracing pipeline for database indexing, we carefully evaluate RX along fourteen dimensions and demonstrate its competitiveness and potential in a large variety of situations.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses GPU-based database indexing using raytracing, which is weakly related to the impact of synthetic key distributions on learned indexes versus B-trees."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Constructing and Analyzing the LSM Compaction Design Space (Updated Version)",
+    "paper_id": "https://arxiv.org/abs/2202.04522",
+    "arxiv_id": "https://arxiv.org/abs/2202.04522",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Subhadeep Sarkar",
+      "Dimitris Staratzis",
+      "Zichen Zhu",
+      "Manos Athanassoulis"
+    ],
+    "abstract": "Log-structured merge (LSM) trees offer efficient ingestion by appending incoming data, and thus, are widely used as the storage layer of production NoSQL data stores. To enable competitive read performance, LSM-trees periodically re-organize data to form a tree with levels of exponentially increasing capacity, through iterative compactions. Compactions fundamentally influence the performance of an LSM-engine in terms of write amplification, write throughput, point and range lookup performance, space amplification, and delete performance. Hence, choosing the appropriate compaction strategy is crucial and, at the same time, hard as the LSM-compaction design space is vast, largely unexplored, and has not been formally defined in the literature. As a result, most LSM-based engines use a fixed compaction strategy, typically hand-picked by an engineer, which decides how and when to compact data.\n  In this paper, we present the design space of LSM-compactions, and evaluate state-of-the-art compaction strategies with respect to key performance metrics. Toward this goal, our first contribution is to introduce a set of four design primitives that can formally define any compaction strategy: (i) the compaction trigger, (ii) the data layout, (iii) the compaction granularity, and (iv) the data movement policy. Together, these primitives can synthesize both existing and completely new compaction strategies. Our second contribution is to experimentally analyze 10 compaction strategies. We present 12 observations and 7 high-level takeaway messages, which show how LSM systems can navigate the compaction design space.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on LSM compaction strategies, which is a different area than learned index structures versus B-trees and doesn't specifically address synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Computational Onboard Data Management for Heterogeneous Autonomous Vehicle Streams",
+    "paper_id": "https://arxiv.org/abs/2511.19453",
+    "arxiv_id": "https://arxiv.org/abs/2511.19453",
+    "source": "arxiv",
+    "categories": [
+      "cs.DC",
+      "cs.DB",
+      "cs.OS",
+      "cs.RO"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Yuxin Wang",
+      "Yuankai He",
+      "Damien Kah",
+      "Weisong Shi"
+    ],
+    "abstract": "Autonomous vehicles continuously generate large volumes of heterogeneous sensor and state data streams. While this data supports real-time autonomy, it also enables emerging vehicle computing applications that require retained historical context. Existing in-vehicle logging stacks are largely replay- or compliance-oriented: rich sensor streams are often discarded after online processing or recorded only in limited windows for offline replay. This creates a new onboard vehicle-data operating point: transforming transient multimodal streams into compact, long-horizon, queryable history under embedded resource constraints.\n  We present Autonomous Vehicle Storage (AVS), a computational and hierarchical in-vehicle data management system for this operating point. AVS introduces a vehicle-specialized architecture including (i) utility-aware modality preprocessing before persistence, (ii) a chunk-indexed append-only logger for sustained ingest, time-range lookup, and prefix recovery, and (iii) an SSD-HDD hot/cold hierarchy that supports direct cold queries. Evaluated on a real L4 platform with three days of traces and concurrent LiDAR, camera, and GPS logging, AVS reduces storage by 8.0-8.7x relative to raw rosbag2 from its modality and task aware preprocessing, delivers hot-tier (SSD) query Time To First Byte (TTFB) of 0.9-9.1 ms and cold-tier (HDD) query TTFB of 25.6-44.0 ms, recovers from power loss in 9.98 s with a bounded 0.24 s loss window, and sustains background archival to HDD at about 107-108 MB/s. It shows the feasibility of AVS on real in-vehicle platforms, and it also exposes key tradeoffs and open challenges for vehicle data engineering.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on data management in autonomous vehicles, which is irrelevant to learned index structures and synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Repeat Ground Track SAR Constellation Design Using Revisit Time Image Extrapolation and Lookup-Table-Based Optimization",
+    "paper_id": "https://doi.org/10.1109/tgrs.2023.3304663",
+    "arxiv_id": "https://doi.org/10.1109/tgrs.2023.3304663",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Xichao Dong",
+      "Yi Sui",
+      "Yuanhao Li",
+      "Zhiyang Chen",
+      "Cheng Hu"
+    ],
+    "abstract": "Designing repeat ground track (RGT) synthetic aperture radar (SAR) constellations for achieving rapid revisits over key areas is essential to employ spaceborne differential interferometric synthetic aperture radar (D-InSAR) technology in Earth observation missions such as geological disaster monitoring and prediction. In this paper, the features of average revisit time (ART) maps are first introduced and investigated, and then an efficient and resource-friendly approach to calculate the ART of constellations is proposed. On this basis, a systematic method for designing an RGT constellation is provided, incorporating lookup-table-based optimization. Once the requirements of the expected RGT constellation, the incident angle of sensors on the constellation, and the orbital elements of the seed satellite in the constellation are given, the range of the optimal inclination and longitude of the ascending node (LAN) of the seed satellite can be found and then the entire constellation is determined. The proposed method enhances the efficiency of revisit time analysis and avoids the repeated modeling when the observation requirements change. Therefore, it is applicable not only prior to launch but also guides orbital maneuvering to adjust constellation configuration for an effective response to sudden disasters, etc. Finally, multiple RGT constellation design tasks are presented to demonstrate the proposed method.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about SAR constellation design for Earth observation, unrelated to index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Geoscience and Remote Sensing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4385834461",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Coronal Loop Seismology Using Standing Kink Oscillations With a Lookup Table",
+    "paper_id": "https://doi.org/10.3389/fspas.2019.00022",
+    "arxiv_id": "https://doi.org/10.3389/fspas.2019.00022",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "D. J. Pascoe",
+      "A. W. Hood",
+      "Tom Van Doorsselaere"
+    ],
+    "abstract": "The transverse structure of coronal loops plays a key role in the physics but the small transverse scales can be difficult to observe directly. For wider loops the density profile may be estimated by forward modelling of the transverse intensity profile. The transverse density profile may also be estimated seismologically using kink oscillations in coronal loops. The strong damping of kink oscillations is attributed to resonant absorption and the damping profile contains information about the transverse structure of the loop. However, the analytical descriptions for damping by resonant absorption presently only describe the behaviour for thin inhomogeneous layers. Previous numerical studies have demonstrated that this thin boundary approximation produces poor estimates of the damping behaviour in loops with wider inhomogeneous layers. Both the seismological and forward modelling approaches suggest loops have a range of layer widths and so there is a need for a description of the damping behaviour that accurately describes such loops. We perform a parametric study of the damping of standing kink oscillations by resonant absorption for a wide range of inhomogeneous layer widths and density contrast ratios, with a focus on the values most relevant to observational cases. We describe the damping profile produced by our numerical simulations without prior assumption of its shape and compile our results into a lookup table which may be used to produce accurate seismological estimates for kink oscillation observations.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on coronal loop seismology and not on learned index structures or key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Frontiers in Astronomy and Space Sciences",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2938735667",
+      "cited_by_count": 32
+    }
+  },
+  {
+    "title": "On efficiency of artifact lookup strategies in digital forensics",
+    "paper_id": "https://doi.org/10.1016/j.diin.2019.01.020",
+    "arxiv_id": "https://doi.org/10.1016/j.diin.2019.01.020",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Lorenz Liebler",
+      "Patrick Schmitt",
+      "Harald Baier",
+      "Frank Breitinger"
+    ],
+    "abstract": "In recent years different strategies have been proposed to handle the problem of ever-growing digital forensic databases. One concept to deal with this data overload is data reduction, which essentially means to separate the wheat from the chaff, e.g., to filter in forensically relevant data. A prominent technique in the context of data reduction are hash-based solutions. Data reduction is achieved because hash values (of possibly large data input) are much smaller than the original input. Today's approaches of storing hash-based data fragments reach from large scale multithreaded databases to simple Bloom filter representations. One main focus was put on the field of approximate matching, where sorting is a problem due to the fuzzy nature of the approximate hashes. A crucial step during digital forensic analysis is to achieve fast query times during lookup (e.g., against a blacklist), especially in the scope of small or ordinary resource availability. However, a comparison of different database and lookup approaches is considerably hard, as most techniques partially differ in considered use-case and integrated features, respectively. In this work we discuss, reassess and extend three widespread lookup strategies suitable for storing hash-based fragments: (1) Hashdatabase for hash-based carving ( hashdb ), (2) hierarchical Bloom filter trees ( hbft ) and (3) flat hash maps ( fhmap ). We outline the capabilities of the different approaches, integrate new extensions, discuss possible features and perform a detailed evaluation with a special focus on runtime efficiency. Our results reveal major advantages for fhmap in case of runtime performance and applicability. hbft showed a comparable runtime efficiency in case of lookups, but hbft suffers from pitfalls with respect to extensibility and maintenance. Finally, hashdb performs worst in case of a single core environment in all evaluation scenarios. However, hashdb is the only candidate which offers full parallelization capabilities, transactional features, and a Single-level storage.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on digital forensics and hash-based data reduction strategies, not on learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Digital Investigation",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2942037709",
+      "cited_by_count": 11
+    }
+  },
+  {
+    "title": "Perception-motivated high dynamic range video encoding",
+    "paper_id": "https://doi.org/10.1145/1015706.1015794",
+    "arxiv_id": "https://doi.org/10.1145/1015706.1015794",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2004,
+    "authors": [
+      "Rafał Mantiuk",
+      "Grzegorz Krawczyk",
+      "Karol Myszkowski",
+      "Hans‐Peter Seidel"
+    ],
+    "abstract": "Due to rapid technological progress in high dynamic range (HDR) video capture and display, the efficient storage and transmission of such data is crucial for the completeness of any HDR imaging pipeline. We propose a new approach for inter-frame encoding of HDR video, which is embedded in the well-established MPEG-4 video compression standard. The key component of our technique is luminance quantization that is optimized for the contrast threshold perception in the human visual system. The quantization scheme requires only 10--11 bits to encode 12 orders of magnitude of visible luminance range and does not lead to perceivable contouring artifacts. Besides video encoding, the proposed quantization provides perceptually-optimized luminance sampling for fast implementation of any global tone mapping operator using a lookup table. To improve the quality of synthetic video sequences, we introduce a coding scheme for discrete cosine transform (DCT) blocks with high contrast. We demonstrate the capabilities of HDR video in a player, which enables decoding, tone mapping, and applying post-processing effects in real-time. The tone mapping algorithm as well as its parameters can be changed interactively while the video is playing. We can simulate post-processing effects such as glare, night vision, and motion blur, which appear very realistic due to the usage of HDR data.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on HDR video encoding, unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Graphics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2031241038",
+      "cited_by_count": 177
+    }
+  },
+  {
+    "title": "SHIP: A Scalable High-Performance IPv6 Lookup Algorithm That Exploits Prefix Characteristics",
+    "paper_id": "https://arxiv.org/abs/1711.09155",
+    "arxiv_id": "https://arxiv.org/abs/1711.09155",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Thibaut Stimpfling",
+      "Normand Bélanger",
+      "J. M. Pierre Langlois",
+      "Yvon Savaria"
+    ],
+    "abstract": "Due to the emergence of new network applications, current IP lookup engines must support high bandwidth, low lookup latency, and the ongoing growth of IPv6 networks. However, the existing solutions are not designed to address jointly these three requirements. This paper introduces SHIP, an IPv6 lookup algorithm that exploits prefix characteristics to build a data structure designed to meet future application requirements. Based on the prefix length distribution and prefix density, prefixes are first clustered into groups sharing similar characteristics and then encoded in hybrid trie-trees. The resulting memory-efficient and scalable data structure can be stored in low-latency memories and allows the traversal process to be parallelized and pipelined in order to support high packet bandwidth in hardware. In addition, SHIP supports incremental updates. Evaluated on real and synthetic IPv6 prefix tables, SHIP has a logarithmic scaling factor in terms of the number of memory accesses and a linear memory consumption scaling. Compared with other well-known approaches, SHIP reduces the required amount of memory per prefix by 87%. When implemented on a state-of-the-art field-programmable gate array (FPGA), the proposed architecture can support processing 588 million packets per second.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on IP lookup algorithms and IPv6 networks, which is a different domain and task than learned index structures or B-trees for in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE/ACM Transactions on Networking",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2768096823",
+      "cited_by_count": 17
+    }
+  },
+  {
+    "title": "Performance of a lookup table-based approach for measuring tissue optical properties with diffuse optical spectroscopy",
+    "paper_id": "https://doi.org/10.1117/1.jbo.17.5.057001",
+    "arxiv_id": "https://doi.org/10.1117/1.jbo.17.5.057001",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2012,
+    "authors": [
+      "Brandon Nichols",
+      "Narasimhan Rajaram",
+      "James W. Tunnell"
+    ],
+    "abstract": "Diffuse optical spectroscopy (DOS) provides a powerful tool for fast and noninvasive disease diagnosis. The ability to leverage DOS to accurately quantify tissue optical parameters hinges on the model used to estimate light-tissue interaction. We describe the accuracy of a lookup table (LUT)-based inverse model for measuring optical properties under different conditions relevant to biological tissue. The LUT is a matrix of reflectance values acquired experimentally from calibration standards of varying scattering and absorption properties. Because it is based on experimental values, the LUT inherently accounts for system response and probe geometry. We tested our approach in tissue phantoms containing multiple absorbers, different sizes of scatterers, and varying oxygen saturation of hemoglobin. The LUT-based model was able to extract scattering and absorption properties under most conditions with errors of less than 5 percent. We demonstrate the validity of the lookup table over a range of source-detector separations from 0.25 to 1.48 mm. Finally, we describe the rapid fabrication of a lookup table using only six calibration standards. This optimized LUT was able to extract scattering and absorption properties with average RMS errors of 2.5 and 4 percent, respectively.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about diffuse optical spectroscopy and tissue optical properties, unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Biomedical Optics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2027203921",
+      "cited_by_count": 58
+    }
+  },
+  {
+    "title": "Tail index estimation, concentration and adaptivity",
+    "paper_id": "https://arxiv.org/abs/1503.05077",
+    "arxiv_id": "https://arxiv.org/abs/1503.05077",
+    "source": "arxiv",
+    "categories": [
+      "math.ST"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Stéphane Boucheron",
+      "Maud Thomas"
+    ],
+    "abstract": "This paper presents an adaptive version of the Hill estimator based on Lespki's model selection method. This simple data-driven index selection method is shown to satisfy an oracle inequality and is checked to achieve the lower bound recently derived by Carpentier and Kim. In order to establish the oracle inequality, we derive non-asymptotic variance bounds and concentration inequalities for Hill estimators. These concentration inequalities are derived from Talagrand's concentration inequality for smooth functions of independent exponentially distributed random variables combined with three tools of Extreme Value Theory: the quantile transform, Karamata's representation of slowly varying functions, and Rényi's characterisation of the order statistics of exponential samples. The performance of this computationally and conceptually simple method is illustrated using Monte-Carlo simulations.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses tail index estimation and concentrate inequalities, not synthetic key distributions relevant to in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "The QBO, the annual cycle, and their interactions: Isolating periodic modes with Koopman analysis",
+    "paper_id": "https://arxiv.org/abs/2407.17422",
+    "arxiv_id": "https://arxiv.org/abs/2407.17422",
+    "source": "arxiv",
+    "categories": [
+      "physics.ao-ph"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Claire Valva",
+      "Edwin P. Gerber"
+    ],
+    "abstract": "The Quasi-Biennial Oscillation (QBO) is the dominant mode of variability in the equatorial stratosphere. It is characterized by alternating descending easterly and westerly jets over a period of approximately 28 months. It has long been known that the QBO interactions with the annual cycle, e.g., through variation in tropical upwelling, leading to variations in the descent rate of the jets and, resultingly, the QBO period. Understanding these interactions, however, has been hindered by the fact that conventional measures of the QBO convolve these interactions. Koopman formalism, derived from dynamical systems, allows one to decompose spatio-temporal datasets (or nonlinear systems) into spatial modes that evolve coherently with distinct frequencies. We use a data-driven approximation of the Koopman operator on zonal-mean zonal-wind to find modes that correspond to the annual cycle, the QBO, and the nonlinear interactions between the two. From these modes, we establish a data-driven index for a \"pure\" QBO that is independent of the annual cycle and investigate how the annual cycle modulates the QBO. We begin with what is already known, quantifying the Holton-Tan effect, a nonlinear interaction between the QBO and the annual cycle of the polar stratospheric vortex. We then use the pure QBO to do something new, quantifying how the annual cycle changes the descent rate of the QBO, revealing annual variations with amplitudes comparable to the $30 \\, \\mathrm{m} \\, \\mathrm{day}^{-1}$ mean descent rate. We compare these results to the annual variation in tropical upwelling and interpret then with a simple model.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on atmospheric phenomena, which is unrelated to synthetic key distributions or database index structures."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Data-driven competitive facilitative tree interactions and their implications on nature-based solutions",
+    "paper_id": "https://arxiv.org/abs/1810.04056",
+    "arxiv_id": "https://arxiv.org/abs/1810.04056",
+    "source": "arxiv",
+    "categories": [
+      "q-bio.PE",
+      "q-bio.QM",
+      "stat.AP"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Aristides Moustakas",
+      "Ioannis N. Daliakopoulos",
+      "Tim. G. Benton"
+    ],
+    "abstract": "Spatio temporal data are more ubiquitous and richer than even before and the availability of such data poses great challenges in data analytics. Ecological facilitation, the positive effect of density of individuals on the individual's survival across a stress gradient, is a complex phenomenon. A large number of tree individuals coupled with soil moisture, temperature, and water stress data across a long temporal period were followed. Data driven analysis in the absence of hypothesis was performed. Information theoretic analysis of multiple statistical models was employed in order to quantify the best data-driven index of vegetation density and spatial scale of interactions. Sequentially, tree survival was quantified as a function of the size of the individual, vegetation density, and time at the optimal spatial interaction scale. Land surface temperature and soil moisture were also statistically explained by tree size, density, and time. Results indicated that in space both facilitation and competition coexist in the same ecosystem and the sign and magnitude of this depend on the spatial scale. Overall, within the optimal data driven spatial scale, tree survival was best explained by the interaction between density and year, sifting overall from facilitation to competition through time. However, small sized trees were always facilitated by increased densities, while large sized trees had either negative or no density effects. Tree size was more important predictor than density in survival and this has implications for nature based solutions: maintaining large tree individuals or planting species that can become large-sized can safeguard against tree less areas by promoting survival at long time periods through harsh environmental conditions. Large trees had also a significant effect in moderating land surface temperature.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on ecological interactions and nature-based solutions, not on index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Analysis of agricultural remote sensing data driven by artificial intelligence on crop growth patterns and economic benefits of grain",
+    "paper_id": "https://doi.org/10.55730/1300-011x.3340",
+    "arxiv_id": "https://doi.org/10.55730/1300-011x.3340",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Yang Wang"
+    ],
+    "abstract": "To address the shortcomings of conventional agricultural statistical and monitoring methods on a regional scale, this paper proposes the use of artificial intelligence-driven remote sensing data for analysing crop growth patterns and the economic benefits of grain. Winter wheat data from three stations in a single province from 2011 to 2020 was used, with the leaf area index (LAI) used as the key crop growth indicator value. The simulated annealing algorithm was used to assimilate the LAI and remote sensing leaf area index (MODIS-LAI), simulated by the World Food Study (WOFOST) simulation model, to carry out simulation analysis of winter wheat. The R2 between the simulated and measured values was above 0.70 for 10-year seedling, flowering, and mature stages, and a series of indicators were used to evaluate the effectiveness of the model simulation. The root mean square error (RMSE) suggests a better performance of the simulated seedling stage than the flowering and mature stages, and the difference between the measured and simulated winter wheat yields at the three stations from 2011 to 2020 is relatively small. The simulation results of the model can be further used for the analysis and application of assimilating MODIS-LAI for yield estimation, improving the accuracy of yield prediction of the model.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on agricultural remote sensing data for crop growth, unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "TURKISH JOURNAL OF AGRICULTURE AND FORESTRY",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7158633497",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "A new hybrid method with data-characteristic-driven analysis for artificial intelligence and robotics index return forecasting",
+    "paper_id": "https://doi.org/10.1186/s40854-023-00483-5",
+    "arxiv_id": "https://doi.org/10.1186/s40854-023-00483-5",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Yue‐Jun Zhang",
+      "Han Zhang",
+      "Rangan Gupta"
+    ],
+    "abstract": "Forecasting returns for the Artificial Intelligence and Robotics Index is of great significance for financial market stability, and the development of the artificial intelligence industry. To provide investors with a more reliable reference in terms of artificial intelligence index investment, this paper selects the NASDAQ CTA Artificial Intelligence and Robotics (AIRO) Index as the research target, and proposes innovative hybrid methods to forecast returns by considering its multiple structural characteristics. Specifically, this paper uses the ensemble empirical mode decomposition (EEMD) method and the modified iterative cumulative sum of squares (ICSS) algorithm to decompose the index returns and identify the structural breakpoints. Furthermore, it combines the least-square support vector machine approach with the particle swarm optimization method (PSO-LSSVM) and the generalized autoregressive conditional heteroskedasticity (GARCH) type models to construct innovative hybrid forecasting methods. On the one hand, the empirical results indicate that the AIRO index returns have complex structural characteristics, and present time-varying and nonlinear characteristics with high complexity and mutability; on the other hand, the newly proposed hybrid forecasting method (i.e., the EEMD-PSO-LSSVM-ICSS-GARCH models) which considers these complex structural characteristics, can yield the optimal forecasting performance for the AIRO index returns.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on forecasting techniques for financial markets, specifically for the AIRO index, which is unrelated to in-memory range lookups or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Financial Innovation",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4362735289",
+      "cited_by_count": 19
+    }
+  },
+  {
+    "title": "Data-Driven Sparse Sensor Placement for Reconstruction: Demonstrating the Benefits of Exploiting Known Patterns",
+    "paper_id": "https://arxiv.org/abs/1701.07569",
+    "arxiv_id": "https://arxiv.org/abs/1701.07569",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Krithika Manohar",
+      "Bingni W. Brunton",
+      "J. Nathan Kutz",
+      "Steven L. Brunton"
+    ],
+    "abstract": "Optimal sensor and actuator placement is an important unsolved problem in control theory. Nearly every downstream control decision is affected by these sensor and actuator locations, but determining optimal locations amounts to an intractable brute-force search among the combinatorial possibilities. Indeed, there are (np) = n!/((n-p)!p!) possible choices of p point sensors out of an n-dimensional state x. Determining optimal sensor and actuator placement in general, even for linear feedback control, is an open challenge. Instead, sensor and actuator locations are routinely chosen according to heuristics and intuition. For moderate-sized search spaces, the sensor placement problem has well-known model-based solutions using optimal experiment design [1], [2], and information theoretic and Bayesian criteria [3]-[7]. As discussed in \"Summary,\" this article explores how to design optimal sensor locations for signal reconstruction in a framework that scales to arbitrarily large problems, leveraging modern techniques in machine learning and sparse sampling. Reducing the number of sensors through principled selection may be critically enabling when sensors are costly, and it may also enable faster state estimation for low-latency, high-bandwidth control.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about sensor placement in control theory, unrelated to learned index structures or key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Control Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2748760860",
+      "cited_by_count": 579
+    }
+  },
+  {
+    "title": "Data-driven systematic parameter identification of an electrochemical model for lithium-ion batteries with artificial intelligence",
+    "paper_id": "https://doi.org/10.1016/j.ensm.2021.10.023",
+    "arxiv_id": "https://doi.org/10.1016/j.ensm.2021.10.023",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Weihan Li",
+      "Iskender Demir",
+      "Decheng Cao",
+      "Dominik Jöst",
+      "Florian Ringbeck",
+      "Mark Junker",
+      "Dirk Uwe Sauer"
+    ],
+    "abstract": "Electrochemical models are more and more widely applied in battery diagnostics, prognostics and fast charging control, considering their high fidelity, high extrapolability and physical interpretability. However, parameter identification of electrochemical models is challenging due to the complicated model structure and a large number of physical parameters with different identifiability. The scope of this work is the development of a data-driven parameter identification framework for electrochemical models for lithium-ion batteries in real-world operations with artificial intelligence, i.e., the cuckoo search algorithm. Only current and voltage data are used as input for the multi-objective global optimization of the parameters considering both voltage error between the model and the battery and the relative capacity error between two electrodes. The multi-step identification process based on sensitivity analysis increases the identification accuracy of the parameters with low sensitivity. Moreover, the novel identification process inspired by the training process in machine learning further overcomes the overfitting problem using limited battery data. The data-driven approach achieves a maximum root mean square error of 9 mV and 12.7 mV for the full cell voltage under constant current discharging and real-world driving cycles, respectively, which is only 17.9% and 42.9% of that of the experimental identification approach.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on parameter identification for electrochemical models in lithium-ion batteries, not on learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Energy storage materials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3214393594",
+      "cited_by_count": 206
+    }
+  },
+  {
+    "title": "Modeling and Key Technologies of a Data-Driven Smart City System",
+    "paper_id": "https://doi.org/10.1109/access.2021.3091716",
+    "arxiv_id": "https://doi.org/10.1109/access.2021.3091716",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Yufei Fang",
+      "Zhiguang Shan",
+      "Wei Wang"
+    ],
+    "abstract": "The smart city operation and management center with a hierarchical data-driven architecture has already become one of the most widely used solutions for smart cities in practice, solving the problems associated with data acquisition, data gathering and storage, data processing, and data application. At present, the construction of smart city operation and management center faces bottlenecks such as incomplete top-level design theory, the insufficient integration capability of software and hardware, the low efficiency of data collection and aggregation, and the lack of intelligence in data analysis and application. Aiming to address the above problems, this paper proposes a `two-dimension, three-layer, and six-goal' top-level design model for a smart city, with six principles for a smart city operational pattern, and focuses on three key technologies: (1) infrastructure integration and application, (2) multidimensional perception data collection and aggregation, and (3) intelligent data analysis and data service. Following the guidance of this model, Longgang District of Shenzhen has constructed a smart city operation and management center including integrated ICT infrastructure, an urban fine management system, and an intelligent urban data analysis and service system. The actual effects and quantitative improvements in the practical case show that the top-level design model of a smart city proposed in this paper has achieved successful results, and it thereby offers an applicability model of a smart city that can be referenced and replicated.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on smart city systems and does not address synthetic key distributions or learned index structures versus B-trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3174098199",
+      "cited_by_count": 45
+    }
+  },
+  {
+    "title": "Artificial Intelligence in International Business: A Data-Driven Bibliometric Study",
+    "paper_id": "https://doi.org/10.35219/eai15840409566",
+    "arxiv_id": "https://doi.org/10.35219/eai15840409566",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Ruxandra Stanomir",
+      "Andreea-Alexandra BADULESCU"
+    ],
+    "abstract": "Artificial intelligence is emerging as a key force in international business, exerting an increasingly influential impact on diplomacy, governance, and cross-border cooperation.As scholarly interest in this area grows, so does the volume of academic literature on the subject.Despite this growth, there is still a limited understanding of how research in this field is structured and how it has evolved.This study uses bibliometric analysis of publications indexed in the Web of Science database to examine the development of research at the intersection of Artificial Intelligence and international business.It identifies the core themes, publication trends, and international collaboration networks that define the field.The findings reveal a significant surge in research output since 2021, accompanied by heightened focus on ethical governance, policy innovation, and interdisciplinary approaches.The data also indicate broader geographic participation, suggesting a shift towards a more globally inclusive research landscape.By mapping these patterns, the study offers a comprehensive overview of the field's trajectory and its increasing relevance in shaping international business thought and practice.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is not relevant as it focuses on AI in international business, not on index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Annals of Dunarea de Jos University of Galati Fascicle I Economics and Applied Informatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7117891832",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Data Warehousing Revolution: AI-driven Solutions",
+    "paper_id": "https://doi.org/10.55083/irjeas.2024.v12i01001",
+    "arxiv_id": "https://doi.org/10.55083/irjeas.2024.v12i01001",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Shubhodip Sasmal"
+    ],
+    "abstract": "The contemporary landscape of data warehousing is undergoing a revolutionary transformation propelled by the integration of Artificial Intelligence (AI). This paper explores the intersection of AI and data warehousing, unraveling the dynamics that fuel this revolution and examining the profound implications for businesses and data management practices. The traditional paradigm of data warehousing has relied on structured data and predefined schemas, limiting its adaptability to the dynamic nature of modern datasets. The advent of AI injects a new dimension, enabling data warehouses to evolve into intelligent, adaptive entities capable of handling diverse data types, volumes, and velocities. This abstract encapsulates the essence of the research, delving into key themes that define the AI-driven revolution in data warehousing. The paper begins by surveying the historical trajectory of data warehousing, highlighting the challenges posed by the increasing complexity and heterogeneity of contemporary data sources. As businesses grapple with unstructured data, streaming data, and the need for real-time insights, the limitations of traditional data warehousing architectures become apparent. The introduction of AI-driven solutions revolutionizes data warehousing in several dimensions. Machine learning algorithms are harnessed for automating data integration, cleansing, and transformation processes, mitigating the manual labor associated with traditional ETL (Extract, Transform, Load) methods. Deep learning techniques, such as neural networks, unlock the potential to uncover complex patterns within massive datasets, enhancing predictive analytics and decision support capabilities. Moreover, the abstract explores the role of AI in enabling self-optimizing data warehouses. Adaptive query optimization, automated indexing, and real-time performance tuning emerge as pivotal components, ensuring that data warehouses evolve in response to changing workloads and user patterns. Ethical considerations and responsible AI practices within the context of data warehousing are also addressed. The abstract concludes by underlining the transformative impact of AI-driven solutions on the efficiency, agility, and strategic value of data warehousing, offering a glimpse into the future where intelligent data warehouses play a central role in shaping data-driven enterprises.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on AI-driven data warehousing solutions, unrelated to in-memory range lookups or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "INTERNATIONAL RESEARCH JOURNAL OF ENGINEERING AND APPLIED SCIENCES",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4391452746",
+      "cited_by_count": 5
+    }
+  },
+  {
+    "title": "Data‐Driven Zero Trust Key Algorithm",
+    "paper_id": "https://doi.org/10.1155/2022/8659428",
+    "arxiv_id": "https://doi.org/10.1155/2022/8659428",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Zhiwei Liu",
+      "Xiaoyu Li",
+      "MU De-jun"
+    ],
+    "abstract": "In today’s information society, network security is a crucial issue. Network security technology is changing as a result of the development of emerging technologies such as big data, cloud computing, and artificial intelligence. Data‐driven (DD) security has emerged as a new network security technology development direction. The key technologies for DD network security are discussed in depth in this paper. A data security protection system is designed from the perspective of ZT, based on advanced security concepts and technologies developed by ZT, as well as a foreign data security governance framework. The number of alarms generated per hour is counted, removal rules are defined, and real‐time rule matching is performed to eliminate false alarms based on different combinations of attributes. By analyzing the security data generation rules and internal relations, a security aggregation method can reduce redundant data and improve alarm quality.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on network security and zero trust, which is unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Wireless Communications and Mobile Computing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4220870308",
+      "cited_by_count": 7
+    }
+  },
+  {
+    "title": "The Case for Learned Spatial Indexes",
+    "paper_id": "https://arxiv.org/abs/2008.10349",
+    "arxiv_id": "https://arxiv.org/abs/2008.10349",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.LG"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Varun Pandey",
+      "Alexander van Renen",
+      "Andreas Kipf",
+      "Ibrahim Sabek",
+      "Jialin Ding",
+      "Alfons Kemper"
+    ],
+    "abstract": "Spatial data is ubiquitous. Massive amounts of data are generated every day from billions of GPS-enabled devices such as cell phones, cars, sensors, and various consumer-based applications such as Uber, Tinder, location-tagged posts in Facebook, Twitter, Instagram, etc. This exponential growth in spatial data has led the research community to focus on building systems and applications that can process spatial data efficiently. In the meantime, recent research has introduced learned index structures. In this work, we use techniques proposed from a state-of-the art learned multi-dimensional index structure (namely, Flood) and apply them to five classical multi-dimensional indexes to be able to answer spatial range queries. By tuning each partitioning technique for optimal performance, we show that (i) machine learned search within a partition is faster by 11.79\\% to 39.51\\% than binary search when using filtering on one dimension, (ii) the bottleneck for tree structures is index lookup, which could potentially be improved by linearizing the indexed partitions (iii) filtering on one dimension and refining using machine learned indexes is 1.23x to 1.83x times faster than closest competitor which filters on two dimensions, and (iv) learned indexes can have a significant impact on the performance of low selectivity queries while being less effective under higher selectivities.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on spatial indexes and not specifically on synthetic key distributions or B-trees, which are central to the subtopic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Machine Learning and Deep Learning in Synthetic Biology: Key Architectures, Applications, and Challenges",
+    "paper_id": "https://doi.org/10.1021/acsomega.3c05913",
+    "arxiv_id": "https://doi.org/10.1021/acsomega.3c05913",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Manoj Kumar Goshisht"
+    ],
+    "abstract": "Machine learning (ML), particularly deep learning (DL), has made rapid and substantial progress in synthetic biology in recent years. Biotechnological applications of biosystems, including pathways, enzymes, and whole cells, are being probed frequently with time. The intricacy and interconnectedness of biosystems make it challenging to design them with the desired properties. ML and DL have a synergy with synthetic biology. Synthetic biology can be employed to produce large data sets for training models (for instance, by utilizing DNA synthesis), and ML/DL models can be employed to inform design (for example, by generating new parts or advising unrivaled experiments to perform). This potential has recently been brought to light by research at the intersection of engineering biology and ML/DL through achievements like the design of novel biological components, best experimental design, automated analysis of microscopy data, protein structure prediction, and biomolecular implementations of ANNs (Artificial Neural Networks). I have divided this review into three sections. In the first section, I describe predictive potential and basics of ML along with myriad applications in synthetic biology, especially in engineering cells, activity of proteins, and metabolic pathways. In the second section, I describe fundamental DL architectures and their applications in synthetic biology. Finally, I describe different challenges causing hurdles in the progress of ML/DL and synthetic biology along with their solutions.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on ML/DL applications in synthetic biology, not on learned index structures or B-trees in databases."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACS Omega",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4391943312",
+      "cited_by_count": 163
+    }
+  },
+  {
+    "title": "The impact of machine learning on UK financial services",
+    "paper_id": "https://doi.org/10.1093/oxrep/grab016",
+    "arxiv_id": "https://doi.org/10.1093/oxrep/grab016",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Bonnie Buchanan",
+      "Danika Wright"
+    ],
+    "abstract": "Machine learning is an increasingly key influence on the financial services industry. In this paper, we review the roles and impact of machine learning (ML) and artificial intelligence (AI) on the UK financial services industry. We survey the current AI/ML landscape in the UK. ML has had a considerable impact in the areas of fraud and compliance, credit scoring, financial distress prediction, robo-advising and algorithmic trading. We examine these applications using UK examples. We also review the importance of regulation and governance in ML applications to financial services. Finally, we assess the performance of ML during the Covid-19 pandemic and conclude with directions for future research.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on financial services and does not address in-memory range lookups or key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Oxford Review of Economic Policy",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3201668438",
+      "cited_by_count": 51
+    }
+  },
+  {
+    "title": "A Survey of Machine Learning Assisted Continuous-Variable Quantum Key Distribution",
+    "paper_id": "https://doi.org/10.3390/info14100553",
+    "arxiv_id": "https://doi.org/10.3390/info14100553",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Nathan K. Long",
+      "Robert Malaney",
+      "Kenneth J. Grant"
+    ],
+    "abstract": "Continuous-variable quantum key distribution (CV-QKD) shows potential for the rapid development of an information-theoretic secure global communication network; however, the complexities of CV-QKD implementation remain a restrictive factor. Machine learning (ML) has recently shown promise in alleviating these complexities. ML has been applied to almost every stage of CV-QKD protocols, including ML-assisted phase error estimation, excess noise estimation, state discrimination, parameter estimation and optimization, key sifting, information reconciliation, and key rate estimation. This survey provides a comprehensive analysis of the current literature on ML-assisted CV-QKD. In addition, the survey compares the ML algorithms assisting CV-QKD with the traditional algorithms they aim to augment, as well as providing recommendations for future directions for ML-assisted CV-QKD research.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on quantum key distribution and its intersection with machine learning, not on learned index structures or synthetic key distributions in databases."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Information",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4387496392",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "Machine and deep learning methods for radiomics",
+    "paper_id": "https://doi.org/10.1002/mp.13678",
+    "arxiv_id": "https://doi.org/10.1002/mp.13678",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Michele Avanzo",
+      "Lise Wei",
+      "Joseph Stancanello",
+      "Martin Vallières",
+      "Arvind U.K. Rao",
+      "Olivier Morin",
+      "Sarah A. Mattonen",
+      "Issam El Naqa"
+    ],
+    "abstract": "Radiomics is an emerging area in quantitative image analysis that aims to relate large-scale extracted imaging information to clinical and biological endpoints. The development of quantitative imaging methods along with machine learning has enabled the opportunity to move data science research towards translation for more personalized cancer treatments. Accumulating evidence has indeed demonstrated that noninvasive advanced imaging analytics, that is, radiomics, can reveal key components of tumor phenotype for multiple three-dimensional lesions at multiple time points over and beyond the course of treatment. These developments in the use of CT, PET, US, and MR imaging could augment patient stratification and prognostication buttressing emerging targeted therapeutic approaches. In recent years, deep learning architectures have demonstrated their tremendous potential for image segmentation, reconstruction, recognition, and classification. Many powerful open-source and commercial platforms are currently available to embark in new research areas of radiomics. Quantitative imaging research, however, is complex and key statistical principles should be followed to realize its full potential. The field of radiomics, in particular, requires a renewed focus on optimal study design/reporting practices and standardization of image acquisition, feature calculation, and rigorous statistical analysis for the field to move forward. In this article, the role of machine and deep learning as a major computational vehicle for advanced model building of radiomics-based signatures or classifiers, and diverse clinical applications, working principles, research opportunities, and available computational platforms for radiomics will be reviewed with examples drawn primarily from oncology. We also address issues related to common applications in medical physics, such as standardization, feature extraction, model building, and validation.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on radiomics in medical imaging, unrelated to learned index structures or key distributions."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Medical Physics",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3025036301",
+      "cited_by_count": 614
+    }
+  },
+  {
+    "title": "Machine learning in the Chinese stock market",
+    "paper_id": "https://doi.org/10.1016/j.jfineco.2021.08.017",
+    "arxiv_id": "https://doi.org/10.1016/j.jfineco.2021.08.017",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Markus Leippold",
+      "Qian Wang",
+      "Wenyu Zhou"
+    ],
+    "abstract": "We add to the emerging literature on empirical asset pricing in the Chinese stock market by building and analyzing a comprehensive set of return prediction factors using various machine learning algorithms. Contrasting previous studies for the US market, liquidity emerges as the most important predictor, leading us to closely examine the impact of transaction costs. The retail investors’ dominating presence positively affects short-term predictability, particularly for small stocks. Another feature that distinguishes the Chinese market from the US market is the high predictability of large stocks and state-owned enterprises over longer horizons. The out-of-sample performance remains economically significant after transaction costs.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about machine learning in stock market analysis, which is unrelated to index structures or key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Financial Economics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3196503391",
+      "cited_by_count": 594
+    }
+  },
+  {
+    "title": "Machine learning in geosciences and remote sensing",
+    "paper_id": "https://doi.org/10.1016/j.gsf.2015.07.003",
+    "arxiv_id": "https://doi.org/10.1016/j.gsf.2015.07.003",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "David John Lary",
+      "Amir H. Alavi",
+      "Amir H. Gandomi",
+      "Annette L. Walker"
+    ],
+    "abstract": "Learning incorporates a broad range of complex procedures. Machine learning (ML) is a subdivision of artificial intelligence based on the biological learning process. The ML approach deals with the design of algorithms to learn from machine readable data. ML covers main domains such as data mining, difficult-to-program applications, and software applications. It is a collection of a variety of algorithms (e.g. neural networks, support vector machines, self-organizing map, decision trees, random forests, case-based reasoning, genetic programming, etc.) that can provide multivariate, nonlinear, nonparametric regression or classification. The modeling capabilities of the ML-based methods have resulted in their extensive applications in science and engineering. Herein, the role of ML as an effective approach for solving problems in geosciences and remote sensing will be highlighted. The unique features of some of the ML techniques will be outlined with a specific attention to genetic programming paradigm. Furthermore, nonparametric regression and classification illustrative examples are presented to demonstrate the efficiency of ML for tackling the geosciences and remote sensing problems.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on geosciences and remote sensing using machine learning, which is unrelated to index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Geoscience Frontiers",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2218047931",
+      "cited_by_count": 1112
+    }
+  },
+  {
+    "title": "Machine learning and applications in microbiology",
+    "paper_id": "https://doi.org/10.1093/femsre/fuab015",
+    "arxiv_id": "https://doi.org/10.1093/femsre/fuab015",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Stephen J. Goodswen",
+      "Joel Barratt",
+      "Paul J Kennedy",
+      "Alexa Kaufer",
+      "Larissa Calarco",
+      "John Ellis"
+    ],
+    "abstract": "To understand the intricacies of microorganisms at the molecular level requires making sense of copious volumes of data such that it may now be humanly impossible to detect insightful data patterns without an artificial intelligence application called machine learning. Applying machine learning to address biological problems is expected to grow at an unprecedented rate, yet it is perceived by the uninitiated as a mysterious and daunting entity entrusted to the domain of mathematicians and computer scientists. The aim of this review is to identify key points required to start the journey of becoming an effective machine learning practitioner. These key points are further reinforced with an evaluation of how machine learning has been applied so far in a broad scope of real-life microbiology examples. This includes predicting drug targets or vaccine candidates, diagnosing microorganisms causing infectious diseases, classifying drug resistance against antimicrobial medicines, predicting disease outbreaks and exploring microbial interactions. Our hope is to inspire microbiologists and other related researchers to join the emerging machine learning revolution.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on machine learning applications in microbiology, not on index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "FEMS Microbiology Reviews",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3138777723",
+      "cited_by_count": 212
+    }
+  },
+  {
+    "title": "Machine learning in chemoinformatics and drug discovery",
+    "paper_id": "https://doi.org/10.1016/j.drudis.2018.05.010",
+    "arxiv_id": "https://doi.org/10.1016/j.drudis.2018.05.010",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Yu‐Chen Lo",
+      "Stefano Rensi",
+      "Wen Torng",
+      "Russ Biagio Altman"
+    ],
+    "abstract": "Chemoinformatics is an established discipline focusing on extracting, processing and extrapolating meaningful data from chemical structures. With the rapid explosion of chemical 'big' data from HTS and combinatorial synthesis, machine learning has become an indispensable tool for drug designers to mine chemical information from large compound databases to design drugs with important biological properties. To process the chemical data, we first reviewed multiple processing layers in the chemoinformatics pipeline followed by the introduction of commonly used machine learning models in drug discovery and QSAR analysis. Here, we present basic principles and recent case studies to demonstrate the utility of machine learning techniques in chemoinformatics analyses; and we discuss limitations and future directions to guide further development in this evolving field.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on chemoinformatics and drug discovery, which is not relevant to learned index structures or their impact on in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Drug Discovery Today",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2801991413",
+      "cited_by_count": 960
+    }
+  },
+  {
+    "title": "Synthetic Radio Imaging for Quiescent and CME-flare Scenarios",
+    "paper_id": "https://arxiv.org/abs/1809.09750",
+    "arxiv_id": "https://arxiv.org/abs/1809.09750",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Sofia P. Moschou",
+      "Igor V. Sokolov",
+      "Ofer Cohen",
+      "J. J. Drake",
+      "D. Borovikov",
+      "Justin C. Kasper",
+      "Julián D. Alvarado‐Gómez",
+      "Cecilia Garraffo"
+    ],
+    "abstract": "Abstract Radio observations grant access to a wide range of physical processes through different emission mechanisms. These processes range from thermal and quiescent to eruptive phenomena, such as shock waves and particle beams. We present a new synthetic radio imaging tool that calculates and visualizes the bremsstrahlung radio emission. This tool works concurrently with state-of-the-art magnetohydrodynamic simulations of the solar corona using the code Block-Adaptive Tree Solarwind Roe Upwind Scheme (BATS-R-US). Our model produces results that are in good agreement with both high- and low-frequency observations of the solar disk. In this study, a ray-tracing algorithm is used, and the radio intensity is computed along the actual curved ray trajectories. We illustrate the importance of refraction in locating the radio-emitting source by comparison of the radio imaging illustrations when the line of sight is considered instead of the refracted paths. We are planning to incorporate nonthermal radio emission mechanisms in a future version of the radio imaging tool.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is unrelated to learned index structures or B-trees for in-memory range lookups, focusing instead on synthetic radio imaging for solar phenomena."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The Astrophysical Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2893033462",
+      "cited_by_count": 12
+    }
+  },
+  {
+    "title": "A self‐adaptive synthetic over‐sampling technique for imbalanced classification",
+    "paper_id": "https://arxiv.org/abs/1911.11018",
+    "arxiv_id": "https://arxiv.org/abs/1911.11018",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Xiaowei Gu",
+      "Plamen P. Angelov",
+      "Eduardo A. Soares"
+    ],
+    "abstract": "Traditionally, in supervised machine learning, (a significant) part of the available data (usually 50%-80%) is used for training and the rest—for validation. In many problems, however, the data are highly imbalanced in regard to different classes or does not have good coverage of the feasible data space which, in turn, creates problems in validation and usage phase. In this paper, we propose a technique for synthesizing feasible and likely data to help balance the classes as well as to boost the performance in terms of confusion matrix as well as overall. The idea, in a nutshell, is to synthesize data samples in close vicinity to the actual data samples specifically for the less represented (minority) classes. This has also implications to the so-called fairness of machine learning. In this paper, we propose a specific method for synthesizing data in a way to balance the classes and boost the performance, especially of the minority classes. It is generic and can be applied to different base algorithms, for example, support vector machines, k-nearest neighbour classifiers deep neural, rule-based classifiers, decision trees, and so forth. The results demonstrated that (a) a significantly more balanced (and fair) classification results can be achieved and (b) that the overall performance as well as the performance per class measured by confusion matrix can be boosted. In addition, this approach can be very valuable for the cases when the number of actual available labelled data is small which itself is one of the problems of the contemporary machine learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses a technique for handling imbalanced classification, which is unrelated to the topic of learned index structures for in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Intelligent Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2989993634",
+      "cited_by_count": 86
+    }
+  },
+  {
+    "title": "A Self-Adaptive Synthetic Over-Sampling Technique for Imbalanced Classification",
+    "paper_id": "https://openalex.org/W3007204104",
+    "arxiv_id": "https://openalex.org/W3007204104",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Xiaowei Gu",
+      "Plamen Parvanov Angelov",
+      "Soares, Eduardo Almeida"
+    ],
+    "abstract": "Traditionally, in supervised machine learning, (a significant) part of the available data (usually 50%-80%) is used for training and the rest-for validation. In many problems, however, the data are highly imbalanced in regard to different classes or does not have good coverage of the feasible data space which, in turn, creates problems in validation and usage phase. In this paper, we propose a technique for synthesizing feasible and likely data to help balance the classes as well as to boost the performance in terms of confusion matrix as well as overall. The idea, in a nutshell, is to synthesize data samples in close vicinity to the actual data samples specifically for the less represented (minority) classes. This has also implications to the so-called fairness of machine learning. In this paper, we propose a specific method for synthesizing data in a way to balance the classes and boost the performance, especially of the minority classes. It is generic and can be applied to different base algorithms, for example, support vector machines, k-nearest neighbour classifiers deep neural, rule-based classifiers, decision trees, and so forth. The results demonstrated that (a) a significantly more balanced (and fair) classification results can be achieved and (b) that the overall performance as well as the performance per class measured by confusion matrix can be boosted. In addition, this approach can be very valuable for the cases when the number of actual available labelled data is small which itself is one of the problems of the contemporary machine learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on synthetic over-sampling for imbalanced classification, unrelated to learned index structures or key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Lancaster EPrints (Lancaster University)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3007204104",
+      "cited_by_count": 65
+    }
+  },
+  {
+    "title": "Dual‐route synthetic‐to‐real adaption for single image dehazing",
+    "paper_id": "https://doi.org/10.1049/ipr2.12995",
+    "arxiv_id": "https://doi.org/10.1049/ipr2.12995",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Yingxu Qiao",
+      "Zhanqiang Huo",
+      "Sensen Meng"
+    ],
+    "abstract": "Abstract Single image dehazing in real scenarios is still a particularly challenging task due to the large domain discrepancy between synthetic and real hazy images. To address this problem, the dual‐route domain‐aware adaptation framework with the bridging domain is proposed. First, inspired by the effective multistage strategy in low‐level tasks, the bridging domain is constructed with the color‐preserved adaptive histogram equalization to facilitate the adaptation and improve the performance of real hazy images. Second, the totally shared structure is relaxed and the residual dual‐path domain‐aware modules (RDDM) for synthetic and the bridging domains are proposed, which facilitates extracting the domain‐specific haze information with the different parameters. Third, a half‐cyclic constraint is proposed for the unsupervised hazy images to avoid structure distortion during the unsupervised adversarial training process. Finally, for convenience in the inference stage, feature enhancement modules (FEM) are proposed for the original real hazy images to learn the pre‐process operation in the training stage. Extensive qualitative and quantitative experiments demonstrate that the proposed method significantly improves the dehazing performance on synthetic and real hazy images.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image dehazing, which is unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IET Image Processing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4388852066",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "Partial Adaptive Indexing for Approximate Query Answering",
+    "paper_id": "https://arxiv.org/abs/2407.18702",
+    "arxiv_id": "https://arxiv.org/abs/2407.18702",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Stavros Maroulis",
+      "Nikos Bikakis",
+      "Vassilis Stamatopoulos",
+      "George Papastefanatos"
+    ],
+    "abstract": "In data exploration, users need to analyze large data files quickly, aiming to minimize data-to-analysis time. While recent adaptive indexing approaches address this need, they are cases where demonstrate poor performance. Particularly, during the initial queries, in regions with a high density of objects, and in very large files over commodity hardware. This work introduces an approach for adaptive indexing driven by both query workload and user-defined accuracy constraints to support approximate query answering. The approach is based on partial index adaptation which reduces the costs associated with reading data files and refining indexes. We leverage a hierarchical tile-based indexing scheme and its stored metadata to provide efficient query evaluation, ensuring accuracy within user-specified bounds. Our preliminary evaluation demonstrates improvement on query evaluation time, especially during initial user exploration.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on adaptive indexing for approximate query answering and doesn't specifically address the impact of synthetic key distributions on learned index structures or B-trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4402963453",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Adaptive Indexing & Smart Materialization: The Future of Database Intelligence",
+    "paper_id": "https://doi.org/10.32996/jcsts.2025.7.8.47",
+    "arxiv_id": "https://doi.org/10.32996/jcsts.2025.7.8.47",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Shashishekar Hullahally Anantharamu"
+    ],
+    "abstract": "The panorama of database control is experiencing a profound transformation through the integration of artificial intelligence and machine learning technologies, basically changing how agencies manage records storage, retrieval, and optimization. Modern database architectures are evolving from static, manually configured systems in the direction of dynamic, self-optimizing structures capable of independent decision-making throughout multiple operational dimensions. Adaptive indexing techniques leverage reinforcement learning algorithms to continuously monitor query overall performance and automatically modify indexing configurations based on determined workload styles, getting rid of the need for manual database administration knowledge. Vector-based semantic search engines utilize dense embeddings generated via transformer models to apprehend contextual relationships among documents and queries, enabling the retrieval of semantically comparable content beyond conventional keyword matching obstacles. Herbal language query interfaces democratize database access by translating conversational queries into executable instructions through state-of-the-art neural semantic parsing strategies, making statistical insights available to non-technical stakeholders. Privacy-maintaining federated database structures allow collaborative analytics throughout organizational boundaries whilst retaining fact confidentiality through advanced cryptographic techniques, which include homomorphic encryption and differential privacy mechanisms. Autonomous database management structures represent the top of the AI-driven database era, incorporating coordinated system mastering subsystems that cope with provisioning, configuration tuning, fault detection, and performance optimization without human intervention. Those enhancements together promise to revolutionize database control by reducing administrative overhead, improving ordinary overall performance, and permitting smart structures that constantly adapt to converting operational necessities while keeping the most pleasant typical performance throughout various workload situations.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses adaptive indexing in AI-driven databases but doesn't focus on synthetic key distributions or B-trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Computer Science and Technology Studies",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7216339060",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Reliability as a Key Driver for a Sustainable Design of Adaptive Load-Bearing Structures",
+    "paper_id": "https://doi.org/10.3390/su14020895",
+    "arxiv_id": "https://doi.org/10.3390/su14020895",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Dshamil Efinger",
+      "Andreas Ostertag",
+      "Martin Dazer",
+      "David Borschewski",
+      "Stefan Albrecht",
+      "Bernd Bertsche"
+    ],
+    "abstract": "The consumption of construction materials and the pollution caused by their production can be reduced by the use of reliable adaptive load-bearing structures. Adaptive load-bearing structures are able to adapt to different load cases by specifically manipulating internal stresses using actuators installed in the structure. One main aspect of quality is reliability. A verification of reliability, and thus the safety of conventional structures, was a design issue. When it comes to adaptive load-bearing structures, the material savings reduce the stiffness of the structure, whereby integrated actuators with sensors and a control take over the stiffening. This article explains why the conventional design process is not sufficient for adaptive load-bearing structures and proposes a method for demonstrating improved reliability and environmental sustainability. For this purpose, an exemplary adaptive load-bearing structure is introduced. A linear elastic model, simulating tension in the elements of the adaptive load-bearing structure, supports the analysis. By means of a representative local load-spectrum, the operating life is estimated based on Woehler curves given by the Eurocode for the critical notches. Environmental sustainability is increased by including reliability and sustainability in design. For an exemplary high-rise adaptive load-bearing structure, this increase is more than 50%.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is not relevant as it deals with adaptive load-bearing structures in construction, unrelated to learned index structures or synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Sustainability",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4210548257",
+      "cited_by_count": 9
+    }
+  }
+]

@@ -1,0 +1,497 @@
+[
+  {
+    "cite_as": "(Kraska et al., 2018)",
+    "title": "The Case for Learned Index Structures",
+    "year": 2018,
+    "paper_id": "https://arxiv.org/abs/1712.01208",
+    "subsections": [
+      "Fundamentals of Learned Index Structures",
+      "Optimizing Learned Index Structures"
+    ],
+    "peer_reviewed": true,
+    "venue": "ACM SIGMOD International Conference on Management of Data (SIGMOD)",
+    "cited_by_count": 956,
+    "full_text_read": true,
+    "reliable": false,
+    "unresolved_issues": [
+      "Learned indexes achieved up to 70% faster speeds while reducing memory usage by an order of magnitude when compared to cache-optimized B-Trees.",
+      "77.5% conflict reduction for learned hash maps, map data"
+    ],
+    "relevance": 5,
+    "methodology": "The authors propose using learned models, including neural networks, to substitute traditional index structures by predicting the positions of records based on the data's learned sort order or structure. They explore using these models to create learned index structures and evaluate their performance over synthetic and real-world datasets. The learned models include various configurations of neural networks for predicting record positions and hash-model indexes for enhanced hash function performance. Recursive-model indexes (RMI) and hybrid indexes are also discussed as methods to implement these learned models effectively.",
+    "results": "Learned indexes achieved up to 70% faster speeds while reducing memory usage by an order of magnitude when compared to cache-optimized B-Trees. The learned index was up to 1.5x - 3x faster and up to two orders of magnitude smaller in size across different datasets tested. For hash maps, learned hash functions were able to reduce conflicts by up to 77%. In existence indexes, the integration of machine learning models with traditional Bloom filters pointed to significant memory savings, especially with hardware acceleration potential.",
+    "key_numbers": [
+      {
+        "metric": "lookup time",
+        "value": "1250 predictions per second",
+        "condition": "naïve model execution with TensorFlow, Web-server logs dataset"
+      },
+      {
+        "metric": "lookup time",
+        "value": "≈300ns",
+        "condition": "B-Tree traversal, baseline comparison"
+      },
+      {
+        "metric": "conflicts",
+        "value": "77.5%",
+        "condition": "conflict reduction for learned hash maps, map data"
+      },
+      {
+        "metric": "model execution time",
+        "value": "25-40ns",
+        "condition": "learned hash functions"
+      }
+    ],
+    "limitations": "The paper highlights challenges such as how to handle write-heavy workloads and the initial technological alignment required for implementing learned indexes, pointing out that current implementations focus on read-optimized scenarios. Further research is needed into handling non-monotonic model predictions and adapting more complex data structures, like disk-resident data or hybrid indexing with adaptive thresholds for different data distribution scenarios."
+  },
+  {
+    "cite_as": "(Wu et al., 2021)",
+    "title": "Updatable learned index with precise positions",
+    "year": 2021,
+    "paper_id": "https://arxiv.org/abs/2104.05520",
+    "subsections": [
+      "Fundamentals of Learned Index Structures",
+      "Optimizing Learned Index Structures"
+    ],
+    "peer_reviewed": true,
+    "venue": "Proceedings of the VLDB Endowment",
+    "cited_by_count": 145,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The authors propose an approach called LIPP (Learned Index with Precise Positions) that extends existing learned index frameworks to better handle updates. LIPP utilizes a tree structure where a dynamic adjustment strategy is employed to maintain a tightly bounded tree height during updates. By ensuring precise key-to-position mappings and creating new child nodes for conflicting entries, LIPP eliminates the 'last mile' search problem seen in other learned indexes. They use kernelized linear models to distribute inserted elements evenly and adjust tree structures dynamically to control height.",
+    "results": "LIPP outperforms state-of-the-art methods in different workloads, achieving up to 2.8x the throughput of ALEX and up to 9.8x that of traditional B+Trees in read-only operations. For write-heavy workloads, LIPP offers up to 2.9x higher throughput than ALEX. Index sizes are comparable or smaller than existing methods, with only a minor increase due to the structure used to handle conflicting entries. Range queries are up to 1.5x faster than ALEX. The bulkload times are less than half of those for ALEX.",
+    "key_numbers": [
+      {
+        "metric": "Read-Only Throughput",
+        "value": "2.8x",
+        "condition": "compared to ALEX"
+      },
+      {
+        "metric": "Write-Heavy Throughput",
+        "value": "2.9x",
+        "condition": "compared to ALEX"
+      },
+      {
+        "metric": "Read-Heavy Throughput",
+        "value": "13.5x",
+        "condition": "compared to PGM"
+      },
+      {
+        "metric": "Read-Only Throughput",
+        "value": "9.8x",
+        "condition": "compared to B+Tree"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Ji et al., 2025)",
+    "title": "LIOF: Make the Learned Index Learn Faster With Higher Accuracy",
+    "year": 2025,
+    "paper_id": "https://doi.org/10.1109/tkde.2025.3548298",
+    "subsections": [
+      "Fundamentals of Learned Index Structures",
+      "Impact of Synthetic Key Distributions"
+    ],
+    "peer_reviewed": true,
+    "venue": "IEEE Transactions on Knowledge and Data Engineering",
+    "cited_by_count": 2,
+    "full_text_read": false,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The authors present the Learned Index Optimization Framework (LIOF), which focuses on expediting training and enhancing accuracy for one-dimensional and multi-dimensional learned indexes. LIOF uses an optimization strategy inspired by meta-learning, facilitating optimized initial parameters for index node models. It includes a data-driven encoder and a parameter-centric decoder network, translating key distribution into a latent representation and decoding it into optimized parameters. Additionally, LIOF employs a monotonic regularizer and focal loss to guide training, utilizing key distribution characteristics for efficiency and precision.",
+    "results": "Through experiments on both real-world and synthetic datasets, the framework demonstrates significant improvements in training efficiency and predictive accuracy of learned indexes. However, the exact quantitative results are not provided in the abstract.",
+    "key_numbers": [],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Wu et al., 2022)",
+    "title": "NFL: Robust Learned Index via Distribution Transformation",
+    "year": 2022,
+    "paper_id": "https://arxiv.org/abs/2205.11807",
+    "subsections": [
+      "Fundamentals of Learned Index Structures"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 2,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The proposed approach introduces a two-stage Normalizing-Flow-Learned index framework (NFL). Firstly, a Numerical Normalizing Flow (Numerical NF) transforms the original key distribution into a near-uniform distribution. Secondly, based on the transformed key space, an After-Flow Learned Index (AFLI) is constructed using simple linear models to approximate the transformed CDF. The methodology includes key feature space expansion for robust model training and optimization strategies to ensure efficiency without compromising transformation quality.",
+    "results": "NFL achieved significant improvements over baselines, such as a 2.34x to 7.45x increase in throughput on read-only workloads and reduced tail latency by 58.68% to 80.77%. On read-heavy workloads, the proposed method decreased P99 throughput latency by 26.64% compared to LIPP. Additionally, the NFL consistently maintained lower tail conflict degrees after inserting new keys, indicating effective distribution transformation. Bulk loading time for NFL was 13.42 seconds on average, offering acceptable performance trade-offs.",
+    "key_numbers": [
+      {
+        "metric": "Throughput Increase (Read-Only)",
+        "value": "2.34x",
+        "condition": "Compared to LIPP"
+      },
+      {
+        "metric": "Throughput Increase (Read-Only)",
+        "value": "3.82x",
+        "condition": "Compared to PGM-Index"
+      },
+      {
+        "metric": "Reduction in P99 Tail Latency (Read-Only)",
+        "value": "58.68%",
+        "condition": "Compared to LIPP"
+      },
+      {
+        "metric": "Tail Conflict Degree",
+        "value": "4",
+        "condition": "LLT workload after running phase with NFL"
+      },
+      {
+        "metric": "Bulk Loading Time",
+        "value": "13.42 seconds",
+        "condition": "Average time for 100 million keys"
+      },
+      {
+        "metric": "Throughput Increase (Read-Heavy)",
+        "value": "72.22%",
+        "condition": "Compared to LIPP"
+      },
+      {
+        "metric": "Reduction in P99 Latency (Read-Heavy)",
+        "value": "26.64%",
+        "condition": "Compared to LIPP"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Rao et al., 2000)",
+    "title": "Making B+- trees cache conscious in main memory",
+    "year": 2000,
+    "paper_id": "https://doi.org/10.1145/335191.335449",
+    "subsections": [
+      "B-Trees for In-Memory Range Lookups"
+    ],
+    "peer_reviewed": true,
+    "venue": "ACM SIGMOD Record",
+    "cited_by_count": 380,
+    "full_text_read": false,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The authors propose 'Cache Sensitive B+-Trees' (CSB+-Trees), a variant designed to improve cache line utilization by storing all child nodes of a node contiguously and maintaining only the address of the first child. By adding an offset, other children can be accessed, enhancing cache utilization. Two variants, Segmented CSB+-Trees and Full CSB+-Trees, are introduced. Segmented CSB+-Trees divide child nodes into segments to lower copying costs during splits, while Full CSB+-Trees preallocate space for a node group, thus reducing split costs.",
+    "results": "The research claims that CSB+-Trees are beneficial for a wide range of applications, implying improved cache consciousness while maintaining the efficiency of updates, though specific quantitative results or performance metrics are not provided in the abstract.",
+    "key_numbers": [],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Sun et al., 2014)",
+    "title": "Evaluation of B+-Tree and CSB+-Tree in Main Memory Database",
+    "year": 2014,
+    "paper_id": "https://doi.org/10.4028/www.scientific.net/amm.571-572.580",
+    "subsections": [
+      "B-Trees for In-Memory Range Lookups"
+    ],
+    "peer_reviewed": true,
+    "venue": "Applied Mechanics and Materials",
+    "cited_by_count": 0,
+    "full_text_read": false,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The paper proposes a cost model specifically tailored for B+-Tree and CSB+-Tree in the context of main memory databases. The approach involves analyzing the fundamental performance factors of these indexes. The methodology includes performing experimental evaluations to validate and refine the cost model, allowing for a data-driven understanding of index efficiency and optimization in main memory settings.",
+    "results": "Not mentioned in the text",
+    "key_numbers": [],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Ferragina et al., 2020)",
+    "title": "The PGM-index",
+    "year": 2020,
+    "paper_id": "https://arxiv.org/abs/1910.06169",
+    "subsections": [
+      "Comparative Performance Evaluations"
+    ],
+    "peer_reviewed": true,
+    "venue": "Proceedings of the VLDB Endowment",
+    "cited_by_count": 299,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The methodology proposed involves using a Piecewise Geometric Model index (PGM-index) that constructs an optimal number of linear models to index data, unlike traditional data structures which rely more on nodes and other constructs. The PGM-index adapts a recursive construction to enhance its selectivity by learning segments that cover sequences of data points. Unlike other learned index structures, the PGM-index is purely constructed from learned models without resorting to traditional data structures at any hierarchy level, aiming to optimize both space and time more efficiently. Additionally, the paper introduces variants of the PGM-index like a compressed version, a distribution-aware version, and a multicriteria version that auto-tunes itself to the data distribution and seeks to balance space and time constraints as needed.",
+    "results": "The experiments demonstrated significant space advantages of the PGM-index over traditional data structures, achieving improvements in space occupancy of up to four orders of magnitude compared to the B+-tree and up to 82.7 times compared to the CSS-tree, while maintaining similar or superior query time performance. With ε-values of 512, the PGM-index could store a Web logs dataset with only 5 orders of magnitude fewer segments than original keys, and construction times were typically only a few seconds. The multivariate PGM-index showed flexibility in adapting to changing constraints, whereas the compressed PGM-index reduced distinct slopes by up to 99.94% for further space savings. The experiments also confirmed theoretical predictions about space-time trade-offs.",
+    "key_numbers": [
+      {
+        "metric": "space savings",
+        "value": "63.3%",
+        "condition": "compared to FITing-tree"
+      },
+      {
+        "metric": "space savings",
+        "value": "82.7×",
+        "condition": "compared to CSS-tree"
+      },
+      {
+        "metric": "space savings",
+        "value": "4 orders of magnitude",
+        "condition": "compared to B+-tree"
+      },
+      {
+        "metric": "Mean Absolute Error (MAE)",
+        "value": "226±139",
+        "condition": "PGM-index with ε = 512"
+      },
+      {
+        "metric": "Mean Absolute Error (MAE)",
+        "value": "892±3729",
+        "condition": "RMI with 32K segments"
+      },
+      {
+        "metric": "slope reduction",
+        "value": "99.94%",
+        "condition": "maximum reduction for PGM-index"
+      },
+      {
+        "metric": "Error in predicting position",
+        "value": "ε = 2",
+        "condition": "FITing-tree approximation"
+      },
+      {
+        "metric": "Construction time",
+        "value": "3.1 seconds",
+        "condition": "PGM-index construction of Web logs dataset"
+      }
+    ],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Marcus et al., 2020)",
+    "title": "Benchmarking learned indexes",
+    "year": 2020,
+    "paper_id": "https://arxiv.org/abs/2006.12804",
+    "subsections": [
+      "Comparative Performance Evaluations"
+    ],
+    "peer_reviewed": true,
+    "venue": "Proceedings of the VLDB Endowment",
+    "cited_by_count": 153,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The study presents a unified and open-source benchmarking suite for evaluating learned index structures alongside traditional baselines. It includes real-world datasets and tests the performance of three learned index structures: Recursive Model Indexes (RMI), Radix Spline Indexes (RS), and Piecewise Geometric Model (PGM) indexes. The methodology includes Pareto analysis of index size and performance trade-offs, and examines various system factors such as caching, multi-threading, and cache misses.",
+    "results": "Learned index structures like RMIs provide substantial performance improvements, achieving lookup times lower than 200 ns for the amzn dataset at an index size of 48 MB, significantly outperforming traditional BTrees in speed. While traditional structures become less effective as size increases, learned structures maintain optimal performance/size trade-offs. Significantly, cache misses are identified as a critical factor explaining index structure performance. The study finds a 2x to 2.5x performance advantage of learned indexes under warm cache conditions.",
+    "key_numbers": [
+      {
+        "metric": "Lookup time",
+        "value": "180.90 ns",
+        "condition": "RMIs on amzn dataset, size 48MB"
+      },
+      {
+        "metric": "Dataset size",
+        "value": "200M keys",
+        "condition": "Across all datasets for evaluation"
+      },
+      {
+        "metric": "CPU",
+        "value": "Intel Xeon Gold 6230 @ 2.10GHz",
+        "condition": "Used for experiments"
+      },
+      {
+        "metric": "RAM",
+        "value": "256 GB",
+        "condition": "System capacity for experiments"
+      },
+      {
+        "metric": "Size",
+        "value": "14.0 MB",
+        "condition": "PGM on amzn dataset"
+      }
+    ],
+    "limitations": "The study focuses exclusively on read-only workloads and does not cover scenarios where the index structures are part of broader applications. Additionally, the study does not evaluate write-heavy databases or mixed workload scenarios, and these are suggested as future research directions."
+  },
+  {
+    "cite_as": "(Sun et al., 2023)",
+    "title": "Learned Index: A Comprehensive Experimental Evaluation",
+    "year": 2023,
+    "paper_id": "https://doi.org/10.14778/3594512.3594528",
+    "subsections": [
+      "Comparative Performance Evaluations"
+    ],
+    "peer_reviewed": true,
+    "venue": "Proceedings of the VLDB Endowment",
+    "cited_by_count": 76,
+    "full_text_read": false,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The approach involves a detailed review of existing learned indexes and discusses design choices related to key components such as key lookup (addressing position inference and position refinement), key insert, concurrency, and bulk loading. Additionally, the paper provides a testbed intended to assist researchers in designing and testing new learned indexes. The methodology focuses on comparing state-of-the-art learned indexes within a uniform experimental framework to ensure consistent and fair evaluation.",
+    "results": "Not mentioned in the text",
+    "key_numbers": [],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Li et al., 2023)",
+    "title": "DILI: A Distribution-Driven Learned Index (Extended version)",
+    "year": 2023,
+    "paper_id": "https://arxiv.org/abs/2304.08817",
+    "subsections": [
+      "Comparative Performance Evaluations"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 1,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "DILI employs a distribution-driven approach to learned indexing by creating hierarchical structures using linear regression models at each node. Initially, a bottom-up tree (BU-Tree) is built based on both global and local key distributions. Then, DILI is constructed in a top-down manner analogously to the BU-Tree but with individualized fanouts for internal nodes, which are determined by local key distributions. This ensures that each internal node’s range is equally divided for efficient key search. Leaf nodes use machine learning models for accurate data positioning, optimizing both search performance and update capabilities.",
+    "results": "DILI significantly outperforms competitors such as ALEX, B+Tree, and LIPP in terms of lookup time, achieving up to 34% improvement over LIPP. For example, DILI achieves a lookup time of 150 ns on the FB dataset, compared to 197 ns with LIPP. DILI also shows superiority over RMI and RS, particularly because of its efficient leaf node searching without needing local searches inside leaf nodes, unlike other competitors. The experiments indicate that DILI retains lower memory consumption while maintaining highly accurate predictions.",
+    "key_numbers": [
+      {
+        "metric": "Lookup time",
+        "value": "150 ns",
+        "condition": "DILI on FB dataset"
+      },
+      {
+        "metric": "Lookup time",
+        "value": "197 ns",
+        "condition": "LIPP on FB dataset"
+      },
+      {
+        "metric": "Lookup time",
+        "value": "462 ns",
+        "condition": "ALEX (64MB) on FB dataset"
+      },
+      {
+        "metric": "Lookup time",
+        "value": "215 ns",
+        "condition": "RMI Large on FB dataset"
+      },
+      {
+        "metric": "Lookup time",
+        "value": "398 ns",
+        "condition": "RS Small on FB dataset"
+      },
+      {
+        "metric": "Lookup time",
+        "value": "305 ns",
+        "condition": "RS Large on FB dataset"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Cui et al., 2025)",
+    "title": "Towards Optimizing Learned Index for High Performance, Memory Efficiency and NUMA Awareness",
+    "year": 2025,
+    "paper_id": "https://doi.org/10.1145/3736168",
+    "subsections": [
+      "Optimizing Learned Index Structures"
+    ],
+    "peer_reviewed": true,
+    "venue": "ACM Transactions on Architecture and Code Optimization",
+    "cited_by_count": 1,
+    "full_text_read": false,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "DiffLex's design involves differentiated management of data based on its popularity. It stores newly inserted data in sparse delta arrays and frequently accessed data in sparse hot cache arrays for optimal performance. To manage memory costs effectively, the system stores cold data in dense arrays with compression. DiffLex also partitions sparse deltas and replicates hot cache arrays across multiple NUMA nodes to ensure NUMA-awareness. Additionally, a persistent version of DiffLex is developed for use with emerging persistent memory devices.",
+    "results": "The evaluation of DiffLex demonstrates a 3.88× improvement in performance when compared to certain state-of-the-art learned indexes, and a 1.82× improvement over others. This significant performance enhancement is achieved while sustaining a compact index size, showcasing its efficiency in terms of memory usage. DiffLex addresses performance and space tradeoffs by managing data based on popularity, storing hot data in sparse cache arrays, and cold data in dense arrays with compression. Furthermore, DiffLex ensures NUMA-awareness by partitioning sparse deltas and replicating hot cache arrays across multiple NUMA nodes, optimizing its performance in platforms with multiple NUMA nodes.",
+    "key_numbers": [
+      {
+        "metric": "Performance improvement",
+        "value": "3.88×",
+        "condition": "compared to state-of-the-art learned indexes"
+      },
+      {
+        "metric": "Performance improvement",
+        "value": "1.82×",
+        "condition": "compared to state-of-the-art learned indexes"
+      }
+    ],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Ge et al., 2023)",
+    "title": "SALI: A Scalable Adaptive Learned Index Framework based on Probability Models",
+    "year": 2023,
+    "paper_id": "https://arxiv.org/abs/2308.15012",
+    "subsections": [
+      "Optimizing Learned Index Structures"
+    ],
+    "peer_reviewed": true,
+    "venue": "Proceedings of the ACM on Management of Data",
+    "cited_by_count": 29,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "SALI introduces a probability-based framework that improves scalability by transforming statistical maintenance into lightweight probability models. This model predicts the optimal adaptation time for a node based on insertion and usage patterns, thereby reducing the overhead associated with statistics. Furthermore, the framework includes node-evolving strategies that dynamically adjust the structure of the index by creating gaps for high insertion nodes and flattening frequently accessed nodes for better retrieval performance. SALI applies these methodologies within the LIPP structure, enabling fine-grained lock operations to enhance concurrency.",
+    "results": "SALI demonstrates improved scalability and concurrency compared to other learned indexes. In write-only workloads, SALI outperformed ALEX+ and ART-OLC with throughput improvements of up to 47% and 73% in the COVID dataset. Under read-intensive workloads, SALI surpassed ART-OLC by 37% and ALEX+ by 55%. In balanced workloads, SALI maintained high performance, outperforming other indexes. The probability model and evolving strategies in SALI provided adaptive performance benefits, significantly enhancing insert throughput under hot-write scenarios by up to 80%.",
+    "key_numbers": [
+      {
+        "metric": "Throughput Improvement",
+        "value": "47%",
+        "condition": "COVID dataset, Write-only, 60 threads"
+      },
+      {
+        "metric": "Throughput Improvement",
+        "value": "73%",
+        "condition": "COVID dataset, Write-only, 60 threads"
+      },
+      {
+        "metric": "Performance Improvement",
+        "value": "32%-80%",
+        "condition": "Hot-write workloads"
+      }
+    ],
+    "limitations": "The text hints at limitations related to balancing the overheads of evolving operations and the potential limitations inherent in these strategies. It also refers to issues of scalability concerning the maintenance of statistical information in concurrent environments and sometimes the necessity for periodic rebuilding of index structures."
+  },
+  {
+    "cite_as": "(Heidari et al., 2024)",
+    "title": "UpLIF: An Updatable Self-Tuning Learned Index Framework",
+    "year": 2024,
+    "paper_id": "https://arxiv.org/abs/2408.04113",
+    "subsections": [
+      "Optimizing Learned Index Structures"
+    ],
+    "peer_reviewed": true,
+    "venue": "Lecture notes in computer science",
+    "cited_by_count": 3,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "UpLIF uses a hybrid approach combining placeholders and delta buffers to handle updates efficiently without retraining. A Balanced Model Adjustment Tree (BMAT) is introduced within UpLIF to manage updates and construct model approximations using reinforcement learning for model optimization. This approach helps dynamically adjust the index structure by tuning parameters such as bias and variance. The core idea is to balance model adjustment through a tree structure and adapt the model using reinforcement learning to maintain performance while accommodating updates seamlessly.",
+    "results": "UpLIF achieved up to 3.12× higher throughput compared to other indexing methods in write-heavy workloads. It showed between 2.14× to 3.18× performance improvement depending on workload and dataset combinations while maintaining low memory consumption. Its memory usage was up to 1000× lower than DILI in certain contexts due to strategic use of placeholders. Even in distribution shift scenarios, UpLIF maintained up to 1.76× throughput compared to DILI. Range query response times were significantly reduced, outperforming competitors by 55% to 70%.",
+    "key_numbers": [
+      {
+        "metric": "Throughput improvement",
+        "value": "3.12×",
+        "condition": "compared to other methods in write-heavy workloads"
+      },
+      {
+        "metric": "Memory usage reduction",
+        "value": "1000×",
+        "condition": "in certain contexts compared to DILI"
+      },
+      {
+        "metric": "Throughput",
+        "value": "5.4 million ops/sec",
+        "condition": "Read-Only workload on WikiTS dataset"
+      },
+      {
+        "metric": "Throughput",
+        "value": "3.9 million ops/sec",
+        "condition": "Write-Heavy workload on Logn dataset"
+      },
+      {
+        "metric": "Throughput",
+        "value": "2.7 million ops/sec",
+        "condition": "Distribution Shift workload on WikiTS dataset"
+      }
+    ],
+    "limitations": "Not mentioned in the text"
+  }
+]

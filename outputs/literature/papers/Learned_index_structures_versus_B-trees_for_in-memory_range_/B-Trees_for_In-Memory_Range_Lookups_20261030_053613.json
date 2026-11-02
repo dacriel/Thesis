@@ -1,0 +1,1128 @@
+[
+  {
+    "title": "Making B+- trees cache conscious in main memory",
+    "paper_id": "https://doi.org/10.1145/335191.335449",
+    "arxiv_id": "https://doi.org/10.1145/335191.335449",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2000,
+    "authors": [
+      "Jun Rao",
+      "Kenneth Andrew Ross"
+    ],
+    "abstract": "Previous research has shown that cache behavior is important for main memory index structures. Cache conscious index structures such as Cache Sensitive Search Trees (CSS-Trees) perform lookups much faster than binary search and T-Trees. However, CSS-Trees are designed for decision support workloads with relatively static data. Although B + -Trees are more cache conscious than binary search and T-Trees, their utilization of a cache line is low since half of the space is used to store child pointers. Nevertheless, for applications that require incremental updates, traditional B + -Trees perform well. Our goal is to make B + -Trees as cache conscious as CSS-Trees without increasing their update cost too much. We propose a new indexing technique called “Cache Sensitive B + -Trees” (CSB + -Trees). It is a variant of B + -Trees that stores all the child nodes of any given node contiguously, and keeps only the address of the first child in each node. The rest of the children can be found by adding an offset to that address. Since only one child pointer is stored explicitly, the utilization of a cache line is high. CSB + -Trees support incremental updates in a way similar to B + -Trees. We also introduce two variants of CSB + -Trees. Segmented CSB + -Trees divide the child nodes into segments. Nodes within the same segment are stored contiguously and only pointers to the beginning of each segment are stored explicitly in each node. Segmented CSB + -Trees can reduce the copying cost when there is a split since only one segment needs to be moved. Full CSB + -Trees preallocate space for the full node group and thus reduce the split cost. Our performance studies show that CSB + -Trees are useful for a wide range of applications.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses optimizations for B-Trees in memory, relevant to the subtopic of B-Trees for in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The research addresses how to make B+-Trees more cache conscious in main memory without significantly increasing their update costs. This is important because, while B+-Trees perform well with incremental updates, their cache line utilization is low due to half of their space being used for child pointers. Improving cache consciousness could enhance the performance of applications requiring frequent data lookups and modifications.",
+      "methodology": "The authors propose 'Cache Sensitive B+-Trees' (CSB+-Trees), a variant designed to improve cache line utilization by storing all child nodes of a node contiguously and maintaining only the address of the first child. By adding an offset, other children can be accessed, enhancing cache utilization. Two variants, Segmented CSB+-Trees and Full CSB+-Trees, are introduced. Segmented CSB+-Trees divide child nodes into segments to lower copying costs during splits, while Full CSB+-Trees preallocate space for a node group, thus reducing split costs.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "The research claims that CSB+-Trees are beneficial for a wide range of applications, implying improved cache consciousness while maintaining the efficiency of updates, though specific quantitative results or performance metrics are not provided in the abstract.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": [
+        "Previous research has shown that cache behavior is important for main memory index structures."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "CSB+-Trees support incremental updates in a way similar to B+-Trees.",
+        "Segmented CSB+-Trees can reduce the copying cost when there is a split since only one segment needs to be moved."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research addresses how to make B+-Trees more cache conscious in main memory without significantly increasing their update costs. This is important because, while B+-Trees perform well with incremental updates, their cache line utilization is low due to half of their space being used for child pointers. Improving cache consciousness could enhance the performance of applications requiring frequent data lookups and modifications.\n\nMETHODOLOGY: The authors propose 'Cache Sensitive B+-Trees' (CSB+-Trees), a variant designed to improve cache line utilization by storing all child nodes of a node contiguously and maintaining only the address of the first child. By adding an offset, other children can be accessed, enhancing cache utilization. Two variants, Segmented CSB+-Trees and Full CSB+-Trees, are introduced. Segmented CSB+-Trees divide child nodes into segments to lower copying costs during splits, while Full CSB+-Trees preallocate space for a node group, thus reducing split costs.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: The research claims that CSB+-Trees are beneficial for a wide range of applications, implying improved cache consciousness while maintaining the efficiency of updates, though specific quantitative results or performance metrics are not provided in the abstract.\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"Previous research has shown that cache behavior is important for main memory index structures.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM SIGMOD Record",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2160404300",
+      "cited_by_count": 380
+    }
+  },
+  {
+    "title": "Evaluation of B+-Tree and CSB+-Tree in Main Memory Database",
+    "paper_id": "https://doi.org/10.4028/www.scientific.net/amm.571-572.580",
+    "arxiv_id": "https://doi.org/10.4028/www.scientific.net/amm.571-572.580",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Feng Dong Sun",
+      "Lan Wang"
+    ],
+    "abstract": "Index is indispensable in database system to speeding up data access. Commonly used indexes in main memory databases are B+-Tree, T-Tree and their variants. Cost model of main memory database are more complex than disk-oriental database, and relatively little work has been done on this area. This paper establishes a cost model for B+-Tree and CSB+-Tree, analyzes their main performance factors. We perform several experiment evaluations on the cost model.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper evaluates B+-Trees in main memory settings, making it relevant to the subtopic of B-Trees for in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper addresses the problem of evaluating the efficiency of indexing mechanisms, specifically B+-Tree and CSB+-Tree, in main memory databases. Indexes are crucial for accelerating data access in database systems, and their performance in main memory settings can be significantly different from disk-based databases. The research aims to establish a cost model for these indexes and analyze the main performance factors impacting their effectiveness. This research is important as it helps in optimizing data retrieval in modern main memory databases, where traditional cost models may no longer apply.",
+      "methodology": "The paper proposes a cost model specifically tailored for B+-Tree and CSB+-Tree in the context of main memory databases. The approach involves analyzing the fundamental performance factors of these indexes. The methodology includes performing experimental evaluations to validate and refine the cost model, allowing for a data-driven understanding of index efficiency and optimization in main memory settings.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "Not mentioned in the text",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": [
+        "Index is indispensable in database system to speeding up data access."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of evaluating the efficiency of indexing mechanisms, specifically B+-Tree and CSB+-Tree, in main memory databases. Indexes are crucial for accelerating data access in database systems, and their performance in main memory settings can be significantly different from disk-based databases. The research aims to establish a cost model for these indexes and analyze the main performance factors impacting their effectiveness. This research is important as it helps in optimizing data retrieval in modern main memory databases, where traditional cost models may no longer apply.\n\nMETHODOLOGY: The paper proposes a cost model specifically tailored for B+-Tree and CSB+-Tree in the context of main memory databases. The approach involves analyzing the fundamental performance factors of these indexes. The methodology includes performing experimental evaluations to validate and refine the cost model, allowing for a data-driven understanding of index efficiency and optimization in main memory settings.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: Not mentioned in the text\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"Index is indispensable in database system to speeding up data access.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Applied Mechanics and Materials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1997559419",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "An Efficient B-tree Implementation for Memory-Constrained Embedded Systems",
+    "paper_id": "https://arxiv.org/abs/2302.07800",
+    "arxiv_id": "https://arxiv.org/abs/2302.07800",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.DS"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Nadir Ould-Khessal",
+      "Scott Fazackerley",
+      "Ramon Lawrence"
+    ],
+    "abstract": "Embedded devices collect and process significant amounts of data in a variety of applications including environmental monitoring, industrial automation and control, and other Internet of Things (IoT) applications. Storing data efficiently is critically important, especially when the device must perform local processing on the data. The most widely used data structure for high performance query and insert is the B-tree. However, existing implementations consume too much memory for small embedded devices and often rely on operating system support. This work presents an extremely memory efficient implementation of B-trees for embedded devices that functions on the smallest devices and does not require an operating system. Experimental results demonstrate that the B-tree implementation can run on devices with as little as 4 KB of RAM while efficiently processing thousands of records.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on B-trees for memory-constrained embedded systems, which is related to B-trees for in-memory range lookups but within a specific domain, making it indirectly relevant."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Space-efficient B-tree Implementation for Memory-Constrained Flash Embedded Devices",
+    "paper_id": "https://arxiv.org/abs/2603.05632",
+    "arxiv_id": "https://arxiv.org/abs/2603.05632",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB",
+      "cs.DS"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Nadir Ould-Khessal",
+      "Scott Fazackerley",
+      "Ramon Lawrence"
+    ],
+    "abstract": "Small devices collecting data for agricultural, environmental, and industrial monitoring enable Internet of Things (IoT) applications. Given their critical role in data collection, there is a need for optimizations to improve on-device data processing. Edge device computing allows processing of the data closer to where it is collected and reduces the amount of network transmissions. The B-tree has been optimized for flash storage on servers and solid-state drives, but these optimizations often require hardware and memory resources not available on embedded devices. The contribution of this work is the development and experimental evaluation of multiple variants for B-trees on memory-constrained embedded devices. Experimental results demonstrate that even the smallest devices can perform efficient B-tree indexing, and there is a significant performance advantage for using storage-specific optimizations.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on B-trees for flash storage on embedded devices, which is somewhat related but not specifically about in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Belga B-trees",
+    "paper_id": "https://arxiv.org/abs/1903.03560",
+    "arxiv_id": "https://arxiv.org/abs/1903.03560",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Erik D. Demaine",
+      "John Iacono",
+      "Grigorios Koumoutsos",
+      "Stefan Langerman"
+    ],
+    "abstract": "We revisit self-adjusting external memory tree data structures, which combine the optimal (and practical) worst-case I/O performances of B-trees, while adapting to the online distribution of queries. Our approach is analogous to undergoing efforts in the BST model, where Tango Trees (Demaine et al. 2007) were shown to be $O(\\log\\log N)$-competitive with the runtime of the best offline binary search tree on every sequence of searches. Here we formalize the B-Tree model as a natural generalization of the BST model. We prove lower bounds for the B-Tree model, and introduce a B-Tree model data structure, the Belga B-tree, that executes any sequence of searches within a $O(\\log \\log N)$ factor of the best offline B-tree model algorithm, provided $B=\\log^{O(1)}N$. We also show how to transform any static BST into a static B-tree which is faster by a $Θ(\\log B)$ factor; the transformation is randomized and we show that randomization is necessary to obtain any significant speedup.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a specific B-tree model and algorithm, making it related but not directly focused on in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Towards Lazy B-Trees",
+    "paper_id": "https://arxiv.org/abs/2507.00277",
+    "arxiv_id": "https://arxiv.org/abs/2507.00277",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DB"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Casper Moldrup Rysgaard",
+      "Sebastian Wild"
+    ],
+    "abstract": "Lazy search trees (Sandlund & Wild FOCS 2020, Sandlund & Zhang SODA 2022) are sorted dictionaries whose update and query performance smoothly interpolates between that of efficient priority queues and binary search trees - automatically, depending on actual use; no adjustments are necessary to the data structure to realize the cost savings. In this paper, we design lazy B-trees, a variant of lazy search trees suitable for external memory that generalizes the speedup of B-trees over binary search trees wrt. input/output operations to the same smooth interpolation regime.\n  A key technical difficulty to overcome is the lack of a (fully satisfactory) external variant of biased search trees, on which lazy search trees crucially rely. We give a construction for a subset of performance guarantees sufficient to realize external-memory lazy search trees, which we deem of independent interest.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on lazy B-trees and external memory, not specifically in-memory B-trees or their range lookup performance."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Stratified B-trees and versioning dictionaries",
+    "paper_id": "https://arxiv.org/abs/1103.4282",
+    "arxiv_id": "https://arxiv.org/abs/1103.4282",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DB"
+    ],
+    "published_year": 2011,
+    "authors": [
+      "Andy Twigg",
+      "Andrew Byde",
+      "Grzegorz Milos",
+      "Tim Moreton",
+      "John Wilkes",
+      "Tom Wilkie"
+    ],
+    "abstract": "A classic versioned data structure in storage and computer science is the copy-on-write (CoW) B-tree -- it underlies many of today's file systems and databases, including WAFL, ZFS, Btrfs and more. Unfortunately, it doesn't inherit the B-tree's optimality properties; it has poor space utilization, cannot offer fast updates, and relies on random IO to scale. Yet, nothing better has been developed since. We describe the `stratified B-tree', which beats all known semi-external memory versioned B-trees, including the CoW B-tree. In particular, it is the first versioned dictionary to achieve optimal tradeoffs between space, query and update performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on stratified B-trees and versioned dictionaries, not specifically on in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Boosting the Search Performance of B+-tree for Non-volatile Memory with Sentinels",
+    "paper_id": "https://arxiv.org/abs/2106.00323",
+    "arxiv_id": "https://arxiv.org/abs/2106.00323",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Chongnan Ye",
+      "Chundong Wang"
+    ],
+    "abstract": "The next-generation non-volatile memory (NVM) is striding into computer systems as a new tier as it incorporates both DRAM's byte-addressability and disk's persistency. Researchers and practitioners have considered building persistent memory by placing NVM on the memory bus for CPU to directly load and store data. As a result, cache-friendly data structures have been developed for NVM. One of them is the prevalent B+-tree. State-of-the-art in-NVM B+-trees mainly focus on the optimization of write operations (insertion and deletion). However, search is of vital importance for B+-tree. Not only search-intensive workloads benefit from an optimized search, but insertion and deletion also rely on a preceding search operation to proceed. In this paper, we attentively study a sorted B+-tree node that spans over contiguous cache lines. Such cache lines exhibit a monotonically increasing trend and searching a target key across them can be accelerated by estimating a range the key falls into. To do so, we construct a probing Sentinel Array in which a sentinel stands for each cache line of B+-tree node. Checking the Sentinel Array avoids scanning unnecessary cache lines and hence significantly reduces cache misses for a search. A quantitative evaluation shows that using Sentinel Arrays boosts the search performance of state-of-the-art in-NVM B+-trees by up to 48.4% while the cost of maintaining of Sentinel Array is low.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on B+-trees for non-volatile memory, which is related but not specific to in-memory range lookups on synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Storage Management with Multi-Version Partitioned B-Trees",
+    "paper_id": "https://arxiv.org/abs/2209.09726",
+    "arxiv_id": "https://arxiv.org/abs/2209.09726",
+    "source": "arxiv",
+    "categories": [
+      "cs.DB"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Christian Riegger",
+      "Ilia Petrov"
+    ],
+    "abstract": "Database Management Systems and K/V-Stores operate on updatable datasets -- massively exceeding the size of available main memory. Tree-based K/V storage management structures became particularly popular in storage engines. B+ Trees allow constant search performance, however write-heavy workloads yield in inefficient write patterns to secondary storage devices and poor performance characteristics. LSM-Trees overcome this issue by horizontal partitioning fractions of data - small enough to fully reside in main memory, but require frequent maintenance to sustain search performance.\n  Firstly, we propose Multi-Version Partitioned BTrees (MV-PBT) as sole storage and index management structure in key-sorted storage engines like K/V-Stores. Secondly, we compare MV-PBT against LSM-Trees. The logical horizontal partitioning in MV-PBT allows leveraging recent advances in modern B$^+$-Tree techniques in a small transparent and memory resident portion of the structure. Structural properties sustain steady read performance, yielding efficient write patterns and reducing write amplification.\n  We integrated MV-PBT in the WiredTiger KV storage engine. MV-PBT offers an up to 2x increased steady throughput in comparison to LSM-Trees and several orders of magnitude in comparison to B+ Trees in a YCSB workload.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses B-Trees for storage management, relevant to in-memory range lookups but focuses on multi-version partitioned B-Trees and their comparison with LSM-Trees."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Sherman: A Write-Optimized Distributed B+Tree Index on Disaggregated Memory",
+    "paper_id": "https://arxiv.org/abs/2112.07320",
+    "arxiv_id": "https://arxiv.org/abs/2112.07320",
+    "source": "arxiv",
+    "categories": [
+      "cs.DC",
+      "cs.DB",
+      "cs.NI"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Qing Wang",
+      "Youyou Lu",
+      "Jiwu Shu"
+    ],
+    "abstract": "Memory disaggregation architecture physically separates CPU and memory into independent components, which are connected via high-speed RDMA networks, greatly improving resource utilization of databases. However, such an architecture poses unique challenges to data indexing in databases due to limited RDMA semantics and near-zero computation power at memory-side. Existing indexes supporting disaggregated memory either suffer from low write performance, or require hardware modification.\n  This paper presents Sherman, a write-optimized distributed B+Tree index on disaggregated memory that delivers high performance with commodity RDMA NICs. Sherman combines RDMA hardware features and RDMA-friendly software techniques to boost index write performance from three angles. First, to reduce round trips, Sherman coalesces dependent RDMA commands by leveraging in-order delivery property of RDMA. Second, to accelerate concurrent accesses, Sherman introduces a hierarchical lock that exploits on-chip memory of RDMA NICs. Finally, to mitigate write amplification, Sherman tailors the data structure layout of B+Tree with a two-level version mechanism. Our evaluation shows that, Sherman is one order of magnitude faster in terms of both throughput and 99th percentile latency on typical write-intensive workloads, compared with state-of-the-art designs.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses a B+Tree index for disaggregated memory, which is related to the subtopic but focuses on distributed systems and RDMA, not in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "B+ TREE CACHE MEMORY PERFORMANCE",
+    "paper_id": "https://openalex.org/W2603310516",
+    "arxiv_id": "https://openalex.org/W2603310516",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2004,
+    "authors": [
+      "Edmund Joseph Gieske"
+    ],
+    "abstract": "Comp uter systems use indices to quickly access particular data or files.Various data structures are used to implement different types of indices.One data structure, the B+Tree, is commonly used to index large databases and file systems.B+Trees were developed to efficiently bridge the wide speed difference between a computer's main memory and its online storage.The",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on B+ tree cache memory performance, which is related to B-Trees for in-memory range lookups but does not specifically address learned index structures."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "OhioLink ETD Center (Ohio Library and Information Network)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2603310516",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "An efficient B-tree layer implementation for flash-memory storage systems",
+    "paper_id": "https://doi.org/10.1145/1275986.1275991",
+    "arxiv_id": "https://doi.org/10.1145/1275986.1275991",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2007,
+    "authors": [
+      "Chin-Hsien Wu",
+      "Tei‐Wei Kuo",
+      "Li-Pin Chang"
+    ],
+    "abstract": "With the significant growth of the markets for consumer electronics and various embedded systems, flash memory is now an economic solution for storage systems design. Because index structures require intensively fine-grained updates/modifications, block-oriented access over flash memory could introduce a significant number of redundant writes. This might not only severely degrade the overall performance, but also damage the reliability of flash memory. In this paper, we propose a very different approach, which can efficiently handle fine-grained updates/modifications caused by B-tree index access over flash memory. The implementation is done directly over the flash translation layer (FTL); hence, no modifications to existing application systems are needed. We demonstrate that when index structures are adopted over flash memory, the proposed methodology can significantly improve the system performance and, at the same time, reduce both the overhead of flash-memory management and the energy dissipation. The average response time of record insertions and deletions was also significantly reduced.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on flash-memory storage systems, which diverges from the in-memory focus of the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Embedded Computing Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2020930775",
+      "cited_by_count": 174
+    }
+  },
+  {
+    "title": "Persistent B + -trees in non-volatile main memory",
+    "paper_id": "https://doi.org/10.14778/2752939.2752947",
+    "arxiv_id": "https://doi.org/10.14778/2752939.2752947",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Shimin Chen",
+      "Qin Jin"
+    ],
+    "abstract": "Computer systems in the near future are expected to have Non-Volatile Main Memory (NVMM), enabled by a new generation of Non-Volatile Memory (NVM) technologies, such as Phase Change Memory (PCM), STT-MRAM, and Memristor. The non-volatility property has the promise to persist in-memory data structures for instantaneous failure recovery. However, realizing such promise requires a careful design to ensure that in-memory data structures are in known consistent states after failures. This paper studies persistent in-memory B + -Trees as B + -Trees are widely used in database and data-intensive systems. While traditional techniques, such as undo-redo logging and shadowing, support persistent B + -Trees, we find that they incur drastic performance overhead because of extensive NVM writes and CPU cache flush operations. PCM-friendly B + -Trees with unsorted leaf nodes help mediate this issue, but the remaining overhead is still large. In this paper, we propose write atomic B + -Trees (wB + -Trees), a new type of main-memory B + -Trees, that aim to reduce such overhead as much as possible. wB + -Tree nodes employ a small indirect slot array and/or a bitmap so that most insertions and deletions do not require the movement of index entries. In this way, wB + -Trees can achieve node consistency either through atomic writes in the nodes or by redo-only logging. We model fast NVM using DRAM on a real machine and model PCM using a cycle-accurate simulator. Experimental results show that compared with previous persistent B + -Tree solutions, wB + -Trees achieve up to 8.8x speedups on DRAM-like fast NVM and up to 27.1x speedups on PCM for insertions and deletions while maintaining good search performance. Moreover, we replaced Memcached's internal hash index with tree indices. Our real machine Memcached experiments show that wB + -Trees achieve up to 3.8X improvements over previous persistent tree structures with undo-redo logging or shadowing.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on B-trees in non-volatile memory rather than learned index structures, limiting its relevance."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the VLDB Endowment",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1422898865",
+      "cited_by_count": 315
+    }
+  },
+  {
+    "title": "An LSM Tree Augmented with B + Tree on Nonvolatile Memory",
+    "paper_id": "https://doi.org/10.1145/3633475",
+    "arxiv_id": "https://doi.org/10.1145/3633475",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Donguk Kim",
+      "Jong-Sung Lee",
+      "Keun Soo Lim",
+      "Jun Heo",
+      "Tae Jun Ham",
+      "Jae Wook Lee"
+    ],
+    "abstract": "Modern log-structured merge (LSM) tree-based key-value stores are widely used to process update-heavy workloads effectively as the LSM tree sequentializes write requests to a storage device to maximize storage performance. However, this append-only approach leaves many outdated copies of frequently updated key-value pairs, which need to be routinely cleaned up through the operation called compaction . When the system load is modest, compaction happens in background. However, at a high system load, it can quickly become the major performance bottleneck. To address this compaction bottleneck and further improve the write throughput of LSM tree-based key-value stores, we propose LAB-DB, which augments the existing LSM tree with a pair of B + trees on byte-addressable nonvolatile memory (NVM). The auxiliary B + trees on NVM reduce both compaction frequency and compaction time, hence leading to lower compaction overhead for writes and fewer storage accesses for reads. According to our evaluation of LAB-DB on RocksDB with YCSB benchmarks, LAB-DB achieves 94% and 67% speedups on two write-intensive workloads (Workload A and F), and also a 43% geomean speedup on read-intensive YCSB Workload B, C, D, and E. This performance gain comes with a low cost of NVM whose size is just 0.6% of the entire dataset to demonstrate the scalability of LAB-DB with an ever increasing volume of future datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on LSM trees and use of B+ trees to improve compaction performance, which is a different task than in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Storage",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4389269221",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Circ-Tree: A B+-Tree Variant With Circular Design for Persistent Memory",
+    "paper_id": "https://arxiv.org/abs/1912.09783",
+    "arxiv_id": "https://arxiv.org/abs/1912.09783",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Chundong Wang",
+      "Gunavaran Brihadiswaran",
+      "Xingbin Jiang",
+      "Sudipta Chattopadhyay"
+    ],
+    "abstract": "Several B+-tree variants have been developed to exploit the byte-addressable non-volatile memory (NVM). We attentively investigate the properties of B+-tree and find that, a conventional B+-tree node is a linear structure in which key-value (KV) pairs are maintained from the zero offset of a node. These KV pairs are shifted in a unidirectional fashion for insertions and deletions. Inserting and deleting one KV pair may inflict a large amount of write amplifications due to shifting existing KV pairs. This badly impairs the performance of in-NVM B+-tree. In this article, we propose a novel circular design for B+-tree. With regard to NVM's byte-addressability, our Circ-Tree embraces tree nodes in a circular structure without a fixed base address, and bidirectionally shifts KV pairs for insertions and deletions to minimize write amplifications. We have implemented a prototype for Circ-Tree and conducted extensive experiments. Experimental results show that Circ-Tree significantly outperforms two state-of-the-art in-NVM B+-tree variants, i.e., NV-tree and FAST+FAIR, by up to 1.6× and 8.6×, respectively, in terms of write performance. The end-to-end comparison by running YCSB to KV stores built on NV-tree, FAST+FAIR, and Circ-Tree reveals that Circ-Tree yields up to 29.3 and 47.4 percent higher write performance, respectively, than NV-tree and FAST+FAIR.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a B+-tree variant for persistent memory rather than in-memory applications on synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Computers",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3120877418",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Design and Implementation of B-Tree on Flash Memory",
+    "paper_id": "https://openalex.org/W2348993501",
+    "arxiv_id": "https://openalex.org/W2348993501",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2007,
+    "authors": [
+      "Junghyun Nam",
+      "Dong-Joo Park"
+    ],
+    "abstract": "Recently, flash memory is used to store data in mobile computing devices such as PDAs, SmartCards, mobile phones and MP3 players. These devices need index structures like the B-tree to efficiently support some operations like insertion, deletion and search. The BFTL(B-tree Flash Translation Layer) technique was first introduced which is for implementing the B-tree on flash memory. Flash memory has characteristics that a write operation is more costly than a read operation and an overwrite operation is impossible. Therefore, the BFTL method focuses on minimizing the number of write operations resulting from building the B-tree. However, we indicate in this paper that there are many rooms of improving the performance of the I/O cost in building the B-tree using this method and it is not practical since it increases highly the usage of the SRAM memory storage. In this paper, we propose a BOF(the B-tree On Flash memory) approach for implementing the B-tree on flash memory efficiently. The core of this approach is to store index units belonging to the same B-tree node to the same sector on flash memory in case of the replacement of the buffer used to build the B-tree. In this paper, we show that our BOF technique outperforms the BFTL or other techniques.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on B-tree implementation on flash memory, which is a different domain than in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2348993501",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Gradient-based learning applied to document recognition",
+    "paper_id": "https://doi.org/10.1109/5.726791",
+    "arxiv_id": "https://doi.org/10.1109/5.726791",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 1998,
+    "authors": [
+      "Yoshua Bengio",
+      "Léon Bottou",
+      "Yoshua Bengio",
+      "Patrick Haffner"
+    ],
+    "abstract": "Multilayer neural networks trained with the back-propagation algorithm constitute the best example of a successful gradient based learning technique. Given an appropriate network architecture, gradient-based learning algorithms can be used to synthesize a complex decision surface that can classify high-dimensional patterns, such as handwritten characters, with minimal preprocessing. This paper reviews various methods applied to handwritten character recognition and compares them on a standard handwritten digit recognition task. Convolutional neural networks, which are specifically designed to deal with the variability of 2D shapes, are shown to outperform all other techniques. Real-life document recognition systems are composed of multiple modules including field extraction, segmentation recognition, and language modeling. A new learning paradigm, called graph transformer networks (GTN), allows such multimodule systems to be trained globally using gradient-based methods so as to minimize an overall performance measure. Two systems for online handwriting recognition are described. Experiments demonstrate the advantage of global training, and the flexibility of graph transformer networks. A graph transformer network for reading a bank cheque is also described. It uses convolutional neural network character recognizers combined with global training techniques to provide record accuracy on business and personal cheques. It is deployed commercially and reads several million cheques per day.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on document recognition and handwriting analysis, not on B-Trees or in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the IEEE",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2112796928",
+      "cited_by_count": 58786
+    }
+  },
+  {
+    "title": "Highly accurate protein structure prediction with AlphaFold",
+    "paper_id": "https://doi.org/10.1038/s41586-021-03819-2",
+    "arxiv_id": "https://doi.org/10.1038/s41586-021-03819-2",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "John Jumper",
+      "Richard Evans",
+      "Alexander Pritzel",
+      "Tim Green",
+      "Michael Figurnov",
+      "Olaf Ronneberger",
+      "Kathryn Tunyasuvunakool",
+      "Russ Bates",
+      "Augustin Žídek",
+      "Anna Potapenko",
+      "Alex Bridgland",
+      "Clemens Meyer",
+      "Simon Köhl",
+      "Andrew J. Ballard",
+      "Andrew Cowie",
+      "Bernardino Romera‐Paredes",
+      "Stanislav Nikolov",
+      "Rishub Jain",
+      "Jonas Adler",
+      "Trevor Back",
+      "Stig Petersen",
+      "David Reiman",
+      "Ellen Clancy",
+      "Michał Zieliński",
+      "Martin Steinegger",
+      "Michalina Pacholska",
+      "Tamas Berghammer",
+      "Sebastian W. Bodenstein",
+      "David Silver",
+      "Oriol Vinyals",
+      "Andrew Senior",
+      "Koray Kavukcuoglu",
+      "Pushmeet Kohli",
+      "Demis Hassabis"
+    ],
+    "abstract": "Abstract Proteins are essential to life, and understanding their structure can facilitate a mechanistic understanding of their function. Through an enormous experimental effort 1–4 , the structures of around 100,000 unique proteins have been determined 5 , but this represents a small fraction of the billions of known protein sequences 6,7 . Structural coverage is bottlenecked by the months to years of painstaking effort required to determine a single protein structure. Accurate computational approaches are needed to address this gap and to enable large-scale structural bioinformatics. Predicting the three-dimensional structure that a protein will adopt based solely on its amino acid sequence—the structure prediction component of the ‘protein folding problem’ 8 —has been an important open research problem for more than 50 years 9 . Despite recent progress 10–14 , existing methods fall far short of atomic accuracy, especially when no homologous structure is available. Here we provide the first computational method that can regularly predict protein structures with atomic accuracy even in cases in which no similar structure is known. We validated an entirely redesigned version of our neural network-based model, AlphaFold, in the challenging 14th Critical Assessment of protein Structure Prediction (CASP14) 15 , demonstrating accuracy competitive with experimental structures in a majority of cases and greatly outperforming other methods. Underpinning the latest version of AlphaFold is a novel machine learning approach that incorporates physical and biological knowledge about protein structure, leveraging multi-sequence alignments, into the design of the deep learning algorithm.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about protein structure prediction, not B-Trees or range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nature",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3177828909",
+      "cited_by_count": 43700
+    }
+  },
+  {
+    "title": "SciPy 1.0: fundamental algorithms for scientific computing in Python",
+    "paper_id": "https://arxiv.org/abs/1907.10121",
+    "arxiv_id": "https://arxiv.org/abs/1907.10121",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Pauli Virtanen",
+      "Ralf Gommers",
+      "Travis E. Oliphant",
+      "Matt Haberland",
+      "Tyler Reddy",
+      "David Cournapeau",
+      "Evgeni Burovski",
+      "Pearu Peterson",
+      "Warren Weckesser",
+      "Jonathan Bright",
+      "Stéfan J. van der Walt",
+      "Matthew Brett",
+      "Joshua Wilson",
+      "K. Jarrod Millman",
+      "Nikolay Mayorov",
+      "Andrew R. J. Nelson",
+      "Eric Jones",
+      "Robert Kern",
+      "Eric Larson",
+      "C J Carey",
+      "İlhan Polat",
+      "Yu Feng",
+      "Eric W. Moore",
+      "Jake VanderPlas",
+      "Denis Laxalde",
+      "Josef Perktold",
+      "Robert Cimrman",
+      "Ian Henriksen",
+      "E. A. Quintero",
+      "Charles R. Harris",
+      "Anne M. Archibald",
+      "Antônio H. Ribeiro",
+      "Fabian Pedregosa",
+      "Paul van Mulbregt",
+      "SciPy 1.0 Contributors",
+      "A. Vijaykumar",
+      "Alessandro Pietro Bardelli",
+      "Alex Rothberg",
+      "Andreas Hilboll",
+      "Andreas Kloeckner",
+      "Anthony Scopatz",
+      "Antony Lee",
+      "Ariel Rokem",
+      "C. Nathan Woods",
+      "Chad Fulton",
+      "Charles Masson",
+      "Christian Häggström",
+      "Clark Fitzgerald",
+      "David A. Nicholson",
+      "David Hagen",
+      "Dmitrii V. Ṗasechnik",
+      "Emanuele Olivetti",
+      "Eric Martin",
+      "Eric Wieser",
+      "Fabrice Silva",
+      "Felix Lenders",
+      "Florian Wilhelm",
+      "G. Young",
+      "Gavin A. Price",
+      "Gert‐Ludwig Ingold",
+      "Gregory E. Allen",
+      "Gregory R. Lee",
+      "Hervé Audren",
+      "Irvin Probst",
+      "Jörg P. Dietrich",
+      "Jacob Silterra",
+      "James T. Webber",
+      "Janko Slavič",
+      "Joel Nothman",
+      "Johannes Buchner",
+      "Johannes Kulick",
+      "Johannes L. Schönberger",
+      "José Vinícius de Miranda Cardoso",
+      "Joscha Reimer",
+      "Joseph Harrington",
+      "Juan Luis Cano Rodríguez",
+      "Juan Nunez-Iglesias",
+      "Justin Kuczynski",
+      "Kevin Tritz",
+      "Martin Thoma",
+      "Matthew Newville",
+      "Matthias Kümmerer",
+      "Maximilian Bolingbroke",
+      "Michael Tartre",
+      "Mikhail Pak",
+      "Nathaniel J. Smith",
+      "Nikolai Nowaczyk",
+      "Nikolay Shebanov",
+      "Oleksandr Pavlyk",
+      "Per A. Brodtkorb",
+      "Perry Lee",
+      "Robert T. McGibbon",
+      "Roman Feldbauer",
+      "Sam Lewis",
+      "Sam Tygier",
+      "Scott Sievert",
+      "Sebastiano Vigna",
+      "Stefan Peterson",
+      "Surhud More",
+      "Tadeusz Pudlik"
+    ],
+    "abstract": "SciPy is an open-source scientific computing library for the Python programming language. Since its initial release in 2001, SciPy has become a de facto standard for leveraging scientific algorithms in Python, with over 600 unique code contributors, thousands of dependent packages, over 100,000 dependent repositories and millions of downloads per year. In this work, we provide an overview of the capabilities and development practices of SciPy 1.0 and highlight some recent technical developments.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about the SciPy library for scientific computing and does not address B-Trees or in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nature Methods",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3003257820",
+      "cited_by_count": 38399
+    }
+  },
+  {
+    "title": "MEGA X: Molecular Evolutionary Genetics Analysis across Computing Platforms",
+    "paper_id": "https://doi.org/10.1093/molbev/msy096",
+    "arxiv_id": "https://doi.org/10.1093/molbev/msy096",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Sudhir Kumar",
+      "Glen Stecher",
+      "Michael Li",
+      "Christina Knyaz",
+      "Koichiro Tamura"
+    ],
+    "abstract": "The Molecular Evolutionary Genetics Analysis (Mega) software implements many analytical methods and tools for phylogenomics and phylomedicine. Here, we report a transformation of Mega to enable cross-platform use on Microsoft Windows and Linux operating systems. Mega X does not require virtualization or emulation software and provides a uniform user experience across platforms. Mega X has additionally been upgraded to use multiple computing cores for many molecular evolutionary analyses. Mega X is available in two interfaces (graphical and command line) and can be downloaded from www.megasoftware.net free of charge.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on molecular evolutionary genetics analysis, not on B-Trees or in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Molecular Biology and Evolution",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2799524357",
+      "cited_by_count": 37671
+    }
+  },
+  {
+    "title": "Greedy function approximation: A gradient boosting machine.",
+    "paper_id": "https://doi.org/10.1214/aos/1013203451",
+    "arxiv_id": "https://doi.org/10.1214/aos/1013203451",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2001,
+    "authors": [
+      "Jerome H. Friedman"
+    ],
+    "abstract": "Function estimation/approximation is viewed from the perspective of numerical optimization in function space, rather than parameter space. A connection is made between stagewise additive expansions and steepest-descent minimization. A general gradient descent “boosting” paradigm is developed for additive expansions based on any fitting criterion.Specific algorithms are presented for least-squares, least absolute deviation, and Huber-M loss functions for regression, and multiclass logistic likelihood for classification. Special enhancements are derived for the particular case where the individual additive components are regression trees, and tools for interpreting such “TreeBoost” models are presented. Gradient boosting of regression trees produces competitive, highly robust, interpretable procedures for both regression and classification, especially appropriate for mining less than clean data. Connections between this approach and the boosting methods of Freund and Shapire and Friedman, Hastie and Tibshirani are discussed.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses gradient boosting methods for regression and classification, which is unrelated to B-trees or in-memory range lookups."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The Annals of Statistics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1678356000",
+      "cited_by_count": 30481
+    }
+  },
+  {
+    "title": "An IPv6 Routing Lookup Algorithm for Large Route Tables Based on Range Representation B-tree",
+    "paper_id": "https://openalex.org/W2392226238",
+    "arxiv_id": "https://openalex.org/W2392226238",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2005,
+    "authors": [
+      "Sun Zhi-gang"
+    ],
+    "abstract": "The IPv6 routing lookup algorithms need to process huge route tables in the future owing to the huge address space of IPv6,and each lookup needs more memory accesses than IPv4 algorithms because of the 128 bits address.To solve these two difficult problems,this algorithm converts the prefix into ranges and stores them in a B-tree,then uses range fragment tree in the nodes to reduce the memory access and the storage requirement.Theoretical analysis and the experimental results indicate that the algorithm can support the high performance lookup for huge IPv6 route tables.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on routing lookup for IPv6 with B-trees, relevant only through the general concept of B-trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of National University of Defense Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2392226238",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Dynamic Multiway Segment Tree for IP Lookups and the Fast Pipelined Search Engine",
+    "paper_id": "https://doi.org/10.1109/tc.2009.153",
+    "arxiv_id": "https://doi.org/10.1109/tc.2009.153",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2009,
+    "authors": [
+      "Yeim–Kuan Chang",
+      "Yung‐Chieh Lin",
+      "Cheng-Chien Su"
+    ],
+    "abstract": "A dynamic multiway segment tree (DMST) is proposed for IP lookups in this paper. DMST is designed for dynamic routing tables that can dynamically insert and delete prefixes. DMST is implemented as a B-tree that has all distinct end points of ranges as its keys. The complexities of search, insertion, deletion, and memory requirement are the same as the existing multiway range tree (MRT) and prefix in B-tree (PIBT) for prefixes. In addition, a pipelined DMST search engine is proposed to further speed up the search operations. The proposed pipelined DMST search engine uses off-chip SRAMs instead of on-chip SRAMs because the capacity of the latter is too small to hold large routing tables and the cost of the latter is too expensive. By utilizing current FPGA and off-chip SRAM technologies, our proposed five-stage pipelined search engine can achieve the worst case throughputs of 33.3 and 41.7 million packets per second (Mpps) with 144-bit and 288-bit wide SRAM blocks, respectively. Furthermore, a straightforward extension of the pipelined search engine with multiple independent off-chip SRAMs can achieve the throughput of 200 Mpps which is equivalent to 102 Gbps for minimal Ethernet packets of size 64 bytes.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper deals with B-trees in the context of IP lookups, not specifically with in-memory range lookups on synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Computers",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1979930117",
+      "cited_by_count": 23
+    }
+  },
+  {
+    "title": "Efficient IP Lookup Using a B-Tree on Expanded Trie",
+    "paper_id": "https://doi.org/10.5829/ije.2027.40.05b.12",
+    "arxiv_id": "https://doi.org/10.5829/ije.2027.40.05b.12",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "A. Riahi",
+      "M. M. Pourhashem Kallehbasti",
+      "S. M. Ghoreishi"
+    ],
+    "abstract": "As routing tables continue to increase in size, IP address lookup has become a critical performance bottleneck in packet forwarding. A fundamental challenge arises from the variable-length nature of IP prefixes, which requires longest prefix matching (LPM) to identify the appropriate next-hop router. This paper presents BTET (B-tree on Expanded Trie), an efficient data structure designed to support high-performance IP address lookup. BTET combines the hierarchical organization of B-trees with the Controlled Prefix Expansion (CPE) technique to achieve efficient lookup and update operations. The core of the proposed structure consists of a collection of B-trees, where each expanded prefix is partitioned into multiple segments, and each segment is stored in the B-tree corresponding to its expansion level. Before insertion, every prefix is expanded using the CPE technique. Experimental results demonstrate that BTET provides high memory efficiency while requiring only a small number of memory accesses during lookup operations. These characteristics make the proposed data structure a practical and scalable solution for deployment in modern routing environments.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on IP lookup using B-trees for routing, which is a different task than in-memory range lookups on synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7223554827",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Ubiquitous B-Tree",
+    "paper_id": "https://doi.org/10.1145/356770.356776",
+    "arxiv_id": "https://doi.org/10.1145/356770.356776",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 1979,
+    "authors": [
+      "Douglas E. Comer"
+    ],
+    "abstract": "B-trees have become, de facto, a standard for file organization.File indexes of users, dedicated database systems, and general-purpose access methods have all been proposed and nnplemented using B-trees This paper reviews B-trees and shows why they have been so successful It discusses the major variations of the B-tree, especially the B+-tree, contrasting the relatwe merits and costs of each implementatmn.It illustrates a general purpose access method whmh uses a B-tree.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses B-trees in general, which relates to the subtopic, but lacks specific focus on in-memory range lookups for synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2161694911",
+      "cited_by_count": 1876
+    }
+  },
+  {
+    "title": "Towards Dynamic and Scalable High-Speed IP Address Lookup Based on B+ Tree",
+    "paper_id": "https://doi.org/10.1587/transinf.e95.d.2277",
+    "arxiv_id": "https://doi.org/10.1587/transinf.e95.d.2277",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2012,
+    "authors": [
+      "Gang Wang",
+      "Yaping Lin",
+      "Rui Li",
+      "Jinguo Li",
+      "Xin Yao",
+      "Peng Liu"
+    ],
+    "abstract": "High-speed IP address lookup with fast prefix update is essential for designing wire-speed packet forwarding routers. The developments of optical fiber and 100Gbps interface technologies have placed IP address lookup as the major bottleneck of high performance networks. In this paper, we propose a novel structure named Compressed Multi-way Prefix Tree (CMPT) based on B+ tree to perform dynamic and scalable high-speed IP address lookup. Our contributions are to design a practical structure for high-speed IP address lookup suitable for both IPv4 and IPv6 addresses, and to develop efficient algorithms for dynamic prefix insertion and deletion. By investigating the relationships among routing prefixes, we arrange independent prefixes as the search indexes on internal nodes of CMPT, and by leveraging a nested prefix compression technique, we encode all the routing prefixes on the leaf nodes. For any IP address, the longest prefix matching can be made at leaf nodes without backtracking. For a forwarding table with u independent prefixes, CMPT requires O(log mu) search time and O(mlog mu) dynamic insert and delete time. Performance evaluations using real life IPv4 forwarding tables show promising gains in lookup and dynamic update speeds compared with the existing B-tree structures.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on IP address lookup in networking, a different domain from in-memory range lookups on synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEICE Transactions on Information and Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2015714009",
+      "cited_by_count": 5
+    }
+  },
+  {
+    "title": "Fast IP Route Lookup and Update Design Based on Predecessor Lookup",
+    "paper_id": "https://openalex.org/W2357653001",
+    "arxiv_id": "https://openalex.org/W2357653001",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2007,
+    "authors": [
+      "Jinsong Ji"
+    ],
+    "abstract": "The router’s forwarding rate is usually limited by the rate of route lookup.Thus,the method of route lookup and update are both important for router design.A method for implementing fast route lookup and update in hardware is described,which translates address range finding into prefix matching and uses B-tree for storing routing table.The method only uses a small on-chip SRAM and an off-chip DRAM.Tests show that the method can achieve the forwarding rate of OC-48.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on IP route lookup and updates in routers using B-trees, not on in-memory range lookups for general synthetic key distributions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Jisuanji gongcheng",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2357653001",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "PlanB: Efficient Software IPv6 Lookup with Linearized $B^+$-Tree",
+    "paper_id": "https://arxiv.org/abs/2604.14650",
+    "arxiv_id": "https://arxiv.org/abs/2604.14650",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Zhihao Zhang",
+      "Lanzheng Liu",
+      "Chen jing Chen",
+      "Huiba Li",
+      "Jiwu Shu",
+      "Windsor Hsu",
+      "Yiming Zhang"
+    ],
+    "abstract": "IP lookup via Longest Prefix Match (LPM) is critical for packet forwarding. Unfortunately, conventional lookup algorithms are inefficient for IPv6 Forwarding Information Bases (FIBs), which are characterized by a set of long prefixes with diverse lengths. We observe that LPM inherently represents a two-dimensional (2D) search problem over both prefix values and prefix lengths, but existing algorithms mostly treat LPM as two separate levels of one-dimensional (1D) searches, causing poor lookup performance and high memory overhead. This paper presents PlanB, a novel scheme for high-speed IPv6 lookup. We transform the 2D LPM into an equivalent 1D search problem over elementary intervals, thereby unifying the search across prefix value and lengths. We then adapt a flat-array-based B-tree structure to the needs of LPM to propose the linearized $B^+$-tree, based on which we introduce an efficient search algorithm tailored to the properties of the transformed space. To maximize performance, we integrate PlanB with vectorization, batching, branch-free logic, and loop unrolling to fully exploit CPU parallelism. Extensive evaluation shows that PlanB achieves single-core performance of 390 Million Lookups Per Sec (MLPS) with real-world IPv6 FIBs on AMD processor, and scales to full-12-core performance of 3.4 Billion Lookups Per Sec (BLPS). This is 1.6$\\times$$\\sim$14$\\times$ higher than state-of-the-art software-based schemes (PopTrie, CP-Trie, Neurotrie and HBS).",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on IPv6 lookup in networking, a different task from in-memory range lookups, despite utilizing B+ trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7154781840",
+      "cited_by_count": 0
+    }
+  }
+]
