@@ -1,0 +1,181 @@
+{
+  "topic": "TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss in a discrete-event simulation",
+  "generated_at": "2026-11-02T18:00:17.066773",
+  "spec": {
+    "topic": "TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss in a discrete-event simulation",
+    "experiment_type": "SIMULATION/SYNTHETIC EXPERIMENT",
+    "research_question": "Does TCP BBR maintain stable throughput and fair performance relative to CUBIC and Reno in random loss conditions under standard MSS/MTU sizes with an extended simulation duration?",
+    "rationale": "This experiment aims to evaluate the performance of different TCP congestion control algorithms under varying network conditions, particularly focusing on BBR's stability and fairness compared to CUBIC and Reno. By using a simulation, we can systematically control variables like bandwidth, delay, and loss to rigorously test the hypothesis.",
+    "requires_external_dataset": false,
+    "dataset_justification": "The hypothesis concerns specific controlled network conditions, which are best evaluated using synthetic data generated through a simulated environment. This enables precise manipulation of network parameters (bandwidth, delay, loss) that would be impossible with real-world datasets.",
+    "required_tools_or_libraries": [
+      "mininet",
+      "tc"
+    ],
+    "steps": [
+      "1. Set up a network simulation environment using Mininet, which can be installed and run on CPU-only systems.",
+      "2. Configure the simulation with the same bandwidth-delay product (BDP) conditions (low, medium, high) and network conditions as experiment 2.",
+      "3. Implement TCP congestion control algorithms (Reno, CUBIC, BBR) using Linux's network tools on the Mininet hosts.",
+      "4. Introduce random packet loss in the network with levels from 0% to 2% using the Traffic Control (tc) tool, consistent with experiment 2's setup.",
+      "5. Establish a warm-up period of 30 seconds for network stabilization before measurement collection.",
+      "6. Extend the measurement period to thoroughly assess the performance over an elongated simulated duration, targeting at least 10 minutes of post-warm-up data collection.",
+      "7. Collect throughput and latency data periodically during the measurement phase, ensuring stability over time.",
+      "8. Implement a stability check that requires the last 10% of throughput readings to fall within a 5% margin of the mean, ensuring that the network metrics reflect a stable state.",
+      "9. Repeat the simulation across multiple seeds (at least 5-10 as in experiment 2) to ensure the reliability of results.",
+      "10. Use statistical analyses like ANOVA or t-tests with Bonferroni correction to compare throughput and latency performances specifically targeting stability and fairness, focusing on comparisons involving BBR.",
+      "11. Confirm that, under no loss scenarios, BBR's expected performance hierarchy (Reno < CUBIC < BBR) is maintained.",
+      "12. Present the results via detailed plots of throughput and latency, including averages and variations over time. Ensure that conclusions explicitly discuss stability and fairness."
+    ],
+    "expected_output": "The experiment will produce comprehensive comparisons of throughput and latency among the congestion control algorithms under varying conditions, with specific insights into the relative stability and fairness of BBR versus CUBIC and Reno.",
+    "estimated_feasibility": "The methodology is feasible within the given constraints, as the simulation only requires CPU resources and can control network variables finely. Based on prior experiment 2 settings, the durations and setups should be manageable on a 2-CPU system.",
+    "potential_risks_or_limitations": "While the simulation provides controlled conditions, real-world applications may yield different performance due to external factors not represented in the setup. Also, Mininet's accuracy in simulating very high bandwidth-delay products could vary, though it's generally reliable within typical ranges.",
+    "hypothesis": "Under standard MSS/MTU sizes with an extended simulation duration to ensure thorough stabilization, TCP BBR maintains stable throughput and fair performance relative to CUBIC and Reno in random loss conditions.",
+    "protocol_reference_experiment": 2
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Ja, binnen de uitgevoerde discrete-event simulatie houdt BBR zijn throughput zeer stabiel en iets hoger dan CUBIC en duidelijk hoger dan Reno onder random loss, maar de prestaties zijn niet over alle metrics ‘fair’. Concreet: throughput-stabiliteit slaagde in 216/216 runs (overall_pass_rate = 1.0). Over zero-loss condities was gemiddelde throughput Reno 39.424 Mbps, CUBIC 53.2421 Mbps, BBR 53.3951 Mbps (verwachte orde bevestigd). Gemiddeld over alle condities was BBR/ Reno-throughputratio 1.3454 en BBR/CUBIC 1.0031. Tegelijk had BBR veel hogere latency: zero-loss gemiddeld 536.446 ms versus 46.7038 ms (CUBIC) en 46.667 ms (Reno); ook per BDP in fairness_summary: low ~230.08 ms en medium ~460.20 ms voor BBR tegenover ~20/40 ms voor Reno/CUBIC.",
+    "hypothesis_verdict": {
+      "verdict": "gedeeltelijk_bevestigd",
+      "explanation": "De hypothese over stabiele throughput wordt ondersteund (stability pass rate 1.0; BBR throughput licht boven CUBIC en ruim boven Reno). Het deel over ‘fair performance’ is gemengd: throughput-fairness (Jain-index over algoritmegemiddelden ~0.9838) oogt hoog, maar latency van BBR is structureel veel slechter (bv. zero-loss: 536.446 ms vs ~46.7 ms voor Reno/CUBIC). Daardoor geen volledige bevestiging."
+    },
+    "key_findings": [
+      "Alle 216 runs voldeden aan de stabiliteitsregel (laatste 10% throughput binnen ±5% van run-gemiddelde): overall_pass_rate = 1.0, uitgesloten runs = 0.",
+      "Zero-loss throughput-hierarchie is bevestigd: Reno 39.424 < CUBIC 53.2421 < BBR 53.3951 Mbps (gemiddelden over low/medium/high).",
+      "BBR bleef throughput-dominant onder loss (gem. ratio’s: BBR/Reno 1.3454, BBR/CUBIC 1.0031), met significante BBR-gerichte t-tests (zoals low loss=0: BBR-CUBIC mean diff 0.0369 Mbps, p_bonf=0.0076).",
+      "Latency is het zwakke punt van BBR: zero-loss gemiddeld 536.446 ms tegenover 46.7038 ms (CUBIC) en 46.667 ms (Reno); in low/medium condities ~230/~460 ms voor BBR versus ~20/~40 ms voor Reno/CUBIC."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "gedeeltelijk",
+        "evidence": "Tools werden geïnstalleerd/probe uitgevoerd (`install_system_tools`, `attempt_real_mininet_steps`), maar `execution_mode` is `discrete_event_fallback` en deviations meldt dat metingen niet in Mininet gebeurden."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "`experiment.bdp_conditions` bevat low/medium/high met (10 Mbps,20 ms), (50 Mbps,40 ms), (100 Mbps,80 ms); `loss_levels` = [0.0, 0.01, 0.02]."
+      },
+      {
+        "step": "3",
+        "status": "gedeeltelijk",
+        "evidence": "Reno/CUBIC/BBR zijn gemodelleerd in `simulate_tcp_flow` i.p.v. Linux TCP op Mininet hosts; deviation voor spec_step 3 vermeldt simulatorcontrolelussen."
+      },
+      {
+        "step": "4",
+        "status": "gedeeltelijk",
+        "evidence": "Random loss is toegepast in simulator (`exp_loss`, `drops` in `simulate_tcp_flow`), niet via `tc`; `tc_netem_add_probe` returncode 2 met 'Operation not permitted'."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "`warmup_seconds` = 30 en post-warm-up slicing `post_thr = thr[warmup_s:]`, `post_lat = lat[warmup_s:]`."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "`measurement_seconds_min` = 600; sanity check `all_runs_have_at_least_10min_post_warmup_samples` passes true met minimum 600."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "Per seconde meting (`sampling_period_seconds`=1; append naar `thr` en `lat` wanneer `t >= next_sec`), plus tijdreeksen in `representative_time_series`."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Stabiliteitscheck geïmplementeerd met `tail = post_thr[int(0.9*len(post_thr)):]` en criterium `abs_rel <= 0.05`; output `tail_throughput_stability.overall_pass_rate = 1.0`."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "`seeds` = [0..7] (8 herhalingen), en runs over alle seeds in de grid-loop."
+      },
+      {
+        "step": "10",
+        "status": "geimplementeerd",
+        "evidence": "`f_oneway` (ANOVA) en `paired_bbr_tests` met Bonferroni (`p_value_bonferroni`) voor throughput en latency."
+      },
+      {
+        "step": "11",
+        "status": "geimplementeerd",
+        "evidence": "Sanity check `baseline_zero_loss_hierarchy_reno_lt_cubic_lt_bbr` passes true met details [true, true, true]."
+      },
+      {
+        "step": "12",
+        "status": "geimplementeerd",
+        "evidence": "Plot gemaakt naar `/app/plot.png` met gemiddelden/SD en tijdreeksen; conclusie bespreekt stabiliteit/fairness (`conclusion.stability_overall_pass_rate`, `fairness_note`)."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [
+      {
+        "gap": "Stap 1 slechts gedeeltelijk: geen echte Mininet-runtime voor de metingen",
+        "affects_conclusion": true,
+        "reason": "Hypothese gaat over TCP-congestiecontrole in Mininet/Linux-context; fallback naar synthetisch model kan richting en grootte van effecten veranderen."
+      },
+      {
+        "gap": "Stap 3 slechts gedeeltelijk: geen kernel-implementaties van Reno/CUBIC/BBR op Mininet hosts",
+        "affects_conclusion": true,
+        "reason": "Modelgedrag hoeft niet overeen te komen met echte Linux TCP-stacks; vooral BBR-gedrag kan implementatie-afhankelijk zijn."
+      },
+      {
+        "gap": "Stap 4 slechts gedeeltelijk: loss niet via tc/netem maar via simulatieformule",
+        "affects_conclusion": true,
+        "reason": "Loss-injectie op modelniveau kan andere dynamiek geven dan qdisc-gebaseerde packet drops in een echte network stack."
+      }
+    ],
+    "fidelity_to_specification": {
+      "assessment": "gedeeltelijk",
+      "explanation": "9 van 12 stappen zijn volledig geïmplementeerd; 3 kernstappen (1, 3, 4) zijn slechts gedeeltelijk door fallback naar discrete-event simulatie i.p.v. echte Mininet/Linux/tc-metingen. Geen extra niet-gemelde afwijkingen gevonden."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "baseline_boven_kans_of_triviaal",
+          "observed": "Niet-classificatieprobleem; baseline is zinvol operationeel: throughput is substantieel en gedifferentieerd (bv. zero-loss gemiddelden Reno 39.424, CUBIC 53.2421, BBR 53.3951 Mbps).",
+          "ok": true
+        },
+        {
+          "check": "echt_geleerd_of_geconvergeerd",
+          "observed": "Geen epoch-training; stabiliteit werd rechtstreeks getoetst. 216/216 runs voldeden aan tail-stabiliteitscriterium, en elke run had >=600 post-warm-up samples.",
+          "ok": true
+        },
+        {
+          "check": "herhalingen_en_spreiding",
+          "observed": "8 seeds per conditie (216 runs totaal), paired BBR-tests met minimaal 5 paren vereist en sanity check hiervoor passeert.",
+          "ok": true
+        },
+        {
+          "check": "sanity_checks",
+          "observed": "sanity_checks aanwezig en alle 5 checks slagen (inclusief zero-loss hierarchy, sampleduur, stabiliteit, pair-aantallen).",
+          "ok": true
+        }
+      ],
+      "explanation": "Binnen de gekozen simulatiemeting is de statistische procedure consistent en voldoende herhaald. De grootste bedreiging zit niet in de interne meetkwaliteit maar in externe validiteit t.o.v. echte Mininet/Linux TCP."
+    },
+    "limitations": [
+      "Vooraf gekend: simulatie met gecontroleerde condities kan afwijken van real-world netwerken.",
+      "Vooraf gekend: (zelfs bij Mininet) accuraatheid bij zeer hoge BDP kan variëren.",
+      "Nieuw door uitvoering: metingen gebeurden niet op echte Mininet/Linux/tc datapad maar in een discrete-event fallback.",
+      "Nieuw door uitvoering: BBR was niet beschikbaar als echte kernel congestion control (`tcp_available_congestion_control` zonder bbr; setsockopt faalt).",
+      "Fairness is inter-algoritmisch op aparte runs (Jain over algoritmegemiddelden), geen gelijktijdige multi-flow fairness op één bottleneck.",
+      "Zeer lage variantie en 100% stabiliteit in alle runs kunnen wijzen op een te ‘gladde’ modeldynamiek t.o.v. echte systemen."
+    ],
+    "confidence_caveat": "Deze resultaten hebben goed gewicht als proof-of-concept voor de analysepipeline en voor gedrag binnen dit specifieke simulatiemodel, maar beperkt gewicht voor inhoudelijke claims over echte TCP BBR/CUBIC/Reno in Mininet of productie-achtige Linux-netwerken.",
+    "suggested_next_steps": [
+      "Herhaal exact dezelfde factoriale opzet in een geprivilegieerde omgeving met `NET_ADMIN`/`SYS_ADMIN`, echte Mininet topologieën en `tc netem` loss/delay.",
+      "Gebruik een Linux-kernel met BBR ingeschakeld en verifieer `tcp_available_congestion_control` + echte `sysctl`/per-host TCP setting in Mininet.",
+      "Voeg gelijktijdige multi-flow scenario’s toe (meerdere stromen per algoritme in één bottleneck) en bereken Jain fairness per flow i.p.v. per-algoritmegemiddelde.",
+      "Rapporteer per conditie volledige effectgroottes en betrouwbaarheidsintervallen naast p-waarden, en vergelijk simulator-uitkomsten met minstens één echte Mininet-run als calibratie."
+    ],
+    "quality_gate": {
+      "passed": false,
+      "reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 1 slechts gedeeltelijk: geen echte Mininet-runtime voor de metingen', 'Stap 3 slechts gedeeltelijk: geen kernel-implementaties van Reno/CUBIC/BBR op Mininet hosts', 'Stap 4 slechts gedeeltelijk: loss niet via tc/netem maar via simulatieformule']"
+    },
+    "duration_seconds": 64.62
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "topic": "TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss in a discrete-event simulation",
+  "generated_at": "2026-11-02T15:57:20.173029",
+  "spec": {
+    "topic": "TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss in a discrete-event simulation",
+    "experiment_type": "SIMULATIE/SYNTHETISCH EXPERIMENT",
+    "research_question": "Do BBR, CUBIC, and Reno exhibit distinct throughput and latency performance metrics under controlled bandwidth-delay conditions in a simulated environment, with BBR achieving higher throughput compared to CUBIC and Reno, but at the cost of increased latency?",
+    "rationale": "A simulated environment allows for precise control over network conditions such as bandwidth-delay products and packet loss. This enables a focused comparison of the congestion control algorithms under varied, controlled conditions to quantify differences in throughput and latency performance metrics.",
+    "requires_external_dataset": false,
+    "dataset_justification": "Real-world network conditions would introduce uncontrollable variability, whereas a simulated environment allows us to systematically modify specific parameters like bandwidth-delay product and packet loss rate, making it ideal for testing the performance under controlled conditions relevant to the hypothesis.",
+    "required_tools_or_libraries": [
+      "ns3",
+      "numpy",
+      "pandas",
+      "matplotlib"
+    ],
+    "steps": [
+      "1. Configure a discrete-event network simulation using ns3, setting up a topology with two endpoints connected via a configurable link where bandwidth, delay, and loss can be adjusted.",
+      "2. Implement the congestion control algorithms Reno, CUBIC, and BBR using ns3's available modules or implement minimally where needed.",
+      "3. Define experiments with varying bandwidth-delay products: e.g., (10 Mbps, 50 ms), (10 Mbps, 100 ms), (100 Mbps, 50 ms), (100 Mbps, 100 ms). Each condition repeated over 10 different random seeds.",
+      "4. For each congestion control algorithm (Reno, CUBIC, BBR), and for each bandwidth-delay condition, run simulations across a variation of packet loss rates: 0%, 1%, 2%, and 5%.",
+      "5. Measure throughput (in Mbps) and latency (in ms) for each simulation run using ns3's logging and monitoring tools.",
+      "6. Compile results from all simulation runs into a structured dataset using pandas, ensuring clear labeling of conditions (algorithm, bandwidth, delay, packet loss, seed).",
+      "7. Analyze the dataset: calculate the mean and standard deviation of throughput and latency for each condition and algorithm.",
+      "8. Perform statistical tests, such as paired t-tests, to determine whether differences in throughput and latency between BBR, CUBIC, and Reno are statistically significant, correcting for multiple comparisons as necessary (e.g., using Bonferroni correction or Holm's method).",
+      "9. Plot the comparative performance of BBR, CUBIC, and Reno using matplotlib, including error bars to visually assess variability.",
+      "10. Check the validity of results: ensure throughput differences are not due to simulation artifacts (validate consistency across runs and that convergence is achieved).",
+      "11. Conclude if BBR indeed achieves higher throughput at the cost of increased latency compared to CUBIC and Reno, and if these observations hold across various conditions."
+    ],
+    "expected_output": "The output will be a comprehensive analysis of throughput and latency metrics for BBR, CUBIC, and Reno under varied bandwidth-delay and loss conditions, determining quantitatively if BBR outperforms other algorithms in throughput but results in higher latency.",
+    "estimated_feasibility": "The experiment uses ns3, which is efficient for running discrete-event simulations on limited hardware. Varying conditions are manageable within ns3, and statistical analysis can be performed efficiently using numpy and pandas. The total number of conditions is feasible within CPU constraints.",
+    "potential_risks_or_limitations": "The ns3 simulator's accuracy in modeling real-world TCP behavior; simulation outcomes might not fully extend to real-world scenarios. The need for careful selection of simulation parameters to ensure results are generalizable and not artifacts of specific settings.",
+    "hypothesis": "BBR, CUBIC, and Reno exhibit distinct throughput and latency performance metrics in a simulated environment under controlled bandwidth-delay conditions, with BBR achieving higher throughput compared to CUBIC and Reno, but at the cost of increased latency."
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "De simulatie toont duidelijke prestatieverschillen tussen Reno, CUBIC en BBR. Over alle 160 gepaarde observaties per vergelijking had BBR significant hogere throughput dan CUBIC (46.07 vs 17.38 Mbps gemiddeld; t=10.43; Holm-gecorrigeerde p=2.90e-19) en Reno (46.07 vs 14.79 Mbps; t=11.02; p=9.85e-21). BBR had ook significant hogere latency dan CUBIC (214.13 vs 129.06 ms; t=9.03; p=1.09e-15) en Reno (214.13 vs 114.23 ms; t=11.66; p=2.61e-22). Op conditieniveau ondersteunt 12/16 (75%) combinaties het patroon ‘BBR hogere throughput én hogere latency’; bij 4/16 (allemaal 0% loss) geldt dat niet.",
+    "hypothesis_verdict": {
+      "verdict": "niet_conclusief",
+      "explanation": "Hoewel de gerapporteerde verschillen groot en statistisch significant zijn, faalde een aanwezige sanity/convergentiecheck: 'tail_throughput_stability' (stable_fraction 0.7917 < 0.8 en low_drift_fraction 0.5229 < 0.8). Volgens de validiteitsregels maakt een mislukte sanity check de meting ongeldig voor een harde hypothesetoets."
+    },
+    "key_findings": [
+      "BBR throughput gemiddeld 46.07 Mbps, hoger dan CUBIC 17.38 en Reno 14.79 Mbps; beide BBR-vergelijkingen significant na Holm-correctie.",
+      "BBR latency gemiddeld 214.13 ms, hoger dan CUBIC 129.06 en Reno 114.23 ms; beide BBR-vergelijkingen significant na Holm-correctie.",
+      "Conditie-ondersteuning voor de exacte hypothese is 12/16 (0.75), niet uniform over alle settings.",
+      "Sanity check 'tail_throughput_stability' faalt (passes=false), wat de meetvaliditeit ondermijnt."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "C++ code gebruikt ns-3 PointToPointHelper met configureerbare DataRate/Delay en RateErrorModel loss; single bottleneck tussen 2 nodes."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "tcpVariant mapping naar TcpNewReno, TcpCubic, TcpBbr en ingesteld via Config::SetDefault('ns3::TcpL4Protocol::SocketType', ...)."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Python: conditions=[(10,50),(10,100),(100,50),(100,100)] en seeds=list(range(10))."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Geneste loops over algorithms, conditions, loss_rates=[0.0,0.01,0.02,0.05], seeds; totaal 480 runs; output progress 480/480."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "C++ print throughput_mbps en latency_ms uit FlowMonitor (rxBytes/duration en delaySum/rxPackets)."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "rows -> pandas DataFrame met labels algorithm, bw_mbps, delay_ms, loss_rate, seed, throughput_mbps, latency_ms, etc."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "groupby(...).agg(mean,std) voor throughput en latency per conditie/algoritme en overall_by_algorithm."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "scipy.stats.ttest_rel op gepaarde data + holm_correction; resultaten in statistical_tests.tests met p_value_holm en significant_after_holm."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "matplotlib errorbar-plots voor throughput en latency vs loss; stdout: 'Saved plot: /app/plot.png'."
+      },
+      {
+        "step": "10",
+        "status": "geimplementeerd",
+        "evidence": "sanity_checks bevat loss-trend, tail_throughput_stability (convergentieproxy), seed-consistency; plus condition-level hypothesis checks."
+      },
+      {
+        "step": "11",
+        "status": "geimplementeerd",
+        "evidence": "conclusion veld met hypothesis_supported_globally=true, support_fraction=0.75 en tekstuele interpretatie."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle 11 geplande stappen zijn aantoonbaar uitgevoerd; er zijn geen extra niet-gemelde afwijkingen zichtbaar in code/stdout/output."
+    },
+    "measurement_validity": {
+      "valid": false,
+      "checks": [
+        {
+          "check": "Baseline boven triviaal niveau",
+          "observed": "Niet-classificatietaak; alle algoritmen halen substantiële niet-nul throughput (overall: Reno 14.79, CUBIC 17.38, BBR 46.07 Mbps).",
+          "ok": true
+        },
+        {
+          "check": "Echt geleerd/geconvergeerd",
+          "observed": "Niet van toepassing als ML-training; gebruikte convergentieproxy faalt in sanity check: stable_fraction=0.7917 (<0.8) en low_drift_fraction=0.5229 (<0.8).",
+          "ok": false
+        },
+        {
+          "check": "Herhalingen/seeds voldoende",
+          "observed": "10 seeds per conditie; 160 gepaarde observaties per paar in t-tests.",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "3 checks aanwezig; 2 slagen, 1 faalt ('tail_throughput_stability').",
+          "ok": false
+        }
+      ],
+      "explanation": "Door de mislukte sanity/convergentiecheck is de meting niet voldoende robuust voor een definitieve hypothesetoets, ondanks significante effectgroottes."
+    },
+    "limitations": [
+      "ns-3 blijft een model en geen echte internetdeployment (vooraf ingeschatte beperking).",
+      "Generaliseerbaarheid hangt af van gekozen sim-parameters (vooraf ingeschatte beperking).",
+      "Alleen single-flow bottleneck; geen multi-flow fairness of cross-traffic.",
+      "Grotere MSS/MTU (8000/9000) gebruikt; kan absolute queueing/latency beïnvloeden.",
+      "Sanity check voor throughput-stabiliteit/convergentie faalde, wat interpretatie van latency/throughput-verschillen minder hard maakt."
+    ],
+    "confidence_caveat": "Sterk als pipeline-proof en als indicatie dat de algoritmen verschillend gedrag tonen; beperkt gewicht voor een definitieve inhoudelijke claim over de hypothese omdat een expliciete stabiliteitscheck faalde.",
+    "suggested_next_steps": [
+      "Verleng simulatieduur en/of voeg warm-up plus expliciete convergentiecriteria per run toe tot tail-stabiliteit gehaald wordt.",
+      "Herhaal met standaard MSS/MTU (bv. 1460/1500) en vergelijk gevoeligheid van de conclusies.",
+      "Voeg multi-flow en cross-traffic scenario’s toe om fairness en interacties te testen.",
+      "Rapporteer ook per-conditie statistische toetsen (niet enkel globaal gepoold) met multiple-testing-correctie."
+    ],
+    "quality_gate": {
+      "passed": false,
+      "reason": "verdict 'niet_conclusief' is niet conclusief"
+    },
+    "duration_seconds": 41.53
+  }
+}
