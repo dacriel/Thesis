@@ -1,0 +1,228 @@
+{
+  "topic": "Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing",
+  "generated_at": "2026-11-03T22:36:11.804125",
+  "spec": {
+    "topic": "Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing",
+    "experiment_type": "Variatie-experiment met voldoende condities en systematische herhaling",
+    "research_question": "Wat is de relatie tussen de sterkte van weight decay en het voordeel van een aanvaller bij loss-based membership inference attacks?",
+    "rationale": "Dit experiment breidt de vergelijkingen van experiment 1 uit met meerdere gewicht decay-waarden om de relatie tussen de sterkte van weight decay en aanvallersvoordeel te onderzoeken, zoals gespecificeerd in de hypothese. Hiermee kan de voorafgaande null-resultaat worden verklaard door systematisch te variëren over verschillende decay-niveaus.",
+    "requires_external_dataset": true,
+    "dataset_justification": "De hypothese onderzoekt een fenomeen dat enkel kan worden gerepliceerd met behulp van realistische, externe datasets omdat de vulnérabiliteit van modellen in membership inference attacks afhangt van echte dataverwerving.",
+    "required_tools_or_libraries": [
+      "torch",
+      "torchvision",
+      "numpy",
+      "scipy",
+      "scikit-learn"
+    ],
+    "steps": [
+      "1. Laad CIFAR-10 uit de voorgeïnstalleerde kopie (/datasets/cifar10.npz).",
+      "2. Splits de dataset in een trainingsset (80%) en testset (20%), zorg voor stratificatie per klasse.",
+      "3. Implementeer een simpel CNN-model met 2-3 convolutielagen en een afsluitende fully-connected laag.",
+      "4. Stel meerdere trainingsconfiguraties op met verschillende weight decay levels: 0, 1e-5, 1e-4, 1e-3, 1e-2.",
+      "5. Voor elke weight decay configuratie, train het model tot convergentie met early stopping op een validatieset dat 10% van de trainingsdata gebruikt, waarbij de beste validatie-epoch per run wordt gerapporteerd.",
+      "6. Breid de loss-based membership inference attacker uit om de membership inference voor elk model uit te voeren gebruikt makend van de loss-waarden. Bepaal de baseline-advantage zonder weight decay en vergelijk deze met elke weight decay configuratie.",
+      "7. Evalueer de attacker op de testset en rapporteer de success rate (advantage) voor de verschillende weight decay configuraties.",
+      "8. Herhaal de experimenten voor verschillende initializer-seeds (10) om de variantie van de resultaten te meten.",
+      "9. Voer een ANOVA uit op de success rates van de aanvaller voor de verschillende weight decay configuraties om de overall statistische significantie te toetsen, gevolgd door post-hoc tests waar nodig, met een alpha van 0.05.",
+      "10. Zorg na het experiment dat de modellen met een standaard weight decay configuratie duidelijk beter dan kans scoren op de classificatietaak om ervoor te zorgen dat het model zinvol is en convergentie is bereikt.",
+      "11. Implementeer verbeterde data-loading routines op basis van terugkoppelingen om de totale runtime te optimaliseren."
+    ],
+    "expected_output": "Een uitgebreide analyse van het voordeel van de aanvaller bij loss-based membership inference attacks over verschillende weight decay configuraties, inclusief gemiddelde success rates, spreiding en statistische significantie. Het doel is om duidelijkheid te brengen over de impact van weight decay op MIA in small-data settings.",
+    "estimated_feasibility": "Het experiment maakt gebruik van een beperkt CNN-model en een voorgeïnstalleerde versie van CIFAR-10, wat zorgt voor een realistische rekenschaal binnen een CPU-beperkte omgeving. Door efficiënt dataladen en early stopping, blijft het geheel binnen de grenzen van computationele resources.",
+    "potential_risks_or_limitations": "Ondanks meerdere seeds en weight decay variaties, kan de subtiele impact van weight decay nog moeilijk te detecteren zijn in een kleine data-context. Verder, hoewel de trainingsdata opzettelijk verkleind is om vergelijkbaar te zijn met eerdere experimenten, kan dit de generaliseerbaarheid beperken naar grotere datasets of modellen.",
+    "hypothesis": "Exploring multiple weight decay strengths (e.g., 0, 1e-5, 1e-4, 1e-3, 1e-2) will clarify the relationship between weight decay magnitude and adversary's advantage in loss-based membership inference attacks, thus explaining the previous null result.",
+    "protocol_reference_experiment": 1
+  },
+  "execution_success": false,
+  "attempts_made": 6,
+  "interpretation": {
+    "experiment_succeeded": false,
+    "answer_to_research_question": "n.v.t. — experiment mislukt",
+    "hypothesis_verdict": {
+      "verdict": "niet_conclusief",
+      "explanation": "De hypothese kan niet beoordeeld worden omdat het experiment niet uitgevoerd werd: de laatste foutmelding toont een infrastructuurfout bij het verbinden met Docker (\"failed to connect to the docker API ... dockerDesktopLinuxEngine\"). Er zijn geen MIA-resultaten, geen trainingsmetingen en geen statistische toetsen beschikbaar."
+    },
+    "key_findings": [
+      "Geen inhoudelijke experimentele resultaten beschikbaar (geen gerapporteerde accuracies, advantages, ANOVA of seed-variatie).",
+      "Laatste fout is een runtime/infrastructuurprobleem: geen verbinding met Docker-engine (npipe dockerDesktopLinuxEngine).",
+      "De getoonde code van de laatste poging schrijft enkel {'status':'engine_test'} naar /app/output.json en implementeert geen van de geplande onderzoeksstappen."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "ontbreekt",
+        "evidence": "Laatste code bevat enkel json-dump van {'status':'engine_test'}; geen np.load('/datasets/cifar10.npz') of CIFAR-10 inlezen."
+      },
+      {
+        "step": "2",
+        "status": "ontbreekt",
+        "evidence": "Geen dataset-splitting code aanwezig; geen stratificatie-implementatie."
+      },
+      {
+        "step": "3",
+        "status": "ontbreekt",
+        "evidence": "Geen modeldefinitie (geen CNN-lagen, geen trainingsframeworkcode)."
+      },
+      {
+        "step": "4",
+        "status": "ontbreekt",
+        "evidence": "Geen configuratielijst met weight decay waarden (0, 1e-5, 1e-4, 1e-3, 1e-2)."
+      },
+      {
+        "step": "5",
+        "status": "ontbreekt",
+        "evidence": "Geen training, geen validatieset, geen early stopping, geen beste-epoch rapportage."
+      },
+      {
+        "step": "6",
+        "status": "ontbreekt",
+        "evidence": "Geen implementatie van loss-based membership inference attack."
+      },
+      {
+        "step": "7",
+        "status": "ontbreekt",
+        "evidence": "Geen evaluatie van attacker advantage per weight decay configuratie."
+      },
+      {
+        "step": "8",
+        "status": "ontbreekt",
+        "evidence": "Geen seed-loop; geen 10 herhalingen."
+      },
+      {
+        "step": "9",
+        "status": "ontbreekt",
+        "evidence": "Geen ANOVA/post-hoc statistische analyse in code of output."
+      },
+      {
+        "step": "10",
+        "status": "ontbreekt",
+        "evidence": "Geen classificatieprestatiecontrole boven kansniveau gerapporteerd."
+      },
+      {
+        "step": "11",
+        "status": "ontbreekt",
+        "evidence": "Geen data-loading optimalisatiecode zichtbaar; alleen minimale engine-test."
+      }
+    ],
+    "undeclared_deviations": [
+      "Volledige experimentele pipeline is niet uitgevoerd; dit staat niet als inhoudelijke deviation-rapportage in output, enkel impliciet via mislukte run/infrastructuurfout.",
+      "Laatste poging vervangt het geplande experiment door een minimale engine-test die alleen een statusbestand schrijft."
+    ],
+    "gap_impacts": [
+      {
+        "gap": "Stap 1 ontbreekt (CIFAR-10 niet geladen)",
+        "affects_conclusion": true,
+        "reason": "Zonder data kan geen enkele onderzoeksvraag of hypothesetoets plaatsvinden."
+      },
+      {
+        "gap": "Stap 2 ontbreekt (geen gestratificeerde train/test split)",
+        "affects_conclusion": true,
+        "reason": "Zonder correcte split bestaan geen vergelijkbare train/test- of member/non-member sets."
+      },
+      {
+        "gap": "Stap 3 ontbreekt (geen CNN)",
+        "affects_conclusion": true,
+        "reason": "Geen model betekent geen losses en geen MIA-meting."
+      },
+      {
+        "gap": "Stap 4 ontbreekt (geen reeks weight decay waarden)",
+        "affects_conclusion": true,
+        "reason": "Kernvariabele van de onderzoeksvraag is niet gevarieerd."
+      },
+      {
+        "gap": "Stap 5 ontbreekt (geen convergentietraining met early stopping)",
+        "affects_conclusion": true,
+        "reason": "Zonder getrainde modellen kunnen geen betrouwbare losses/advantage berekend worden."
+      },
+      {
+        "gap": "Stap 6 ontbreekt (geen loss-based MIA)",
+        "affects_conclusion": true,
+        "reason": "Primaire uitkomstmaat (attacker advantage) kan niet worden bepaald."
+      },
+      {
+        "gap": "Stap 7 ontbreekt (geen evaluatie per configuratie)",
+        "affects_conclusion": true,
+        "reason": "Er is geen vergelijking tussen condities."
+      },
+      {
+        "gap": "Stap 8 ontbreekt (geen 10 seeds)",
+        "affects_conclusion": true,
+        "reason": "Geen variantie-inschatting; statistische inferentie onmogelijk."
+      },
+      {
+        "gap": "Stap 9 ontbreekt (geen ANOVA/post-hoc)",
+        "affects_conclusion": true,
+        "reason": "Geen toets op significantie van verschillen tussen weight decay niveaus."
+      },
+      {
+        "gap": "Stap 10 ontbreekt (geen sanity op modelkwaliteit boven kans)",
+        "affects_conclusion": true,
+        "reason": "Zelfs bij gedeeltelijke output zou zonder deze check de inhoudelijke interpretatie zwak zijn."
+      },
+      {
+        "gap": "Stap 11 ontbreekt (geen runtime-optimalisaties)",
+        "affects_conclusion": false,
+        "reason": "Dit raakt vooral efficiëntie, niet direct de richting van een vergelijking; in deze run is er echter überhaupt geen vergelijking uitgevoerd."
+      },
+      {
+        "gap": "Niet-gemelde afwijking: volledige vervanging door engine-test",
+        "affects_conclusion": true,
+        "reason": "Het feitelijke experiment is niet uitgevoerd; alle inhoudelijke conclusies vervallen."
+      },
+      {
+        "gap": "Niet-gemelde afwijking: infrastructuurfout Docker API",
+        "affects_conclusion": true,
+        "reason": "Technische blokkade verhindert elke meting."
+      }
+    ],
+    "fidelity_to_specification": {
+      "assessment": "n.v.t._mislukt",
+      "explanation": "Het experiment faalde door een Docker-connectiefout en de laatste code bevatte geen implementatie van de gespecificeerde stappen, enkel een engine-test die status wegschrijft."
+    },
+    "measurement_validity": {
+      "valid": false,
+      "checks": [
+        {
+          "check": "Baseline boven kans",
+          "observed": "Niet meetbaar: geen classificatieresultaten aanwezig.",
+          "ok": false
+        },
+        {
+          "check": "Echt geleerd/geconvergeerd",
+          "observed": "Niet meetbaar: geen trainingsloss, epochs of early-stopping output.",
+          "ok": false
+        },
+        {
+          "check": "Herhalingen/seeds",
+          "observed": "0 uitgevoerde runs; vereiste 10 seeds niet uitgevoerd.",
+          "ok": false
+        },
+        {
+          "check": "Sanity checks",
+          "observed": "Geen sanity_checks veld en geen alternatieve sanity-output; bovendien geen experimentdata.",
+          "ok": false
+        }
+      ],
+      "explanation": "De meting is ongeldig omdat er geen experimentele data is geproduceerd; kernchecks (baseline, convergentie, herhalingen) falen door afwezigheid van resultaten."
+    },
+    "limitations": [
+      "Vooraf bekende beperking: subtiele effecten van weight decay kunnen moeilijk detecteerbaar zijn in small-data settings.",
+      "Vooraf bekende beperking: beperkte generaliseerbaarheid door opzettelijk verkleinde trainingsdata.",
+      "Nieuwe kritieke beperking: het experiment is technisch niet uitgevoerd door Docker-engine connectiefout.",
+      "Nieuwe kritieke beperking: de laatste uitvoering bevatte geen modeltraining, geen MIA en geen statistische analyse."
+    ],
+    "confidence_caveat": "Deze run levert geen empirisch bewijs over de onderzoeksvraag; de enige betrouwbare conclusie is dat de experimentele infrastructuur/pipeline niet succesvol draaide.",
+    "suggested_next_steps": [
+      "Herstel de runtime-omgeving: verifieer dat Docker Desktop Linux engine draait en dat npipe //./pipe/dockerDesktopLinuxEngine bereikbaar is; voer daarna een minimale smoke test met dataset-load en 1 trainingsbatch uit.",
+      "Herstel de volledige experimentele codepad (CIFAR-load, stratified split, CNN, weight-decay grid, early stopping, loss-based MIA, 10 seeds, ANOVA) en laat bij elke stap expliciete logging/artefacten wegschrijven.",
+      "Voeg fail-fast infrastructuurchecks toe vóór training (datasetpad, GPU/CPU beschikbaarheid, schrijfrechten, dependency-versies) zodat bij fouten niet wordt teruggevallen op een inhoudsloze engine-test.",
+      "Na herstel: valideer eerst één korte end-to-end run met alle metrics (incl. baseline boven kans en convergentie), schaal daarna op naar de volledige 10-seed studie."
+    ],
+    "quality_gate": {
+      "passed": false,
+      "reason": "verdict 'niet_conclusief' is niet conclusief"
+    },
+    "duration_seconds": 31.05
+  }
+}

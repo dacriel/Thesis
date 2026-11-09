@@ -1,0 +1,1230 @@
+[
+  {
+    "title": "CatBoost: unbiased boosting with categorical features",
+    "paper_id": "https://arxiv.org/abs/1706.09516",
+    "arxiv_id": "https://arxiv.org/abs/1706.09516",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Liudmila Prokhorenkova",
+      "Gleb Gusev",
+      "Aleksandr Vorobev",
+      "Anna Veronika Dorogush",
+      "Andrey Gulin"
+    ],
+    "abstract": "This paper presents the key algorithmic techniques behind CatBoost, a new gradient boosting toolkit. Their combination leads to CatBoost outperforming other publicly available boosting implementations in terms of quality on a variety of datasets. Two critical algorithmic advances introduced in CatBoost are the implementation of ordered boosting, a permutation-driven alternative to the classic algorithm, and an innovative algorithm for processing categorical features. Both techniques were created to fight a prediction shift caused by a special kind of target leakage present in all currently existing implementations of gradient boosting algorithms. In this paper, we provide a detailed analysis of this problem and demonstrate that proposed algorithms solve it effectively, leading to excellent empirical results.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses fundamental algorithmic advances in gradient-boosted trees, relevant to understanding their fundamentals."
+    },
+    "seminal": true,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research paper investigates the problem of prediction shifts and target leakage in existing gradient boosting algorithms, particularly when dealing with categorical features. This issue can lead to biased prediction models that don't generalize well for test data, causing lower model performance in practical machine learning tasks. The paper introduces CatBoost, a new gradient boosting implementation designed to alleviate these issues by proposing ordered boosting and innovative handling of categorical features, aiming to deliver higher prediction accuracy and robustness across diverse datasets.",
+      "methodology": "The paper introduces CatBoost, which implements ordered boosting as a solution to the prediction shift problem in gradient boosting. Ordered boosting ensures that each training example uses predictions from models that were not trained on it, using permutations to ensure no target leakage occurs. Furthermore, CatBoost processes categorical features using an 'ordered target statistics' approach, where target statistics are calculated using earlier examples in a permutation. These methods are used in combination to avoid prediction biases and improve model generalization.",
+      "experimental_setup": "The paper compares CatBoost against XGBoost and LightGBM using several datasets such as Adult, Amazon, and Epsilon. Computational complexity and time are evaluated, with specific focus on training speeds and efficiency, especially compared to the baseline models. Experiments are conducted using an 80/20 train-test split, with additional 5-fold cross-validation for parameter tuning. All models are trained and tested on the same machine with Intel Xeon E3-12xx, 16 cores, and 64GB RAM to ensure consistency.",
+      "results": "CatBoost shows superior performance in terms of logloss and zero-one loss across various datasets compared to XGBoost and LightGBM, with improvements such as a 17% increase on the Amazon dataset. In terms of computational efficiency, CatBoost in Plain mode showed similar training times to LightGBM, and was faster than XGBoost. The Ordered mode was about 1.7 times slower than the Plain mode, but it was particularly beneficial for smaller datasets like Adult and Internet, demonstrating a significant reduction in prediction shift.",
+      "limitations": "The paper mentions that the Ordered boost method increases complexity and memory requirements due to the need for multiple models per iteration. This can result in higher computational costs compared to standard methods. Additionally, small datasets may require careful configuration to prevent increased variance in predictions due to limited data.",
+      "key_numbers": [
+        {
+          "metric": "logloss",
+          "value": "0.139",
+          "condition": "Amazon dataset with CatBoost"
+        },
+        {
+          "metric": "training time",
+          "value": "1.9 s",
+          "condition": "CatBoost Ordered mode per tree on Epsilon dataset"
+        },
+        {
+          "metric": "zero-one loss",
+          "value": "0.156",
+          "condition": "Click dataset with CatBoost"
+        },
+        {
+          "metric": "logloss increase",
+          "value": "+17%",
+          "condition": "Amazon dataset using LightGBM/XGBoost"
+        },
+        {
+          "metric": "mean tree construction time",
+          "value": "1.1 s",
+          "condition": "LightGBM per tree on Epsilon dataset"
+        }
+      ],
+      "quotes": [
+        "\"We propose ordering principle to solve both problems.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "\"CatBoost outperforms other publicly available boosting implementations.\"",
+        "\"Their combination leads to CatBoost outperforming other publicly available boosting implementations in terms of quality on a variety of datasets.\"]}]} de."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research paper investigates the problem of prediction shifts and target leakage in existing gradient boosting algorithms, particularly when dealing with categorical features. This issue can lead to biased prediction models that don't generalize well for test data, causing lower model performance in practical machine learning tasks. The paper introduces CatBoost, a new gradient boosting implementation designed to alleviate these issues by proposing ordered boosting and innovative handling of categorical features, aiming to deliver higher prediction accuracy and robustness across diverse datasets.\n\nMETHODOLOGY: The paper introduces CatBoost, which implements ordered boosting as a solution to the prediction shift problem in gradient boosting. Ordered boosting ensures that each training example uses predictions from models that were not trained on it, using permutations to ensure no target leakage occurs. Furthermore, CatBoost processes categorical features using an 'ordered target statistics' approach, where target statistics are calculated using earlier examples in a permutation. These methods are used in combination to avoid prediction biases and improve model generalization.\n\nEXPERIMENTAL SETUP: The paper compares CatBoost against XGBoost and LightGBM using several datasets such as Adult, Amazon, and Epsilon. Computational complexity and time are evaluated, with specific focus on training speeds and efficiency, especially compared to the baseline models. Experiments are conducted using an 80/20 train-test split, with additional 5-fold cross-validation for parameter tuning. All models are trained and tested on the same machine with Intel Xeon E3-12xx, 16 cores, and 64GB RAM to ensure consistency.\n\nRESULTS: CatBoost shows superior performance in terms of logloss and zero-one loss across various datasets compared to XGBoost and LightGBM, with improvements such as a 17% increase on the Amazon dataset. In terms of computational efficiency, CatBoost in Plain mode showed similar training times to LightGBM, and was faster than XGBoost. The Ordered mode was about 1.7 times slower than the Plain mode, but it was particularly beneficial for smaller datasets like Adult and Internet, demonstrating a significant reduction in prediction shift.\n\nKEY NUMBERS (verified to appear in the paper):\n- logloss: 0.139 (Amazon dataset with CatBoost)\n- training time: 1.9 s (CatBoost Ordered mode per tree on Epsilon dataset)\n- zero-one loss: 0.156 (Click dataset with CatBoost)\n- logloss increase: +17% (Amazon dataset using LightGBM/XGBoost)\n- mean tree construction time: 1.1 s (LightGBM per tree on Epsilon dataset)\n\nLIMITATIONS: The paper mentions that the Ordered boost method increases complexity and memory requirements due to the need for multiple models per iteration. This can result in higher computational costs compared to standard methods. Additionally, small datasets may require careful configuration to prevent increased variance in predictions due to limited data.\n\nQUOTES (verified verbatim):\n- \"\"We propose ordering principle to solve both problems.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "neural information processing systems",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2798476254",
+      "cited_by_count": 3514
+    }
+  },
+  {
+    "title": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+    "paper_id": "https://openalex.org/W2768348081",
+    "arxiv_id": "https://openalex.org/W2768348081",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Guolin Ke",
+      "Qi Meng",
+      "Thomas Finley",
+      "Taifeng Wang",
+      "Wei Chen",
+      "Weidong Ma",
+      "Qiwei Ye",
+      "Tie‐Yan Liu"
+    ],
+    "abstract": "Gradient Boosting Decision Tree (GBDT) is a popular machine learning algorithm, and has quite a few effective implementations such as XGBoost and pGBRT. Although many engineering optimizations have been adopted in these implementations, the efficiency and scalability are still unsatisfactory when the feature dimension is high and data size is large. A major reason is that for each feature, they need to scan all the data instances to estimate the information gain of all possible split points, which is very time consuming. To tackle this problem, we propose two novel techniques: Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling (EFB). With GOSS, we exclude a significant proportion of data instances with small gradients, and only use the rest to estimate the information gain. We prove that, since the data instances with larger gradients play a more important role in the computation of information gain, GOSS can obtain quite accurate estimation of the information gain with a much smaller data size. With EFB, we bundle mutually exclusive features (i.e., they rarely take nonzero values simultaneously), to reduce the number of features. We prove that finding the optimal bundling of exclusive features is NP-hard, but a greedy algorithm can achieve quite good approximation ratio (and thus can effectively reduce the number of features without hurting the accuracy of split point determination by much). We call our new GBDT implementation with GOSS and EFB LightGBM. Our experiments on multiple public datasets show that, LightGBM speeds up the training process of conventional GBDT by up to over 20 times while achieving almost the same accuracy.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper elaborates on a specific implementation of gradient-boosted trees, LightGBM, which is relevant but focuses on efficiency improvements rather than fundamental concepts."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper addresses the inefficiency and scalability issues of Gradient Boosting Decision Tree (GBDT) implementations when handling high-dimensional features and large datasets. These inefficiencies arise because existing implementations must scan all data instances per feature to assess split points, making the process time-consuming. The authors propose improving efficiency without significantly compromising accuracy.",
+      "methodology": "The authors introduce two novel techniques to enhance GBDT efficiency: Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling (EFB). GOSS reduces data size considered for split estimation by ignoring instances with small gradients, focusing on those with larger gradients, which are more crucial for information gain calculations. EFB combines features that rarely have non-zero values simultaneously to minimize the effective feature space. Although finding the optimal bundling is NP-hard, a greedy approach offers an effective approximation.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "The proposed LightGBM implementation speeds up the training process of traditional GBDT by over 20 times while maintaining comparable accuracy levels to existing implementations. This demonstrates the effectiveness of GOSS and EFB in reducing computational requirements without a significant loss in accuracy.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "speedup",
+          "value": "over 20 times",
+          "condition": "compared to traditional GBDT"
+        }
+      ],
+      "quotes": [
+        "LightGBM speeds up the training process of conventional GBDT by up to over 20 times while achieving almost the same accuracy."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the inefficiency and scalability issues of Gradient Boosting Decision Tree (GBDT) implementations when handling high-dimensional features and large datasets. These inefficiencies arise because existing implementations must scan all data instances per feature to assess split points, making the process time-consuming. The authors propose improving efficiency without significantly compromising accuracy.\n\nMETHODOLOGY: The authors introduce two novel techniques to enhance GBDT efficiency: Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling (EFB). GOSS reduces data size considered for split estimation by ignoring instances with small gradients, focusing on those with larger gradients, which are more crucial for information gain calculations. EFB combines features that rarely have non-zero values simultaneously to minimize the effective feature space. Although finding the optimal bundling is NP-hard, a greedy approach offers an effective approximation.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: The proposed LightGBM implementation speeds up the training process of traditional GBDT by over 20 times while maintaining comparable accuracy levels to existing implementations. This demonstrates the effectiveness of GOSS and EFB in reducing computational requirements without a significant loss in accuracy.\n\nKEY NUMBERS (verified to appear in the paper):\n- speedup: over 20 times (compared to traditional GBDT)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"LightGBM speeds up the training process of conventional GBDT by up to over 20 times while achieving almost the same accuracy.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "HAL",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2768348081",
+      "cited_by_count": 10513
+    }
+  },
+  {
+    "title": "A Highly Efficient Gradient Boosting Decision Tree",
+    "paper_id": "https://openalex.org/W2753094203",
+    "arxiv_id": "https://openalex.org/W2753094203",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Guolin Ke",
+      "Qi Meng",
+      "Taifeng Wang",
+      "Wei Chen",
+      "Weidong Ma",
+      "Tie‐Yan Liu"
+    ],
+    "abstract": "Gradient Boosting Decision Tree (GBDT) is a popular machine learning algorithm, and has quite a few effective implementations such as XGBoost and pGBRT. Although many engineering optimizations have been adopted in these implementations, the efficiency and scalability are still unsatisfactory when the feature dimension is high and data size is large. A major reason is that for each feature, they need to scan all the data instances to estimate the information gain of all possible split points, which is very time consuming. To tackle this problem, we propose two novel techniques: \\emph{Gradient-based One-Side Sampling} (GOSS) and \\emph{Exclusive Feature Bundling} (EFB). With GOSS, we exclude a significant proportion of data instances with small gradients, and only use the rest to estimate the information gain. We prove that, since the data instances with larger gradients play a more important role in the computation of information gain, GOSS can obtain quite accurate estimation of the information gain with a much smaller data size. With EFB, we bundle mutually exclusive features (i.e., they rarely take nonzero values simultaneously), to reduce the number of features. We prove that finding the optimal bundling of exclusive features is NP-hard, but a greedy algorithm can achieve quite good approximation ratio (and thus can effectively reduce the number of features without hurting the accuracy of split point determination by much). We call our new GBDT implementation with GOSS and EFB \\emph{LightGBM}. Our experiments on multiple public datasets show that, LightGBM speeds up the training process of conventional GBDT by up to over 20 times while achieving almost the same accuracy.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper introduces fundamental enhancements to Gradient-Boosted Trees, which can inform the subtopic on fundamentals."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper addresses the inefficiency and scalability issues of Gradient Boosting Decision Trees (GBDT) when dealing with high dimensional features and large datasets. These issues arise because current implementations, such as XGBoost, require scanning all data instances for each feature to estimate information gain, which is time-consuming. The research seeks to improve the efficiency of GBDT models without significantly compromising their accuracy, making them more practical for large-scale applications.",
+      "methodology": "The authors introduce two novel techniques, Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling (EFB), to enhance the efficiency of GBDT. GOSS focuses on the gradient-based importance of instances, selecting only those with larger gradients for information gain estimation, aiming to retain accuracy with fewer data instances. EFB reduces the number of features by bundling mutually exclusive features, using a greedy algorithm to approximate the optimal bundling, which is NP-hard. These methods are integrated into a new GBDT implementation called LightGBM.",
+      "experimental_setup": "Not mentioned in the text",
+      "results": "The new LightGBM implementation, which incorporates GOSS and EFB, is shown to speed up the training process of conventional GBDT by over 20 times. Despite the significant increase in efficiency, LightGBM achieves almost the same accuracy as traditional GBDT methods, demonstrating the effectiveness of the proposed techniques in accelerating computation without sacrificing performance.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "speedup",
+          "value": "over 20 times",
+          "condition": "training process of conventional GBDT"
+        }
+      ],
+      "quotes": [
+        "LightGBM speeds up the training process of conventional GBDT by up to over 20 times while achieving almost the same accuracy."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the inefficiency and scalability issues of Gradient Boosting Decision Trees (GBDT) when dealing with high dimensional features and large datasets. These issues arise because current implementations, such as XGBoost, require scanning all data instances for each feature to estimate information gain, which is time-consuming. The research seeks to improve the efficiency of GBDT models without significantly compromising their accuracy, making them more practical for large-scale applications.\n\nMETHODOLOGY: The authors introduce two novel techniques, Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling (EFB), to enhance the efficiency of GBDT. GOSS focuses on the gradient-based importance of instances, selecting only those with larger gradients for information gain estimation, aiming to retain accuracy with fewer data instances. EFB reduces the number of features by bundling mutually exclusive features, using a greedy algorithm to approximate the optimal bundling, which is NP-hard. These methods are integrated into a new GBDT implementation called LightGBM.\n\nEXPERIMENTAL SETUP: Not mentioned in the text\n\nRESULTS: The new LightGBM implementation, which incorporates GOSS and EFB, is shown to speed up the training process of conventional GBDT by over 20 times. Despite the significant increase in efficiency, LightGBM achieves almost the same accuracy as traditional GBDT methods, demonstrating the effectiveness of the proposed techniques in accelerating computation without sacrificing performance.\n\nKEY NUMBERS (verified to appear in the paper):\n- speedup: over 20 times (training process of conventional GBDT)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"LightGBM speeds up the training process of conventional GBDT by up to over 20 times while achieving almost the same accuracy.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "neural information processing systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2753094203",
+      "cited_by_count": 126
+    }
+  },
+  {
+    "title": "Benchmarking and Optimization of Gradient Boosting Decision Tree Algorithms",
+    "paper_id": "https://arxiv.org/abs/1809.04559",
+    "arxiv_id": "https://arxiv.org/abs/1809.04559",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Andreea Anghel",
+      "Nikolaos Papandreou",
+      "Thomas P. Parnell",
+      "Alessandro De Palma",
+      "Haralampos Pozidis"
+    ],
+    "abstract": "Gradient boosting decision trees (GBDTs) have seen widespread adoption in academia, industry and competitive data science due to their state-of-the-art performance in many machine learning tasks. One relative downside to these models is the large number of hyper-parameters that they expose to the end-user. To maximize the predictive power of GBDT models, one must either manually tune the hyper-parameters, or utilize automated techniques such as those based on Bayesian optimization. Both of these approaches are time-consuming since they involve repeatably training the model for different sets of hyper-parameters. A number of software GBDT packages have started to offer GPU acceleration which can help to alleviate this problem. In this paper, we consider three such packages: XGBoost, LightGBM and Catboost. Firstly, we evaluate the performance of the GPU acceleration provided by these packages using large-scale datasets with varying shapes, sparsities and learning tasks. Then, we compare the packages in the context of hyper-parameter optimization, both in terms of how quickly each package converges to a good validation score, and in terms of generalization performance.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper provides insights into the fundamentals of GBDTs through benchmarking and optimization, relevant to the subtopic."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenges of hyper-parameter optimization for Gradient Boosting Decision Trees (GBDTs) and the acceleration offered by GPU implementations in three popular libraries: XGBoost, LightGBM, and Catboost. The primary goal is to evaluate how much GPU acceleration translates to reduced time-to-solution in the context of Bayesian hyper-parameter optimization and how well the resulting models generalize to unseen data. This investigation is crucial as it can significantly reduce the time required for model training and hyper-parameter tuning in machine learning tasks, making these models more accessible and efficient for widespread applications.",
+      "methodology": "The authors benchmark three GBDT libraries—XGBoost, LightGBM, and Catboost—by evaluating their GPU-accelerated training routines on large-scale datasets. They use both grid search and Bayesian hyper-parameter optimization (HPO) frameworks. The grid search approach utilizes Apache Spark to distribute computations across multiple GPUs, employing a file-system-based locking scheme to manage GPU resources. For HPO, they use a Bayesian optimization framework with Gaussian Processes and a Matérn 5/2 kernel as the surrogate model. The acquisition function used in BO is expected improvement, which guides the search for optimal hyper-parameter configurations over multiple iterations.",
+      "experimental_setup": "The experiments are conducted on four large-scale datasets: Higgs, Epsilon, Microsoft, and Yahoo, analyzing binary and multi-class classification tasks. Each dataset is split into training, validation, and test sets, with characteristics such as number of examples, features, and sparsity noted. The algorithms are evaluated both with and without GPU acceleration, using metrics such as AUC-ROC for binary tasks and NDCG for multi-class tasks. Experiments run on 4 servers equipped with 8-core Intel Xeon CPUs and NVIDIA GTX 1080 TI GPUs. For HPO experiments, a GP model and acquisition functions are applied up to 150 iterations to evaluate hyper-parameter configurations.",
+      "results": "XGBoost achieves the highest GPU vs CPU speedup, averaging 7.26x, and often explores hyper-parameter space rapidly, especially in multi-class ranking tasks. LightGBM shows a lower average GPU speedup due to non-optimized goss routines, yet occasionally finds superior configurations given enough time. Catboost, with an average speedup of 3.7x, efficiently explores configurations on datasets with categorical features. XGBoost outperforms others in fast convergence, but memory limitations affected its performance on high-dimensional datasets like Epsilon. LightGBM surpassed XGBoost on the Higgs dataset in terms of generalization, while Catboost emerged successful on epsilon with notable test scores.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "average speedup",
+          "value": "7.26x",
+          "condition": "XGBoost"
+        },
+        {
+          "metric": "median speedup",
+          "value": "3.32x",
+          "condition": "XGBoost"
+        },
+        {
+          "metric": "average speedup",
+          "value": "3.7x",
+          "condition": "Catboost"
+        },
+        {
+          "metric": "median speedup",
+          "value": "2.17x",
+          "condition": "Catboost"
+        },
+        {
+          "metric": "average speedup",
+          "value": "2.35x",
+          "condition": "LightGBM"
+        },
+        {
+          "metric": "median speedup",
+          "value": "0.75x",
+          "condition": "LightGBM"
+        },
+        {
+          "metric": "Higgs test score",
+          "value": "0.8573",
+          "condition": "LightGBM"
+        },
+        {
+          "metric": "Epsilon test score",
+          "value": "0.9537",
+          "condition": "Catboost"
+        },
+        {
+          "metric": "Microsoft test score",
+          "value": "0.4917",
+          "condition": "XGBoost"
+        },
+        {
+          "metric": "Yahoo test score",
+          "value": "0.9146",
+          "condition": "XGBoost"
+        }
+      ],
+      "quotes": [
+        "\"LightGBM has a lower average speedup of 2.35x and 0.75x at the median.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"XGBoost exhibits the highest speedup 7.26x on average and 3.32x at the median.\"",
+        "\"Catboost does not provide a multi-class classification loss function for GPU training.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenges of hyper-parameter optimization for Gradient Boosting Decision Trees (GBDTs) and the acceleration offered by GPU implementations in three popular libraries: XGBoost, LightGBM, and Catboost. The primary goal is to evaluate how much GPU acceleration translates to reduced time-to-solution in the context of Bayesian hyper-parameter optimization and how well the resulting models generalize to unseen data. This investigation is crucial as it can significantly reduce the time required for model training and hyper-parameter tuning in machine learning tasks, making these models more accessible and efficient for widespread applications.\n\nMETHODOLOGY: The authors benchmark three GBDT libraries—XGBoost, LightGBM, and Catboost—by evaluating their GPU-accelerated training routines on large-scale datasets. They use both grid search and Bayesian hyper-parameter optimization (HPO) frameworks. The grid search approach utilizes Apache Spark to distribute computations across multiple GPUs, employing a file-system-based locking scheme to manage GPU resources. For HPO, they use a Bayesian optimization framework with Gaussian Processes and a Matérn 5/2 kernel as the surrogate model. The acquisition function used in BO is expected improvement, which guides the search for optimal hyper-parameter configurations over multiple iterations.\n\nEXPERIMENTAL SETUP: The experiments are conducted on four large-scale datasets: Higgs, Epsilon, Microsoft, and Yahoo, analyzing binary and multi-class classification tasks. Each dataset is split into training, validation, and test sets, with characteristics such as number of examples, features, and sparsity noted. The algorithms are evaluated both with and without GPU acceleration, using metrics such as AUC-ROC for binary tasks and NDCG for multi-class tasks. Experiments run on 4 servers equipped with 8-core Intel Xeon CPUs and NVIDIA GTX 1080 TI GPUs. For HPO experiments, a GP model and acquisition functions are applied up to 150 iterations to evaluate hyper-parameter configurations.\n\nRESULTS: XGBoost achieves the highest GPU vs CPU speedup, averaging 7.26x, and often explores hyper-parameter space rapidly, especially in multi-class ranking tasks. LightGBM shows a lower average GPU speedup due to non-optimized goss routines, yet occasionally finds superior configurations given enough time. Catboost, with an average speedup of 3.7x, efficiently explores configurations on datasets with categorical features. XGBoost outperforms others in fast convergence, but memory limitations affected its performance on high-dimensional datasets like Epsilon. LightGBM surpassed XGBoost on the Higgs dataset in terms of generalization, while Catboost emerged successful on epsilon with notable test scores.\n\nKEY NUMBERS (verified to appear in the paper):\n- average speedup: 7.26x (XGBoost)\n- median speedup: 3.32x (XGBoost)\n- average speedup: 3.7x (Catboost)\n- median speedup: 2.17x (Catboost)\n- average speedup: 2.35x (LightGBM)\n- median speedup: 0.75x (LightGBM)\n- Higgs test score: 0.8573 (LightGBM)\n- Epsilon test score: 0.9537 (Catboost)\n- Microsoft test score: 0.4917 (XGBoost)\n- Yahoo test score: 0.9146 (XGBoost)\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"\"LightGBM has a lower average speedup of 2.35x and 0.75x at the median.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2889664499",
+      "cited_by_count": 95
+    }
+  },
+  {
+    "title": "LiteMORT: A memory efficient gradient boosting tree system on adaptive compact distributions",
+    "paper_id": "https://arxiv.org/abs/2001.09419",
+    "arxiv_id": "https://arxiv.org/abs/2001.09419",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Yingshi Chen"
+    ],
+    "abstract": "Gradient boosted decision trees (GBDT) is the leading algorithm for many commercial and academic data applications. We give a deep analysis of this algorithm, especially the histogram technique, which is a basis for the regulized distribution with compact support. We present three new modifications. 1) Share memory technique to reduce memory usage. In many cases, it only need the data source itself and no extra memory. 2) Implicit merging for \"merge overflow problem\".\"merge overflow\" means that merge some small datasets to huge datasets, which are too huge to be solved. By implicit merging, we just need the original small datasets to train the GBDT model. 3) Adaptive resize algorithm of histogram bins to improve accuracy. Experiments on two large Kaggle competitions verified our methods. They use much less memory than LightGBM and have higher accuracy. We have implemented these algorithms in an open-source package LiteMORT. The source codes are available at https://github.com/closest-git/LiteMORT",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper focuses on fundamental aspects of gradient-boosted trees, particularly their efficiency and modifications, which are relevant to the subtopic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of improving the memory efficiency and accuracy of gradient boosted decision trees (GBDT) utilized in machine learning applications. Gradient boosting traditionally requires significant memory, which is a bottleneck for handling large tabular datasets. The research investigates the effectiveness of memory sharing, adaptive histogram bin resizing, and implicit data merging techniques to alleviate this issue. These strategies are particularly relevant to real-world applications where memory limitations impact the scalability and robustness of GBDT models.",
+      "methodology": "The LiteMORT system introduces three key modifications to improve GBDT efficiency. It employs a shared memory technique that eliminates the need for additional memory allocation beyond the dataset itself, significantly reducing the overall memory footprint. It also incorporates an implicit merging technique to handle 'merge overflow problems,' which allows it to use compact distributions instead of large merged datasets. Finally, an adaptive resize algorithm is used for histogram bins, refining the representation of feature distributions to increase model accuracy. These methodologies are implemented in the LiteMORT package, which is available open-source.",
+      "experimental_setup": "The experimental evaluation involved two Kaggle competitions: the IEEE-CIS Fraud Detection and ASHRAE Great Energy Predictor III. The first competition used 8-fold cross-validation while the second used 5-fold. Performance was compared against LightGBM version 2.2.3 using measures like AUC and RMSE. Memory usage and computational time were key metrics, with comparisons across LiteMORT versions with and without adaptive bin and implicit merging features. Exact hardware specifications or number of runs are not mentioned in the text.",
+      "results": "LiteMORT demonstrated a reduction in computational time and memory usage, while maintaining or improving prediction accuracy compared to LightGBM. In the IEEE-CIS competition, LiteMORT reduced computation time to a quarter of LightGBM's time and achieved higher AUC scores, e.g., 0.9816 vs. 0.9802 for one fold. In the ASHRAE competition, LiteMORT used only 50% of the memory required by LightGBM, and with implicit merging, only 16%. The RMSE remained comparable, e.g., 1.036 for LiteMORT-adaptive vs. 1.042 for LightGBM in one fold.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "AUC",
+          "value": "0.9816",
+          "condition": "LiteMORT-adaptive, fold 1, IEEE-CIS Fraud Detection"
+        },
+        {
+          "metric": "AUC",
+          "value": "0.9802",
+          "condition": "LightGBM, fold 1, IEEE-CIS Fraud Detection"
+        },
+        {
+          "metric": "Peak Memory",
+          "value": "14.2(G)",
+          "condition": "LiteMORT, ASHRAE Great Energy Predictor"
+        },
+        {
+          "metric": "Peak Memory",
+          "value": "4.5(G)",
+          "condition": "LiteMORT-Implicit merging, ASHRAE Great Energy Predictor"
+        },
+        {
+          "metric": "RMSE",
+          "value": "1.036",
+          "condition": "LiteMORT-adaptive, fold 1, ASHRAE Great Energy Predictor"
+        },
+        {
+          "metric": "Time",
+          "value": "608.2",
+          "condition": "LiteMORT, fold 1, IEEE-CIS Fraud Detection"
+        },
+        {
+          "metric": "Time",
+          "value": "3184",
+          "condition": "LightGBM, fold 1, IEEE-CIS Fraud Detection"
+        }
+      ],
+      "quotes": [
+        "LiteMORT needs only a quarter of the time of lightGBM.",
+        "LiteMORT uses much less memory than LightGBM and other GBDT libs."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "With implicit merging, only need 16% memory."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of improving the memory efficiency and accuracy of gradient boosted decision trees (GBDT) utilized in machine learning applications. Gradient boosting traditionally requires significant memory, which is a bottleneck for handling large tabular datasets. The research investigates the effectiveness of memory sharing, adaptive histogram bin resizing, and implicit data merging techniques to alleviate this issue. These strategies are particularly relevant to real-world applications where memory limitations impact the scalability and robustness of GBDT models.\n\nMETHODOLOGY: The LiteMORT system introduces three key modifications to improve GBDT efficiency. It employs a shared memory technique that eliminates the need for additional memory allocation beyond the dataset itself, significantly reducing the overall memory footprint. It also incorporates an implicit merging technique to handle 'merge overflow problems,' which allows it to use compact distributions instead of large merged datasets. Finally, an adaptive resize algorithm is used for histogram bins, refining the representation of feature distributions to increase model accuracy. These methodologies are implemented in the LiteMORT package, which is available open-source.\n\nEXPERIMENTAL SETUP: The experimental evaluation involved two Kaggle competitions: the IEEE-CIS Fraud Detection and ASHRAE Great Energy Predictor III. The first competition used 8-fold cross-validation while the second used 5-fold. Performance was compared against LightGBM version 2.2.3 using measures like AUC and RMSE. Memory usage and computational time were key metrics, with comparisons across LiteMORT versions with and without adaptive bin and implicit merging features. Exact hardware specifications or number of runs are not mentioned in the text.\n\nRESULTS: LiteMORT demonstrated a reduction in computational time and memory usage, while maintaining or improving prediction accuracy compared to LightGBM. In the IEEE-CIS competition, LiteMORT reduced computation time to a quarter of LightGBM's time and achieved higher AUC scores, e.g., 0.9816 vs. 0.9802 for one fold. In the ASHRAE competition, LiteMORT used only 50% of the memory required by LightGBM, and with implicit merging, only 16%. The RMSE remained comparable, e.g., 1.036 for LiteMORT-adaptive vs. 1.042 for LightGBM in one fold.\n\nKEY NUMBERS (verified to appear in the paper):\n- AUC: 0.9816 (LiteMORT-adaptive, fold 1, IEEE-CIS Fraud Detection)\n- AUC: 0.9802 (LightGBM, fold 1, IEEE-CIS Fraud Detection)\n- Peak Memory: 14.2(G) (LiteMORT, ASHRAE Great Energy Predictor)\n- Peak Memory: 4.5(G) (LiteMORT-Implicit merging, ASHRAE Great Energy Predictor)\n- RMSE: 1.036 (LiteMORT-adaptive, fold 1, ASHRAE Great Energy Predictor)\n- Time: 608.2 (LiteMORT, fold 1, IEEE-CIS Fraud Detection)\n- Time: 3184 (LightGBM, fold 1, IEEE-CIS Fraud Detection)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"LiteMORT needs only a quarter of the time of lightGBM.\"\n- \"LiteMORT uses much less memory than LightGBM and other GBDT libs.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3002273079",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "SurvICL: a Foundation Model for in-context Survival Analysis",
+    "paper_id": "https://arxiv.org/abs/2610.22242",
+    "arxiv_id": "https://arxiv.org/abs/2610.22242",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Julie Alberge",
+      "Linus Bleistein",
+      "Judith Abécassis",
+      "Marine Le Morvan",
+      "Gaël Varoquaux",
+      "David Holzmüller"
+    ],
+    "abstract": "Tabular foundation models (TFMs) now outperform gradient-boosted trees in classification and regression. Yet in survival analysis, which predicts when an event occurs from censored data, often on small clinical cohorts, we find that no existing TFM beats the half-century-old Cox model. We address this issue by introducing SurvICL, a TFM that predicts survival curves in-context. SurvICL is pretrained on purely synthetic datasets generated from a novel flexible proportional-odds prior that outperforms other prior types in our ablation study. Unlike most other survival models, SurvICL is trained with a plain quantile regression loss, which is possible because its synthetic pre-training data generator can provide uncensored event times. Additionally, we introduce the largest survival benchmark to date spanning 103 datasets. On the 63 datasets held out from all design decisions, SurvICL outperforms 20 tree-based, deep, and foundation-model baselines without any tuning: it wins 82.9\\% of pairwise comparisons in integrated Brier score, against 71.3\\% for the runner-up, the Cox model, and is the first model to rank above Cox on small datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on survival analysis and discusses a foundation model, which is tangentially related to gradient-boosted trees but does not address the fundamentals of gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "SuperTML: Two-Dimensional Word Embedding for the Precognition on Structured Tabular Data",
+    "paper_id": "https://arxiv.org/abs/1903.06246",
+    "arxiv_id": "https://arxiv.org/abs/1903.06246",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Baohua Sun",
+      "Lin Yang",
+      "Wenhan Zhang",
+      "Michael Lin",
+      "Patrick Dong",
+      "Charles Young",
+      "Jason Dong"
+    ],
+    "abstract": "Tabular data is the most commonly used form of data in industry. Gradient Boosting Trees, Support Vector Machine, Random Forest, and Logistic Regression are typically used for classification tasks on tabular data. DNN models using categorical embeddings are also applied in this task, but all attempts thus far have used one-dimensional embeddings. The recent work of Super Characters method using two-dimensional word embeddings achieved the state of art result in text classification tasks, showcasing the promise of this new approach. In this paper, we propose the SuperTML method, which borrows the idea of Super Characters method and two-dimensional embeddings to address the problem of classification on tabular data. For each input of tabular data, the features are first projected into two-dimensional embeddings like an image, and then this image is fed into fine-tuned two-dimensional CNN models for classification. Experimental results have shown that the proposed SuperTML method had achieved state-of-the-art results on both large and small datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper mentions Gradient Boosting Trees in passing but focuses on an image-based approach with CNNs, not the fundamentals of Gradient-Boosted Trees."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Boosting Tree-Assisted Multitask Deep Learning for Small Scientific Datasets",
+    "paper_id": "https://doi.org/10.1021/acs.jcim.9b01184",
+    "arxiv_id": "https://doi.org/10.1021/acs.jcim.9b01184",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Jiang Jian",
+      "Rui Wang",
+      "Menglun Wang",
+      "Kaifu Gao",
+      "Duc Duy Nguyen",
+      "Guo‐Wei Wei"
+    ],
+    "abstract": "Machine learning approaches have had tremendous success in various disciplines. However, such success highly depends on the size and quality of datasets. Scientific datasets are often small and difficult to collect. Currently, improving machine learning performance for small scientific datasets remains a major challenge in many academic fields, such as bioinformatics or medical science. Gradient boosting decision tree (GBDT) is typically optimal for small datasets, while deep learning often performs better for large datasets. This work reports a boosting tree-assisted multitask deep learning (BTAMDL) architecture that integrates GBDT and multitask deep learning (MDL) to achieve near-optimal predictions for small datasets when there exists a large dataset that is well correlated to the small datasets. Two BTAMDL models are constructed, one utilizing purely MDL output as GBDT input while the other admitting additional features in GBDT input. The proposed BTAMDL models are validated on four categories of datasets, including toxicity, partition coefficient, solubility, and solvation. It is found that the proposed BTAMDL models outperform the current state-of-the-art methods in various applications involving small datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper involves GBDT but focuses on its integration with multitask deep learning, applied to scientific datasets, which makes it somewhat related but not focused on the fundamentals of GBDT."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Chemical Information and Modeling",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3002565078",
+      "cited_by_count": 115
+    }
+  },
+  {
+    "title": "Gradient Boosted Decision Tree Neural Network",
+    "paper_id": "https://arxiv.org/abs/1910.09340",
+    "arxiv_id": "https://arxiv.org/abs/1910.09340",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Mohammad Javad Saberian",
+      "Pablo Delgado",
+      "Yves Raimond"
+    ],
+    "abstract": "In this paper we propose a method to build a neural network that is similar to an ensemble of decision trees. We first illustrate how to convert a learned ensemble of decision trees to a single neural network with one hidden layer and an input transformation. We then relax some properties of this network such as thresholds and activation functions to train an approximately equivalent decision tree ensemble. The final model, Hammock, is surprisingly simple: a fully connected two layers neural network where the input is quantized and one-hot encoded. Experiments on large and small datasets show this simple method can achieve performance similar to that of Gradient Boosted Decision Trees.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to the subtopic by touching on the conversion between decision trees and neural networks, but it primarily introduces a specific model combining concepts from both areas."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2981217918",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "GBDT-MO: Gradient-Boosted Decision Trees for Multiple Outputs",
+    "paper_id": "https://arxiv.org/abs/1909.04373",
+    "arxiv_id": "https://arxiv.org/abs/1909.04373",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Zhendong Zhang",
+      "Cheolkon Jung"
+    ],
+    "abstract": "Gradient-boosted decision trees (GBDTs) are widely used in machine learning, and the output of current GBDT implementations is a single variable. When there are multiple outputs, GBDT constructs multiple trees corresponding to the output variables. The correlations between variables are ignored by such a strategy causing redundancy of the learned tree structures. In this article, we propose a general method to learn GBDT for multiple outputs, called GBDT-MO. Each leaf of GBDT-MO constructs predictions of all variables or a subset of automatically selected variables. This is achieved by considering the summation of objective gains over all output variables. Moreover, we extend histogram approximation into the multiple-output case to speed up training. Various experiments on synthetic and real data sets verify that GBDT-MO achieves outstanding performance in terms of accuracy, training speed, and inference speed.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses an extension of Gradient-Boosted Trees (GBDT) for multiple outputs, which is related but not directly about the fundamental concepts of Gradient-Boosted Trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3047647423",
+      "cited_by_count": 242
+    }
+  },
+  {
+    "title": "Enhancing the performance of gradient boosting trees on regression problems",
+    "paper_id": "https://doi.org/10.1186/s40537-025-01071-3",
+    "arxiv_id": "https://doi.org/10.1186/s40537-025-01071-3",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Lydia Wahid Rizkallah"
+    ],
+    "abstract": "Abstract Gradient Boosting Trees (GBT) is a powerful machine learning technique that is based on ensemble learning methods that leverage the idea of boosting. GBT combines multiple weak learners sequentially to boost its prediction power proving its outstanding efficiency in many problems, and hence it is now considered one of the top techniques used to solve prediction problems. In this paper, a hybrid approach is proposed that combines GBT with K-means and Bisecting K-means clustering to enhance the predictive power of the approach on regression datasets. The proposed approach is applied on 40 regression datasets from UCI and Kaggle websites and it achieves better efficiency than using only one GBT model. Statistical tests are applied, namely, Friedman and Wilcoxon signed-rank tests showing that the proposed approach achieves significant better results than using only one GBT model.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on enhancing GBTs for regression problems, which is somewhat related to fundamentals but includes specific hybrid methods, making it zijdelings relevant."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal Of Big Data",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4407619039",
+      "cited_by_count": 93
+    }
+  },
+  {
+    "title": "Gradient tree boosting and the estimation of production frontiers",
+    "paper_id": "https://doi.org/10.1016/j.eswa.2022.119134",
+    "arxiv_id": "https://doi.org/10.1016/j.eswa.2022.119134",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "María D. Guillen",
+      "Juan Aparicio",
+      "Miriam Esteve"
+    ],
+    "abstract": "In production theory and engineering, a topic of interest is the determination of technical efficiency of firms from the estimation of a technology. By definition, a technology must satisfy a set of micro-economic postulates. Likewise, a valid estimator of a technology should meet the same set of axioms. In this paper, for the first time, we adapt the Gradient Tree Boosting algorithm with the objective of estimating production technologies, satisfying the required theoretical conditions. The new approach shares similarities with the standard Free Disposal Hull (FDH) methodology, but with the advantage that it avoids the typical problem of overfitting. Finally, the performance of the new approach based on boosting is measured through a computational experience, determining that the technique based upon boosting decreases the mean squared error by more than 35% with respect to FDH.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses adapting Gradient Tree Boosting for a specific application in estimating production technologies, which is related but specific to a domain outside of the general fundamentals."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Expert Systems with Applications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4308275718",
+      "cited_by_count": 67
+    }
+  },
+  {
+    "title": "QUANTUM ESPRESSO: a modular and open-source software project for quantum simulations of materials",
+    "paper_id": "https://arxiv.org/abs/0906.2569",
+    "arxiv_id": "https://arxiv.org/abs/0906.2569",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2009,
+    "authors": [
+      "Paolo Giannozzi",
+      "Stefano Baroni",
+      "Nicola Bonini",
+      "Matteo Calandra",
+      "Roberto Car",
+      "Carlo Cavazzoni",
+      "Davide Ceresoli",
+      "G. Chiarotti",
+      "Matteo Cococcioni",
+      "Ismaïla Dabo",
+      "Andrea Dal Corso",
+      "Stefano de Gironcoli",
+      "Stefano Fabris",
+      "Guido Fratesi",
+      "Ralph Gebauer",
+      "U. Gerstmann",
+      "Christos Gougoussis",
+      "Anton Kokalj",
+      "Michele Lazzeri",
+      "Layla Martin‐Samos",
+      "Nicola Marzari",
+      "Francesco Mauri",
+      "Riccardo Mazzarello",
+      "Stefano Paolini",
+      "Alfredo Pasquarello",
+      "Lorenzo Paulatto",
+      "Carlo Sbraccia",
+      "Sandro Scandolo",
+      "Gabriele Sclauzero",
+      "Ari Paavo Seitsonen",
+      "Alexander Smogunov",
+      "Paolo Umari",
+      "Renata M. M. Wentzcovitch"
+    ],
+    "abstract": "QUANTUM ESPRESSO is an integrated suite of computer codes for electronic-structure calculations and materials modeling, based on density-functional theory, plane waves, and pseudopotentials (norm-conserving, ultrasoft, and projector-augmented wave). The acronym ESPRESSO stands for opEn Source Package for Research in Electronic Structure, Simulation, and Optimization. It is freely available to researchers around the world under the terms of the GNU General Public License. QUANTUM ESPRESSO builds upon newly-restructured electronic-structure codes that have been developed and tested by some of the original authors of novel electronic-structure algorithms and applied in the last twenty years by some of the leading materials modeling groups worldwide. Innovation and efficiency are still its main focus, with special attention paid to massively parallel architectures, and a great effort being devoted to user friendliness. QUANTUM ESPRESSO is evolving towards a distribution of independent and interoperable codes in the spirit of an open-source project, where researchers active in the field of electronic-structure calculations are encouraged to participate in the project by contributing their own codes or by implementing their own ideas into existing codes.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about quantum simulations of materials, unrelated to gradient-boosted trees or their fundamentals."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Physics Condensed Matter",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2120145199",
+      "cited_by_count": 29350
+    }
+  },
+  {
+    "title": "Language Models are Few-Shot Learners",
+    "paper_id": "https://arxiv.org/abs/2005.14165",
+    "arxiv_id": "https://arxiv.org/abs/2005.14165",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Brown, Tom B.",
+      "Benjamin Mann",
+      "Nick Ryder",
+      "Melanie Subbiah",
+      "Jared Kaplan A",
+      "Prafulla Dhariwal",
+      "Arvind Neelakantan",
+      "Pranav Shyam",
+      "Girish Sastry",
+      "Amanda Askell",
+      "Sandhini Agarwal",
+      "Ariel Herbert-Voss",
+      "Gretchen Marie Krueger",
+      "Tom Henighan",
+      "Rewon Child",
+      "Ramesh, Aditya",
+      "Ziegler, Daniel M.",
+      "Jeffrey Wu",
+      "Clemens Winter",
+      "Christopher Hesse",
+      "Mark I-Cheng Chen",
+      "Sigler, Eric",
+      "Mateusz Litwin",
+      "Scott Gray",
+      "Benjamin Chess",
+      "Jack Clark",
+      "Christopher Berner",
+      "Sam McCandlish",
+      "Alec Radford",
+      "Ilya Sutskever",
+      "Dario Amodei"
+    ],
+    "abstract": "Recent work has demonstrated substantial gains on many NLP tasks and benchmarks by pre-training on a large corpus of text followed by fine-tuning on a specific task. While typically task-agnostic in architecture, this method still requires task-specific fine-tuning datasets of thousands or tens of thousands of examples. By contrast, humans can generally perform a new language task from only a few examples or from simple instructions - something which current NLP systems still largely struggle to do. Here we show that scaling up language models greatly improves task-agnostic, few-shot performance, sometimes even reaching competitiveness with prior state-of-the-art fine-tuning approaches. Specifically, we train GPT-3, an autoregressive language model with 175 billion parameters, 10x more than any previous non-sparse language model, and test its performance in the few-shot setting. For all tasks, GPT-3 is applied without any gradient updates or fine-tuning, with tasks and few-shot demonstrations specified purely via text interaction with the model. GPT-3 achieves strong performance on many NLP datasets, including translation, question-answering, and cloze tasks, as well as several tasks that require on-the-fly reasoning or domain adaptation, such as unscrambling words, using a novel word in a sentence, or performing 3-digit arithmetic. At the same time, we also identify some datasets where GPT-3's few-shot learning still struggles, as well as some datasets where GPT-3 faces methodological issues related to training on large web corpora. Finally, we find that GPT-3 can generate samples of news articles which human evaluators have difficulty distinguishing from articles written by humans. We discuss broader societal impacts of this finding and of GPT-3 in general.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on NLP and language models, unrelated to gradient-boosted trees or neural networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "neural information processing systems",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3030163527",
+      "cited_by_count": 27386
+    }
+  },
+  {
+    "title": "DeepLab: Semantic Image Segmentation with Deep Convolutional Nets, Atrous Convolution, and Fully Connected CRFs",
+    "paper_id": "https://arxiv.org/abs/1606.00915",
+    "arxiv_id": "https://arxiv.org/abs/1606.00915",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Liang-Chieh Chen",
+      "George Papandreou",
+      "Iasonas Kokkinos",
+      "Kevin P. Murphy",
+      "Alan Yuille"
+    ],
+    "abstract": "In this work we address the task of semantic image segmentation with Deep Learning and make three main contributions that are experimentally shown to have substantial practical merit. First, we highlight convolution with upsampled filters, or 'atrous convolution', as a powerful tool in dense prediction tasks. Atrous convolution allows us to explicitly control the resolution at which feature responses are computed within Deep Convolutional Neural Networks. It also allows us to effectively enlarge the field of view of filters to incorporate larger context without increasing the number of parameters or the amount of computation. Second, we propose atrous spatial pyramid pooling (ASPP) to robustly segment objects at multiple scales. ASPP probes an incoming convolutional feature layer with filters at multiple sampling rates and effective fields-of-views, thus capturing objects as well as image context at multiple scales. Third, we improve the localization of object boundaries by combining methods from DCNNs and probabilistic graphical models. The commonly deployed combination of max-pooling and downsampling in DCNNs achieves invariance but has a toll on localization accuracy. We overcome this by combining the responses at the final DCNN layer with a fully connected Conditional Random Field (CRF), which is shown both qualitatively and quantitatively to improve localization performance. Our proposed \"DeepLab\" system sets the new state-of-art at the PASCAL VOC-2012 semantic image segmentation task, reaching 79.7 percent mIOU in the test set, and advances the results on three other datasets: PASCAL-Context, PASCAL-Person-Part, and Cityscapes. All of our code is made publicly available online.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on semantic image segmentation with deep learning, which is unrelated to gradient-boosted trees or their fundamentals."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2412782625",
+      "cited_by_count": 22552
+    }
+  },
+  {
+    "title": "SegNet: A Deep Convolutional Encoder-Decoder Architecture for Image Segmentation",
+    "paper_id": "https://arxiv.org/abs/1511.00561",
+    "arxiv_id": "https://arxiv.org/abs/1511.00561",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Vijay Badrinarayanan",
+      "Alex Kendall",
+      "Roberto Cipolla"
+    ],
+    "abstract": "We present a novel and practical deep fully convolutional neural network architecture for semantic pixel-wise segmentation termed SegNet. This core trainable segmentation engine consists of an encoder network, a corresponding decoder network followed by a pixel-wise classification layer. The architecture of the encoder network is topologically identical to the 13 convolutional layers in the VGG16 network [1] . The role of the decoder network is to map the low resolution encoder feature maps to full input resolution feature maps for pixel-wise classification. The novelty of SegNet lies is in the manner in which the decoder upsamples its lower resolution input feature map(s). Specifically, the decoder uses pooling indices computed in the max-pooling step of the corresponding encoder to perform non-linear upsampling. This eliminates the need for learning to upsample. The upsampled maps are sparse and are then convolved with trainable filters to produce dense feature maps. We compare our proposed architecture with the widely adopted FCN [2] and also with the well known DeepLab-LargeFOV [3] , DeconvNet [4] architectures. This comparison reveals the memory versus accuracy trade-off involved in achieving good segmentation performance. SegNet was primarily motivated by scene understanding applications. Hence, it is designed to be efficient both in terms of memory and computational time during inference. It is also significantly smaller in the number of trainable parameters than other competing architectures and can be trained end-to-end using stochastic gradient descent. We also performed a controlled benchmark of SegNet and other architectures on both road scenes and SUN RGB-D indoor scene segmentation tasks. These quantitative assessments show that SegNet provides good performance with competitive inference time and most efficient inference memory-wise as compared to other architectures. We also provide a Caffe implementation of SegNet and a web demo at http://mi.eng.cam.ac.uk/projects/segnet.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about deep neural networks for image segmentation, not gradient-boosted trees or tabular data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1910657905",
+      "cited_by_count": 19873
+    }
+  },
+  {
+    "title": "Representation Learning: A Review and New Perspectives",
+    "paper_id": "https://arxiv.org/abs/1206.5538",
+    "arxiv_id": "https://arxiv.org/abs/1206.5538",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2013,
+    "authors": [
+      "Yoshua Bengio",
+      "Aaron C. Courville",
+      "Pascal Vincent"
+    ],
+    "abstract": "The success of machine learning algorithms generally depends on data representation, and we hypothesize that this is because different representations can entangle and hide more or less the different explanatory factors of variation behind the data. Although specific domain knowledge can be used to help design representations, learning with generic priors can also be used, and the quest for AI is motivating the design of more powerful representation-learning algorithms implementing such priors. This paper reviews recent work in the area of unsupervised feature learning and deep learning, covering advances in probabilistic models, autoencoders, manifold learning, and deep networks. This motivates longer term unanswered questions about the appropriate objectives for learning good representations, for computing representations (i.e., inference), and the geometrical connections between representation learning, density estimation, and manifold learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on representation learning, unsupervised feature learning, and deep learning, which are not relevant to the fundamentals of gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2163922914",
+      "cited_by_count": 13301
+    }
+  },
+  {
+    "title": "Several Tunable GMM Kernels",
+    "paper_id": "https://arxiv.org/abs/1805.02830",
+    "arxiv_id": "https://arxiv.org/abs/1805.02830",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Ping Li"
+    ],
+    "abstract": "While tree methods have been popular in practice, researchers and practitioners are also looking for simple algorithms which can reach similar accuracy of trees. In 2010, (Ping Li UAI'10) developed the method of \"abc-robust-logitboost\" and compared it with other supervised learning methods on datasets used by the deep learning literature. In this study, we propose a series of \"tunable GMM kernels\" which are simple and perform largely comparably to tree methods on the same datasets. Note that \"abc-robust-logitboost\" substantially improved the original \"GDBT\" in that (a) it developed a tree-split formula based on second-order information of the derivatives of the loss function; (b) it developed a new set of derivatives for multi-class classification formulation.\n  In the prior study in 2017, the \"generalized min-max\" (GMM) kernel was shown to have good performance compared to the \"radial-basis function\" (RBF) kernel. However, as demonstrated in this paper, the original GMM kernel is often not as competitive as tree methods on the datasets used in the deep learning literature. Since the original GMM kernel has no parameters, we propose tunable GMM kernels by adding tuning parameters in various ways. Three basic (i.e., with only one parameter) GMM kernels are the \"$e$GMM kernel\", \"$p$GMM kernel\", and \"$γ$GMM kernel\", respectively. Extensive experiments show that they are able to produce good results for a large number of classification tasks. Furthermore, the basic kernels can be combined to boost the performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on tunable GMM kernels, not gradient-boosted trees or their fundamentals."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Well-tuned Simple Nets Excel on Tabular Datasets",
+    "paper_id": "https://arxiv.org/abs/2106.11189",
+    "arxiv_id": "https://arxiv.org/abs/2106.11189",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Arlind Kadra",
+      "Marius Lindauer",
+      "Frank Hutter",
+      "Josif Grabocka"
+    ],
+    "abstract": "Tabular datasets are the last \"unconquered castle\" for deep learning, with traditional ML methods like Gradient-Boosted Decision Trees still performing strongly even against recent specialized neural architectures. In this paper, we hypothesize that the key to boosting the performance of neural networks lies in rethinking the joint and simultaneous application of a large set of modern regularization techniques. As a result, we propose regularizing plain Multilayer Perceptron (MLP) networks by searching for the optimal combination/cocktail of 13 regularization techniques for each dataset using a joint optimization over the decision on which regularizers to apply and their subsidiary hyperparameters. We empirically assess the impact of these regularization cocktails for MLPs in a large-scale empirical study comprising 40 tabular datasets and demonstrate that (i) well-regularized plain MLPs significantly outperform recent state-of-the-art specialized neural network architectures, and (ii) they even outperform strong traditional ML methods, such as XGBoost.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on improving neural networks and comparing them to traditional ML methods, but does not address the fundamentals of Gradient-Boosted Trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "neural information processing systems",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3213949891",
+      "cited_by_count": 102
+    }
+  },
+  {
+    "title": "Transformers Boost the Performance of Decision Trees on Tabular Data across Sample Sizes",
+    "paper_id": "https://arxiv.org/abs/2502.02672",
+    "arxiv_id": "https://arxiv.org/abs/2502.02672",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Mayuka Jayawardhana",
+      "Renbo Tu",
+      "Samuel W. Dooley",
+      "Cherepanova, Valeriia",
+      "Andrew Gordon Wilson",
+      "Frank Hutter",
+      "White, Colin",
+      "Tom Goldstein",
+      "Micah Goldblum"
+    ],
+    "abstract": "Large language models (LLMs) perform remarkably well on tabular datasets in zero- and few-shot settings, since they can extract meaning from natural language column headers that describe features and labels. Similarly, TabPFN, a recent non-LLM transformer pretrained on numerous tables for in-context learning, has demonstrated excellent performance for dataset sizes up to a thousand samples. In contrast, gradient-boosted decision trees (GBDTs) are typically trained from scratch on each dataset without benefiting from pretraining data and must learn the relationships between columns from their entries alone since they lack natural language understanding. LLMs and TabPFN excel on small tabular datasets where a strong prior is essential, yet they are not competitive with GBDTs on medium or large datasets, since their context lengths are limited. In this paper, we propose a simple and lightweight approach for fusing large language models and TabPFN with gradient-boosted decision trees, which allows scalable GBDTs to benefit from the natural language capabilities and pretraining of transformers. We name our fusion methods LLM-Boost and PFN-Boost, respectively. While matching or surpassing the performance of the transformer at sufficiently small dataset sizes and GBDTs at sufficiently large sizes, LLM-Boost and PFN-Boost outperform both standalone components on a wide range of dataset sizes in between. We demonstrate state-of-the-art performance against numerous baselines and ensembling algorithms. We find that PFN-Boost achieves the best average performance among all methods we test for all but very small dataset sizes. We release our code at http://github.com/MayukaJ/LLM-Boost .",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses fusion methods involving transformers and GBDTs but does not delve into the fundamentals of Gradient-Boosted Trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4407208823",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Global Layers: Non-IID Tabular Federated Learning",
+    "paper_id": "https://arxiv.org/abs/2305.19290",
+    "arxiv_id": "https://arxiv.org/abs/2305.19290",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Yazan Obeidi"
+    ],
+    "abstract": "Data heterogeneity between clients remains a key challenge in Federated Learning (FL), particularly in the case of tabular data. This work presents Global Layers (GL), a novel partial model personalization method robust in the presence of joint distribution $P(X,Y)$ shift and mixed input/output spaces $X \\times Y$ across clients. To the best of our knowledge, GL is the first method capable of supporting both client-exclusive features and classes. We introduce two new benchmark experiments for tabular FL naturally partitioned from existing real world datasets: i) UCI Covertype split into 4 clients by \"wilderness area\" feature, and ii) UCI Heart Disease, SAHeart, UCI Heart Failure, each as clients. Empirical results in these experiments in the full-participant setting show that GL achieves better outcomes than Federated Averaging (FedAvg) and local-only training, with some clients even performing better than their centralized baseline.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on federated learning for tabular data rather than discussing the fundamentals of gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4379086930",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Application of a novel TabPFN model for tabular data classification",
+    "paper_id": "https://doi.org/10.15276/ict.02.2025.07",
+    "arxiv_id": "https://doi.org/10.15276/ict.02.2025.07",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Andrew L. Mrykhin",
+      "Svetlana G. Antoshchuk"
+    ],
+    "abstract": "На сьогодні табличні дані залишаються найпоширенішою формою представлення інформації — вони повсюдно використовуються в таких галузях, як медицина, фінанси, виробництво, економіка, державне управління та кліматологія. Тому проблема розроблення нових методів класифікації та регресійного аналізу табличних наборів даних залишається надзвичайно актуальною. Хоча методи глибокого навчання здійснили справжню революцію в аналізі вихідних даних у таких сферах, як комп’ютерний зір і обробка природної мови, табличні дані становлять унікальний набір викликів, що не дозволяє традиційним нейромережевим моделям бути безпосередньо ефективними. У нашому дослідженні розглядається новітня модель TabPFN v2 (Tabular Prior-Data Fitted Network), розроблена компанією Prior Labs, яка обіцяє забезпечити високу точність прогнозування на малих і середніх вибірках без потреби в трудомісткому налаштуванні гіперпараметрів і попередній обробці даних. TabPFN є генеративною моделлю - трансформером, що використовує ті самі механізми, що забезпечили видатні успіхі великих мовних моделей, для створення потужного алгоритму прогнозування табличних даних. Модель попередньо навчена на великому корпусі різноманітних синтетичних табличних наборів даних і застосовує навчання в контексті (in-context learning) з двонаправленим механізмом уваги для подолання ключових обмежень існуючих моделей глибокого навчання під час аналізу даних, організованих у вигляді рядків і стовпців. Застосовуючи TabPFN до реального завдання класифікації записів про постачання виробничих матеріалів для оцінювання ризиків, ми з’ясували, що за умови використання в межах її визначених обмежень ця модель може перевершувати визнані найсучасніші рішення, засновані на градієнтному бустингу над деревами рішень. Ми також дослідили доступні в TabPFN можливості оптимізації та провели експерименти з нашими реальними даними. Загалом, TabPFN є яскравим прикладом того, як принципи моделейтрансформерів можуть бути успішно адаптовані для аналізу табличних даних. Хоча TabPFN не є універсальним рішенням, вона безперечно варта того, щоб бути включеною до інструментарію аналізу табличних даних",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "This paper focuses on a novel deep learning model for tabular data, not on the fundamentals of gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Ìnformatika, kulʹtura, tehnìka.",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4416118323",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Uncertainty in Gradient Boosting via Ensembles",
+    "paper_id": "https://arxiv.org/abs/2006.10562",
+    "arxiv_id": "https://arxiv.org/abs/2006.10562",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Andrey Malinin",
+      "Liudmila Prokhorenkova",
+      "Aleksei Ustimenko"
+    ],
+    "abstract": "For many practical, high-risk applications, it is essential to quantify uncertainty in a model's predictions to avoid costly mistakes. While predictive uncertainty is widely studied for neural networks, the topic seems to be under-explored for models based on gradient boosting. However, gradient boosting often achieves state-of-the-art results on tabular data. This work examines a probabilistic ensemble-based framework for deriving uncertainty estimates in the predictions of gradient boosting classification and regression models. We conducted experiments on a range of synthetic and real datasets and investigated the applicability of ensemble approaches to gradient boosting models that are themselves ensembles of decision trees. Our analysis shows that ensembles of gradient boosting models successfully detect anomalous inputs while having limited ability to improve the predicted total uncertainty. Importantly, we also propose a concept of a virtual ensemble to get the benefits of an ensemble via only one gradient boosting model, which significantly reduces complexity.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper explores how to estimate uncertainty in gradient-boosted trees, intersecting with fundamentals but focusing on a specific aspect."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Conference on Learning Representations",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3131571384",
+      "cited_by_count": 69
+    }
+  },
+  {
+    "title": "Sparse tree-based initialization for neural networks",
+    "paper_id": "https://arxiv.org/abs/2209.15283",
+    "arxiv_id": "https://arxiv.org/abs/2209.15283",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Lutz, Patrick",
+      "Ludovic Arnould",
+      "Claire Boyer",
+      "Erwan Scornet"
+    ],
+    "abstract": "Dedicated neural network (NN) architectures have been designed to handle specific data types (such as CNN for images or RNN for text), which ranks them among state-of-the-art methods for dealing with these data. Unfortunately, no architecture has been found for dealing with tabular data yet, for which tree ensemble methods (tree boosting, random forests) usually show the best predictive performances. In this work, we propose a new sparse initialization technique for (potentially deep) multilayer perceptrons (MLP): we first train a tree-based procedure to detect feature interactions and use the resulting information to initialize the network, which is subsequently trained via standard stochastic gradient strategies. Numerical experiments on several tabular data sets show that this new, simple and easy-to-use method is a solid concurrent, both in terms of generalization capacity and computation time, to default MLP initialization and even to existing complex deep learning solutions. In fact, this wise MLP initialization raises the resulting NN methods to the level of a valid competitor to gradient boosting when dealing with tabular data. Besides, such initializations are able to preserve the sparsity of weights introduced in the first layers of the network through training. This fact suggests that this new initializer operates an implicit regularization during the NN training, and emphasizes that the first layers act as a sparse feature extractor (as for convolutional layers in CNN).",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on neural networks using tree-based initialization rather than fundamentals of gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4298167352",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "NSR-Boost: A Neuro-Symbolic Residual Boosting Framework for Industrial Legacy Models",
+    "paper_id": "https://arxiv.org/abs/2601.10457",
+    "arxiv_id": "https://arxiv.org/abs/2601.10457",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Ziming Dai",
+      "Dabiao Ma",
+      "Jinle Tong",
+      "Mengyuan Han",
+      "Jian Yang",
+      "Chunyuan Liu",
+      "Haojun Fei",
+      "Qing Yang"
+    ],
+    "abstract": "Although the Gradient Boosted Decision Trees (GBDTs) dominate industrial tabular applications, upgrading legacy models in high-concurrency production environments still faces prohibitive retraining costs and systemic risks. To address this problem, we present NSR-Boost, a neuro-symbolic residual boosting framework designed specifically for industrial scenarios. Its core advantage lies in being ``non-intrusive''. It treats the legacy model as a frozen model and performs targeted repairs on \"hard regions\" where predictions fail. The framework comprises three key stages: First, finding hard regions through residuals, then generating interpretable experts by generating symbolic code structures using Large Language Model (LLM) and fine-tuning parameters using Bayesian optimization, and finally dynamically integrating experts with legacy model output through a lightweight aggregator. Experimental results demonstrate that the framework significantly outperforms state-of-the-art (SOTA) baselines across six public datasets and one private dataset. More importantly, we report the successful deployment of NSR-Boost within the core financial risk control system of Qfin Holdings, where empirical results on real-world online traffic exhibit superior performance improvements and a significant reduction in the bad rate. In conclusion, it effectively captures long-tail risks missed by traditional models and offers a safe, low-cost evolutionary paradigm for industry.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "Touches on Gradient-Boosted Trees but focuses on a specific industrial application and integration with legacy models."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7124471077",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "CatBoost for big data: an interdisciplinary review",
+    "paper_id": "https://doi.org/10.1186/s40537-020-00369-8",
+    "arxiv_id": "https://doi.org/10.1186/s40537-020-00369-8",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "John Hancock",
+      "Taghi M. Khoshgoftaar"
+    ],
+    "abstract": "Gradient Boosted Decision Trees (GBDT's) are a powerful tool for classification and regression tasks in Big Data. Researchers should be familiar with the strengths and weaknesses of current implementations of GBDT's in order to use them effectively and make successful contributions. CatBoost is a member of the family of GBDT machine learning ensemble techniques. Since its debut in late 2018, researchers have successfully used CatBoost for machine learning studies involving Big Data. We take this opportunity to review recent research on CatBoost as it relates to Big Data, and learn best practices from studies that cast CatBoost in a positive light, as well as studies where CatBoost does not outshine other techniques, since we can learn lessons from both types of scenarios. Furthermore, as a Decision Tree based algorithm, CatBoost is well-suited to machine learning tasks involving categorical, heterogeneous data. Recent work across multiple disciplines illustrates CatBoost's effectiveness and shortcomings in classification and regression tasks. Another important issue we expose in literature on CatBoost is its sensitivity to hyper-parameters and the importance of hyper-parameter tuning. One contribution we make is to take an interdisciplinary approach to cover studies related to CatBoost in a single work. This provides researchers an in-depth understanding to help clarify proper application of CatBoost in solving problems. To the best of our knowledge, this is the first survey that studies all works related to CatBoost in a single publication.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper provides a review of CatBoost, a type of Gradient-Boosted Trees, but focuses on Big Data rather than small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal Of Big Data",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3094948551",
+      "cited_by_count": 1917
+    }
+  }
+]

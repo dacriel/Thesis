@@ -1,0 +1,193 @@
+{
+  "topic": "Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions",
+  "generated_at": "2026-11-04T18:24:42.813778",
+  "spec": {
+    "topic": "Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions",
+    "experiment_type": "Ablatie/Variatie-experiment",
+    "research_question": "Does utilizing multiple coverage-guided input generation strategies in conjunction yield a higher fault detection rate than using a single strategy alone on the same dataset?",
+    "rationale": "This experiment will validate whether combining multiple strategies increases the efficacy of fault detection compared to their individual usage. By testing multiple strategies in conjunction, it allows us to examine synergy effects that may not be apparent when each strategy is applied independently.",
+    "requires_external_dataset": true,
+    "dataset_justification": "The hypothesis explicitly concerns the detection of seeded faults in predefined Python functions. Synthetic data may not replicate the intricacies and fault patterns found in real-world datasets, making an external dataset necessary.",
+    "required_tools_or_libraries": [
+      "hypothesis",
+      "pynguin",
+      "pytest",
+      "numpy",
+      "random"
+    ],
+    "steps": [
+      "1. Verifieer dat een dataset met gestandaardiseerde Python functies met gezaaide fouten beschikbaar is op bijvoorbeeld de Hugging Face dataset repository en download de dataset. Indien niet beschikbaar, val terug op een set van zelf-gegenereerde Python functies met een consistent complexiteitsniveau, door gebruik te maken van vooraf bepaalde complexe patroon.",
+      "2. Laad de dataset van Python functies inclusief hun gezaaide fouten.",
+      "3. Definieer meerdere coverage-guided input-generatie strategieën. Gebruik 'hypothesis' voor een strategie en 'pynguin' voor een tweede strategie.",
+      "4. Genereer inputs voor elke functie in de dataset met behulp van de individuele strategieën ('hypothesis' en 'pynguin'), en vervolgens in combinatie.",
+      "5. Voer de gegenereerde inputs uit op de functies en meet het aantal gedetecteerde fouten (mutants) voor elke individuele strategie en hun combinatie.",
+      "6. Herhaal elke test minimaal 10 keer per functie om variabiliteit te verminderen. Hanteer hetzelfde inputbudget en gebruik consistent dezelfde random seed basis als experiment 1.",
+      "7. Gebruik een gepaarde t-test en eventueel een Holm-correctie voor meerdere vergelijkingen om het effect van de gecombineerde strategieën tegen de individuele te analyseren, met een alpha van 0.05.",
+      "8. Controleer dat de baseline (random method) met redelijke kansen op fouten detectie scoort en dat de input generatie technieken convergent gedrag vertonen door validatie van consistentie in repetitieve runs.",
+      "9. Rapporteer het gemiddelde aantal fouten dat werd gedetecteerd door elke techniek, inclusief de spreiding (standaardafwijking), vergelijking tussen methoden, en de resultaten van de statistische toets."
+    ],
+    "expected_output": "The experiment will produce a comparison of fault detection rates between individual coverage-guided techniques and their combination. It will demonstrate the effectiveness of combining methods versus using them independently. Statistical significance of the findings will be reported with mean and standard deviation values.",
+    "estimated_feasibility": "Utilizing small to medium datasets and existing Python libraries like 'hypothesis' and 'pynguin', this experiment is feasible within CPU constraints. Using established tools reduces uncertainty in tool availability and functionality.",
+    "potential_risks_or_limitations": "The primary risk is the assumption that multiple coverage-guided strategies will provide a significant improvement; however, synergy may be minimal. Also, the effectiveness of 'pynguin' compared to 'hypothesis' needs validation given CPU constraints.",
+    "hypothesis": "Utilizing multiple coverage-guided input generation strategies in conjunction yields a higher fault detection rate than using a single strategy alone on the same dataset.",
+    "protocol_reference_experiment": 1
+  },
+  "execution_success": false,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": false,
+    "answer_to_research_question": "n.v.t. — experiment mislukt",
+    "hypothesis_verdict": {
+      "verdict": "niet_conclusief",
+      "explanation": "De run werd voortijdig gestopt na 126.5s, vóór de geplande aggregatie en statistische analyse (t-tests + Holm). Daardoor is er geen volledige, vergelijkbare eindmeting over de dataset om de hypothese te toetsen."
+    },
+    "key_findings": [
+      "De dataset werd wel succesvol geladen: 141 rijen uit `nuprl-staging/humaneval-py-mutants` (stdout: \"Loaded 141 rows\").",
+      "De benchmarkfase startte, maar slechts een klein deel werd uitgevoerd (volledige 10 herhalingen voor functies 1–3; functie 4 stopte op herhaling 6; rest niet uitgevoerd).",
+      "In de getoonde runs produceerde Pynguin consequent geen inputs (`py_inputs=0`, `lines P=0`), waardoor de combinatie in die runs feitelijk op Hypothesis neerkwam in plaats van echte synergie.",
+      "De stappen voor statistische toetsing, convergentie/sanity-checks en eindrapportage ([7/9]–[9/9]) werden niet bereikt."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code: `ds = load_dataset(\"nuprl-staging/humaneval-py-mutants\", split=\"train\")`; stdout: \"[1/9] ... Loaded 141 rows\"."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Code controleert kolommen `{\"name\", \"correct\", \"mutants\"}` en bouwt `dataset_rows`; stdout: \"[2/9] Inspect dataset\"."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Code importeert `hypothesis` en `pynguin`; definieert `generate_hypothesis_inputs(...)` en `run_pynguin_with_retries(...)`."
+      },
+      {
+        "step": "4",
+        "status": "gedeeltelijk",
+        "evidence": "Inputgeneratie per strategie/combinatie staat in de loop (`h_inputs`, `p_inputs`, `c_inputs`), maar uitvoering stopte vroeg (stdout eindigt bij functie 4, rep 6/10)."
+      },
+      {
+        "step": "5",
+        "status": "gedeeltelijk",
+        "evidence": "Mutant-detectie is geïmplementeerd via `detect_kills(...)` en zichtbaar in stdout (`kills H/P/C/R=...`), maar niet voor de volledige dataset/alle repeats."
+      },
+      {
+        "step": "6",
+        "status": "gedeeltelijk",
+        "evidence": "Instellingen `REPEATS=10`, `INPUT_BUDGET=20`, seed-basis `SEED_BASE=20261104` zijn aanwezig; toch niet overal 10 herhalingen door voortijdige stop (functie 4 slechts 6, overige functies niet)."
+      },
+      {
+        "step": "7",
+        "status": "ontbreekt",
+        "evidence": "Hoewel code voor paired t-tests + Holm bestaat (`[7/9]` blok), werd dit blok niet bereikt; laatste stdout blijft in `[4-6/9]`."
+      },
+      {
+        "step": "8",
+        "status": "ontbreekt",
+        "evidence": "Convergentie- en sanity-checks staan in `[8/9]`, maar execution stopte daarvoor; geen gerapporteerde checkresultaten."
+      },
+      {
+        "step": "9",
+        "status": "ontbreekt",
+        "evidence": "Eindrapportage met aggregate mean/std en statistiek zou na `[7/9]`/`[8/9]` volgen; run stopte eerder."
+      }
+    ],
+    "undeclared_deviations": [
+      "In de uitgevoerde runs leverde Pynguin geen bruikbare inputs (`py_inputs=0` in getoonde herhalingen), waardoor de 'combinatie' daar niet echt twee actieve strategieën combineerde.",
+      "De volledige experimentele scope (141 functies × 10 herhalingen) is niet afgewerkt door voortijdige stop."
+    ],
+    "gap_impacts": [
+      {
+        "gap": "Stap 4 slechts gedeeltelijk uitgevoerd",
+        "affects_conclusion": true,
+        "reason": "Onvolledige dekking van functies/herhalingen kan de vergelijking tussen strategieën sterk vertekenen."
+      },
+      {
+        "gap": "Stap 5 slechts gedeeltelijk uitgevoerd",
+        "affects_conclusion": true,
+        "reason": "Fault-detectiecijfers zijn slechts fragmentarisch en niet representatief voor de volledige dataset."
+      },
+      {
+        "gap": "Stap 6 slechts gedeeltelijk uitgevoerd",
+        "affects_conclusion": true,
+        "reason": "Niet overal 10 repeats maakt variantieschatting en eerlijke vergelijking onbetrouwbaar."
+      },
+      {
+        "gap": "Stap 7 ontbreekt (geen paired t-test/Holm-resultaten)",
+        "affects_conclusion": true,
+        "reason": "Zonder inferentiële statistiek kan geen uitspraak over significantie van combinatievoordeel worden gedaan."
+      },
+      {
+        "gap": "Stap 8 ontbreekt (geen afgeronde baseline/convergentievalidatie)",
+        "affects_conclusion": true,
+        "reason": "Zonder deze checks blijft onduidelijk of de gemeten verschillen stabiel en valide zijn."
+      },
+      {
+        "gap": "Stap 9 ontbreekt (geen finale mean/std-rapportage over volledige run)",
+        "affects_conclusion": true,
+        "reason": "De onderzoeksvraag vereist precies deze samenvattende vergelijking."
+      },
+      {
+        "gap": "Niet-gemelde afwijking: Pynguin produceert 0 inputs in getoonde runs",
+        "affects_conclusion": true,
+        "reason": "De kernhypothese gaat over synergie tussen meerdere coverage-guided strategieën; als één strategie niet operationeel is, kan synergie niet eerlijk getest worden."
+      },
+      {
+        "gap": "Niet-gemelde afwijking: voortijdig afgebroken run",
+        "affects_conclusion": true,
+        "reason": "De experimentele uitkomst is incompleet en kan richting/significantie veranderen zodra alle functies zijn meegenomen."
+      }
+    ],
+    "fidelity_to_specification": {
+      "assessment": "sterk_vereenvoudigd",
+      "explanation": "Slechts 3 van 9 geplande stappen zijn volledig uitgevoerd; kernstappen voor volledige benchmark, statistische toetsing, validatie en rapportage zijn niet afgerond."
+    },
+    "measurement_validity": {
+      "valid": false,
+      "checks": [
+        {
+          "check": "Baseline boven triviaal niveau",
+          "observed": "In getoonde stdout heeft random meerdere kills (bv. 2/3, 4/4, 5/5 op individuele functies), dus niet nul/triviaal in deelresultaten.",
+          "ok": true
+        },
+        {
+          "check": "Convergent/consistente meting",
+          "observed": "Geplande convergentie-evaluatie ([8/9], `input_convergence`/sanity) niet uitgevoerd door vroege stop.",
+          "ok": false
+        },
+        {
+          "check": "Herhalingen voldoende voor gebruikte statistiek",
+          "observed": "Niet alle functies kregen 10 herhalingen; experiment stopte tijdens functie 4/141.",
+          "ok": false
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "Sanity-checkblok niet bereikt; geen afgeronde pass/fail-resultaten.",
+          "ok": false
+        }
+      ],
+      "explanation": "De meting is ongeldig voor hypothesetoetsing omdat de run onvolledig is en de noodzakelijke statistische/sanity-validatie niet is uitgevoerd."
+    },
+    "limitations": [
+      "Vooraf ingeschat: synergie tussen strategieën kan minimaal zijn.",
+      "Vooraf ingeschat: effectiviteit van Pynguin onder CPU-constraints is onzeker.",
+      "Nieuw door uitvoering: experiment voortijdig gestopt (126.5s), dus geen volledige datasetanalyse.",
+      "Nieuw door uitvoering: in getoonde runs was Pynguin niet operationeel qua inputproductie (`py_inputs=0`), waardoor combinatie-effect niet zuiver testbaar is."
+    ],
+    "confidence_caveat": "Deze resultaten hebben hoogstens waarde als pipeline-smoketest (dataset laden, functiebouw, kill-meting op enkele gevallen), maar niet als inhoudelijke evidentie over de onderzoeksvraag of hypothese.",
+    "suggested_next_steps": [
+      "Maak de run af over alle 141 functies met 10 repeats en laat stappen [7/9]-[9/9] volledig uitvoeren.",
+      "Debug Pynguin-integratie (CLI-config, module-instrumentatie, output parsing) totdat `py_inputs>0` in het merendeel van runs; voeg harde fail-conditie toe als nonempty-rate te laag is.",
+      "Gebruik checkpointing/batching (bv. per 20 functies) om timeouts te vermijden en later veilig te aggregeren.",
+      "Pas zoekbudget/timeouts adaptief aan (langere `maximum-search-time` of minder functies per batch) zodat beide strategieën effectief actief zijn.",
+      "Voeg expliciete stopcriteria toe: publiceer alleen hypotheseverdict als t-tests + Holm + sanity-checks effectief uitgevoerd zijn."
+    ],
+    "quality_gate": {
+      "passed": false,
+      "reason": "verdict 'niet_conclusief' is niet conclusief"
+    },
+    "duration_seconds": 55.02
+  }
+}

@@ -1,0 +1,2134 @@
+[
+  {
+    "title": "Neural Oblivious Decision Ensembles for Deep Learning on Tabular Data",
+    "paper_id": "https://arxiv.org/abs/1909.06312",
+    "arxiv_id": "https://arxiv.org/abs/1909.06312",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Popov, Sergei",
+      "Stanislav Morozov",
+      "Artem Babenko"
+    ],
+    "abstract": "Nowadays, deep neural networks (DNNs) have become the main instrument for machine learning tasks within a wide range of domains, including vision, NLP, and speech. Meanwhile, in an important case of heterogenous tabular data, the advantage of DNNs over shallow counterparts remains questionable. In particular, there is no sufficient evidence that deep learning machinery allows constructing methods that outperform gradient boosting decision trees (GBDT), which are often the top choice for tabular problems. In this paper, we introduce Neural Oblivious Decision Ensembles (NODE), a new deep learning architecture, designed to work with any tabular data. In a nutshell, the proposed NODE architecture generalizes ensembles of oblivious decision trees, but benefits from both end-to-end gradient-based optimization and the power of multi-layer hierarchical representation learning. With an extensive experimental comparison to the leading GBDT packages on a large number of tabular datasets, we demonstrate the advantage of the proposed NODE architecture, which outperforms the competitors on most of the tasks. We open-source the PyTorch implementation of NODE and believe that it will become a universal framework for machine learning on tabular data.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant as it discusses a hybrid model combining decision trees and neural networks, though it doesn't explicitly state the integration of both in the form of hybrid models."
+    },
+    "seminal": true,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of employing deep neural networks (DNNs) effectively for tabular data, which pose difficulties due to their heterogeneous nature. Traditional models like gradient boosting decision trees (GBDT) often outperform DNNs in this domain. The central question is whether a deep learning model can be developed that consistently surpasses state-of-the-art GBDT packages like XGBoost and CatBoost on tabular datasets, providing both efficiency and superior predictive performance.",
+      "methodology": "The authors propose Neural Oblivious Decision Ensembles (NODE), a novel deep learning architecture. NODE generalizes ensembles of oblivious decision trees, integrating them into a differentiable framework that leverages end-to-end gradient-based optimization. The architecture allows the construction of multi-layer systems resembling deep GBDTs, facilitated by the entmax transformation, which 'softens' decisions within the trees. This setup aids in forming sparse decision rules, critical for feature selection and tree routing.",
+      "experimental_setup": "The evaluation involves six tabular datasets: Epsilon, YearPrediction, Higgs, Microsoft, Yahoo, and Click, sourced from varied domains. Comparisons are made against baseline models like CatBoost and XGBoost, as well as FCNNs. Two regimes are tested: default hyperparameters and tuned settings. For performance assessment, classification error and mean squared error metrics are used, with experiments repeatedly conducted to account for variability (ten runs with different seeds). The NODE is implemented in PyTorch.",
+      "results": "NODE consistently outperformed CatBoost and XGBoost across all datasets when using default hyperparameters. In the tuned hyperparameters regime, NODE surpassed competitors for the majority of tasks, except Yahoo and Microsoft datasets, where XGBoost excelled. Specific standard deviations and mean performances are provided, showing NODE's robustness and efficiency as a deep learning tool for tabular data problems.",
+      "limitations": "The authors acknowledge a limitation in the current implementation of Neural Oblivious Decision Ensembles (NODE) related to the use of oblivious decision trees. They point out that this approach may not be suitable for all tabular datasets, specifically citing the Yahoo dataset as an example where it underperforms compared to tuned XGBoost. This suggests an inductive bias in NODE due to the use of oblivious decision trees, which may not align well with the data distribution in some datasets. To address this limitation, the authors suggest extending NODE to support non-oblivious trees, aiming to improve its adaptability and performance in diverse scenarios. This enhancement could potentially overcome the limitation by allowing more flexible feature selection and decision-making processes within the model.",
+      "key_numbers": [
+        {
+          "metric": "Classification error",
+          "value": "0.1043",
+          "condition": "NODE on Epsilon with default hyperparameters"
+        },
+        {
+          "metric": "Mean squared error",
+          "value": "77.43",
+          "condition": "NODE on YearPrediction with default hyperparameters"
+        },
+        {
+          "metric": "Classification error",
+          "value": "0.2412",
+          "condition": "NODE on Higgs with default hyperparameters"
+        },
+        {
+          "metric": "Mean squared error",
+          "value": "76.21",
+          "condition": "NODE on YearPrediction with tuned hyperparameters"
+        },
+        {
+          "metric": "Classification error",
+          "value": "0.2101",
+          "condition": "NODE on Higgs with tuned hyperparameters"
+        },
+        {
+          "metric": "Training time",
+          "value": "7min 42s",
+          "condition": "NODE 8 layers 1080Ti on YearPrediction"
+        },
+        {
+          "metric": "Inference time",
+          "value": "8.56s",
+          "condition": "NODE 8 layers 1080Ti on YearPrediction"
+        }
+      ],
+      "quotes": [
+        "To the best of our knowledge, our method is the first successful example of deep architectures that substantially outperforms leading GBDT packages on tabular data.",
+        "The NODE architecture is shallow, but it still benefits from end-to-end training via back-propagation.",
+        "NODE should be extended to non-oblivious trees, which we leave for future work."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": [
+        "limitations"
+      ]
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of employing deep neural networks (DNNs) effectively for tabular data, which pose difficulties due to their heterogeneous nature. Traditional models like gradient boosting decision trees (GBDT) often outperform DNNs in this domain. The central question is whether a deep learning model can be developed that consistently surpasses state-of-the-art GBDT packages like XGBoost and CatBoost on tabular datasets, providing both efficiency and superior predictive performance.\n\nMETHODOLOGY: The authors propose Neural Oblivious Decision Ensembles (NODE), a novel deep learning architecture. NODE generalizes ensembles of oblivious decision trees, integrating them into a differentiable framework that leverages end-to-end gradient-based optimization. The architecture allows the construction of multi-layer systems resembling deep GBDTs, facilitated by the entmax transformation, which 'softens' decisions within the trees. This setup aids in forming sparse decision rules, critical for feature selection and tree routing.\n\nEXPERIMENTAL SETUP: The evaluation involves six tabular datasets: Epsilon, YearPrediction, Higgs, Microsoft, Yahoo, and Click, sourced from varied domains. Comparisons are made against baseline models like CatBoost and XGBoost, as well as FCNNs. Two regimes are tested: default hyperparameters and tuned settings. For performance assessment, classification error and mean squared error metrics are used, with experiments repeatedly conducted to account for variability (ten runs with different seeds). The NODE is implemented in PyTorch.\n\nRESULTS: NODE consistently outperformed CatBoost and XGBoost across all datasets when using default hyperparameters. In the tuned hyperparameters regime, NODE surpassed competitors for the majority of tasks, except Yahoo and Microsoft datasets, where XGBoost excelled. Specific standard deviations and mean performances are provided, showing NODE's robustness and efficiency as a deep learning tool for tabular data problems.\n\nKEY NUMBERS (verified to appear in the paper):\n- Classification error: 0.1043 (NODE on Epsilon with default hyperparameters)\n- Mean squared error: 77.43 (NODE on YearPrediction with default hyperparameters)\n- Classification error: 0.2412 (NODE on Higgs with default hyperparameters)\n- Mean squared error: 76.21 (NODE on YearPrediction with tuned hyperparameters)\n- Classification error: 0.2101 (NODE on Higgs with tuned hyperparameters)\n- Training time: 7min 42s (NODE 8 layers 1080Ti on YearPrediction)\n- Inference time: 8.56s (NODE 8 layers 1080Ti on YearPrediction)\n\nLIMITATIONS: The authors acknowledge a limitation in the current implementation of Neural Oblivious Decision Ensembles (NODE) related to the use of oblivious decision trees. They point out that this approach may not be suitable for all tabular datasets, specifically citing the Yahoo dataset as an example where it underperforms compared to tuned XGBoost. This suggests an inductive bias in NODE due to the use of oblivious decision trees, which may not align well with the data distribution in some datasets. To address this limitation, the authors suggest extending NODE to support non-oblivious trees, aiming to improve its adaptability and performance in diverse scenarios. This enhancement could potentially overcome the limitation by allowing more flexible feature selection and decision-making processes within the model.\n\nQUOTES (verified verbatim):\n- \"To the best of our knowledge, our method is the first successful example of deep architectures that substantially outperforms leading GBDT packages on tabular data.\"\n- \"The NODE architecture is shallow, but it still benefits from end-to-end training via back-propagation.\"\n- \"NODE should be extended to non-oblivious trees, which we leave for future work.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Conference on Learning Representations",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2972470287",
+      "cited_by_count": 236
+    }
+  },
+  {
+    "title": "Forecasting with Hyper-Trees",
+    "paper_id": "https://arxiv.org/abs/2405.07836",
+    "arxiv_id": "https://arxiv.org/abs/2405.07836",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ME"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Alexander März",
+      "Kashif Rasul"
+    ],
+    "abstract": "We introduce Hyper-Trees as a novel framework for modeling time series data using gradient boosted trees. Unlike conventional tree-based approaches that forecast time series directly, Hyper-Trees learn the parameters of a target time series model, such as ARIMA or Exponential Smoothing, as functions of features. These parameters are then used by the target model to generate the final forecasts. Our framework combines the effectiveness of decision trees on tabular data with classical forecasting models, thereby inducing a time series inductive bias into tree-based models. To resolve the scaling limitations of boosted trees when estimating a high-dimensional set of target model parameters, we combine decision trees and neural networks within a unified framework. In this hybrid approach, the trees generate informative representations from the input features, which a shallow network then uses as input to learn the parameters of a time series model. With our research, we explore the effectiveness of Hyper-Trees across a range of forecasting tasks and extend tree-based modeling beyond its conventional use in time series analysis.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a hybrid model combining trees and networks, but focuses on time series forecasting, which is different from small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A Hybrid Gaussian Process-Extreme Gradient Boosting Machine Learning Framework for Robust Knockdown Factor Prediction and Reliability-Based Design of Thin Spherical Shell Caps",
+    "paper_id": "https://arxiv.org/abs/2610.15862",
+    "arxiv_id": "https://arxiv.org/abs/2610.15862",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Budhaditya De",
+      "Rohan Majumder",
+      "Devasmit Dutta",
+      "Aman Deep Gupta",
+      "Sudib Kumar Mishra"
+    ],
+    "abstract": "Elastic buckling remains a critical concern in the design of deep spherical shell caps, given that experiments reveal a significant reduction of critical loads from those predicted by linearized eigen-buckling analysis. This discrepancy has been attributed to initial geometric imperfections and is often reconciled through a dimensionless parameter, namely the knockdown factor (KDF). However, conventional KDFs (NASA SP-8007; Eurocode 3) are highly conservative, as they represent the lower bound of an extensive body of experimental data. This study aims to narrow the conservatism in the KDFs for spherical shell caps through machine learning (ML) regression models trained on experimental data on spherical shell buckling. A hybrid model is proposed by combining Gaussian Process Regression (GPR) with Extreme Gradient Boosting (XGBoost), and its improved performance is demonstrated over conventional ML algorithms, i.e., the Artificial Neural Network (ANN), Support Vector Regressor (SVR), Random Forest Regressor (RFR), and Histogram-based Gradient Boosting (HGBoost). Each of these models uses six input features and a single output, i.e., the KDF. The most critical feature affecting the KDF is ascertained through a sensitivity analysis. The study concludes with a reliability-based design framework that relies on the predictive ML model to obtain safety-consistent, yet less conservative, KDFs.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a specific application in engineering design using a hybrid model, but does not discuss hybrid models combining trees and neural networks in general."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "MuViS: Multimodal Virtual Sensing Benchmark",
+    "paper_id": "https://arxiv.org/abs/2603.24602",
+    "arxiv_id": "https://arxiv.org/abs/2603.24602",
+    "source": "arxiv",
+    "categories": [
+      "eess.SP",
+      "cs.AI"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Jens U. Brandt",
+      "Noah C. Puetz",
+      "Jobel Jose George",
+      "Niharika Vinay Kumar",
+      "Elena Raponi",
+      "Marc Hilbert",
+      "Thomas Bäck",
+      "Thomas Bartz-Beielstein"
+    ],
+    "abstract": "Virtual sensing aims to infer hard-to-measure quantities from accessible measurements and is central to perception and control in physical systems. Despite rapid progress from first-principle and hybrid models to modern data-driven methods research remains siloed, leaving no established default approach that transfers across processes, modalities, and sensing configurations. We introduce MuViS, a domain-agnostic benchmarking suite for multimodal virtual sensing that consolidates diverse datasets into a unified interface for standardized preprocessing and evaluation. Using this framework, we benchmark established approaches spanning gradient-boosted decision trees and deep neural network (NN) architectures, and show that none of these provides a universal advantage, underscoring the need for generalizable virtual sensing architectures. MuViS is released as an open-source, extensible platform for reproducible comparison and future integration of new datasets and model classes.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses a benchmarking suite for virtual sensing, not specifically about hybrid models combining trees and networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Binary and Multi-Class Intrusion Detection in IoT Using Standalone and Hybrid Machine and Deep Learning Models",
+    "paper_id": "https://arxiv.org/abs/2503.22684",
+    "arxiv_id": "https://arxiv.org/abs/2503.22684",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.AI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Md Ahnaf Akif"
+    ],
+    "abstract": "Maintaining security in IoT systems depends on intrusion detection since these networks' sensitivity to cyber-attacks is growing. Based on the IoT23 dataset, this study explores the use of several Machine Learning (ML) and Deep Learning (DL) along with the hybrid models for binary and multi-class intrusion detection. The standalone machine and deep learning models like Random Forest (RF), Extreme Gradient Boosting (XGBoost), Artificial Neural Network (ANN), K-Nearest Neighbors (KNN), Support Vector Machine (SVM), and Convolutional Neural Network (CNN) were used. Furthermore, two hybrid models were created by combining machine learning techniques: RF, XGBoost, AdaBoost, KNN, and SVM and these hybrid models were voting based hybrid classifier. Where one is for binary, and the other one is for multi-class classification. These models vi were tested using precision, recall, accuracy, and F1-score criteria and compared the performance of each model. This work thoroughly explains how hybrid, standalone ML and DL techniques could improve IDS (Intrusion Detection System) in terms of accuracy and scalability in IoT (Internet of Things).",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on intrusion detection in IoT using hybrid models but doesn't address combining trees and networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Customer Churn Prediction on Structured Data Using FT-Transformer and Stacking Ensembles",
+    "paper_id": "https://arxiv.org/abs/2606.07582",
+    "arxiv_id": "https://arxiv.org/abs/2606.07582",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.ET"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Joyjit Roy",
+      "Samaresh Kumar Singh",
+      "Laxmi Shaw"
+    ],
+    "abstract": "Customer churn prediction is essential across data-driven industries such as insurance, digital banking, eCommerce, and subscription platforms, where retaining existing customers is typically more cost-effective than acquiring new ones. Predicting churn on structured datasets remains challenging due to class imbalance, nonlinear feature interactions, and heterogeneous feature types. Tree-based ensemble methods consistently demonstrate strong performance in these contexts, often outperforming conventional neural networks. This study introduces a validated hybrid architecture that integrates feature-tokenized transformers (FT-Transformer) with gradient-boosted trees through calibration-aware stacking. The proposed framework addresses persistent gaps in statistical validation, probability calibration, and reproducibility found in prior research. The FT-Transformer captures higher-order feature interactions using self-attention, while XGBoost captures gradient-boosted decision boundaries with complementary inductive biases. Class imbalance is handled using class-weighted loss functions, thereby avoiding synthetic oversampling and preserving minority-class distributions. The models are ensembled using out-of-fold (OOF) stacking with a logistic regression meta-learner, which recalibrates overconfident base model outputs and learns optimal combination weights. On a public bank churn dataset, the hybrid model achieves 62.10% F1, 0.861 AUC-ROC, and 0.647 PR-AUC, outperforming the Multi-Layer Perceptron (MLP) baseline by 3.37 F1 points and 0.027 AUC under 5x5 cross-validation with 95% confidence intervals reported. Ablation studies demonstrate that both the transformer component and stacking strategy contribute materially to performance. The proposed methodology offers a reproducible and extensible reference architecture for contemporary churn prediction on structured tabular data.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses hybrid models combining trees and networks, but focuses specifically on customer churn prediction, making it a related yet zijdelings verband to the general subonderwerp."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A Mixture-of-Experts Framework for Practical Hybrid-Quantum Models in Credit Card Fraud Detection",
+    "paper_id": "https://arxiv.org/abs/2603.06473",
+    "arxiv_id": "https://arxiv.org/abs/2603.06473",
+    "source": "arxiv",
+    "categories": [
+      "quant-ph"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Rodrigo Chaves",
+      "Kunal Kumar",
+      "Bruno Chagas",
+      "Rory Linerud",
+      "Brannen Sorem",
+      "Javier Mancilla",
+      "Bryn Bell"
+    ],
+    "abstract": "This paper investigates whether hybrid quantum-classical machine learning can deliver practical improvements in financial fraud detection performance for card-based and other payment transactions. Building on a Guided Quantum Compressor architecture, the approach integrates an autoencoder, a variational quantum circuit, and a classical neural head, and then embeds this hybrid model into a mixture-of-experts framework including a state-of-the-art gradient-boosted tree classifier. Using a European credit card dataset with severe class imbalance, the routed hybrid architecture with 0.6 threshold achieves average precision scores of $0.793\\pm0.085$ compared to $0.770\\pm0.096$ of XGBoost on 3 repeated 5-fold cross-validation benchmarks. Precision and recall comparisons reveals a possible trade-off of fraud and nominal detections with a reduction in false positives at the cost of a small reduction in fraud detections. The improvements are achieved while adding only 7 to 21 minutes of extra inference time depending on the choice of hyperparameters. These results indicate that selectively routing transactions to quantum-classical models can enhance fraud detection while remaining compatible with the latency and operational constraints of modern financial institutions.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "Uses a different domain-specific technique (quantum-classical models) within a specific application (credit card fraud) not directly related to the subtopic of hybrid tree and neural network models."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Deep Personalized Re-targeting",
+    "paper_id": "https://arxiv.org/abs/1907.02822",
+    "arxiv_id": "https://arxiv.org/abs/1907.02822",
+    "source": "arxiv",
+    "categories": [
+      "cs.IR",
+      "cs.LG"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Meisam Hejazinia",
+      "Pavlos Mitsoulis-Ntompos",
+      "Serena Zhang"
+    ],
+    "abstract": "Predicting booking probability and value at the traveler level plays a central role in computational advertising for massive two-sided vacation rental marketplaces. These marketplaces host millions of travelers with long shopping cycles, spending a lot of time in the discovery phase. The footprint of the travelers in their discovery is a useful data source to help these marketplaces to predict shopping probability and value. However, there is no one-size-fits-all solution for this purpose. In this paper, we propose a hybrid model that infuses deep and shallow neural network embeddings into a gradient boosting tree model. This approach allows the latent preferences of millions of travelers to be automatically learned from sparse session logs. In addition, we present the architecture that we deployed into our production system. We find that there is a pragmatic sweet spot between expensive complex deep neural networks and simple shallow neural networks that can increase the prediction performance of a model by seven percent, based on offline analysis.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a specific domain (vacation rental marketplaces) rather than small tabular datasets and doesn't explore hybrid models in the general context of trees and networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Proactive Fraud Defense: Machine Learning's Evolving Role in Protecting Against Online Fraud",
+    "paper_id": "https://arxiv.org/abs/2410.20281",
+    "arxiv_id": "https://arxiv.org/abs/2410.20281",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Md Kamrul Hasan Chy"
+    ],
+    "abstract": "As online fraud becomes more sophisticated and pervasive, traditional fraud detection methods are struggling to keep pace with the evolving tactics employed by fraudsters. This paper explores the transformative role of machine learning in addressing these challenges by offering more advanced, scalable, and adaptable solutions for fraud detection and prevention. By analyzing key models such as Random Forest, Neural Networks, and Gradient Boosting, this paper highlights the strengths of machine learning in processing vast datasets, identifying intricate fraud patterns, and providing real-time predictions that enable a proactive approach to fraud prevention. Unlike rule-based systems that react after fraud has occurred, machine learning models continuously learn from new data, adapting to emerging fraud schemes and reducing false positives, which ultimately minimizes financial losses. This research emphasizes the potential of machine learning to revolutionize fraud detection frameworks by making them more dynamic, efficient, and capable of handling the growing complexity of fraud across various industries. Future developments in machine learning, including deep learning and hybrid models, are expected to further enhance the predictive accuracy and applicability of these systems, ensuring that organizations remain resilient in the face of new and emerging fraud tactics.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses machine learning models, including hybrid models, for fraud detection, which closely relates to the subtopic, but focuses on a specific domain rather than small tabular datasets in general."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Hybrid Malware Variant Detection Model with Extreme Gradient Boosting and Artificial Neural Network Classifiers",
+    "paper_id": "https://doi.org/10.32604/cmc.2023.041038",
+    "arxiv_id": "https://doi.org/10.32604/cmc.2023.041038",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Asma A. Alhashmi",
+      "Abdulbasit A. Darem",
+      "Sultan Munadi Alanazi",
+      "Abdullah Mujawib Alashjaee",
+      "Bader Aldughayfiq",
+      "Fuad Abdulgaleel Abdoh Ghaleb",
+      "Shouki A. Ebad",
+      "Majed A. Alanazi"
+    ],
+    "abstract": "In an era marked by escalating cybersecurity threats, our study addresses the challenge of malware variant detection, a significant concern for a multitude of sectors including petroleum and mining organizations. This paper presents an innovative Application Programmable Interface (API)-based hybrid model designed to enhance the detection performance of malware variants. This model integrates eXtreme Gradient Boosting (XGBoost) and an Artificial Neural Network (ANN) classifier, offering a potent response to the sophisticated evasion and obfuscation techniques frequently deployed by malware authors. The model’s design capitalizes on the benefits of both static and dynamic analysis to extract API-based features, providing a holistic and comprehensive view of malware behavior. From these features, we construct two XGBoost predictors, each of which contributes a valuable perspective on the malicious activities under scrutiny. The outputs of these predictors, interpreted as malicious scores, are then fed into an ANN-based classifier, which processes this data to derive a final decision. The strength of the proposed model lies in its capacity to leverage behavioral and signature-based features, and most importantly, in its ability to extract and analyze the hidden relations between these two types of features. The efficacy of our proposed API-based hybrid model is evident in its performance metrics. It outperformed other models in our tests, achieving an impressive accuracy of 95% and an F-measure of 93%. This significantly improved the detection performance of malware variants, underscoring the value and potential of our approach in the challenging field of cybersecurity.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a hybrid model combining trees and networks, but focuses on malware detection, not small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computers, materials & continua/Computers, materials & continua (Print)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4387435935",
+      "cited_by_count": 7
+    }
+  },
+  {
+    "title": "A Hybrid Gradient Boosting and Neural Network Model for Predicting Urban Happiness: Integrating Ensemble Learning with Deep Representation for Enhanced Accuracy",
+    "paper_id": "https://doi.org/10.3390/make7010004",
+    "arxiv_id": "https://doi.org/10.3390/make7010004",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Gregorius Airlangga",
+      "Alan Liu"
+    ],
+    "abstract": "Urban happiness prediction presents a complex challenge, due to the nonlinear and multifaceted relationships among socio-economic, environmental, and infrastructural factors. This study introduces an advanced hybrid model combining a gradient boosting machine (GBM) and neural network (NN) to address these complexities. Unlike traditional approaches, this hybrid leverages a GBM to handle structured data features and an NN to extract deeper nonlinear relationships. The model was evaluated against various baseline machine learning and deep learning models, including a random forest, CNN, LSTM, CatBoost, and TabNet, using metrics such as RMSE, MAE, R2, and MAPE. The GBM + NN hybrid achieved superior performance, with the lowest RMSE of 0.3332, an R2 of 0.9673, and an MAPE of 7.0082%. The model also revealed significant insights into urban indicators, such as a 10% improvement in air quality correlating to a 5% increase in happiness. These findings underscore the potential of hybrid models in urban analytics, offering both predictive accuracy and actionable insights for urban planners.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a hybrid of gradient-boosted trees and neural networks, relevant to the subtopic, but focuses specifically on urban happiness prediction, a different application domain."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Machine Learning and Knowledge Extraction",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4406151366",
+      "cited_by_count": 33
+    }
+  },
+  {
+    "title": "An efficient convolutional neural network-extreme gradient boosting hybrid deep learning model for disease detection applications",
+    "paper_id": "https://doi.org/10.11591/ijece.v14i2.pp2035-2042",
+    "arxiv_id": "https://doi.org/10.11591/ijece.v14i2.pp2035-2042",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Navaneeth Bhaskar",
+      "Aswathy Maruthompilli Ajithkumar",
+      "Priyanka Tupe-Waghmare"
+    ],
+    "abstract": "In this paper, we present an efficient deep-learning hybrid model comprising an extreme gradient boosting (XGBoost) supervised learning algorithm and convolutional neural networks (CNN) for the automated detection of diseases. The proposed model is implemented and tested to detect type-2 diabetes by measuring the acetone concentration in the exhaled breath. Acetone will be present in much higher concentrations in type-2 diabetic patients compared to non-diabetic people. A novel sensing module is designed and implemented in our study to measure the acetone concentration in exhaled breath. The proposed approach delivered good results, with a classification accuracy of 97.14%. The findings of this study show how effectively the proposed detection module functions in disease diagnosis applications. As the detection process is simple and non-invasive, people can undergo routine checks for diabetes with the proposed detection module.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a hybrid model combining trees and networks but is focused specifically on disease detection applications, limiting its direct relevance."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Power Electronics and Drive Systems/International Journal of Electrical and Computer Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4391261125",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Hybrid Stacking Model for Turbidity Prediction of a Lake Using Neural Networks and Gradient Boosting",
+    "paper_id": "https://doi.org/10.1002/itl2.70350",
+    "arxiv_id": "https://doi.org/10.1002/itl2.70350",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "P. Durga Devi",
+      "G. Mamatha"
+    ],
+    "abstract": "ABSTRACT Industrialization is growing as a threat to the quality of water in urban lakes. In this paper, a hybrid machine learning system (combining remote sensing [RS] data with a stacked ensemble model) is used to predict the turbidity of Saki Lake within the Patancheruvu industrial belt in Hyderabad. As a result of the nonlinear relationship between RS spectral characteristics and in situ turbidity (NTU), conventional models are ineffective. XGBR + NN + GBR as base learners with Ridge Regression as meta‐learner minimally decreased MAE to 3.06 NTU (compared to 5.11, 4.17, and 3.81 NTU as un‐minimized MAE of individual models). An additional error‐correction step following stacking with the XGBR was used to further decrease MAE to 2.18 NTU ( R 2 = 0.86). The two‐step framework shows that ensemble learning with specific fault correction can provide scaled water quality monitoring applicable to several contaminated lentic water bodies.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses hybrid models combining trees and networks but focuses on a specific application in predicting turbidity, not on the general comparison of gradient-boosted trees and neural networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Internet Technology Letters",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7172324315",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Enhancing Solar Forecasting Accuracy with Sequential Deep Artificial Neural Network and Hybrid Random Forest and Gradient Boosting Models across Varied Terrains",
+    "paper_id": "https://doi.org/10.1002/adts.202301289",
+    "arxiv_id": "https://doi.org/10.1002/adts.202301289",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Muhammad Farhan Hanif",
+      "Muhammad Umar Siddique",
+      "Jicang Si",
+      "Muhammad Sabir Naveed",
+      "Xiangtao Liu",
+      "Jianchun Mi"
+    ],
+    "abstract": "Abstract Effective solar energy utilization demands improvements in forecasting due to the unpredictable nature of solar irradiance (SI). This study introduces and rigorously tests two innovative forecasting models across different locations: the Sequential Deep Artificial Neural Network (SDANN) and the Deep Hybrid Random Forest Gradient Boosting (RFGB). SDANN, leveraging deep learning, aims to identify complex patterns in weather data, while RFGB, combining Random Forest and Gradient Boosting, proves more effective by offering a superior balance of efficiency and accuracy. The research highlights the SDANN model's deep learning capabilities along with the RFGB model's unique blend and their comparative success over existing models such as eXtreme Gradient Boosting (XGBOOST), Categorical Boosting (CatBOOST), Gated Recurrent Unit (GRU), and a K‐Nearest Neighbors (KNN) and XGBOOST hybrid. With the lowest Mean Squared Error (147.22), Mean Absolute Error (8.77), and a high R2 value (0.80) in a studied region, RFGB stands out. Additionally, detailed ablation studies on meteorological feature impacts on model performance further enhance accuracy and adaptability. By integrating cutting‐edge AI in SI forecasting, this research not only advances the field but also sets the stage for future renewable energy strategies and global policy‐making.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses hybrid models in the specific context of solar forecasting, which is a different application domain than general small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Advanced Theory and Simulations",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4396519660",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "Hybrid convolutional neural network–graph attention network–gradient boosting decision tree model for seismic impedance inversion prediction",
+    "paper_id": "https://doi.org/10.36922/jse025310051",
+    "arxiv_id": "https://doi.org/10.36922/jse025310051",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Tianwen Zhao",
+      "Guoqing Chen",
+      "Cong Pang",
+      "Palakorn Seenoi",
+      "Nipada Papukdee",
+      "Piyapatr Busababodhin",
+      "Yihao Du"
+    ],
+    "abstract": "Seismic impedance inversion is essential for reservoir characterization but remains challenging in complex geological environments due to the inherent limitations of conventional methods. This study proposes a hybrid deep learning framework integrating a convolutional neural network (CNN), a graph attention network (GAT), and a gradient boosting decision tree (GBDT) to achieve high-resolution impedance inversion. The CNN extracts local structural features from seismic waveforms, the GAT captures long-range geological dependencies through self-attention between traces, and the GBDT performs robust non-linear regression for final prediction. Extensive evaluations on synthetic and field datasets demonstrate that the method achieves a root mean square error of 285 m/s·g/cm3 on the Society of Exploration Geophysicists salt model, representing a 15.2% improvement over XGBoost and a 32.1% improvement over sparse spike inversion. The framework performs particularly well in complex regions, achieving a 22.7% error reduction at salt boundaries and a thin-bed detection rate of 92% for layers exceeding 4 m in thickness. Statistical uncertainty quantification indicates 94.2% coverage of true impedance values within 95% confidence intervals. In practical applications, the method reduces interpretation time by 40% while maintaining reservoir thickness prediction errors within ± 3 m, demonstrating strong robustness and operational value for seismic interpretation.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a hybrid model combining trees and networks but within the specific domain of seismic impedance inversion, not general small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of seismic exploration",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4416777319",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Meta-Ensemble Learning for IMDb Ratings: A Stacked Hybrid Model Integrating Gradient Boosting and Deep Neural Networks",
+    "paper_id": "https://doi.org/10.21203/rs.3.rs-6153928/v1",
+    "arxiv_id": "https://doi.org/10.21203/rs.3.rs-6153928/v1",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Md. Faishal Ahmed Rudro",
+      "Md. Shahriar Rahman Bhuiyan",
+      "Abu Dojana",
+      "Afiah Afiah",
+      "Md. Shakib",
+      "A. Oishi"
+    ],
+    "abstract": "Abstract Precise IMDb movie ratings predictions are vital to the stakeholders of the film industry since it will dictate investment, marketing, and content recommendation. Standard machine learning techniques are not capable of handling high-cardinality categorical columns, bad interactions between features, and non-linear relations between reviews and metadata. This paper proposes the Meta-Ensemble Predictor (MEP), a new state-of-the-art hybrid framework that integrates various gradient boosters (CatBoost, LightGBM, XGBoost) among themselves and with a deep neural network and tuned using a meta-learning algorithm with a Random Forest as the final predictor. With a database of 33,600 movies from 1960 to 2024 having metadata details like genre, director, cast, runtime, box office, and voter ratings, MEP model uses TF-IDF text feature vectorization, polynomial interaction of features, and dimensionality reduction methods for improved feature representation. The model presented here has achieved RMSE of 0.4389 and accuracy of 96.96% at a difference of 1-point from actual IMDb ratings when compared to other state-of-the-art models. The study showcases the strength of ensemble learning to learn the sophisticated patterns of the ratings of the movies in becoming a good film industry predictive analytics tool.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a hybrid model combining gradient boosting and neural networks, but in the specific domain of IMDb ratings prediction, making it more relevant to applications than to the general comparison of models on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4408519295",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Enhancing Solar Forecasting Accuracy with Sequential Deep Artificial Neural Network and Hybrid Random Forest and Gradient Boosting Models across Varied Terrains (Adv. Theory Simul. 7/2024)",
+    "paper_id": "https://doi.org/10.1002/adts.202470015",
+    "arxiv_id": "https://doi.org/10.1002/adts.202470015",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Muhammad Farhan Hanif",
+      "Muhammad Umar Siddique",
+      "Jicang Si",
+      "Muhammad Sabir Naveed",
+      "Xiangtao Liu",
+      "Jianchun Mi"
+    ],
+    "abstract": "The investigation in article number 2301289, by Muhammad Farhan Hanif and co-workers, unveils two cutting-edge solar irradiance (SI) forecasting models: the Sequential Deep Artificial Neural Network (SDANN) and the Deep Hybrid Random Forest Gradient Boosting (RFGB). Utilizing deep learning, SDANN discerns complex weather patterns, while RFGB marries efficiency with precision. Outperforming established models with impressive accuracy, RFGB emerges as superior in forecasting, pivotal for advancing renewable energy strategies and informing policy decisions.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper proposes a hybrid model combining trees and networks, but specifically targets solar forecasting, which is a different application domain than the general focus on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Advanced Theory and Simulations",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4400487002",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Gradient-based learning applied to document recognition",
+    "paper_id": "https://doi.org/10.1109/5.726791",
+    "arxiv_id": "https://doi.org/10.1109/5.726791",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 1998,
+    "authors": [
+      "Yann LeCun",
+      "Léon Bottou",
+      "Yoshua Bengio",
+      "Patrick Haffner"
+    ],
+    "abstract": "Multilayer neural networks trained with the back-propagation algorithm constitute the best example of a successful gradient based learning technique. Given an appropriate network architecture, gradient-based learning algorithms can be used to synthesize a complex decision surface that can classify high-dimensional patterns, such as handwritten characters, with minimal preprocessing. This paper reviews various methods applied to handwritten character recognition and compares them on a standard handwritten digit recognition task. Convolutional neural networks, which are specifically designed to deal with the variability of 2D shapes, are shown to outperform all other techniques. Real-life document recognition systems are composed of multiple modules including field extraction, segmentation recognition, and language modeling. A new learning paradigm, called graph transformer networks (GTN), allows such multimodule systems to be trained globally using gradient-based methods so as to minimize an overall performance measure. Two systems for online handwriting recognition are described. Experiments demonstrate the advantage of global training, and the flexibility of graph transformer networks. A graph transformer network for reading a bank cheque is also described. It uses convolutional neural network character recognizers combined with global training techniques to provide record accuracy on business and personal cheques. It is deployed commercially and reads several million cheques per day.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on document recognition specifically for handwriting using convolutional neural networks, with no mention of hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the IEEE",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2112796928",
+      "cited_by_count": 59116
+    }
+  },
+  {
+    "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+    "paper_id": "https://arxiv.org/abs/2010.11929",
+    "arxiv_id": "https://arxiv.org/abs/2010.11929",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Alexey Dosovitskiy",
+      "Lucas Beyer",
+      "Alexander Kolesnikov",
+      "Dirk Weissenborn",
+      "Xiaohua Zhai",
+      "Thomas Unterthiner",
+      "Mostafa Dehghani",
+      "Matthias Minderer",
+      "Georg Heigold",
+      "Sylvain Gelly",
+      "Jakob Uszkoreit",
+      "Neil Houlsby"
+    ],
+    "abstract": "While the Transformer architecture has become the de-facto standard for natural language processing tasks, its applications to computer vision remain limited. In vision, attention is either applied in conjunction with convolutional networks, or used to replace certain components of convolutional networks while keeping their overall structure in place. We show that this reliance on CNNs is not necessary and a pure transformer applied directly to sequences of image patches can perform very well on image classification tasks. When pre-trained on large amounts of data and transferred to multiple mid-sized or small image recognition benchmarks (ImageNet, CIFAR-100, VTAB, etc.), Vision Transformer (ViT) attains excellent results compared to state-of-the-art convolutional networks while requiring substantially fewer computational resources to train.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on transformers for image recognition, unrelated to gradient-boosted trees or neural networks on tabular data."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3094502228",
+      "cited_by_count": 36489
+    }
+  },
+  {
+    "title": "DeepLab: Semantic Image Segmentation with Deep Convolutional Nets, Atrous Convolution, and Fully Connected CRFs",
+    "paper_id": "https://arxiv.org/abs/1606.00915",
+    "arxiv_id": "https://arxiv.org/abs/1606.00915",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Liang-Chieh Chen",
+      "George Papandreou",
+      "Iasonas Kokkinos",
+      "Kevin P. Murphy",
+      "Alan Yuille"
+    ],
+    "abstract": "In this work we address the task of semantic image segmentation with Deep Learning and make three main contributions that are experimentally shown to have substantial practical merit. First, we highlight convolution with upsampled filters, or 'atrous convolution', as a powerful tool in dense prediction tasks. Atrous convolution allows us to explicitly control the resolution at which feature responses are computed within Deep Convolutional Neural Networks. It also allows us to effectively enlarge the field of view of filters to incorporate larger context without increasing the number of parameters or the amount of computation. Second, we propose atrous spatial pyramid pooling (ASPP) to robustly segment objects at multiple scales. ASPP probes an incoming convolutional feature layer with filters at multiple sampling rates and effective fields-of-views, thus capturing objects as well as image context at multiple scales. Third, we improve the localization of object boundaries by combining methods from DCNNs and probabilistic graphical models. The commonly deployed combination of max-pooling and downsampling in DCNNs achieves invariance but has a toll on localization accuracy. We overcome this by combining the responses at the final DCNN layer with a fully connected Conditional Random Field (CRF), which is shown both qualitatively and quantitatively to improve localization performance. Our proposed \"DeepLab\" system sets the new state-of-art at the PASCAL VOC-2012 semantic image segmentation task, reaching 79.7 percent mIOU in the test set, and advances the results on three other datasets: PASCAL-Context, PASCAL-Person-Part, and Cityscapes. All of our code is made publicly available online.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on semantic image segmentation, unrelated to hybrid models combining gradient-boosted trees and neural networks on tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2412782625",
+      "cited_by_count": 22552
+    }
+  },
+  {
+    "title": "Representation Learning: A Review and New Perspectives",
+    "paper_id": "https://arxiv.org/abs/1206.5538",
+    "arxiv_id": "https://arxiv.org/abs/1206.5538",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2013,
+    "authors": [
+      "Yoshua Bengio",
+      "Aaron C. Courville",
+      "Pascal Vincent"
+    ],
+    "abstract": "The success of machine learning algorithms generally depends on data representation, and we hypothesize that this is because different representations can entangle and hide more or less the different explanatory factors of variation behind the data. Although specific domain knowledge can be used to help design representations, learning with generic priors can also be used, and the quest for AI is motivating the design of more powerful representation-learning algorithms implementing such priors. This paper reviews recent work in the area of unsupervised feature learning and deep learning, covering advances in probabilistic models, autoencoders, manifold learning, and deep networks. This motivates longer term unanswered questions about the appropriate objectives for learning good representations, for computing representations (i.e., inference), and the geometrical connections between representation learning, density estimation, and manifold learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on representation learning and does not address hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2163922914",
+      "cited_by_count": 13301
+    }
+  },
+  {
+    "title": "LAMMPS - a flexible simulation tool for particle-based materials modeling at the atomic, meso, and continuum scales",
+    "paper_id": "https://doi.org/10.1016/j.cpc.2021.108171",
+    "arxiv_id": "https://doi.org/10.1016/j.cpc.2021.108171",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Aidan P. Thompson",
+      "Hasan Metin Aktulga",
+      "Richard A. Berger",
+      "Dan Bolintineanu",
+      "W. Michael Brown",
+      "Paul Crozier",
+      "Pieter J. in ’t Veld",
+      "Axel Kohlmeyer",
+      "Stan Moore",
+      "Trung Dac Nguyen",
+      "Ray Shan",
+      "Mark J. Stevens",
+      "Julien Tranchida",
+      "Christian Robert Trott",
+      "Steven J. Plimpton"
+    ],
+    "abstract": "Since the classical molecular dynamics simulator LAMMPS was released as an open source code in 2004, it has become a widely-used tool for particle-based modeling of materials at length scales ranging from atomic to mesoscale to continuum. Reasons for its popularity are that it provides a wide variety of particle interaction models for different materials, that it runs on any platform from a single CPU core to the largest supercomputers with accelerators, and that it gives users control over simulation details, either via the input script or by adding code for new interatomic potentials, constraints, diagnostics, or other features needed for their models. As a result, hundreds of people have contributed new capabilities to LAMMPS and it has grown from fifty thousand lines of code in 2004 to a million lines today. In this paper several of the fundamental algorithms used in LAMMPS are described along with the design strategies which have made it flexible for both users and developers. We also highlight some capabilities recently added to the code which were enabled by this flexibility, including dynamic load balancing, on-the-fly visualization, magnetic spin dynamics models, and quantum-accuracy machine learning interatomic potentials. Program Title: Large-scale Atomic/Molecular Massively Parallel Simulator (LAMMPS) CPC Library link to program files: https://doi.org/10.17632/cxbxs9btsv.1 Developer's repository link: https://github.com/lammps/lammps Licensing provisions: GPLv2 Programming language: C++, Python, C, Fortran Supplementary material: https://www.lammps.org Nature of problem: Many science applications in physics, chemistry, materials science, and related fields require parallel, scalable, and efficient generation of long, stable classical particle dynamics trajectories. Within this common problem definition, there lies a great diversity of use cases, distinguished by different particle interaction models, external constraints, as well as timescales and lengthscales ranging from atomic to mesoscale to macroscopic. Solution method: The LAMMPS code uses parallel spatial decomposition, distributed neighbor lists, and parallel FFTs for long-range Coulombic interactions [1]. The time integration algorithm is based on the Størmer-Verlet symplectic integrator [2], which provides better stability than higher-order non-symplectic methods. In addition, LAMMPS supports a wide range of interatomic potentials, constraints, diagnostics, software interfaces, and pre- and post-processing features. Additional comments including restrictions and unusual features: This paper serves as the definitive reference for the LAMMPS code. S. Plimpton, Fast parallel algorithms for short-range molecular dynamics. J. Comp. Phys. 117 (1995) 1–19. L. Verlet, Computer experiments on classical fluids: I. Thermodynamical properties of Lennard–Jones molecules, Phys. Rev. 159 (1967) 98–103.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on molecular dynamics simulations and does not relate to gradient-boosted trees, neural networks, or hybrid models in tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computer Physics Communications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3201073812",
+      "cited_by_count": 12642
+    }
+  },
+  {
+    "title": "Classifying pairs with trees for supervised biological network inference",
+    "paper_id": "https://arxiv.org/abs/1404.6074",
+    "arxiv_id": "https://arxiv.org/abs/1404.6074",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2014,
+    "authors": [
+      "Marie Schrynemackers",
+      "Louis Wehenkel",
+      "M. Madan Babu",
+      "Pierre Geurts"
+    ],
+    "abstract": "Networks are ubiquitous in biology and computational approaches have been largely investigated for their inference. In particular, supervised machine learning methods can be used to complete a partially known network by integrating various measurements. Two main supervised frameworks have been proposed: the local approach, which trains a separate model for each network node, and the global approach, which trains a single model over pairs of nodes. Here, we systematically investigate, theoretically and empirically, the exploitation of tree-based ensemble methods in the context of these two approaches for biological network inference. We first formalize the problem of network inference as classification of pairs, unifying in the process homogeneous and bipartite graphs and discussing two main sampling schemes. We then present the global and the local approaches, extending the later for the prediction of interactions between two unseen network nodes, and discuss their specializations to tree-based ensemble methods, highlighting their interpretability and drawing links with clustering techniques. Extensive computational experiments are carried out with these methods on various biological networks that clearly highlight that these methods are competitive with existing methods.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper uses tree-based methods for biological network inference, which is not directly related to hybrid models combining trees and neural networks for small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A Gradient-Based Split Criterion for Highly Accurate and Transparent Model Trees",
+    "paper_id": "https://arxiv.org/abs/1809.09703",
+    "arxiv_id": "https://arxiv.org/abs/1809.09703",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Klaus Broelemann",
+      "Gjergji Kasneci"
+    ],
+    "abstract": "Machine learning algorithms aim at minimizing the number of false decisions and increasing the accuracy of predictions. However, the high predictive power of advanced algorithms comes at the costs of transparency. State-of-the-art methods, such as neural networks and ensemble methods, often result in highly complex models that offer little transparency.\n  We propose shallow model trees as a way to combine simple and highly transparent predictive models for higher predictive power without losing the transparency of the original models. We present a novel split criterion for model trees that allows for significantly higher predictive power than state-of-the-art model trees while maintaining the same level of simplicity. This novel approach finds split points which allow the underlying simple models to make better predictions on the corresponding data. In addition, we introduce multiple mechanisms to increase the transparency of the resulting trees.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on improving model tree transparency and predictive power, not on hybrid models combining trees and neural networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Sparse tree-based initialization for neural networks",
+    "paper_id": "https://arxiv.org/abs/2209.15283",
+    "arxiv_id": "https://arxiv.org/abs/2209.15283",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Patrick Lutz",
+      "Ludovic Arnould",
+      "Claire Boyer",
+      "Erwan Scornet"
+    ],
+    "abstract": "Dedicated neural network (NN) architectures have been designed to handle specific data types (such as CNN for images or RNN for text), which ranks them among state-of-the-art methods for dealing with these data. Unfortunately, no architecture has been found for dealing with tabular data yet, for which tree ensemble methods (tree boosting, random forests) usually show the best predictive performances. In this work, we propose a new sparse initialization technique for (potentially deep) multilayer perceptrons (MLP): we first train a tree-based procedure to detect feature interactions and use the resulting information to initialize the network, which is subsequently trained via standard stochastic gradient strategies. Numerical experiments on several tabular data sets show that this new, simple and easy-to-use method is a solid concurrent, both in terms of generalization capacity and computation time, to default MLP initialization and even to existing complex deep learning solutions. In fact, this wise MLP initialization raises the resulting NN methods to the level of a valid competitor to gradient boosting when dealing with tabular data. Besides, such initializations are able to preserve the sparsity of weights introduced in the first layers of the network through training. This fact suggests that this new initializer operates an implicit regularization during the NN training, and emphasizes that the first layers act as a sparse feature extractor (as for convolutional layers in CNN).",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper proposes a hybrid approach by using tree-based models for neural network initialization, related to combining trees and networks but specific to initialization rather than full hybrid models."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Tree Ensembles for Contextual Bandits",
+    "paper_id": "https://arxiv.org/abs/2402.06963",
+    "arxiv_id": "https://arxiv.org/abs/2402.06963",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "stat.ML"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Hannes Nilsson",
+      "Rikard Johansson",
+      "Niklas Åkerblom",
+      "Morteza Haghir Chehreghani"
+    ],
+    "abstract": "We propose a new framework for contextual multi-armed bandits based on tree ensembles. Our framework adapts two widely used bandit methods, Upper Confidence Bound and Thompson Sampling, for both standard and combinatorial settings. As part of this framework, we propose a novel method of estimating the uncertainty in tree ensemble predictions. We further demonstrate the effectiveness of our framework via several experimental studies, employing XGBoost and random forests, two popular tree ensemble methods. Compared to state-of-the-art methods based on decision trees and neural networks, our methods exhibit superior performance in terms of both regret minimization and computational runtime, when applied to benchmark datasets and the real-world application of navigation over road networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses tree ensembles for contextual bandits, not hybrid models of trees and networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Integrative multi-omics module network inference with Lemon-Tree",
+    "paper_id": "https://arxiv.org/abs/1408.0472",
+    "arxiv_id": "https://arxiv.org/abs/1408.0472",
+    "source": "arxiv",
+    "categories": [
+      "q-bio.GN"
+    ],
+    "published_year": 2014,
+    "authors": [
+      "Eric Bonnet",
+      "Laurence Calzone",
+      "Tom Michoel"
+    ],
+    "abstract": "Module network inference is an established statistical method to reconstruct co-expression modules and their upstream regulatory programs from integrated multi-omics datasets measuring the activity levels of various cellular components across different individuals, experimental conditions or time points of a dynamic process. We have developed Lemon-Tree, an open-source, platform-independent, modular, extensible software package implementing state-of-the-art ensemble methods for module network inference. We benchmarked Lemon-Tree using large-scale tumor datasets and showed that Lemon-Tree algorithms compare favorably with state-of-the-art module network inference software. We also analyzed a large dataset of somatic copy-number alterations and gene expression levels measured in glioblastoma samples from The Cancer Genome Atlas and found that Lemon-Tree correctly identifies known glioblastoma oncogenes and tumor suppressors as master regulators in the inferred module network. Novel candidate driver genes predicted by Lemon-Tree were validated using tumor pathway and survival analyses. Lemon-Tree is available from http://lemon-tree.googlecode.com under the GNU General Public License version 2.0.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on module network inference in multi-omics datasets, not on hybrid models combining trees and networks for small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Tree Tensor Network Reservoir Computing: Hierarchical Ensemble with Invariant Phase Boundaries",
+    "paper_id": "https://arxiv.org/abs/2607.24127",
+    "arxiv_id": "https://arxiv.org/abs/2607.24127",
+    "source": "arxiv",
+    "categories": [
+      "quant-ph"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Daiki Sasaki",
+      "Chih-Chieh Chen",
+      "Tomah Sogabe"
+    ],
+    "abstract": "We propose Tree Tensor Network Reservoir Computing (TTN-RC), a quantum-inspired reservoir computing framework for time-series prediction that uses the hierarchical structure of Tree Tensor Networks as a random reservoir. To control the exponential concentration or divergence of TTN outputs, we introduce a hierarchical ensemble method that partitions a fixed-size reservoir into multiple independent sub-reservoirs. In the tested NARMA benchmarks, TTN-RC achieves competitive or improved performance compared with conventional Echo State Networks, especially for tasks requiring higher-order nonlinear processing and longer contextual dependence. We also derive an expected contraction rate based on the reservoir Jacobian and develop a mean-field description of the reservoir-state statistics. These analyses identify an asymptotic stability boundary at $σ_{T}=\\sqrt{2}$ in the large per-tree-size limit, where several theoretical indicators converge. Our results provide a design principle for tensor-network-based reservoir computing and clarify how hierarchical reservoir topology controls stability and nonlinear information processing.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses a quantum-inspired reservoir computing for time-series prediction, unrelated to hybrid models combining trees and networks for small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Stochastic tree ensembles for regularized nonlinear regression",
+    "paper_id": "https://arxiv.org/abs/2002.03375",
+    "arxiv_id": "https://arxiv.org/abs/2002.03375",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG",
+      "stat.ME"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Jingyu He",
+      "P. Richard Hahn"
+    ],
+    "abstract": "This paper develops a novel stochastic tree ensemble method for nonlinear regression, which we refer to as XBART, short for Accelerated Bayesian Additive Regression Trees. By combining regularization and stochastic search strategies from Bayesian modeling with computationally efficient techniques from recursive partitioning approaches, the new method attains state-of-the-art performance: in many settings it is both faster and more accurate than the widely-used XGBoost algorithm. Via careful simulation studies, we demonstrate that our new approach provides accurate point-wise estimates of the mean function and does so faster than popular alternatives, such as BART, XGBoost and neural networks (using Keras). We also prove a number of basic theoretical results about the new algorithm, including consistency of the single tree version of the model and stationarity of the Markov chain produced by the ensemble version. Furthermore, we demonstrate that initializing standard Bayesian additive regression trees Markov chain Monte Carlo (MCMC) at XBART-fitted trees considerably improves credible interval coverage and reduces total run-time.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "Focuses solely on stochastic tree ensembles for regression without addressing hybrid models combining trees and neural networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Syntactic Fusion: Enhancing Aspect-Level Sentiment Analysis Through Multi-Tree Graph Integration",
+    "paper_id": "https://arxiv.org/abs/2312.03738",
+    "arxiv_id": "https://arxiv.org/abs/2312.03738",
+    "source": "arxiv",
+    "categories": [
+      "cs.CL"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Jane Sunny",
+      "Tom Padraig",
+      "Roggie Terry",
+      "Woods Ali"
+    ],
+    "abstract": "Recent progress in aspect-level sentiment classification has been propelled by the incorporation of graph neural networks (GNNs) leveraging syntactic structures, particularly dependency trees. Nevertheless, the performance of these models is often hampered by the innate inaccuracies of parsing algorithms. To mitigate this challenge, we introduce SynthFusion, an innovative graph ensemble method that amalgamates predictions from multiple parsers. This strategy blends diverse dependency relations prior to the application of GNNs, enhancing robustness against parsing errors while avoiding extra computational burdens. SynthFusion circumvents the pitfalls of overparameterization and diminishes the risk of overfitting, prevalent in models with stacked GNN layers, by optimizing graph connectivity. Our empirical evaluations on the SemEval14 and Twitter14 datasets affirm that SynthFusion not only outshines models reliant on single dependency trees but also eclipses alternative ensemble techniques, achieving this without an escalation in model complexity.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on sentiment analysis using graph neural networks and dependency trees, which shares a general term with the main topic but is not related to hybrid models combining gradient-boosted trees and neural networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "An Integrated Machine Learning and Deep Learning Framework for Credit Card Approval Prediction",
+    "paper_id": "https://arxiv.org/abs/2409.16676",
+    "arxiv_id": "https://arxiv.org/abs/2409.16676",
+    "source": "arxiv",
+    "categories": [
+      "cs.CE"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Kejian Tong",
+      "Zonglin Han",
+      "Yanxin Shen",
+      "Yujian Long",
+      "Yijing Wei"
+    ],
+    "abstract": "Credit scoring is vital in the financial industry, assessing the risk of lending to credit card applicants. Traditional credit scoring methods face challenges with large datasets and data imbalance between creditworthy and non-creditworthy applicants. This paper introduces an advanced machine learning and deep learning framework to improve the accuracy and reliability of credit card approval predictions. We utilized extensive datasets of user application records and credit history, implementing a comprehensive preprocessing strategy, feature engineering, and model integration. Our methodology combines neural networks with an ensemble of base models, including logistic regression, support vector machines, k-nearest neighbors, decision trees, random forests, and gradient boosting. The ensemble approach addresses data imbalance using Synthetic Minority Over-sampling Technique (SMOTE) and mitigates overfitting risks. Experimental results show that our integrated model surpasses traditional single-model approaches in precision, recall, F1-score, AUC, and Kappa, providing a robust and scalable solution for credit card approval predictions. This research underscores the potential of advanced machine learning techniques to transform credit risk assessment and financial decision-making.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a hybrid model combining decision trees and neural networks, but it is focused on credit card approval, a specific domain."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Deep learning, reinforcement learning, and world models",
+    "paper_id": "https://doi.org/10.1016/j.neunet.2022.03.037",
+    "arxiv_id": "https://doi.org/10.1016/j.neunet.2022.03.037",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Yutaka Matsuo",
+      "Yann LeCun",
+      "Maneesh Sahani",
+      "Doina Precup",
+      "David Silver",
+      "Masashi Sugiyama",
+      "Eiji Uchibe",
+      "Jun Morimoto"
+    ],
+    "abstract": "Deep learning (DL) and reinforcement learning (RL) methods seem to be a part of indispensable factors to achieve human-level or super-human AI systems. On the other hand, both DL and RL have strong connections with our brain functions and with neuroscientific findings. In this review, we summarize talks and discussions in the \"Deep Learning and Reinforcement Learning\" session of the symposium, International Symposium on Artificial Intelligence and Brain Science. In this session, we discussed whether we can achieve comprehensive understanding of human intelligence based on the recent advances of deep learning and reinforcement learning algorithms. Speakers contributed to provide talks about their recent studies that can be key technologies to achieve human-level intelligence.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses deep learning and reinforcement learning in the context of AI and brain science, irrelevant to hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Neural Networks",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4224220194",
+      "cited_by_count": 568
+    }
+  },
+  {
+    "title": "Deep Neural Network Initialization With Decision Trees",
+    "paper_id": "https://arxiv.org/abs/1707.00784",
+    "arxiv_id": "https://arxiv.org/abs/1707.00784",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Kelli Humbird",
+      "J. L. Peterson",
+      "Ryan G. McClarren"
+    ],
+    "abstract": "In this paper, a novel, automated process for constructing and initializing deep feedforward neural networks based on decision trees is presented. The proposed algorithm maps a collection of decision trees trained on the data into a collection of initialized neural networks with the structures of the networks determined by the structures of the trees. The tree-informed initialization acts as a warm-start to the neural network training process, resulting in efficiently trained, accurate networks. These models, referred to as \"deep jointly informed neural networks\" (DJINN), demonstrate high predictive performance for a variety of regression and classification data sets and display comparable performance to Bayesian hyperparameter optimization at a lower computational cost. By combining the user-friendly features of decision tree models with the flexibility and scalability of deep neural networks, DJINN is an attractive algorithm for training predictive models on a wide range of complex data sets.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to the subtopic as it presents a hybrid model combining trees and networks, but is not specific to small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2810818231",
+      "cited_by_count": 152
+    }
+  },
+  {
+    "title": "Comparative Analysis of Intrusion Detection Systems and Machine Learning-Based Model Analysis Through Decision Tree",
+    "paper_id": "https://doi.org/10.1109/access.2023.3296444",
+    "arxiv_id": "https://doi.org/10.1109/access.2023.3296444",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Zahedi Azam",
+      "Md. Motaharul Islam",
+      "Mohammad Nurul Huda"
+    ],
+    "abstract": "Cyber-attacks pose increasing challenges in precisely detecting intrusions, risking data confidentiality, integrity, and availability. This review paper presents recent IDS taxonomy, a comprehensive review of intrusion detection techniques, and commonly used datasets for evaluation. It discusses evasion techniques employed by attackers and the challenges in combating them to enhance network security. Researchers strive to improve IDS by accurately detecting intruders, reducing false positives, and identifying new threats. Machine learning (ML) and deep learning (DL) techniques are adopted in IDS systems, showing potential in efficiently detecting intruders across networks. The paper explores the latest trends and advancements in ML and DL-based network intrusion detection systems (NIDS), including methodology, evaluation metrics, and dataset selection. It emphasizes research obstacles and proposes a future research model to address weaknesses in the methodologies. The decision tree, known for its speed and user-friendliness, is proposed as a model for detecting result anomalies, combining findings from a comparative survey. This research aims to provide insights into building an effective decision tree-based detection framework.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on intrusion detection systems using decision trees and machine learning, unrelated to hybrid models combining trees and neural networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4384787750",
+      "cited_by_count": 303
+    }
+  },
+  {
+    "title": "Deep and machine learning approaches for forecasting the residual value of heavy construction equipment: a management decision support model",
+    "paper_id": "https://doi.org/10.1108/ecam-08-2020-0614",
+    "arxiv_id": "https://doi.org/10.1108/ecam-08-2020-0614",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Odey Alshboul",
+      "Ali Shehadeh",
+      "Maha Al-Kasasbeh",
+      "Rabia Emhamed Al Mamlook",
+      "Neda Halalsheh",
+      "Muna Alkasasbeh"
+    ],
+    "abstract": "Purpose Heavy equipment residual value forecasting is dynamic as it relies on the age, type, brand and model of the equipment, ranking condition, place of sale, operating hours and other macroeconomic gauges. The main objective of this study is to predict the residual value of the main types of heavy construction equipment. The residual value of heavy construction equipment is predicted via deep learning (DL) and machine learning (ML) approaches. Design/methodology/approach Based on deep and machine learning regression network integrated with data mining, random forest (RF), decision tree (DT), deep neural network (DNN) and linear regression (LR)-based modeling decision support models are developed. This research aims to forecast the residual value for different types of heavy construction equipment. A comprehensive investigation of publicly accessible auction data related to various types and categories of construction equipment was utilized to generate the model's training and testing datasets. In total, four performance metrics (i.e. the mean absolute error (MAE), mean squared error (MSE), the mean absolute percentage error (MAPE) and coefficient of determination (R2) ) were used to measure and compare the developed algorithms' accuracy. Findings The developed algorithm's efficiency has been demonstrated by comparing the deep and machine learning predictions with real residual value. The accuracy of the results obtained by different proposed modeling techniques was comparable based on the performance evaluation metrics. DT shows the highest accuracy of 0.9111 versus RF with an accuracy of 0.8123, followed by DNN with an accuracy of 0.7755 and the linear regression with an accuracy of 0.5967. Originality/value The proposed novel model is designed as a supportive tool for construction project managers for equipment selling, purchasing, overhauling, repairing, disposing and replacing decisions.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on predicting equipment value using both trees and networks but not on hybrid models combining the two."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Engineering Construction & Architectural Management",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3198416367",
+      "cited_by_count": 51
+    }
+  },
+  {
+    "title": "End-to-End Learning of Decision Trees and Forests",
+    "paper_id": "https://doi.org/10.1007/s11263-019-01237-6",
+    "arxiv_id": "https://doi.org/10.1007/s11263-019-01237-6",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Thomas M. Hehn",
+      "Julian F. P. Kooij",
+      "Fred A. Hamprecht"
+    ],
+    "abstract": "Abstract Conventional decision trees have a number of favorable properties, including a small computational footprint, interpretability, and the ability to learn from little training data. However, they lack a key quality that has helped fuel the deep learning revolution: that of being end-to-end trainable. Kontschieder et al. (ICCV, 2015) have addressed this deficit, but at the cost of losing a main attractive trait of decision trees: the fact that each sample is routed along a small subset of tree nodes only. We here present an end-to-end learning scheme for deterministic decision trees and decision forests. Thanks to a new model and expectation–maximization training scheme, the trees are fully probabilistic at train time, but after an annealing process become deterministic at test time. In experiments we explore the effect of annealing visually and quantitatively, and find that our method performs on par or superior to standard learning algorithms for oblique decision trees and forests. We further demonstrate on image datasets that our approach can learn more complex split functions than common oblique ones, and facilitates interpretability through spatial regularization.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on end-to-end learning of decision trees and forests, not specifically on combining them with neural networks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Computer Vision",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2979775090",
+      "cited_by_count": 64
+    }
+  },
+  {
+    "title": "Analyzing the Performance and Efficiency of Machine Learning Algorithms, such as Deep Learning, Decision Trees, or Support Vector Machines, on Various Datasets and Applications",
+    "paper_id": "https://doi.org/10.62019/abbdm.v3i2.83",
+    "arxiv_id": "https://doi.org/10.62019/abbdm.v3i2.83",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Hassan Tanveer",
+      "Muhammad Ali Adam",
+      "Muzammil Ahmad Khan",
+      "Muhammad Awais Ali",
+      "Abdul Shakoor"
+    ],
+    "abstract": "This research endeavors to comprehensively evaluate and compare the performance of three prominent machine learning algorithms—Deep Learning (DL), Decision Trees (DT), and Support Vector Machines (SVM)—across a spectrum of diverse datasets and applications. The study is driven by specific objectives, including the quantitative analysis of accuracy, precision, recall, and F1 Score for each algorithm to discern their nuanced strengths and weaknesses in varied contexts. Additionally, the research aims to investigate the impact of algorithmic factors, such as complexity and interpretability, on the performance of these machine learning models. By exploring the trade-offs associated with sophisticated models and interpretable alternatives, the study contributes valuable insights to algorithm selection criteria. Another crucial objective is to analyze the effect of dataset characteristics, including size, complexity, and class imbalance, on algorithmic behavior, offering insights into challenges posed by different datasets and potential strategies for addressing issues such as imbalances and biases. Furthermore, the research seeks to assess the generalization capabilities of machine learning algorithms across diverse application domains, encompassing image classification, natural language processing, and numerical prediction. Lastly, the study delves into ethical considerations, specifically focusing on bias assessment and transparency measures in algorithmic decision-making. By emphasizing responsible AI deployment, the research addresses potential biases and ensures transparency through the availability of code and datasets. This structured approach to the research objectives provides a clear roadmap for an in-depth investigation into algorithmic performance, influential factors, and ethical considerations in the deployment of machine learning algorithms.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper lacks a focus on hybrid models combining trees and networks, instead comparing general ML algorithms on diverse datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The Asian Bulletin of Big Data Management",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4393169069",
+      "cited_by_count": 33
+    }
+  },
+  {
+    "title": "A comparative study of hybrid decision tree–deep learning models in the detection of intracranial arachnoid cysts",
+    "paper_id": "https://doi.org/10.1016/j.neuri.2025.100234",
+    "arxiv_id": "https://doi.org/10.1016/j.neuri.2025.100234",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Aziz Ilyas Ozturk",
+      "Osman Yıldırım",
+      "Ebru İdman",
+      "Emrah İdman"
+    ],
+    "abstract": "Intracranial arachnoid cysts are fluid-filled lesions within the arachnoid membrane, which pose significant diagnostic challenges due to their varying sizes, subtle radiographic characteristics, and often unclear clinical correlations. Traditional diagnostic methods, such as MRI or CT imaging, rely on expert interpretation but suffer from issues like inter-observer variability and diagnostic delays, especially for small or atypically located cysts. To address these challenges, this study integrates machine learning (ML) and deep learning (DL) techniques into neuroimaging diagnostics, introducing three novel hybrid models: DecisionTree-ViT, DecisionTree-Random Forest, and DecisionTree-ResNet50. The DecisionTree-Random Forest hybrid model showed remarkable performance, achieving 96.3% accuracy and 0.98 AUC in differentiating arachnoid cysts from normal cerebrospinal fluid spaces and other intracranial cystic lesions. This model combines deep learning's pattern recognition strengths with decision tree transparency, meeting the clinical need for both accuracy and explainability. The DecisionTree-ResNet50 variant excelled in detecting small (<1 cm) cysts, with a sensitivity of 89.7%, outperforming standalone ResNet50 (82.4%). Specialized contrast-enhancement protocols and anatomically constrained augmentation techniques were applied to address class imbalance and improve model calibration. The DecisionTree-ViT model also demonstrated strong performance, with 94% accuracy and well-calibrated confidence estimates, making it reliable for clinical decision-making. The study compares these hybrid models against pure deep learning and traditional machine learning approaches, highlighting their superior performance in challenging diagnostic scenarios. The integrated interpretability features allow radiologists to validate algorithmic findings, fostering trust in AI-assisted diagnostics. This research showcases the potential of hybrid AI models to transform neuroimaging diagnostics and improve patient outcomes.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on medical imaging for detecting arachnoid cysts, which is a specific domain, and not directly on the general topic of hybrid models combining trees and networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Neuroscience Informatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4414143733",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "Insights into dark matter direct detection experiments: decision trees versus deep learning",
+    "paper_id": "https://arxiv.org/abs/2406.10372",
+    "arxiv_id": "https://arxiv.org/abs/2406.10372",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Daniel E. López-Fogliani",
+      "Andres D. Perez",
+      "Roberto Ruiz de Austri"
+    ],
+    "abstract": "Abstract The detection of Dark Matter (DM) remains a significant challenge in particle physics. This study exploits advanced machine learning models to improve detection capabilities of liquid xenon time projection chamber experiments, utilizing state-of-the-art transformers alongside traditional methods like Multilayer Perceptrons and Convolutional Neural Networks. We evaluate various data representations and find that simplified feature representations, particularly corrected S1 and S2 signals as well as a few shape-related features including the time difference between signals, retain critical information for classification. Our results show that while transformers offer promising performance, simpler models like XGBoost can achieve comparable results with optimal data representations. We also derive exclusion limits in the cross-section versus DM mass parameter space, showing minimal differences between XGBoost and the best performing deep learning models. The comparative analysis of different machine learning approaches provides a valuable reference for future experiments by guiding the choice of models and data representations to maximize detection capabilities.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on dark matter detection, a specific application domain, and does not mention hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Cosmology and Astroparticle Physics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4406367897",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "Studying Satellite Image Quality Based on the Fusion Techniques",
+    "paper_id": "https://arxiv.org/abs/1110.4970",
+    "arxiv_id": "https://arxiv.org/abs/1110.4970",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2011,
+    "authors": [
+      "Firouz Abdullah Al-Wassai",
+      "N. V. Kalyankar",
+      "Ali A. Al-Zaky"
+    ],
+    "abstract": "Various and different methods can be used to produce high-resolution multispectral images from high-resolution panchromatic image (PAN) and low-resolution multispectral images (MS), mostly on the pixel level. However, the jury is still out on the benefits of a fused image compared to its original images. There is also a lack of measures for assessing the objective quality of the spatial resolution for the fusion methods. Therefore, an objective quality of the spatial resolution assessment for fusion images is required. So, this study attempts to develop a new qualitative assessment to evaluate the spatial quality of the pan sharpened images by many spatial quality metrics. Also, this paper deals with a comparison of various image fusion techniques based on pixel and feature fusion techniques.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about satellite image quality and fusion techniques, not hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Arithmetic and Frequency Filtering Methods of Pixel-Based Image Fusion Techniques",
+    "paper_id": "https://arxiv.org/abs/1107.3348",
+    "arxiv_id": "https://arxiv.org/abs/1107.3348",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2011,
+    "authors": [
+      "Firouz Abdullah Al-Wassai",
+      "N. V. Kalyankar",
+      "Ali A. Al-Zuky"
+    ],
+    "abstract": "In remote sensing, image fusion technique is a useful tool used to fuse high spatial resolution panchromatic images (PAN) with lower spatial resolution multispectral images (MS) to create a high spatial resolution multispectral of image fusion (F) while preserving the spectral information in the multispectral image (MS).There are many PAN sharpening techniques or Pixel-Based image fusion techniques that have been developed to try to enhance the spatial resolution and the spectral property preservation of the MS. This paper attempts to undertake the study of image fusion, by using two types of pixel-based image fusion techniques i.e. Arithmetic Combination and Frequency Filtering Methods of Pixel-Based Image Fusion Techniques. The first type includes Brovey Transform (BT), Color Normalized Transformation (CN) and Multiplicative Method (MLT). The second type include High-Pass Filter Additive Method (HPFA), High-Frequency-Addition Method (HFA) High Frequency Modulation Method (HFM) and The Wavelet transform-based fusion method (WT). This paper also devotes to concentrate on the analytical techniques for evaluating the quality of image fusion (F) by using various methods including Standard Deviation (SD), Entropy(En), Correlation Coefficient (CC), Signal-to Noise Ratio (SNR), Normalization Root Mean Square Error (NRMSE) and Deviation Index (DI) to estimate the quality and degree of information improvement of a fused image quantitatively.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about image fusion techniques in remote sensing, which is unrelated to hybrid models combining trees and neural networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A review of deep learning-based information fusion techniques for multimodal medical image classification",
+    "paper_id": "https://arxiv.org/abs/2404.15022",
+    "arxiv_id": "https://arxiv.org/abs/2404.15022",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Yihao Li",
+      "Mostafa El Habib Daho",
+      "Pierre-Henri Conze",
+      "Rachid Zeghlache",
+      "Hugo Le Boité",
+      "Ramin Tadayoni",
+      "Béatrice Cochener",
+      "Mathieu Lamard",
+      "Gwenolé Quellec"
+    ],
+    "abstract": "Multimodal medical imaging plays a pivotal role in clinical diagnosis and research, as it combines information from various imaging modalities to provide a more comprehensive understanding of the underlying pathology. Recently, deep learning-based multimodal fusion techniques have emerged as powerful tools for improving medical image classification. This review offers a thorough analysis of the developments in deep learning-based multimodal fusion for medical classification tasks. We explore the complementary relationships among prevalent clinical modalities and outline three main fusion schemes for multimodal classification networks: input fusion, intermediate fusion (encompassing single-level fusion, hierarchical fusion, and attention-based fusion), and output fusion. By evaluating the performance of these fusion techniques, we provide insight into the suitability of different network architectures for various multimodal fusion scenarios and application domains. Furthermore, we delve into challenges related to network architecture selection, handling incomplete multimodal data management, and the potential limitations of multimodal fusion. Finally, we spotlight the promising future of Transformer-based multimodal fusion techniques and give recommendations for future research in this rapidly evolving field.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on multimodal medical image classification using deep learning, which is not related to hybrid models combining trees and networks for tabular data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Image Fusion Techniques in Remote Sensing",
+    "paper_id": "https://arxiv.org/abs/1403.5473",
+    "arxiv_id": "https://arxiv.org/abs/1403.5473",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2014,
+    "authors": [
+      "Reham Gharbia",
+      "Ahmad Taher Azar",
+      "Ali El Baz",
+      "Aboul Ella Hassanien"
+    ],
+    "abstract": "Remote sensing image fusion is an effective way to use a large volume of data from multisensor images. Most earth satellites such as SPOT, Landsat 7, IKONOS and QuickBird provide both panchromatic (Pan) images at a higher spatial resolution and multispectral (MS) images at a lower spatial resolution and many remote sensing applications require both high spatial and high spectral resolutions, especially for GIS based applications. An effective image fusion technique can produce such remotely sensed images. Image fusion is the combination of two or more different images to form a new image by using a certain algorithm to obtain more and better information about an object or a study area than. The image fusion is performed at three different processing levels which are pixel level, feature level and decision level according to the stage at which the fusion takes place. There are many image fusion methods that can be used to produce high resolution multispectral images from a high resolution pan image and low resolution multispectral images. This paper explores the major remote sensing data fusion techniques at pixel level and reviews the concept, principals, limitations and advantages for each technique. This paper focused on traditional techniques like intensity hue-saturation- (HIS), Brovey, principal component analysis (PCA) and Wavelet.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image fusion techniques for remote sensing, unrelated to hybrid models combining trees and networks for tabular data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Adaptive Fusion Techniques for Multimodal Data",
+    "paper_id": "https://arxiv.org/abs/1911.03821",
+    "arxiv_id": "https://arxiv.org/abs/1911.03821",
+    "source": "arxiv",
+    "categories": [
+      "cs.CL",
+      "cs.CV",
+      "cs.LG",
+      "eess.AS"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Gaurav Sahu",
+      "Olga Vechtomova"
+    ],
+    "abstract": "Effective fusion of data from multiple modalities, such as video, speech, and text, is challenging due to the heterogeneous nature of multimodal data. In this paper, we propose adaptive fusion techniques that aim to model context from different modalities effectively. Instead of defining a deterministic fusion operation, such as concatenation, for the network, we let the network decide \"how\" to combine a given set of multimodal features more effectively. We propose two networks: 1) Auto-Fusion, which learns to compress information from different modalities while preserving the context, and 2) GAN-Fusion, which regularizes the learned latent space given context from complementing modalities. A quantitative evaluation on the tasks of multimodal machine translation and emotion recognition suggests that our lightweight, adaptive networks can better model context from other modalities than existing methods, many of which employ massive transformer-based networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on fusion techniques for multimodal data, which is unrelated to hybrid models combining trees and networks on small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Fuzzy Rank-based Late Fusion Technique for Cytology image Segmentation",
+    "paper_id": "https://arxiv.org/abs/2403.10884",
+    "arxiv_id": "https://arxiv.org/abs/2403.10884",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Soumyajyoti Dey",
+      "Sukanta Chakraborty",
+      "Utso Guha Roy",
+      "Nibaran Das"
+    ],
+    "abstract": "Cytology image segmentation is quite challenging due to its complex cellular structure and multiple overlapping regions. On the other hand, for supervised machine learning techniques, we need a large amount of annotated data, which is costly. In recent years, late fusion techniques have given some promising performances in the field of image classification. In this paper, we have explored a fuzzy-based late fusion techniques for cytology image segmentation. This fusion rule integrates three traditional semantic segmentation models UNet, SegNet, and PSPNet. The technique is applied on two cytology image datasets, i.e., cervical cytology(HErlev) and breast cytology(JUCYT-v1) image datasets. We have achieved maximum MeanIoU score 84.27% and 83.79% on the HErlev dataset and JUCYT-v1 dataset after the proposed late fusion technique, respectively which are better than that of the traditional fusion rules such as average probability, geometric mean, Borda Count, etc. The codes of the proposed model are available on GitHub.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image segmentation and late fusion techniques, unrelated to tabular datasets or hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Space-based Global Maritime Surveillance. Part II: Artificial Intelligence and Data Fusion Techniques",
+    "paper_id": "https://arxiv.org/abs/2011.11338",
+    "arxiv_id": "https://arxiv.org/abs/2011.11338",
+    "source": "arxiv",
+    "categories": [
+      "eess.SP"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Giovanni Soldi",
+      "Domenico Gaglione",
+      "Nicola Forti",
+      "Alessio Di Simone",
+      "Filippo Cristian Daffinà",
+      "Gianfausto Bottini",
+      "Dino Quattrociocchi",
+      "Leonardo M. Millefiori",
+      "Paolo Braca",
+      "Sandro Carniel",
+      "Peter Willett",
+      "Antonio Iodice",
+      "Daniele Riccio",
+      "Alfonso Farina"
+    ],
+    "abstract": "Maritime surveillance (MS) is of paramount importance for search and rescue operations, fishery monitoring, pollution control, law enforcement, migration monitoring, and national security policies. Since ground-based radars and automatic identification system (AIS) do not always provide a comprehensive and seamless coverage of the entire maritime domain, the use of space-based sensors is crucial to complement them. We reviewed space-based technologies for MS in the first part of this work, titled \"Space-based Global Maritime Surveillance. Part I: Satellite Technologies\" [1]. However, future MS systems combining multiple terrestrial and space-based sensors with additional information sources will require dedicated artificial intelligence and data fusion techniques for the processing of raw satellite images and fuse heterogeneous information. The second part of our work focuses on the most promising artificial intelligence and data fusion techniques for MS using space-based sensors.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on maritime surveillance and data fusion techniques, not on hybrid models combining trees and networks for small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "The Statistical methods of Pixel-Based Image Fusion Techniques",
+    "paper_id": "https://arxiv.org/abs/1108.3250",
+    "arxiv_id": "https://arxiv.org/abs/1108.3250",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2011,
+    "authors": [
+      "Firouz Abdullah Al-Wassai",
+      "N. V. Kalyankar",
+      "Ali A. Al-Zaky"
+    ],
+    "abstract": "There are many image fusion methods that can be used to produce high-resolution mutlispectral images from a high-resolution panchromatic (PAN) image and low-resolution multispectral (MS) of remote sensed images. This paper attempts to undertake the study of image fusion techniques with different Statistical techniques for image fusion as Local Mean Matching (LMM), Local Mean and Variance Matching (LMVM), Regression variable substitution (RVS), Local Correlation Modeling (LCM) and they are compared with one another so as to choose the best technique, that can be applied on multi-resolution satellite images. This paper also devotes to concentrate on the analytical techniques for evaluating the quality of image fusion (F) by using various methods including Standard Deviation (SD), Entropy(En), Correlation Coefficient (CC), Signal-to Noise Ratio (SNR), Normalization Root Mean Square Error (NRMSE) and Deviation Index (DI) to estimate the quality and degree of information improvement of a fused image quantitatively.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image fusion for remote sensing, unrelated to hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Performance evaluation of college laboratories based on fusion of decision tree and BP neural network",
+    "paper_id": "https://doi.org/10.2478/amns.2022.1.00001",
+    "arxiv_id": "https://doi.org/10.2478/amns.2022.1.00001",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Chang Yujie",
+      "Gao Weimin",
+      "Karim Chelli",
+      "Ahmed Kh. Muttar"
+    ],
+    "abstract": "Abstract Performance evaluation can promote the continuous improvement of the laboratories in a college. It is necessary to take into account the scientific evaluation method during the process of the performance evaluation. In this paper, a performance evaluation method based on the fusion of the decision tree and BP neural network is presented. In detail, the decision tree model is used to select performance evaluation indexes with high weight. The BP neural network was adopted aiming to reduce the impact of assessment prediction of classification by non-core factors. First, the data were pre-processed by trapezoidal membership function. Then, the decision tree was generated by the C4.5 algorithm to select the evaluation indexes with high weight. Then, the BP neural network was trained with as many samples as possible by evaluation indexes; it possesses experts’ experience which can be used to predict the performance evaluation results. The method overcomes the shortages of the separate model, eliminates the disturbance of human factors and improves the accuracy of the evaluation. Experiments show that the model is feasible and effective in performance evaluation of college laboratories. The outcomes of this work can provide a scientific evaluation method for people such as researchers, college administrators and laboratory managers. Also, this paper will help them to improve the management of laboratories and provide them with decision references for constructing the laboratories.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper applies a hybrid model for performance evaluation in a specific domain, not for general tabular data modeling."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Applied Mathematics and Nonlinear Sciences",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4224304180",
+      "cited_by_count": 25
+    }
+  },
+  {
+    "title": "Multi-View Feature Fusion Based Four Views Model for Mammogram Classification Using Convolutional Neural Network",
+    "paper_id": "https://doi.org/10.1109/access.2019.2953318",
+    "arxiv_id": "https://doi.org/10.1109/access.2019.2953318",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Hasan Nasir Khan",
+      "Ahmad Raza Shahid",
+      "Basit Raza",
+      "Amir Hanif Dar",
+      "Hani Alquhayz"
+    ],
+    "abstract": "Breast cancer is the second most common cause of cancer-related deaths among women. Early detection leads to better prognosis and saves lives. The 5-year survival rate of breast cancer is 99% if it is located only in breast. Conventional computer-aided diagnosis (CADx) systems for breast cancer use the single view information of mammograms to assist the radiologists. More recent work has focused on more than one views. Existing multi-view based CADx systems normally employ only two views namely Cranio-Caudal (CC) and Medio-Lateral-Oblique (MLO). The information fusion of the two views proved the effectiveness of the system for mammogram classification which cannot be achieved by single view information. However, combining the information of four views of mammograms increases the performance of classification. In this study, we propose Multi-View Feature Fusion (MVFF) based CADx system using feature fusion technique of four views for classification of mammogram. The complete CADx tool contains three stages, the first stage have the ability to classify mammogram into abnormal or normal, second stage is about classification of mass or calcification and in the final stage classification of malignant or benign classification is performed. Convolutional Neural Network (CNN) based feature extraction models operate on each view separately. These extracted features were fused into one final layer for ultimate prediction. Our proposed system is trained on four views of mammograms, after data augmentation. We performed our experiments on publicly available datasets such as CBIS-DDSM (Curated Breast Imaging Subset of DDSM) and mini-MIAS database of mammograms. In comparison with literature the MVFF based system is performed better than a single view-based system for mammogram classification. We have achieved area under ROC curve (AUC) of 0.932 for mass and calcification and 0.84 for malignant and benign, which is higher than all single-view based systems. The value of AUC for normal and abnormal classification is 0.93.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on mammogram classification using CNNs, not on hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2984544647",
+      "cited_by_count": 180
+    }
+  },
+  {
+    "title": "Electroencephalography Based Fusion Two-Dimensional (2D)-Convolution Neural Networks (CNN) Model for Emotion Recognition System",
+    "paper_id": "https://doi.org/10.3390/s18051383",
+    "arxiv_id": "https://doi.org/10.3390/s18051383",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Yea-Hoon Kwon",
+      "Sae-Byuk Shin",
+      "Shin‐Dug Kim"
+    ],
+    "abstract": "The purpose of this study is to improve human emotional classification accuracy using a convolution neural networks (CNN) model and to suggest an overall method to classify emotion based on multimodal data. We improved classification performance by combining electroencephalogram (EEG) and galvanic skin response (GSR) signals. GSR signals are preprocessed using by the zero-crossing rate. Sufficient EEG feature extraction can be obtained through CNN. Therefore, we propose a suitable CNN model for feature extraction by tuning hyper parameters in convolution filters. The EEG signal is preprocessed prior to convolution by a wavelet transform while considering time and frequency simultaneously. We use a database for emotion analysis using the physiological signals open dataset to verify the proposed process, achieving 73.4% accuracy, showing significant performance improvement over the current best practice models.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on emotion recognition using CNNs for EEG and GSR data, unrelated to hybrid models combining trees and networks for tabular data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Sensors",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2800893827",
+      "cited_by_count": 207
+    }
+  },
+  {
+    "title": "Aircraft Classification Based on PCA and Feature Fusion Techniques in Convolutional Neural Network",
+    "paper_id": "https://doi.org/10.1109/access.2021.3132062",
+    "arxiv_id": "https://doi.org/10.1109/access.2021.3132062",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Faisal Azam",
+      "Akash Rizvi",
+      "Wazir Zada Khan",
+      "Mohammed Y. Aalsalem",
+      "Heejung Yu",
+      "Yousaf Bin Zikria"
+    ],
+    "abstract": "The characterization of aircraft in remote sensing satellite imagery has many armed and civil applications. For civil purposes, such as in tragedy and emergency aircraft searching, airport scrutiny and aircraft identification from satellite images are very important. This study presents an automated methodology based on handcrafted and deep convolutional neural network (DCNN) features. The presented aircraft classification technique consists of the following steps. The handcrafted features achieved from a local binary pattern (LBP) and DCNN are fused by feature fusion techniques. The DCNN features are extracted from Alexnet and Inception V3. Then we adopted a feature selection technique called principal component analysis (PCA). PCA removes the redundant and irrelevant information and improves the classification performance. Then, Famous supervised methodologies categorize these selected features. We chose the best classifier based on its highest accuracy. The proposed technique is executed on the multi-type aircraft remote sensing images (MTARSI) dataset, and the overall highest accuracy that we achieved from our proposed method is 96.8% by the linear support vector machine (SVM) classifier.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on aircraft classification in remote sensing imagery, unrelated to hybrid models for tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4205692013",
+      "cited_by_count": 25
+    }
+  },
+  {
+    "title": "Generative Linguistics and Neural Networks at 60: Foundation, Friction, and Fusion",
+    "paper_id": "https://doi.org/10.1353/lan.2019.0009",
+    "arxiv_id": "https://doi.org/10.1353/lan.2019.0009",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Joe Pater"
+    ],
+    "abstract": "The birthdate of both generative linguistics and neural networks can be taken as 1957, the year of the publication of foundational work by both Noam Chomsky and Frank Rosenblatt. This article traces the development of these two approaches to cognitive science, from their largely autonomous early development in the first thirty years, through their collision in the 1980s around the past-tense debate (Rumelhart & McClelland 1986, Pinker & Prince 1988) and their integration in much subsequent work up to the present. Although this integration has produced a considerable body of results, the continued general gulf between these two lines of research is likely impeding progress in both: on learning in generative linguistics, and on the representation of language in neural modeling. The article concludes with a brief argument that generative linguistics is unlikely to fulfill its promise of accounting for language learning if it continues to maintain its distance from neural and statistical approaches to learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on generative linguistics and neural networks in cognitive science, not on hybrid models combining trees and networks for small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Language",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2905623858",
+      "cited_by_count": 88
+    }
+  },
+  {
+    "title": "Prediction of financial distress of companies with artificial neural networks and decision trees models",
+    "paper_id": "https://doi.org/10.1016/j.mlwa.2022.100432",
+    "arxiv_id": "https://doi.org/10.1016/j.mlwa.2022.100432",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Nezir Aydın",
+      "Nida Sahin",
+      "Muhammet Deveci",
+      "Dragan Stevan Pamucar"
+    ],
+    "abstract": "Operational failures are closely related to many interest groups within and outside of the companies. Businesses may face financial failure as a result of the market conditions of the economy as much as the internal factors while maintaining their activities. Failure in managing the risks they face in these circumstances can lead to bankruptcy. For this reason, companies should be able to foresee their failures and consider correct measures by analyzing their current situation. With this motivation, to estimate and classify the financial failures of companies operating in different sectors a model is constructed using artificial neural networks (ANN) and decision trees (DTs). Unique models have been developed for each sector and it is aimed to compare the correct classification of non-bankrupt rates based on sector and to determine the most important variables affecting the financial failures on sectoral basis. In this context, for the companies listed in the BIST, 25 financial ratios and 2 non-financial variable were selected from 240 companies operating in manufacturing, service and trade sectors. In the model, near-zero error value has been targeted and non-bankrupt and bankrupt companies in the model have been classified correctly.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper applies ANN and DT models to financial distress prediction, not hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Machine Learning with Applications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4308326596",
+      "cited_by_count": 49
+    }
+  },
+  {
+    "title": "Traffic Accident Analysis Using Decision Trees and Neural Networks",
+    "paper_id": "https://doi.org/10.48550/arxiv.cs/0405050",
+    "arxiv_id": "https://doi.org/10.48550/arxiv.cs/0405050",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2004,
+    "authors": [
+      "Miao M. Chong",
+      "Ajith Abraham",
+      "Marcin Paprzycki"
+    ],
+    "abstract": "The costs of fatalities and injuries due to traffic accident have a great impact on society. This paper presents our research to model the severity of injury resulting from traffic accidents using artificial neural networks and decision trees. We have applied them to an actual data set obtained from the National Automotive Sampling System (NASS) General Estimates System (GES). Experiment results reveal that in all the cases the decision tree outperforms the neural network. Our research analysis also shows that the three most important factors in fatal injury are: driver's seat belt usage, light condition of the roadway, and driver's alcohol usage.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on traffic accident analysis and does not address hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W1614435007",
+      "cited_by_count": 86
+    }
+  },
+  {
+    "title": "Boosting Order-Preserving and Transferability for Neural Architecture Search: a Joint Architecture Refined Search and Fine-tuning Approach",
+    "paper_id": "https://arxiv.org/abs/2403.11380",
+    "arxiv_id": "https://arxiv.org/abs/2403.11380",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Beichen Zhang",
+      "Xiaoxing Wang",
+      "Xiaohan Qin",
+      "Junchi Yan"
+    ],
+    "abstract": "Supernet is a core component in many recent Neural Architecture Search (NAS) methods. It not only helps embody the search space but also provides a (relative) estimation of the final performance of candidate architectures. Thus, it is critical that the top architectures ranked by a supernet should be consistent with those ranked by true performance, which is known as the order-preserving ability. In this work, we analyze the order-preserving ability on the whole search space (global) and a sub-space of top architectures (local), and empirically show that the local order-preserving for current two-stage NAS methods still need to be improved. To rectify this, we propose a novel concept of Supernet Shifting, a refined search strategy combining architecture searching with supernet fine-tuning. Specifically, apart from evaluating, the training loss is also accumulated in searching and the supernet is updated every iteration. Since superior architectures are sampled more frequently in evolutionary searching, the supernet is encouraged to focus on top architectures, thus improving local order-preserving. Besides, a pre-trained supernet is often un-reusable for one-shot methods. We show that Supernet Shifting can fulfill transferring supernet to a new dataset. Specifically, the last classifier layer will be unset and trained through evolutionary searching. Comprehensive experiments show that our method has better order-preserving ability and can find a dominating architecture. Moreover, the pre-trained supernet can be easily transferred into a new dataset with no loss of performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on neural architecture search and supernets, unrelated to hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "AFR-Net: Attention-Driven Fingerprint Recognition Network",
+    "paper_id": "https://arxiv.org/abs/2211.13897",
+    "arxiv_id": "https://arxiv.org/abs/2211.13897",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Steven A. Grosz",
+      "Anil K. Jain"
+    ],
+    "abstract": "The use of vision transformers (ViT) in computer vision is increasing due to limited inductive biases (e.g., locality, weight sharing, etc.) and increased scalability compared to other deep learning methods. This has led to some initial studies on the use of ViT for biometric recognition, including fingerprint recognition. In this work, we improve on these initial studies for transformers in fingerprint recognition by i.) evaluating additional attention-based architectures, ii.) scaling to larger and more diverse training and evaluation datasets, and iii.) combining the complimentary representations of attention-based and CNN-based embeddings for improved state-of-the-art (SOTA) fingerprint recognition (both authentication and identification). Our combined architecture, AFR-Net (Attention-Driven Fingerprint Recognition Network), outperforms several baseline transformer and CNN-based models, including a SOTA commercial fingerprint system, Verifinger v12.3, across intra-sensor, cross-sensor, and latent to rolled fingerprint matching datasets. Additionally, we propose a realignment strategy using local embeddings extracted from intermediate feature maps within the networks to refine the global embeddings in low certainty situations, which boosts the overall recognition accuracy significantly across each of the models. This realignment strategy requires no additional training and can be applied as a wrapper to any existing deep learning network (including attention-based, CNN-based, or both) to boost its performance.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on fingerprint recognition using attention-driven networks and does not involve hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "The DALI Haloscope: A Magnetized Phased Array Coupled to a Semi-Open Fabry--Pérot Resonator",
+    "paper_id": "https://arxiv.org/abs/2609.12776",
+    "arxiv_id": "https://arxiv.org/abs/2609.12776",
+    "source": "arxiv",
+    "categories": [
+      "hep-ex",
+      "astro-ph.CO",
+      "hep-ph"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Javier De Miguel",
+      "Antonios Gardikiotis",
+      "Eduardo David González-Carretero",
+      "Elvio Hernández-Suárez",
+      "Roger J. Hoyland",
+      "Enrique Joven",
+      "Abaz Kryemadhi",
+      "Marios Maroudas",
+      "Chiko Otani",
+      "J. Alberto Rubiño-Martín",
+      "Yannis K. Semertzidis",
+      "Michael E. Tobar",
+      "Konstantin Zioutas"
+    ],
+    "abstract": "DALI is an axion haloscope consisting of a magnetized phased array backed by a conducting mirror and coupled in the near field to a semi-open Fabry--Pérot resonator. The applied static magnetic field makes both the dielectric interfaces and the conducting mirror sensitive to axion-induced electromagnetic conversion. Each interface acts as a radiating surface, and the resulting fields are projected onto the mode collected by the resonator and delivered to the receiver. We derive the detected power in terms of the power available from the magnetized mirror, the coherent contribution of the dielectric interfaces, the transverse mode overlap, the loaded quality factor, and the receiver-coupling coefficient. This formulation separates two distinct enhancement mechanisms. The dielectric-interface emissions may add coherently, producing a dielectric boost, while the semi-open Fabry--Pérot resonator provides enhancement through resonant storage of the coupled electromagnetic field. These contributions depend differently on the dielectric thicknesses, spacings, and resonant mode, and should therefore be evaluated independently. The same assembly can operate between the limits of a coherently boosted dielectric haloscope and a mirror-sourced, resonantly enhanced Fabry--Pérot haloscope. This combined architecture offers a flexible approach to resonant axion searches at frequencies for which conventional closed microwave cavities become increasingly limited in conversion volume.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on axion detection using a specific physical setup, unrelated to hybrid models combining gradient-boosted trees and neural networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Dual-Material Double-Gate Source-Pocket Tunnel Field Effect Transistor with Homogeneous Gate Dielectric: Computational Analysis of Structural and Material Parameters for Enhanced Performance",
+    "paper_id": "https://arxiv.org/abs/2506.08556",
+    "arxiv_id": "https://arxiv.org/abs/2506.08556",
+    "source": "arxiv",
+    "categories": [
+      "physics.app-ph"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Ramisa Fariha",
+      "Saikat Das",
+      "Labiba Tanjil Nida",
+      "Abeer Khan",
+      "Md Tashfiq Bin Kashem"
+    ],
+    "abstract": "Dual-material double-gate tunnel field effect transistor (DMDG TFET) is a promising candidate for low-power, high-speed electronics due to enhanced electrostatic control and superior switching characteristics. Integrating a pocket region between the source and channel-doped oppositely to the source-further improves tunneling efficiency by modulating the electric field at the tunneling junction. This combined architecture, termed the DMDG source-pocket TFET (DMDG-SP TFET), achieves higher ON current and reduced subthreshold swing compared to conventional TFETs. Previous DMDG-SP TFET designs primarily use heterogeneous gate dielectrics, composed of two stacked insulators to enhance gate control and tunneling modulation. However, such hetero gate dielectrics increase fabrication complexity and may degrade device reliability due to material incompatibility. This work proposes a silicon-based DMDG-SP TFET employing a homogenous gate dielectric, investigated through Silvaco Atlas-based 2-D TCAD simulations, aiming to simplify fabrication without compromising performance. Presence of the pocket results in 6.7x higher ON current and 1.7x lower subthreshold swing compared to pocket-less devices. Dual-material gates boost ON current by 45% and improve the ON/OFF current ratio by 59% compared to single-material gates in pocket-based devices. Detailed simulations analyze effects of gate metal work functions and lengths, gate dielectric constant, and doping densities and lengths of all regions. The optimized device achieves an ON current of 3.16*10^-4 A/um, OFF current of 1.54*10^-17 A/um, ON/OFF ratio of 2.05*10^13, and subthreshold slope of 6.29 mV/decade. These findings offer critical insights for designing manufacturable, high-performance homojunction silicon-based DMDG-SP TFETs with homogeneous gate dielectrics for next-generation low-power integrated circuits.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on transistor design, not relevant to hybrid models combining trees and neural networks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Neural predictor based quantum architecture search",
+    "paper_id": "https://arxiv.org/abs/2103.06524",
+    "arxiv_id": "https://arxiv.org/abs/2103.06524",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Shi‐Xin Zhang",
+      "Chang‐Yu Hsieh",
+      "Shengyu Zhang",
+      "Hong Yao"
+    ],
+    "abstract": "Variational quantum algorithms (VQAs) are widely speculated to deliver quantum advantages for practical problems under the quantum–classical hybrid computational paradigm in the near term. Both theoretical and practical developments of VQAs share many similarities with those of deep learning. For instance, a key component of VQAs is the design of task-dependent parameterized quantum circuits (PQCs) as in the case of designing a good neural architecture in deep learning. Partly inspired by the recent success of AutoML and neural architecture search (NAS), quantum architecture search (QAS) is a collection of methods devised to engineer an optimal task-specific PQC. It has been proven that QAS-designed VQAs can outperform expert-crafted VQAs in various scenarios. In this work, we propose to use a neural network based predictor as the evaluation policy for QAS. We demonstrate a neural predictor guided QAS can discover powerful quantum circuit ansatz, yielding state-of-the-art results for various examples from quantum simulation and quantum machine learning. Notably, neural predictor guided QAS provides a better solution than that by the random-search baseline while using an order of magnitude less of circuit evaluations. Moreover, the predictor for QAS as well as the optimal ansatz found by QAS can both be transferred and generalized to address similar problems.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses quantum architecture search with neural networks, unrelated to hybrid models combining trees and networks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Machine Learning Science and Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3134249575",
+      "cited_by_count": 87
+    }
+  },
+  {
+    "title": "Weakly-Supervised Convolutional Neural Network Architecture for Predicting Protein-DNA Binding",
+    "paper_id": "https://doi.org/10.1109/tcbb.2018.2864203",
+    "arxiv_id": "https://doi.org/10.1109/tcbb.2018.2864203",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Qinhu Zhang",
+      "Lin Zhu",
+      "Wenzheng Bao",
+      "De-Shuang Huang"
+    ],
+    "abstract": "Although convolutional neural networks (CNN) have outperformed conventional methods in predicting the sequence specificities of protein-DNA binding in recent years, they do not take full advantage of the intrinsic weakly-supervised information of DNA sequences that a bound sequence may contain multiple TFBS(s). Here, we propose a weakly-supervised convolutional neural network architecture (WSCNN), combining multiple-instance learning (MIL) with CNN, to further boost the performance of predicting protein-DNA binding. WSCNN first divides each DNA sequence into multiple overlapping subsequences (instances) with a sliding window, and then separately models each instance using CNN, and finally fuses the predicted scores of all instances in the same bag using four fusion methods, including Max, Average, Linear Regression, and Top-Bottom Instances. The experimental results on in vivo and in vitro datasets illustrate the performance of the proposed approach. Moreover, models built on in vitro data using WSCNN can predict in vivo protein-DNA binding with good accuracy. In addition, we give a quantitative analysis of the importance of the reverse-complement mode in predicting in vivo protein-DNA binding, and explain why not directly use advanced pooling layers to combine MIL with CNN, through a series of experiments.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is specific to protein-DNA binding prediction using CNNs, which is unrelated to the hybrid models of trees and networks for small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Computational Biology and Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2885815722",
+      "cited_by_count": 83
+    }
+  }
+]

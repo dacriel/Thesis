@@ -1,0 +1,148 @@
+{
+  "topic": "Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions",
+  "generated_at": "2026-11-04T16:31:07.894128",
+  "spec": {
+    "topic": "Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions",
+    "experiment_type": "Comparative benchmarking",
+    "research_question": "Does coverage-guided input generation detect more seeded faults in Python functions compared to random input generation when applied to a standardized dataset with consistent function complexity?",
+    "rationale": "The hypothesis suggests that coverage-guided input generation is more effective than random input generation in detecting seeded faults within Python functions. By conducting a comparative benchmark using standardized Python functions of consistent complexity, we can test whether coverage-guided input generation truly provides a significant advantage.",
+    "requires_external_dataset": true,
+    "dataset_justification": "To test this hypothesis, it is crucial to use real Python functions with controlled complexity and known seeded faults. This requires an external dataset that offers standardized Python functions, where faults have been intentionally seeded to ensure consistency across tests. Synthetic data generation would not provide the same reliability in terms of function complexity and fault standardization.",
+    "required_tools_or_libraries": [
+      "hypothesis",
+      "pynguin",
+      "random",
+      "numpy",
+      "pytest"
+    ],
+    "steps": [
+      "1. Verifieer dat een dataset met gestandaardiseerde Python functies met gezaaide fouten beschikbaar is op bijvoorbeeld de Hugging Face dataset repository en download de dataset. Indien niet beschikbaar, val terug op een set van zelf-gegenereerde Python functies met een consistent complexiteitsniveau, door gebruik te maken van vooraf bepaalde complexe patroon.",
+      "2. Laad de dataset van Python functies inclusief hun gezaaide fouten.",
+      "3. Voor elke Python functie in de dataset, genereer inputs met behulp van zowel coverage-guided als random input-generatie.",
+      "4. Gebruik de 'hypothesis' library voor coverage-guided input-generatie en de standaard 'random' library voor random input-generatie.",
+      "5. Voer de gegenereerde inputs uit op de functies en meet het aantal gedetecteerde fouten (mutants) met elke methode.",
+      "6. Herhaal elke test minimaal 10 keer per functie om variabiliteit te verminderen en gemiddelden en standaardafwijking te berekenen.",
+      "7. Gebruik een gepaarde t-test om statistisch significante verschillen in gedetecteerde fouten tussen de twee methodes te analyseren, met een significatieniveau (alpha) van 0.05.",
+      "8. Controleer dat de baseline (random method) met redelijke kansen op fouten detectie scoort en dat de input generatie technieken convergent gedrag vertonen door validatie van consistentie in repetitieve runs.",
+      "9. Rapporteer het gemiddelde aantal fouten dat werd gedetecteerd door elke techniek, inclusief de spreiding (standaardafwijking) en de resultaten van de statistische toets."
+    ],
+    "expected_output": "Het experiment zal inzicht geven in de effectiviteit van coverage-guided versus random input-generatie door aantal gedetecteerde fouten en hun statistische significantie te rapporteren. Daarnaast zal het bevestigen of weerleggen van de hypothese plaatsvinden op basis van de significantie van het verschil.",
+    "estimated_feasibility": "Dit experiment is vrijwel haalbaar binnen CPU-beperkingen. De meeste testen en input-generatie technieken zoals 'hypothesis' en 'pynguin' zijn geoptimaliseerd voor standaard CPU-omgevingen. Door het aantal functies of de complexiteit van deze functies te beperken, kan de gehele experimentele opzet uitgevoerd worden binnen redelijke rekentijd.",
+    "potential_risks_or_limitations": "Beschikbaarheid van een geschikte dataset met gestandaardiseerde Python functies en gezaaide fouten vormt een potentiële uitdaging. Als fallback kunnen we synthetische functies genereren, maar dit beïnvloedt de generaliseerbaarheid van de resultaten. Verder kan er een beperkte external validity zijn door alleen te testen op deze standaard functies.",
+    "hypothesis": "Coverage-guided input generation detects a significantly higher number of seeded faults in Python functions compared to random input generation when applied to a standardized dataset with consistent function complexity."
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Ja. In deze uitvoering detecteerde coverage-guided inputgeneratie gemiddeld meer gezaaide fouten dan random inputgeneratie: 4.1813 vs 3.6594 gedetecteerde mutants per run (verschil = +0.5219). Dit verschil was statistisch significant met een gepaarde t-test op observatieniveau (t=7.3131, p=0.0, alpha=0.05) en ook op functieniveau (n=32, t=2.6937, p=0.0113).",
+    "hypothesis_verdict": {
+      "verdict": "bevestigd",
+      "explanation": "De hypothese voorspelde een significant hogere foutdetectie voor coverage-guided. De resultaten tonen een hogere gemiddelde detectie voor coverage-guided (+0.5219) en significantie in beide gepaarde toetsen (p=0.0 en p=0.0113 < 0.05)."
+    },
+    "key_findings": [
+      "Over 320 gepaarde observaties (32 functies × 10 herhalingen) was het gemiddelde aantal kills 4.1813 (coverage-guided) vs 3.6594 (random).",
+      "Het verschil was significant: gepaarde t-test observatieniveau t=7.3131, p=0.0; functieniveau t=2.6937, p=0.0113.",
+      "Effectgroottes waren klein-tot-matig: paired Cohen’s d = 0.4088 (observatieniveau) en 0.4762 (functieniveau).",
+      "Sanity checks slaagden allemaal, incl. consistente complexiteit (alle benchmarkfuncties approx_complexity=4) en niet-triviale baseline (random_mean_kills=3.659375; ratio t.o.v. mutants=0.7506)."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code: `load_dataset(ds_name, split=\"train\")` met fallback in `except`; stdout: \"Externe dataset geladen: 141 rijen\"; output: `dataset_used` = \"echt: nuprl-staging/humaneval-py-mutants ...\"."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Code leest per rij `correct` en `mutants`, compileert functies in sectie \"[3/8] Functies en mutants compileren...\"; output bevat `function_results` met `num_mutants_raw`/`num_mutants_compilable`."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Code per functie/herhaling: `generate_coverage_guided_inputs(...)` en `generate_random_inputs(...)`; stdout per repeat toont `kills cov/rnd=...`."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Coverage-guided gebruikt Hypothesis decorators (`@given`, `@settings`, `target`); random gebruikt `random.Random(run_seed)` en `random_value_from_annotation`; output `experiment.coverage_guided_library=\"hypothesis\"`, `random_library=\"random\"`."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Code `detect_kills(...)` vergelijkt gedrag van origineel vs mutant (`if r1 != r2: this_killed=True`); resultaten opgeslagen als `coverage_guided_kills` en `random_kills`."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Code `repeats_per_function = 10`; loop `for rep in range(repeats)`; output toont 10 repeats per functie en rapporteert gemiddelden/SD (`coverage_guided_mean/std`, `random_mean/std`)."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "Code gebruikt `stats.ttest_rel(...)` met `alpha=0.05`; output `paired_t_test_observation_level` en `paired_t_test_function_level` inclusief `p_value`, `alpha`, `significant`."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Output `sanity_checks` bevat `baseline_random_nontrivial_fault_detection` (passes=true) en convergentie/consistentiechecks: `repeat_consistency_first_vs_second_half` en `input_budget_convergence_proxy` (beide passes=true)."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "Output `aggregate` rapporteert gemiddelden en SD per methode plus statistische toetsresultaten en effectgroottes."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle geplande stappen zijn uitgevoerd volgens code/stdout/output: datasetverificatie en -lading, beide inputgeneratiemethodes, fault-detectiemeting, 10 herhalingen per functie, gepaarde t-test (alpha 0.05), sanity/convergentiechecks en rapportering van gemiddelden/spreiding/statistiek. Geen niet-gemelde afwijkingen vastgesteld."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "Baseline boven triviaal niveau",
+          "observed": "sanity check `baseline_random_nontrivial_fault_detection` passes=true; random_mean_kills=3.659375; ratio tov mean mutants=0.7506410256410256",
+          "ok": true
+        },
+        {
+          "check": "Convergent/consistent gedrag van generatieproces",
+          "observed": "`repeat_consistency_first_vs_second_half` passes=true (median abs shift cov=0.0, rnd=0.0) en `input_budget_convergence_proxy` passes=true (mean half-to-full gain cov=0.196875, rnd=0.215625)",
+          "ok": true
+        },
+        {
+          "check": "Voldoende herhalingen voor gepaarde statistiek",
+          "observed": "10 herhalingen per functie, 32 functies, n_paired_observations=320; gepaarde t-test uitgevoerd",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "5 sanity checks aanwezig in output; alle `passes=true`",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting is geldig voor de gestelde vergelijking binnen deze setup: baseline is niet-triviaal, er zijn voldoende gepaarde observaties en de interne consistentie/convergentiechecks slagen."
+    },
+    "limitations": [
+      "Externe validiteit blijft beperkt tot de gebruikte dataset (nuprl-staging/humaneval-py-mutants) en mutatie-opzet.",
+      "Analyse is uitgevoerd op één complexiteitsniveau (approx_complexity=4; 32 functies), niet over alle complexiteitsniveaus.",
+      "Inputbudget is beperkt (20 inputs per methode per herhaling), waardoor resultaten budgetafhankelijk kunnen zijn.",
+      "Per functierun is een timeout van 0.05s toegepast; dit kan in uitzonderlijke gevallen gedrag beïnvloeden.",
+      "Fallbackpad met synthetische functies is niet gebruikt; resultaten zeggen dus niets over die fallback-conditie."
+    ],
+    "confidence_caveat": "Deze resultaten dragen degelijk bewijs voor de onderzoeksvraag binnen deze benchmarkconfiguratie (dataset, complexiteit=4, budget, timeout), maar moeten vooral als sterke benchmark-specifieke conclusie worden gewogen en niet als algemene garantie voor alle Python-codebases of mutatie-operatoren.",
+    "suggested_next_steps": [
+      "Herhaal dezelfde vergelijking per ander complexiteitsniveau (niet alleen complexity=4) en test interactie tussen methode en complexiteit.",
+      "Voer een budget-sweep uit (bv. 20/50/100/200 inputs) om te zien of het voordeel van coverage-guided stabiel blijft.",
+      "Rapporteer naast totaal kills ook kill-rate per mutanttype/functie om te analyseren waar coverage-guided precies wint of verliest.",
+      "Voeg robuustheidsanalyses toe met alternatieve significance tests (bv. Wilcoxon signed-rank) en betrouwbaarheidsintervallen op het verschil."
+    ],
+    "quality_gate": {
+      "passed": true,
+      "reason": "volledig trouw aan de specificatie"
+    },
+    "duration_seconds": 47.43
+  }
+}

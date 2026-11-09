@@ -1,0 +1,1202 @@
+[
+  {
+    "title": "Membership Inference Attacks Against Machine Learning Models",
+    "paper_id": "https://doi.org/10.1109/sp.2017.41",
+    "arxiv_id": "https://doi.org/10.1109/sp.2017.41",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Reza Shokri",
+      "Marco Stronati",
+      "Congzheng Song",
+      "Vitaly Shmatikov"
+    ],
+    "abstract": "We quantitatively investigate how machine learning models leak information about the individual data records on which they were trained. We focus on the basic membership inference attack: given a data record and black-box access to a model, determine if the record was in the model's training dataset. To perform membership inference against a target model, we make adversarial use of machine learning and train our own inference model to recognize differences in the target model's predictions on the inputs that it trained on versus the inputs that it did not train on. We empirically evaluate our inference techniques on classification models trained by commercial \"machine learning as a service\" providers such as Google and Amazon. Using realistic datasets and classification tasks, including a hospital discharge dataset whose membership is sensitive from the privacy perspective, we show that these models can be vulnerable to membership inference attacks. We then investigate the factors that influence this leakage and evaluate mitigation strategies.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper addresses fundamentals of membership inference attacks, which is relevant to the subtopic but not specific to loss-based attacks."
+    },
+    "seminal": true,
+    "work_type": "conference-paper",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "The paper investigates how machine learning models can leak information about individual data records used in their training, specifically through membership inference attacks. These attacks are significant because they compromise the privacy of the training data, raising concerns for applications involving sensitive information. Understanding this leakage is crucial for improving the security and privacy of deployed machine learning models. The study aims to determine if a given record was part of a model's training data, which could have serious implications for data privacy.",
+      "methodology": "The researchers perform membership inference attacks by employing adversarial machine learning techniques. They train an inference model that exploits and identifies the differences in a target model’s predictions, distinguishing between the inputs that were part of the training data and those that were not. The focus lies on analyzing the prediction behavior of commercial machine learning models under a black-box setting. The study involves both identifying factors that contribute to data leakage and evaluating potential mitigation strategies.",
+      "experimental_setup": "The experimental evaluation is conducted on classification models offered by commercial 'machine learning as a service' providers, such as Google and Amazon. The datasets used include realistic datasets and classification tasks, one notable example being a hospital discharge dataset, which is sensitive concerning privacy. The precise size of the datasets, the exact baselines used for comparisons, and specific metrics are not mentioned in the abstract.",
+      "results": "The study demonstrates that commercial machine learning models can be vulnerable to membership inference attacks. Exact quantitative results and success rates of the attacks, including impacts of different factors and efficacy of mitigation strategies, are not specified in the abstract.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [],
+      "quotes": [
+        "We focus on the basic membership inference attack: given a data record and black-box access to a model, determine if the record was in the model's training dataset.",
+        "Using realistic datasets and classification tasks, including a hospital discharge dataset whose membership is sensitive from the privacy perspective, we show that these models can be vulnerable to membership inference attacks."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "we empirically evaluate our inference techniques on classification models trained by commercial 'machine learning as a service' providers such as Google and Amazon."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates how machine learning models can leak information about individual data records used in their training, specifically through membership inference attacks. These attacks are significant because they compromise the privacy of the training data, raising concerns for applications involving sensitive information. Understanding this leakage is crucial for improving the security and privacy of deployed machine learning models. The study aims to determine if a given record was part of a model's training data, which could have serious implications for data privacy.\n\nMETHODOLOGY: The researchers perform membership inference attacks by employing adversarial machine learning techniques. They train an inference model that exploits and identifies the differences in a target model’s predictions, distinguishing between the inputs that were part of the training data and those that were not. The focus lies on analyzing the prediction behavior of commercial machine learning models under a black-box setting. The study involves both identifying factors that contribute to data leakage and evaluating potential mitigation strategies.\n\nEXPERIMENTAL SETUP: The experimental evaluation is conducted on classification models offered by commercial 'machine learning as a service' providers, such as Google and Amazon. The datasets used include realistic datasets and classification tasks, one notable example being a hospital discharge dataset, which is sensitive concerning privacy. The precise size of the datasets, the exact baselines used for comparisons, and specific metrics are not mentioned in the abstract.\n\nRESULTS: The study demonstrates that commercial machine learning models can be vulnerable to membership inference attacks. Exact quantitative results and success rates of the attacks, including impacts of different factors and efficacy of mitigation strategies, are not specified in the abstract.\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"We focus on the basic membership inference attack: given a data record and black-box access to a model, determine if the record was in the model's training dataset.\"\n- \"Using realistic datasets and classification tasks, including a hospital discharge dataset whose membership is sensitive from the privacy perspective, we show that these models can be vulnerable to membership inference attacks.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Symposium on Security and Privacy (S&P)",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2535690855",
+      "cited_by_count": 4690
+    }
+  },
+  {
+    "title": "LeakBoost: Perceptual-Loss-Based Membership Inference Attack",
+    "paper_id": "https://arxiv.org/abs/2602.05748",
+    "arxiv_id": "https://arxiv.org/abs/2602.05748",
+    "source": "arxiv",
+    "categories": [
+      "cs.AI"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Amit Kravchik Taub",
+      "Fred M. Grabovski",
+      "Guy Amit",
+      "Yisroel Mirsky"
+    ],
+    "abstract": "Membership inference attacks (MIAs) aim to determine whether a sample was part of a model's training set, posing serious privacy risks for modern machine-learning systems. Existing MIAs primarily rely on static indicators, such as loss or confidence, and do not fully leverage the dynamic behavior of models when actively probed. We propose LeakBoost, a perceptual-loss-based interrogation framework that actively probes a model's internal representations to expose hidden membership signals. Given a candidate input, LeakBoost synthesizes an interrogation image by optimizing a perceptual (activation-space) objective, amplifying representational differences between members and non-members. This image is then analyzed by an off-the-shelf membership detector, without modifying the detector itself. When combined with existing membership inference methods, LeakBoost achieves substantial improvements at low false-positive rates across multiple image classification datasets and diverse neural network architectures. In particular, it raises AUC from near-chance levels (0.53-0.62) to 0.81-0.88, and increases TPR at 1 percent FPR by over an order of magnitude compared to strong baseline attacks. A detailed sensitivity analysis reveals that deeper layers and short, low-learning-rate optimization produce the strongest leakage, and that improvements concentrate in gradient-based detectors. LeakBoost thus offers a modular and computationally efficient way to assess privacy risks in white-box settings, advancing the study of dynamic membership inference.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant to the subonderwerp as it centers on loss-based membership inference attacks, but with a focus on perceptual-loss-based methods."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the problem of Membership Inference Attacks (MIAs), which determine if a sample was part of a model's training set, posing significant privacy risks. While existing MIAs largely rely on static indicators like loss or confidence, they do not fully exploit the dynamic behavior of models when actively probed. The research focuses on developing LeakBoost, a perceptual-loss-based framework that enhances membership indicators by probing a model's internal representations, thereby improving detection rates at low false-positive levels. This is critical for better assessing privacy risks in machine-learning systems.",
+      "methodology": "LeakBoost employs a two-phase interrogation framework. First, it synthesizes an interrogation image by optimizing random noise to match the internal activations of a candidate input, enhancing representational differences that indicate membership. This optimization utilizes a perceptual (activation-space) objective, effectively 'questioning' the model to expose membership signals. Second, the resulting image is fed to an existing membership detector, like GLiR, to leverage these amplified signals. This approach remains modular, requiring no changes to the detectors, and focuses on exploiting dynamic model behavior.",
+      "experimental_setup": "Experiments were conducted using CIFAR-10 and CIFAR-100 datasets, both containing 50,000 training and 10,000 test images. Models evaluated include ResNet-18, AlexNet, DenseNet, and ViT-4. The evaluation metrics used were AUC, TPR at low false-positive rates, and partial AUC (pAUC) focusing on low-FPR regions. The setup involved tuning hyperparameters on a validation set to ensure optimal performance, followed by assessment on attack-test splits. Comparisons were made against several white-box membership inference baselines like SIF, LAEQ, and GLiR.",
+      "results": "LeakBoost significantly increased AUC and TPR in the low-FPR regime for most architectures. On the ViT-4 model with CIFAR-10, LeakBoost improved the AUC to 0.811, with the TPR@1% FPR rising from below 1.3% to 11.8%. For AlexNet on CIFAR-100, AUC reached 0.653, with TPR@1% FPR increasing to 30.49%. However, in deeper CNNs like DenseNet, the improvements were minor, showcasing a more nuanced impact dependent on architecture. These results underline LeakBoost's effectiveness in boosting membership signals, especially in models that respond well to activation-space alignment.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "AUC",
+          "value": "0.811",
+          "condition": "CIFAR-10, ViT-4"
+        },
+        {
+          "metric": "AUC",
+          "value": "0.653",
+          "condition": "CIFAR-100, AlexNet"
+        },
+        {
+          "metric": "TPR@1% FPR",
+          "value": "11.80%",
+          "condition": "CIFAR-10, ViT-4"
+        },
+        {
+          "metric": "TPR@1% FPR",
+          "value": "30.49%",
+          "condition": "CIFAR-100, AlexNet"
+        },
+        {
+          "metric": "TPR@0.1% FPR",
+          "value": "2.39%",
+          "condition": "CIFAR-10, ViT-4"
+        },
+        {
+          "metric": "TPR@0.1% FPR",
+          "value": "3.05%",
+          "condition": "CIFAR-10, AlexNet"
+        },
+        {
+          "metric": "pAUC@1%",
+          "value": "0.000739",
+          "condition": "CIFAR-10, ViT-4"
+        },
+        {
+          "metric": "pAUC@1%",
+          "value": "0.000594",
+          "condition": "CIFAR-10, ViT-4"
+        },
+        {
+          "metric": "AUC",
+          "value": "0.838",
+          "condition": "CIFAR-100, ViT-4"
+        },
+        {
+          "metric": "AUC",
+          "value": "0.546",
+          "condition": "CIFAR-10, DenseNet"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "\"LeakBoost raises AUC from near-chance levels (0.53–0.62) to 0.81–0.88\"",
+        "\"It raises TPR@1% FPR by over an order of magnitude compared to strong baseline attacks.\"",
+        "\"In particular, it raises AUC from near-chance levels (0.53–0.62) to 0.81–0.88.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the problem of Membership Inference Attacks (MIAs), which determine if a sample was part of a model's training set, posing significant privacy risks. While existing MIAs largely rely on static indicators like loss or confidence, they do not fully exploit the dynamic behavior of models when actively probed. The research focuses on developing LeakBoost, a perceptual-loss-based framework that enhances membership indicators by probing a model's internal representations, thereby improving detection rates at low false-positive levels. This is critical for better assessing privacy risks in machine-learning systems.\n\nMETHODOLOGY: LeakBoost employs a two-phase interrogation framework. First, it synthesizes an interrogation image by optimizing random noise to match the internal activations of a candidate input, enhancing representational differences that indicate membership. This optimization utilizes a perceptual (activation-space) objective, effectively 'questioning' the model to expose membership signals. Second, the resulting image is fed to an existing membership detector, like GLiR, to leverage these amplified signals. This approach remains modular, requiring no changes to the detectors, and focuses on exploiting dynamic model behavior.\n\nEXPERIMENTAL SETUP: Experiments were conducted using CIFAR-10 and CIFAR-100 datasets, both containing 50,000 training and 10,000 test images. Models evaluated include ResNet-18, AlexNet, DenseNet, and ViT-4. The evaluation metrics used were AUC, TPR at low false-positive rates, and partial AUC (pAUC) focusing on low-FPR regions. The setup involved tuning hyperparameters on a validation set to ensure optimal performance, followed by assessment on attack-test splits. Comparisons were made against several white-box membership inference baselines like SIF, LAEQ, and GLiR.\n\nRESULTS: LeakBoost significantly increased AUC and TPR in the low-FPR regime for most architectures. On the ViT-4 model with CIFAR-10, LeakBoost improved the AUC to 0.811, with the TPR@1% FPR rising from below 1.3% to 11.8%. For AlexNet on CIFAR-100, AUC reached 0.653, with TPR@1% FPR increasing to 30.49%. However, in deeper CNNs like DenseNet, the improvements were minor, showcasing a more nuanced impact dependent on architecture. These results underline LeakBoost's effectiveness in boosting membership signals, especially in models that respond well to activation-space alignment.\n\nKEY NUMBERS (verified to appear in the paper):\n- AUC: 0.811 (CIFAR-10, ViT-4)\n- AUC: 0.653 (CIFAR-100, AlexNet)\n- TPR@1% FPR: 11.80% (CIFAR-10, ViT-4)\n- TPR@1% FPR: 30.49% (CIFAR-100, AlexNet)\n- TPR@0.1% FPR: 2.39% (CIFAR-10, ViT-4)\n- TPR@0.1% FPR: 3.05% (CIFAR-10, AlexNet)\n- pAUC@1%: 0.000739 (CIFAR-10, ViT-4)\n- pAUC@1%: 0.000594 (CIFAR-10, ViT-4)\n- AUC: 0.838 (CIFAR-100, ViT-4)\n- AUC: 0.546 (CIFAR-10, DenseNet)\n\nLIMITATIONS: Not mentioned in the text",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7128094516",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Membership Inference Attacks by Exploiting Loss Trajectory",
+    "paper_id": "https://arxiv.org/abs/2208.14933",
+    "arxiv_id": "https://arxiv.org/abs/2208.14933",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Yiyong Liu",
+      "Zhengyu Zhao",
+      "Michael Backes A",
+      "Zhang, Yang"
+    ],
+    "abstract": "Machine learning models are vulnerable to membership inference attacks in which an adversary aims to predict whether or not a particular sample was contained in the target model's training dataset. Existing attack methods have commonly exploited the output information (mostly, losses) solely from the given target model. As a result, in practical scenarios where both the member and non-member samples yield similarly small losses, these methods are naturally unable to differentiate between them. To address this limitation, in this paper, we propose a new attack method, called \\system, which can exploit the membership information from the whole training process of the target model for improving the attack performance. To mount the attack in the common black-box setting, we leverage knowledge distillation, and represent the membership information by the losses evaluated on a sequence of intermediate models at different distillation epochs, namely \\emph{distilled loss trajectory}, together with the loss from the given target model. Experimental results over different datasets and model architectures demonstrate the great advantage of our attack in terms of different metrics. For example, on CINIC-10, our attack achieves at least 6$\\times$ higher true-positive rate at a low false-positive rate of 0.1\\% than existing methods. Further analysis demonstrates the general effectiveness of our attack in more strict scenarios.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper presents a new loss-based membership inference attack exploiting loss trajectory, directly relevant to the fundamentals of such attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper aims to address the limitations of existing membership inference attacks (MIAs) in distinguishing between member and non-member samples when both have similarly small losses from a target machine learning model. By exploiting the loss trajectory, the paper investigates whether an adversary can improve membership inference performance, particularly focusing on reducing false-positive rates. Improving the ability to infer whether a sample was part of a model's training dataset is crucial for evaluating the privacy risks associated with machine learning models.",
+      "methodology": "The paper introduces TRAJECTORYMIA, a novel attack method leveraging knowledge from the loss trajectory during the training process of a target model. By utilizing knowledge distillation, the adversary evaluates target sample losses over a sequence of intermediate distilled models at different epochs, forming a 'distilled loss trajectory'. This approach is conducted in a black-box setting and combines the trajectory information with the final target model's loss for membership inference.",
+      "experimental_setup": "The study evaluates TRAJECTORYMIA using various benchmark datasets such as CIFAR-10, CINIC-10, CIFAR-100, and GTSRB, spanning diverse model architectures including ResNet-56, MobileNetV2, VGG-16, and WideResNet-32. The main evaluation metrics focus on True-Positive Rate (TPR) at low False-Positive Rates (FPR), and comparisons are made against baselines like Salem et al. and Yeom et al. Shadow models mimic target model behavior, and a series of intermediate models during knowledge distillation are used to evaluate loss trajectories.",
+      "results": "TRAJECTORYMIA significantly improves TPR at 0.1% FPR across various experiments. On the CINIC-10 dataset, TRAJECTORYMIA achieves 5.3% TPR at 0.1% FPR, at least 6× better compared to other considered attacks. It demonstrated superior performance in average-case metrics like balanced accuracy and ROC-AUC as well, confirming the method's robustness in low-FPR settings and across different model architectures.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "True-Positive Rate at 0.1% False-Positive Rate",
+          "value": "5.3%",
+          "condition": "CINIC-10"
+        },
+        {
+          "metric": "True-Positive Rate at 0.1% FPR",
+          "value": "0.1%",
+          "condition": "Salem et al. on CIFAR-10"
+        },
+        {
+          "metric": "Balanced accuracy",
+          "value": "0.730",
+          "condition": "CINIC-10 with ResNet-56"
+        },
+        {
+          "metric": "Model accuracy",
+          "value": "60.7%",
+          "condition": "CINIC-10 with ResNet-56"
+        },
+        {
+          "metric": "Training accuracy - Test accuracy gap",
+          "value": "0.339",
+          "condition": "Training set size of 10000 on CINIC-10"
+        }
+      ],
+      "quotes": [
+        "Our attack is substantially improved, e.g., TPR at 0.1% FPR increases from 1.7% to 5.3%.",
+        "Most non-member samples indeed get similar small losses as member samples."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "TRAJECTORYMIA achieves at least 6× higher true-positive rate at a low false-positive rate of 0.1% than existing methods."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper aims to address the limitations of existing membership inference attacks (MIAs) in distinguishing between member and non-member samples when both have similarly small losses from a target machine learning model. By exploiting the loss trajectory, the paper investigates whether an adversary can improve membership inference performance, particularly focusing on reducing false-positive rates. Improving the ability to infer whether a sample was part of a model's training dataset is crucial for evaluating the privacy risks associated with machine learning models.\n\nMETHODOLOGY: The paper introduces TRAJECTORYMIA, a novel attack method leveraging knowledge from the loss trajectory during the training process of a target model. By utilizing knowledge distillation, the adversary evaluates target sample losses over a sequence of intermediate distilled models at different epochs, forming a 'distilled loss trajectory'. This approach is conducted in a black-box setting and combines the trajectory information with the final target model's loss for membership inference.\n\nEXPERIMENTAL SETUP: The study evaluates TRAJECTORYMIA using various benchmark datasets such as CIFAR-10, CINIC-10, CIFAR-100, and GTSRB, spanning diverse model architectures including ResNet-56, MobileNetV2, VGG-16, and WideResNet-32. The main evaluation metrics focus on True-Positive Rate (TPR) at low False-Positive Rates (FPR), and comparisons are made against baselines like Salem et al. and Yeom et al. Shadow models mimic target model behavior, and a series of intermediate models during knowledge distillation are used to evaluate loss trajectories.\n\nRESULTS: TRAJECTORYMIA significantly improves TPR at 0.1% FPR across various experiments. On the CINIC-10 dataset, TRAJECTORYMIA achieves 5.3% TPR at 0.1% FPR, at least 6× better compared to other considered attacks. It demonstrated superior performance in average-case metrics like balanced accuracy and ROC-AUC as well, confirming the method's robustness in low-FPR settings and across different model architectures.\n\nKEY NUMBERS (verified to appear in the paper):\n- True-Positive Rate at 0.1% False-Positive Rate: 5.3% (CINIC-10)\n- True-Positive Rate at 0.1% FPR: 0.1% (Salem et al. on CIFAR-10)\n- Balanced accuracy: 0.730 (CINIC-10 with ResNet-56)\n- Model accuracy: 60.7% (CINIC-10 with ResNet-56)\n- Training accuracy - Test accuracy gap: 0.339 (Training set size of 10000 on CINIC-10)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"Our attack is substantially improved, e.g., TPR at 0.1% FPR increases from 1.7% to 5.3%.\"\n- \"Most non-member samples indeed get similar small losses as member samples.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4320341246",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "A new membership inference attack that spots memorization in generative and predictive models: Loss-Based with Reference Model algorithm (LBRM)",
+    "paper_id": "https://arxiv.org/abs/2505.03490",
+    "arxiv_id": "https://arxiv.org/abs/2505.03490",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Faiz Taleb",
+      "Ivan Gazeau",
+      "Maryline Laurent"
+    ],
+    "abstract": "Generative models can unintentionally memorize training data, posing significant privacy risks. This paper addresses the memorization phenomenon in time series imputation models, introducing the Loss-Based with Reference Model (LBRM) algorithm. The LBRM method leverages a reference model to enhance the accuracy of membership inference attacks, distinguishing between training and test data. Our contributions are twofold: first, we propose an innovative method to effectively extract and identify memorized training data, significantly improving detection accuracy. On average, without fine-tuning, the AUROC improved by approximately 40\\%. With fine-tuning, the AUROC increased by approximately 60\\%. Second, we validate our approach through membership inference attacks on two types of architectures designed for time series imputation, demonstrating the robustness and versatility of the LBRM approach in different contexts. These results highlight the significant enhancement in detection accuracy provided by the LBRM approach, addressing privacy risks in time series imputation models.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on time series imputation, not small-data image classifiers, which limits its relevance."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership Inference Attacks on Knowledge Graphs",
+    "paper_id": "https://arxiv.org/abs/2104.08273",
+    "arxiv_id": "https://arxiv.org/abs/2104.08273",
+    "source": "arxiv",
+    "categories": [
+      "cs.AI",
+      "cs.CL"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Yu Wang",
+      "Lifu Huang",
+      "Philip S. Yu",
+      "Lichao Sun"
+    ],
+    "abstract": "Membership inference attacks (MIAs) infer whether a specific data record is used for target model training. MIAs have provoked many discussions in the information security community since they give rise to severe data privacy issues, especially for private and sensitive datasets. Knowledge Graphs (KGs), which describe domain-specific subjects and relationships among them, are valuable and sensitive, such as medical KGs constructed from electronic health records. However, the privacy threat to knowledge graphs is critical but rarely explored. In this paper, we conduct the first empirical evaluation of privacy threats to knowledge graphs triggered by knowledge graph embedding methods (KGEs). We propose three types of membership inference attacks: transfer attacks (TAs), prediction loss-based attacks (PLAs), and prediction correctness-based attacks (PCAs), according to attack difficulty levels. In the experiments, we conduct three inference attacks against four standard KGE methods over three benchmark datasets. In addition, we also propose the attacks against medical KG and financial KG. The results demonstrate that the proposed attack methods can easily explore the privacy leakage of knowledge graphs.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses membership inference attacks but focuses on knowledge graphs, not image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Embedding-Space Data Augmentation to Prevent Membership Inference Attacks in Clinical Time Series Forecasting",
+    "paper_id": "https://arxiv.org/abs/2511.05289",
+    "arxiv_id": "https://arxiv.org/abs/2511.05289",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Marius Fracarolli",
+      "Michael Staniek",
+      "Stefan Riezler"
+    ],
+    "abstract": "Balancing strong privacy guarantees with high predictive performance is critical for time series forecasting (TSF) tasks involving Electronic Health Records (EHR). In this study, we explore how data augmentation can mitigate Membership Inference Attacks (MIA) on TSF models. We show that retraining with synthetic data can substantially reduce the effectiveness of loss-based MIAs by reducing the attacker's true-positive to false-positive ratio. The key challenge is generating synthetic samples that closely resemble the original training data to confuse the attacker, while also introducing enough novelty to enhance the model's ability to generalize to unseen data. We examine multiple augmentation strategies - Zeroth-Order Optimization (ZOO), a variant of ZOO constrained by Principal Component Analysis (ZOO-PCA), and MixUp - to strengthen model resilience without sacrificing accuracy. Our experimental results show that ZOO-PCA yields the best reductions in TPR/FPR ratio for MIA attacks without sacrificing performance on test data.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on time series forecasting and augmentation techniques to combat membership inference attacks, not on the fundamentals of loss-based attacks or image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership Inference Attack Against Music Diffusion Models via Generative Manifold Perturbation",
+    "paper_id": "https://arxiv.org/abs/2602.01645",
+    "arxiv_id": "https://arxiv.org/abs/2602.01645",
+    "source": "arxiv",
+    "categories": [
+      "cs.SD"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Yuxuan Liu",
+      "Peihong Zhang",
+      "Rui Sang",
+      "Zhixin Li",
+      "Yizhou Tan",
+      "Yiqiang Cai",
+      "Shengchen Li"
+    ],
+    "abstract": "Membership inference attacks (MIAs) test whether a specific audio clip was used to train a model, making them a key tool for auditing generative music models for copyright compliance. However, loss-based signals (e.g., reconstruction error) are weakly aligned with human perception in practice, yielding poor separability at the low false-positive rates (FPRs) required for forensics. We propose the Latent Stability Adversarial Probe (LSA-Probe), a white-box method that measures a geometric property of the reverse diffusion: the minimal time-normalized perturbation budget needed to cross a fixed perceptual degradation threshold at an intermediate diffusion state. We show that training members, residing in more stable regions, exhibit a significantly higher degradation cost.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "This paper focuses on membership inference attacks against generative music models, which is a different domain and context from image classifiers and loss-based attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Neural Breadcrumbs: Membership Inference Attacks on LLMs Through Hidden State and Attention Pattern Analysis",
+    "paper_id": "https://arxiv.org/abs/2509.05449",
+    "arxiv_id": "https://arxiv.org/abs/2509.05449",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Disha Makhija",
+      "Manoj Ghuhan Arivazhagan",
+      "Vinayshekhar Bannihatti Kumar",
+      "Rashmi Gangadharaiah"
+    ],
+    "abstract": "Membership inference attacks (MIAs) reveal whether specific data was used to train machine learning models, serving as important tools for privacy auditing and compliance assessment. Recent studies have reported that MIAs perform only marginally better than random guessing against large language models, suggesting that modern pre-training approaches with massive datasets may be free from privacy leakage risks. Our work offers a complementary perspective to these findings by exploring how examining LLMs' internal representations, rather than just their outputs, may provide additional insights into potential membership inference signals. Our framework, \\emph{memTrace}, follows what we call \\enquote{neural breadcrumbs} extracting informative signals from transformer hidden states and attention patterns as they process candidate sequences. By analyzing layer-wise representation dynamics, attention distribution characteristics, and cross-layer transition patterns, we detect potential memorization fingerprints that traditional loss-based approaches may not capture. This approach yields strong membership detection across several model families achieving average AUC scores of 0.85 on popular MIA benchmarks. Our findings suggest that internal model behaviors can reveal aspects of training data exposure even when output-based signals appear protected, highlighting the need for further research into membership privacy and the development of more robust privacy-preserving training techniques for large language models.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses MIAs in the context of LLMs using hidden states and attention patterns, not focusing on loss-based attacks in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership Inference of Diffusion Models",
+    "paper_id": "https://arxiv.org/abs/2301.09956",
+    "arxiv_id": "https://arxiv.org/abs/2301.09956",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Hailong Hu",
+      "Jun Pang"
+    ],
+    "abstract": "Recent years have witnessed the tremendous success of diffusion models in data synthesis. However, when diffusion models are applied to sensitive data, they also give rise to severe privacy concerns. In this paper, we systematically present the first study about membership inference attacks against diffusion models, which aims to infer whether a sample was used to train the model. Two attack methods are proposed, namely loss-based and likelihood-based attacks. Our attack methods are evaluated on several state-of-the-art diffusion models, over different datasets in relation to privacy-sensitive data. Extensive experimental evaluations show that our attacks can achieve remarkable performance. Furthermore, we exhaustively investigate various factors which can affect attack performance. Finally, we also evaluate the performance of our attack methods on diffusion models trained with differential privacy.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper is about membership inference attacks in diffusion models, not small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Privacy for Free: How does Dataset Condensation Help Privacy?",
+    "paper_id": "https://arxiv.org/abs/2206.00240",
+    "arxiv_id": "https://arxiv.org/abs/2206.00240",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Tian Dong",
+      "Bo Zhao",
+      "Lingjuan Lyu"
+    ],
+    "abstract": "To prevent unintentional data leakage, research community has resorted to data generators that can produce differentially private data for model training. However, for the sake of the data privacy, existing solutions suffer from either expensive training cost or poor generalization performance. Therefore, we raise the question whether training efficiency and privacy can be achieved simultaneously. In this work, we for the first time identify that dataset condensation (DC) which is originally designed for improving training efficiency is also a better solution to replace the traditional data generators for private data generation, thus providing privacy for free. To demonstrate the privacy benefit of DC, we build a connection between DC and differential privacy, and theoretically prove on linear feature extractors (and then extended to non-linear feature extractors) that the existence of one sample has limited impact ($O(m/n)$) on the parameter distribution of networks trained on $m$ samples synthesized from $n (n \\gg m)$ raw samples by DC. We also empirically validate the visual privacy and membership privacy of DC-synthesized data by launching both the loss-based and the state-of-the-art likelihood-based membership inference attacks. We envision this work as a milestone for data-efficient and privacy-preserving machine learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on dataset condensation for privacy, only mentioning loss-based membership inference attacks as part of empirical validation, not as a fundamental study."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership Inference Attacks on Machine Learning: A Survey",
+    "paper_id": "https://arxiv.org/abs/2103.07853",
+    "arxiv_id": "https://arxiv.org/abs/2103.07853",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Hongsheng Hu",
+      "Zoran A. Salcic",
+      "Lichao Sun",
+      "Gillian Dobbie",
+      "Philip S. Yu",
+      "Xuyun Zhang"
+    ],
+    "abstract": "Machine learning (ML) models have been widely applied to various applications, including image classification, text generation, audio recognition, and graph data analysis. However, recent studies have shown that ML models are vulnerable to membership inference attacks (MIAs), which aim to infer whether a data record was used to train a target model or not. MIAs on ML models can directly lead to a privacy breach. For example, via identifying the fact that a clinical record that has been used to train a model associated with a certain disease, an attacker can infer that the owner of the clinical record has the disease with a high chance. In recent years, MIAs have been shown to be effective on various ML models, e.g., classification models and generative models. Meanwhile, many defense methods have been proposed to mitigate MIAs. Although MIAs on ML models form a newly emerging and rapidly growing research area, there has been no systematic survey on this topic yet. In this article, we conduct the first comprehensive survey on membership inference attacks and defenses. We provide the taxonomies for both attacks and defenses, based on their characterizations, and discuss their pros and cons. Based on the limitations and gaps identified in this survey, we point out several promising future research directions to inspire the researchers who wish to follow this area. This survey not only serves as a reference for the research community but also provides a clear description for researchers outside this research domain. To further help the researchers, we have created an online resource repository, which we will keep updated with future relevant work. Interested readers can find the repository at https://github.com/HongshengHu/membership-inference-machine-learning-literature.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper surveys membership inference attacks broadly, touching upon various attacks including those based on loss, but lacks specific focus on loss-based attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3138815606",
+      "cited_by_count": 571
+    }
+  },
+  {
+    "title": "Label-Only Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2007.14321",
+    "arxiv_id": "https://arxiv.org/abs/2007.14321",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Christopher A. Choquette-Choo",
+      "Florian Tramèr",
+      "Nicholas Carlini",
+      "Nicolas Papernot"
+    ],
+    "abstract": "Membership inference attacks are one of the simplest forms of privacy leakage for machine learning models: given a data point and model, determine whether the point was used to train the model. Existing membership inference attacks exploit models' abnormal confidence when queried on their training data. These attacks do not apply if the adversary only gets access to models' predicted labels, without a confidence measure. In this paper, we introduce label-only membership inference attacks. Instead of relying on confidence scores, our attacks evaluate the robustness of a model's predicted labels under perturbations to obtain a fine-grained membership signal. These perturbations include common data augmentations or adversarial examples. We empirically show that our label-only membership inference attacks perform on par with prior attacks that required access to model confidences. We further demonstrate that label-only attacks break multiple defenses against membership inference attacks that (implicitly or explicitly) rely on a phenomenon we call confidence masking. These defenses modify a model's confidence scores in order to thwart attacks, but leave the model's predicted labels unchanged. Our label-only attacks demonstrate that confidence-masking is not a viable defense strategy against membership inference. Finally, we investigate worst-case label-only attacks, that infer membership for a small number of outlier data points. We show that label-only attacks also match confidence-based attacks in this setting. We find that training models with differential privacy and (strong) L2 regularization are the only known defense strategies that successfully prevents all attacks. This remains true even when the differential privacy budget is too high to offer meaningful provable guarantees.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is relevant to membership inference attacks but focuses on label-only methods rather than loss-based methods."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Conference on Machine Learning",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3046102592",
+      "cited_by_count": 207
+    }
+  },
+  {
+    "title": "Towards Demystifying Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/1807.09173",
+    "arxiv_id": "https://arxiv.org/abs/1807.09173",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Stacey Truex",
+      "Ling Liu",
+      "Mehmet Emre Gürsoy",
+      "Lei Yu",
+      "Wenqi Wei"
+    ],
+    "abstract": "Membership inference attacks seek to infer membership of individual training instances of a model to which an adversary has black-box access through a machine learning-as-a-service API. In providing an in-depth characterization of membership privacy risks against machine learning models, this paper presents a comprehensive study towards demystifying membership inference attacks from two complimentary perspectives. First, we provide a generalized formulation of the development of a black-box membership inference attack model. Second, we characterize the importance of model choice on model vulnerability through a systematic evaluation of a variety of machine learning models and model combinations using multiple datasets. Through formal analysis and empirical evidence from extensive experimentation, we characterize under what conditions a model may be vulnerable to such black-box membership inference attacks. We show that membership inference vulnerability is data-driven and corresponding attack models are largely transferable. Though different model types display different vulnerabilities to membership inference, so do different datasets. Our empirical results additionally show that (1) using the type of target model under attack within the attack model may not increase attack effectiveness and (2) collaborative learning exposes vulnerabilities to membership inference risks when the adversary is a participant. We also discuss countermeasure and mitigation strategies.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper covers fundamentals of membership inference attacks but not specifically in the context of loss-based attacks or small-data classifiers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2884280357",
+      "cited_by_count": 84
+    }
+  },
+  {
+    "title": "Membership Inference Attacks and Defenses in Federated Learning: A Survey",
+    "paper_id": "https://arxiv.org/abs/2412.06157",
+    "arxiv_id": "https://arxiv.org/abs/2412.06157",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Li Bai",
+      "Haibo Hu",
+      "Qingqing Ye",
+      "Haoyang Li",
+      "Leixia Wang",
+      "Jianliang Xu"
+    ],
+    "abstract": "Federated learning is a decentralized machine learning approach where clients train models locally and share model updates to develop a global model. This enables low-resource devices to collaboratively build a high-quality model without requiring direct access to the raw training data. However, despite only sharing model updates, federated learning still faces several privacy vulnerabilities. One of the key threats is membership inference attacks, which target clients’ privacy by determining whether a specific example is part of the training set. These attacks can compromise sensitive information in real-world applications, such as medical diagnoses within a healthcare system. Although there has been extensive research on membership inference attacks, a comprehensive and up-to-date survey specifically focused on it within federated learning is still absent. To fill this gap, we categorize and summarize membership inference attacks and their corresponding defense strategies based on their characteristics in this setting. We introduce a unique taxonomy of existing attack research and provide a systematic overview of various countermeasures. For these studies, we thoroughly analyze the strengths and weaknesses of different approaches. Finally, we identify and discuss key future research directions for readers interested in advancing the field.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on membership inference attacks in federated learning, a different context from small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4404387360",
+      "cited_by_count": 146
+    }
+  },
+  {
+    "title": "Defenses to Membership Inference Attacks: A Survey",
+    "paper_id": "https://doi.org/10.1145/3620667",
+    "arxiv_id": "https://doi.org/10.1145/3620667",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Li Fang Hu",
+      "Anli Yan",
+      "Hongyang Yan",
+      "Jin Li",
+      "Teng Huang",
+      "Yingying Zhang",
+      "Changyu Dong",
+      "Chunsheng Yang"
+    ],
+    "abstract": "Machine learning (ML) has gained widespread adoption in a variety of fields, including computer vision and natural language processing. However, ML models are vulnerable to membership inference attacks (MIAs), which can infer whether access data was used in training a target model, thus compromising the privacy of training data. This has led researchers to focus on protecting the privacy of ML. To date, although there have been extensive efforts to defend against MIAs, we still lack a comprehensive understanding of the progress made in this area, which can often impede our ability to design the most effective defense strategies. In this article, we aim to fill this critical knowledge gap by providing a systematic analysis of membership inference defense. Specifically, we classify and summarize the existing membership inference defense schemes, focusing on optimization phase and objective, basic intuition, and key technology, and we discuss possible research directions of membership inference defense in the future.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on defenses rather than fundamentals of loss-based membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4386831200",
+      "cited_by_count": 47
+    }
+  },
+  {
+    "title": "Source Inference Attacks: Beyond Membership Inference Attacks in Federated Learning",
+    "paper_id": "https://arxiv.org/abs/2310.00222",
+    "arxiv_id": "https://arxiv.org/abs/2310.00222",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Hongsheng Hu",
+      "Xuyun Zhang",
+      "Zoran A. Salcic",
+      "Lichao Sun",
+      "Kim‐Kwang Raymond Choo",
+      "Gillian Dobbie"
+    ],
+    "abstract": "Federated learning (FL) is a popular approach to facilitate privacy-aware machine learning since it allows multiple clients to collaboratively train a global model without granting others access to their private data. It is, however, known that FL can be vulnerable tomembership inference attacks(MIAs), where the training records of the global model can be distinguished from the testing records. Surprisingly, research focusing on the investigation of the source inference problem appears to be lacking. We also observe that identifying a training record's source client can result in privacy breaches extending beyond MIAs. For example, consider an FL application where multiple hospitals jointly train a COVID-19 diagnosis model, membership inference attackers can identify the medical records that have been used for training, and any additional identification of the source hospital can result the patient from the particular hospital more prone to discrimination. Seeking to contribute to the literature gap, we take the first step to investigate source privacy in FL. Specifically, we propose a new inference attack (hereafter referred to assource inference attack– SIA), designed to facilitate an honest-but-curious server to identify the training record's source client. The proposed SIAs leverage the Bayesian theorem to allow the server to implement the attack in a non-intrusive manner without deviating from the defined FL protocol. We then evaluate SIAs in three different FL frameworks to show that in existing FL frameworks, the clients sharing gradients, model parameters, or predictions on a public dataset will leak such source information to the server. We also conduct extensive experiments on various datasets to investigate the key factors in an SIA. The experimental results validate the efficacy of the proposed SIAs, e.g., an attack success rate of 67.1% (baseline 10%) can be achieved when the clients share model parameters with the server. Comprehensive ablation studies demonstrate that the success of an SIA is directly related to the overfitting of the local models.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on source inference attacks in federated learning, not on loss-based membership inference attacks or their fundamentals."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Dependable and Secure Computing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4387303170",
+      "cited_by_count": 43
+    }
+  },
+  {
+    "title": "Boundary-targeted Membership Inference Attacks on Safety Classifiers",
+    "paper_id": "https://arxiv.org/abs/2605.22373",
+    "arxiv_id": "https://arxiv.org/abs/2605.22373",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Anthony Hughes",
+      "Alexander Goldberg",
+      "Prince Jha",
+      "Adam Perer",
+      "Νικόλαος Αλέτρας",
+      "Niloofar Mireshghallah"
+    ],
+    "abstract": "Safety classifiers are essential safeguards within generative AI systems, filtering harmful content or identifying at-risk users when interacting with large language models. Despite their necessity, these models are trained on sensitive datasets including discussions of self-harm and mental health, raising important, yet poorly understood, privacy concerns. Membership inference attacks (MIAs) allow adversaries to infer membership of examples used to train models. In this work, we hypothesize that identifying the examples on which the classifier is least confident are informative for an adversary to infer membership. This reflects a localized failure of generalization, where the model relies on memorization to resolve ambiguity in the training set. To investigate this, we introduce a new boundary-targeted selection strategy that identifies low confidence examples that amplify the signal of an examples membership within a training set. Our experimental results show that an adversary can recover 19% of the conversations a safety classifier flagged as indicating user distress, at a 5% false-positive rate, on a classifier fine-tuned for detecting a user who may require emotional support. This is $3.5$ times more than attacking using state-of-the-art MIA methods alone. Finally, we characterize the boundary laying examples and show that content-based filtering is ineffective for protection, and existing noise strategies can effectively mitigate susceptibility of these examples.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on safety classifiers for language models, not small-data image classifiers, thus only weakly related."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7162144603",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Artificial intelligence in healthcare: past, present and future",
+    "paper_id": "https://doi.org/10.1136/svn-2017-000101",
+    "arxiv_id": "https://doi.org/10.1136/svn-2017-000101",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Fei Jiang",
+      "Yong Jiang",
+      "Hui Zhi",
+      "Yi Dong",
+      "Hao Li",
+      "Sufeng Ma",
+      "Yilong Wang",
+      "Qiang Dong",
+      "Haipeng Shen",
+      "Yongjun Wang"
+    ],
+    "abstract": "Artificial intelligence (AI) aims to mimic human cognitive functions. It is bringing a paradigm shift to healthcare, powered by increasing availability of healthcare data and rapid progress of analytics techniques. We survey the current status of AI applications in healthcare and discuss its future. AI can be applied to various types of healthcare data (structured and unstructured). Popular AI techniques include machine learning methods for structured data, such as the classical support vector machine and neural network, and the modern deep learning, as well as natural language processing for unstructured data. Major disease areas that use AI tools include cancer, neurology and cardiology. We then review in more details the AI applications in stroke, in the three major areas of early detection and diagnosis, treatment, as well as outcome prediction and prognosis evaluation. We conclude with discussion about pioneer AI systems, such as IBM Watson, and hurdles for real-life deployment of AI.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about AI in healthcare, not loss-based membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Stroke and Vascular Neurology",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2664267452",
+      "cited_by_count": 4841
+    }
+  },
+  {
+    "title": "Heuristic Decision Making",
+    "paper_id": "https://doi.org/10.1146/annurev-psych-120709-145346",
+    "arxiv_id": "https://doi.org/10.1146/annurev-psych-120709-145346",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2010,
+    "authors": [
+      "Gerd Gigerenzer",
+      "Wolfgang Gaissmaier"
+    ],
+    "abstract": "As reflected in the amount of controversy, few areas in psychology have undergone such dramatic conceptual changes in the past decade as the emerging science of heuristics. Heuristics are efficient cognitive processes, conscious or unconscious, that ignore part of the information. Because using heuristics saves effort, the classical view has been that heuristic decisions imply greater errors than do \"rational\" decisions as defined by logic or statistical models. However, for many decisions, the assumptions of rational models are not met, and it is an empirical rather than an a priori issue how well cognitive heuristics function in an uncertain world. To answer both the descriptive question (\"Which heuristics do people use in which situations?\") and the prescriptive question (\"When should people rely on a given heuristic rather than a complex strategy to make better judgments?\"), formal models are indispensable. We review research that tests formal models of heuristic inference, including in business organizations, health care, and legal institutions. This research indicates that (a) individuals and organizations often rely on simple heuristics in an adaptive way, and (b) ignoring part of the information can lead to more accurate judgments than weighting and adding all information, for instance for low predictability and small samples. The big future challenge is to develop a systematic theory of the building blocks of heuristics as well as the core capacities and environmental structures these exploit.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses psychological heuristics, which is unrelated to loss-based membership inference attacks in image classifiers."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Annual Review of Psychology",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2096016260",
+      "cited_by_count": 4038
+    }
+  },
+  {
+    "title": "Does High Self-Esteem Cause Better Performance, Interpersonal Success, Happiness, or Healthier Lifestyles?",
+    "paper_id": "https://doi.org/10.1111/1529-1006.01431",
+    "arxiv_id": "https://doi.org/10.1111/1529-1006.01431",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2003,
+    "authors": [
+      "Roy Frederick Baumeister",
+      "Jennifer D. Campbell",
+      "Joachim Israel Krueger",
+      "Kathleen D. Vohs"
+    ],
+    "abstract": "Self-esteem has become a household word. Teachers, parents, therapists, and others have focused efforts on boosting self-esteem, on the assumption that high self-esteem will cause many positive outcomes and benefits-an assumption that is critically evaluated in this review. Appraisal of the effects of self-esteem is complicated by several factors. Because many people with high self-esteem exaggerate their successes and good traits, we emphasize objective measures of outcomes. High self-esteem is also a heterogeneous category, encompassing people who frankly accept their good qualities along with narcissistic, defensive, and conceited individuals. The modest correlations between self-esteem and school performance do not indicate that high self-esteem leads to good performance. Instead, high self-esteem is partly the result of good school performance. Efforts to boost the self-esteem of pupils have not been shown to improve academic performance and may sometimes be counterproductive. Job performance in adults is sometimes related to self-esteem, although the correlations vary widely, and the direction of causality has not been established. Occupational success may boost self-esteem rather than the reverse. Alternatively, self-esteem may be helpful only in some job contexts. Laboratory studies have generally failed to find that self-esteem causes good task performance, with the important exception that high self-esteem facilitates persistence after failure. People high in self-esteem claim to be more likable and attractive, to have better relationships, and to make better impressions on others than people with low self-esteem, but objective measures disconfirm most of these beliefs. Narcissists are charming at first but tend to alienate others eventually. Self-esteem has not been shown to predict the quality or duration of relationships. High self-esteem makes people more willing to speak up in groups and to criticize the group's approach. Leadership does not stem directly from self-esteem, but self-esteem may have indirect effects. Relative to people with low self-esteem, those with high self-esteem show stronger in-group favoritism, which may increase prejudice and discrimination. Neither high nor low self-esteem is a direct cause of violence. Narcissism leads to increased aggression in retaliation for wounded pride. Low self-esteem may contribute to externalizing behavior and delinquency, although some studies have found that there are no effects or that the effect of self-esteem vanishes when other variables are controlled. The highest and lowest rates of cheating and bullying are found in different subcategories of high self-esteem. Self-esteem has a strong relation to happiness. Although the research has not clearly established causation, we are persuaded that high self-esteem does lead to greater happiness. Low self-esteem is more likely than high to lead to depression under some circumstances. Some studies support the buffer hypothesis, which is that high self-esteem mitigates the effects of stress, but other studies come to the opposite conclusion, indicating that the negative effects of low self-esteem are mainly felt in good times. Still others find that high self-esteem leads to happier outcomes regardless of stress or other circumstances. High self-esteem does not prevent children from smoking, drinking, taking drugs, or engaging in early sex. If anything, high self-esteem fosters experimentation, which may increase early sexual activity or drinking, but in general effects of self-esteem are negligible. One important exception is that high self-esteem reduces the chances of bulimia in females. Overall, the benefits of high self-esteem fall into two categories: enhanced initiative and pleasant feelings. We have not found evidence that boosting self-esteem (by therapeutic interventions or school programs) causes benefits. Our findings do not support continued widespread efforts to boost self-esteem in the hope that it will by itself foster improved outcomes. In view of the heterogeneity of high self-esteem, indiscriminate praise might just as easily promote narcissism, with its less desirable consequences. Instead, we recommend using praise to boost self-esteem as a reward for socially desirable behavior and self-improvement.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses self-esteem and does not relate to loss-based membership inference attacks or any other topic in image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Gothic.net",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2169757511",
+      "cited_by_count": 3893
+    }
+  },
+  {
+    "title": "A Survey of Collaborative Filtering Techniques",
+    "paper_id": "https://doi.org/10.1155/2009/421425",
+    "arxiv_id": "https://doi.org/10.1155/2009/421425",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2009,
+    "authors": [
+      "Xiaoyuan Su",
+      "Taghi M. Khoshgoftaar"
+    ],
+    "abstract": "As one of the most successful approaches to building recommender systems, collaborative filtering (CF) uses the known preferences of a group of users to make recommendations or predictions of the unknown preferences for other users. In this paper, we first introduce CF tasks and their main challenges, such as data sparsity, scalability, synonymy, gray sheep, shilling attacks, privacy protection, etc., and their possible solutions. We then present three main categories of CF techniques: memory-based, model-based, and hybrid CF algorithms (that combine CF with other recommendation techniques), with examples for representative algorithms of each category, and analysis of their predictive performance and their ability to address the challenges. From basic techniques to the state-of-the-art, we attempt to present a comprehensive survey for CF techniques, which can be served as a roadmap for research and practice in this area.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on collaborative filtering in recommender systems, not membership inference attacks or image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Advances in Artificial Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2100235918",
+      "cited_by_count": 3625
+    }
+  },
+  {
+    "title": "Federated Learning in Mobile Edge Networks: A Comprehensive Survey",
+    "paper_id": "https://arxiv.org/abs/1909.11875",
+    "arxiv_id": "https://arxiv.org/abs/1909.11875",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Wei Yang Bryan Lim",
+      "Nguyen Cong Luong",
+      "Dinh Thai Hoang",
+      "Yutao Jiao",
+      "Ying‐Chang Liang",
+      "Qiang Yang",
+      "Dusit Tao Niyato",
+      "Chunyan Miao"
+    ],
+    "abstract": "In recent years, mobile devices are equipped with increasingly advanced sensing and computing capabilities. Coupled with advancements in Deep Learning (DL), this opens up countless possibilities for meaningful applications, e.g., for medical purposes and in vehicular networks. Traditional cloud-based Machine Learning (ML) approaches require the data to be centralized in a cloud server or data center. However, this results in critical issues related to unacceptable latency and communication inefficiency. To this end, Mobile Edge Computing (MEC) has been proposed to bring intelligence closer to the edge, where data is produced. However, conventional enabling technologies for ML at mobile edge networks still require personal data to be shared with external parties, e.g., edge servers. Recently, in light of increasingly stringent data privacy legislations and growing privacy concerns, the concept of Federated Learning (FL) has been introduced. In FL, end devices use their local data to train an ML model required by the server. The end devices then send the model updates rather than raw data to the server for aggregation. FL can serve as an enabling technology in mobile edge networks since it enables the collaborative training of an ML model and also enables DL for mobile edge network optimization. However, in a large-scale and complex mobile edge network, heterogeneous devices with varying constraints are involved. This raises challenges of communication costs, resource allocation, and privacy and security in the implementation of FL at scale. In this survey, we begin with an introduction to the background and fundamentals of FL. Then, we highlight the aforementioned challenges of FL implementation and review existing solutions. Furthermore, we present the applications of FL for mobile edge network optimization. Finally, we discuss the important challenges and future research directions in FL.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on Federated Learning and mobile edge networks, not on loss-based membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Communications Surveys & Tutorials",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3015636663",
+      "cited_by_count": 2569
+    }
+  },
+  {
+    "title": "Improving Membership Inference in ASR Model Auditing with Perturbed Loss Features",
+    "paper_id": "https://arxiv.org/abs/2405.01207",
+    "arxiv_id": "https://arxiv.org/abs/2405.01207",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CR",
+      "cs.SD",
+      "eess.AS"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Francisco Teixeira",
+      "Karla Pizzi",
+      "Raphael Olivier",
+      "Alberto Abad",
+      "Bhiksha Raj",
+      "Isabel Trancoso"
+    ],
+    "abstract": "Membership Inference (MI) poses a substantial privacy threat to the training data of Automatic Speech Recognition (ASR) systems, while also offering an opportunity to audit these models with regard to user data. This paper explores the effectiveness of loss-based features in combination with Gaussian and adversarial perturbations to perform MI in ASR models. To the best of our knowledge, this approach has not yet been investigated. We compare our proposed features with commonly used error-based features and find that the proposed features greatly enhance performance for sample-level MI. For speaker-level MI, these features improve results, though by a smaller margin, as error-based features already obtained a high performance for this task. Our findings emphasise the importance of considering different feature sets and levels of access to target models for effective MI in ASR systems, providing valuable insights for auditing such models.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on membership inference in ASR models, which is a different domain from image classifiers, despite using loss-based techniques."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4396643626",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Exploring Membership Inference Vulnerabilities in Clinical Large Language Models",
+    "paper_id": "https://arxiv.org/abs/2510.18674",
+    "arxiv_id": "https://arxiv.org/abs/2510.18674",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.AI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Alexander Nemecek",
+      "Zebin Yun",
+      "Zahra Rahmani",
+      "Yaniv Harel",
+      "Vipin Chaudhary",
+      "Mahmood Sharif",
+      "Erman Ayday"
+    ],
+    "abstract": "As large language models (LLMs) become progressively more embedded in clinical decision-support, documentation, and patient-information systems, ensuring their privacy and trustworthiness has emerged as an imperative challenge for the healthcare sector. Fine-tuning LLMs on sensitive electronic health record (EHR) data improves domain alignment but also raises the risk of exposing patient information through model behaviors. In this work-in-progress, we present an exploratory empirical study on membership inference vulnerabilities in clinical LLMs, focusing on whether adversaries can infer if specific patient records were used during model training. Using a state-of-the-art clinical question-answering model, Llemr, we evaluate both canonical loss-based attacks and a domain-motivated paraphrasing-based perturbation strategy that more realistically reflects clinical adversarial conditions. Our preliminary findings reveal limited but measurable membership leakage, suggesting that current clinical LLMs provide partial resistance yet remain susceptible to subtle privacy risks that could undermine trust in clinical AI adoption. These results motivate continued development of context-aware, domain-specific privacy evaluations and defenses such as differential privacy fine-tuning and paraphrase-aware training, to strengthen the security and trustworthiness of healthcare AI systems.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on large language models in the clinical domain, not image classifiers or loss-based membership inference fundamentals."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership inference vulnerability and the mitigating influence of regularization and differential privacy in dental radiograph classifiers",
+    "paper_id": "https://doi.org/10.62486/aid2026153",
+    "arxiv_id": "https://doi.org/10.62486/aid2026153",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Teng He",
+      "龙稳亚",
+      "Yingjuan Xie"
+    ],
+    "abstract": "Introduction: Deep learning classifiers for dental panoramic radiographs are trained on patient images, and the privacy of that training data is rarely audited. Methods: ResNet-18 features were extracted from 182 annotated teeth in the openly licensed DENTEX dataset and used to train a four-class diagnostic classifier under four configurations (a baseline, L2 weight decay, dropout, and differentially private stochastic gradient descent). Membership inference was mounted with loss- and confidence-threshold attacks and scored with the area under the receiver operating characteristic curve across ten 70/30 train/test splits. Results: The baseline classifier was vulnerable, with a loss-based attack AUC of 0.648 (95% CI 0.62-0.68). L2 weight decay and dropout reduced the AUC only marginally, to 0.647 and 0.633, whereas differentially private training reduced it to 0.537 (95% CI 0.53-0.55) and brought the confidence-based attack to chance (0.499), while lowering test accuracy from 70.4% to 54.5%. Conclusions: Dental radiograph classifiers leak membership information; conventional regularization offers little protection, whereas differential privacy substantially reduces the risk at the cost of accuracy.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to the fundamentals of loss-based membership inference attacks but focuses on dental radiograph classifiers, which is a specific application domain."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "SAP Artificial Intelligence in Dentistry",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7224286584",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "On the Efficiency of Privacy Attacks in Federated Learning",
+    "paper_id": "https://arxiv.org/abs/2404.09430",
+    "arxiv_id": "https://arxiv.org/abs/2404.09430",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Nawrin Tabassum",
+      "Ka-Ho Chow",
+      "Xuyu Wang",
+      "Wenbin Zhang",
+      "Yanzhao Wu"
+    ],
+    "abstract": "Recent studies have revealed severe privacy risks in federated learning, represented by Gradient Leakage Attacks. However, existing studies mainly aim at increasing the privacy attack success rate and overlook the high computation costs for recovering private data, making the privacy attack impractical in real applications. In this study, we examine privacy attacks from the perspective of efficiency and propose a framework for improving the Efficiency of Privacy Attacks in Federated Learning (EPAFL). We make three novel contributions. First, we systematically evaluate the computational costs for representative privacy attacks in federated learning, which exhibits a high potential to optimize efficiency. Second, we propose three early-stopping techniques to effectively reduce the computational costs of these privacy attacks. Third, we perform experiments on benchmark datasets and show that our proposed method can significantly reduce computational costs and maintain comparable attack success rates for state-of-the-art privacy attacks in federated learning. We provide the codes on GitHub at https://github.com/mlsysx/EPAFL.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses privacy attacks in federated learning, not loss-based membership inference attacks, sharing only a general privacy theme."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Privacy Attack in Federated Learning is Not Easy: An Experimental Study",
+    "paper_id": "https://arxiv.org/abs/2409.19301",
+    "arxiv_id": "https://arxiv.org/abs/2409.19301",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.AI"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Hangyu Zhu",
+      "Liyuan Huang",
+      "Zhenping Xie"
+    ],
+    "abstract": "Federated learning (FL) is an emerging distributed machine learning paradigm proposed for privacy preservation. Unlike traditional centralized learning approaches, FL enables multiple users to collaboratively train a shared global model without disclosing their own data, thereby significantly reducing the potential risk of privacy leakage. However, recent studies have indicated that FL cannot entirely guarantee privacy protection, and attackers may still be able to extract users' private data through the communicated model gradients. Although numerous privacy attack FL algorithms have been developed, most are designed to reconstruct private data from a single step of calculated gradients. It remains uncertain whether these methods are effective in realistic federated environments or if they have other limitations. In this paper, we aim to help researchers better understand and evaluate the effectiveness of privacy attacks on FL. We analyze and discuss recent research papers on this topic and conduct experiments in a real FL environment to compare the performance of various attack methods. Our experimental results reveal that none of the existing state-of-the-art privacy attack algorithms can effectively breach private client data in realistic FL settings, even in the absence of defense strategies. This suggests that privacy attacks in FL are more challenging than initially anticipated.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on privacy attacks in federated learning, which relates only weakly to the fundamentals of loss-based membership inference attacks for image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "How Worrying Are Privacy Attacks Against Machine Learning?",
+    "paper_id": "https://arxiv.org/abs/2511.10516",
+    "arxiv_id": "https://arxiv.org/abs/2511.10516",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Josep Domingo-Ferrer"
+    ],
+    "abstract": "In several jurisdictions, the regulatory framework on the release and sharing of personal data is being extended to machine learning (ML). The implicit assumption is that disclosing a trained ML model entails a privacy risk for any personal data used in training comparable to directly releasing those data. However, given a trained model, it is necessary to mount a privacy attack to make inferences on the training data. In this concept paper, we examine the main families of privacy attacks against predictive and generative ML, including membership inference attacks (MIAs), property inference attacks, and reconstruction attacks. Our discussion shows that most of these attacks seem less effective in the real world than what a prima face interpretation of the related literature could suggest.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses privacy attacks in general, including membership inference attacks, but does not focus specifically on loss-based techniques or small-data classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "SAPAG: A Self-Adaptive Privacy Attack From Gradients",
+    "paper_id": "https://arxiv.org/abs/2009.06228",
+    "arxiv_id": "https://arxiv.org/abs/2009.06228",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CR",
+      "stat.ML"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Yijue Wang",
+      "Jieren Deng",
+      "Dan Guo",
+      "Chenghong Wang",
+      "Xianrui Meng",
+      "Hang Liu",
+      "Caiwen Ding",
+      "Sanguthevar Rajasekaran"
+    ],
+    "abstract": "Distributed learning such as federated learning or collaborative learning enables model training on decentralized data from users and only collects local gradients, where data is processed close to its sources for data privacy. The nature of not centralizing the training data addresses the privacy issue of privacy-sensitive data. Recent studies show that a third party can reconstruct the true training data in the distributed machine learning system through the publicly-shared gradients. However, existing reconstruction attack frameworks lack generalizability on different Deep Neural Network (DNN) architectures and different weight distribution initialization, and can only succeed in the early training phase. To address these limitations, in this paper, we propose a more general privacy attack from gradient, SAPAG, which uses a Gaussian kernel based of gradient difference as a distance measure. Our experiments demonstrate that SAPAG can construct the training data on different DNNs with different weight initializations and on DNNs in any training phases.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses privacy attacks via gradient reconstruction in distributed learning, which is different from loss-based membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Privacy Attacks on Stable Marriage",
+    "paper_id": "https://arxiv.org/abs/2607.13015",
+    "arxiv_id": "https://arxiv.org/abs/2607.13015",
+    "source": "arxiv",
+    "categories": [
+      "cs.DS",
+      "cs.DC",
+      "cs.MA"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Stephan A. Fahrenkrog-Petersen",
+      "Aleksander Figiel",
+      "Darya Melnyk",
+      "Tijana Milentijević",
+      "Stefan Schmid"
+    ],
+    "abstract": "The stable marriage problem appears in many privacy-sensitive domains, for example in the National Resident Matching Program in the US. In such applications, preserving the privacy of users' preference lists is essential to prevent strategic manipulation, discourage misreporting, and comply with data protection regulations.\n  In this work, we investigate privacy attacks on stable marriage algorithms. Assuming that the attacker (e.g., the hospitals) can repeatedly interact with the stable marriage algorithm, we demonstrate how such interactions can reveal private preferences of the non-malicious side (e.g., the residents). We show that the widely applied Gale-Shapley Matching Algorithm, where the proposers' side is malicious, is vulnerable to privacy attacks and all honest agents' preferences can be revealed. We further investigate which preference distributions of the honest, non-malicious side are susceptible to privacy attacks and show that the Gale-Shapley Matching Algorithm where the honest side proposes can preserve privacy in non-susceptible preference distributions. We extend our results to the decentralized setting and show that the attacker's side can infer all preference orderings. In an experimental evaluation, we test privacy attacks on synthetic and real-world data and show that real-world data is indeed susceptible to privacy attacks. This work underlines a need for new privacy-preserving stable marriage algorithms.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy attacks on stable marriage algorithms, not on loss-based membership inference attacks in image classification."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  }
+]

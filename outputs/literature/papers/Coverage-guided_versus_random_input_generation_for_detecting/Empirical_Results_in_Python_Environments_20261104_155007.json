@@ -1,0 +1,2047 @@
+[
+  {
+    "title": "CoverUp: Effective High Coverage Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2403.16218",
+    "arxiv_id": "https://arxiv.org/abs/2403.16218",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Juan Altmayer Pizzorno",
+      "Emery D. Berger"
+    ],
+    "abstract": "Testing is an essential part of software development. Test generation tools attempt to automate the otherwise labor-intensive task of test creation, but generating high-coverage tests remains challenging. This paper proposes Cover Up, a novel approach to driving the generation of high-coverage Python regression tests. Cover Up combines coverage analysis, code context, and feedback in prompts that iteratively guide the LLM to generate tests that improve line and branch coverage. We evaluate our prototype Cover Up implementation across a benchmark of challenging code derived from open-source Python projects and show that Cover Up substantially improves on the state of the art. Compared to CodaMosa , a hybrid search/LLM-based test generator, Cover Up achieves a per-module median line+branch coverage of 80% (vs. 47%). Compared to MuTAP, a mutation- and LLM-based test generator, Cover Up achieves an overall line+branch coverage of 89% (vs. 77%). We also demonstrate that CoverUp’s performance stems not only from the LLM used but from the combined effectiveness of its components.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper is relevant by providing empirical results for test generation in Python, aligning with the investigation into coverage-guided vs. random input generation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research aims to address the challenge of generating high-coverage tests for Python code. High-coverage tests are crucial as they help uncover bugs that manual tests might miss, ensuring better software quality and preventing future defects. The paper presents a novel approach, CoverUp, that combines coverage analysis and large language models (LLMs) to achieve high line and branch coverage in test generation. It evaluates the effectiveness of CoverUp by comparing its performance to state-of-the-art test generation tools like CodaMosa and MuTAP.",
+      "methodology": "CoverUp leverages large language models to simultaneously reason about code and coverage information. It integrates detailed coverage insights into prompts tailored to the current state of a test suite, focusing the LLM on under-covered code segments. The system uses initial prompts to generate tests, executes them to measure coverage, and continues the dialogue if improvements are needed. CoverUp also provides a tool function enabling the LLM to request additional code context, aiding in the generation of better tests.",
+      "experimental_setup": "The evaluation was conducted on three benchmark suites: CM (100,000 LOC, 425 modules), PY (5,000 LOC, 84 modules), and MT (2,000 LOC, 163 functions). The CM suite is derived from challenging open-source Python projects, whereas PY includes modules where Pynguin performed well. MT is used to compare against MuTAP. CoverUp was compared against CodaMosa and MuTAP using OpenAI's GPT-4o LLM. Metrics include overall and per-module line, branch, and combined line+branch coverage. Experiments were run using the codamosa-docker image with Python 3.10.2 on a system with 10 Intel i9 cores.",
+      "results": "CoverUp achieved higher coverage than CodaMosa across all metrics in the CM suite, with a per-module median line+branch coverage of 80% compared to CodaMosa's 47% (GPT-4o version). It also maintained high performance on the PY suite with 100% median coverage, indicating robustness across different types of code. For the MT suite, CoverUp surpassed MuTAP's performance with overall line+branch coverage of 89% compared to MuTAP's best of 78%. An ablated version of CoverUp, lacking key components, showed significantly lower coverage, emphasizing the effectiveness of the full approach.",
+      "limitations": "The evaluation notes that CoverUp may timeout on certain modules, such as youtube_dl, due to its one-minute test execution timeout limit. Additionally, CoverUp's static analysis may struggle with conditional imports that adjust for different Python versions, impacting test generation success.",
+      "key_numbers": [
+        {
+          "metric": "Overall line+branch coverage (CM suite)",
+          "value": "60.3%",
+          "condition": "CoverUp"
+        },
+        {
+          "metric": "Median per-module line+branch coverage (CM suite)",
+          "value": "79.6%",
+          "condition": "CoverUp"
+        },
+        {
+          "metric": "Overall line+branch coverage (MT suite)",
+          "value": "89.0%",
+          "condition": "CoverUp"
+        },
+        {
+          "metric": "Median per-module line+branch coverage (PY suite)",
+          "value": "100.0%",
+          "condition": "CoverUp"
+        },
+        {
+          "metric": "Execution time",
+          "value": "4.0 hours",
+          "condition": "CoverUp on CM suite"
+        },
+        {
+          "metric": "Cost",
+          "value": "399 USD",
+          "condition": "CoverUp on CM suite"
+        }
+      ],
+      "quotes": [
+        "\"CoverUp substantially improves on the state of the art.\""
+      ]
+    },
+    "reliability": {
+      "reliable": false,
+      "initial_issues": 1,
+      "issues_remaining": [
+        {
+          "field": "results",
+          "claim": "CoverUp achieved higher coverage than CodaMosa across all metrics in the CM suite, with a per-module median line+branch coverage of 80% compared to CodaMosa's 47% (GPT-4o version).",
+          "problem": "The per-module median line+branch coverage for CoverUp is 79.6% as shown in Table 1, not 80%."
+        }
+      ],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"CoverUp achieves 82% median per-module line coverage vs. CodaMosa's 54%.\"",
+        "\"Approximately 40% of CoverUp's successful test generation stems from iterative dialogue.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research aims to address the challenge of generating high-coverage tests for Python code. High-coverage tests are crucial as they help uncover bugs that manual tests might miss, ensuring better software quality and preventing future defects. The paper presents a novel approach, CoverUp, that combines coverage analysis and large language models (LLMs) to achieve high line and branch coverage in test generation. It evaluates the effectiveness of CoverUp by comparing its performance to state-of-the-art test generation tools like CodaMosa and MuTAP.\n\nMETHODOLOGY: CoverUp leverages large language models to simultaneously reason about code and coverage information. It integrates detailed coverage insights into prompts tailored to the current state of a test suite, focusing the LLM on under-covered code segments. The system uses initial prompts to generate tests, executes them to measure coverage, and continues the dialogue if improvements are needed. CoverUp also provides a tool function enabling the LLM to request additional code context, aiding in the generation of better tests.\n\nEXPERIMENTAL SETUP: The evaluation was conducted on three benchmark suites: CM (100,000 LOC, 425 modules), PY (5,000 LOC, 84 modules), and MT (2,000 LOC, 163 functions). The CM suite is derived from challenging open-source Python projects, whereas PY includes modules where Pynguin performed well. MT is used to compare against MuTAP. CoverUp was compared against CodaMosa and MuTAP using OpenAI's GPT-4o LLM. Metrics include overall and per-module line, branch, and combined line+branch coverage. Experiments were run using the codamosa-docker image with Python 3.10.2 on a system with 10 Intel i9 cores.\n\nRESULTS: CoverUp achieved higher coverage than CodaMosa across all metrics in the CM suite, with a per-module median line+branch coverage of 80% compared to CodaMosa's 47% (GPT-4o version). It also maintained high performance on the PY suite with 100% median coverage, indicating robustness across different types of code. For the MT suite, CoverUp surpassed MuTAP's performance with overall line+branch coverage of 89% compared to MuTAP's best of 78%. An ablated version of CoverUp, lacking key components, showed significantly lower coverage, emphasizing the effectiveness of the full approach.\n\nKEY NUMBERS (verified to appear in the paper):\n- Overall line+branch coverage (CM suite): 60.3% (CoverUp)\n- Median per-module line+branch coverage (CM suite): 79.6% (CoverUp)\n- Overall line+branch coverage (MT suite): 89.0% (CoverUp)\n- Median per-module line+branch coverage (PY suite): 100.0% (CoverUp)\n- Execution time: 4.0 hours (CoverUp on CM suite)\n- Cost: 399 USD (CoverUp on CM suite)\n\nLIMITATIONS: The evaluation notes that CoverUp may timeout on certain modules, such as youtube_dl, due to its one-minute test execution timeout limit. Additionally, CoverUp's static analysis may struggle with conditional imports that adjust for different Python versions, impacting test generation success.\n\nQUOTES (verified verbatim):\n- \"\"CoverUp substantially improves on the state of the art.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on software engineering.",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4411450140",
+      "cited_by_count": 84
+    }
+  },
+  {
+    "title": "Full-speed Fuzzing: Reducing Fuzzing Overhead through Coverage-guided Tracing",
+    "paper_id": "https://arxiv.org/abs/1812.11875",
+    "arxiv_id": "https://arxiv.org/abs/1812.11875",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.SE"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Stefan Nagy",
+      "Matthew Hicks"
+    ],
+    "abstract": "Of coverage-guided fuzzing's three main components: (1) testcase generation, (2) code coverage tracing, and (3) crash triage, code coverage tracing is a dominant source of overhead. Coverage-guided fuzzers trace every testcase's code coverage through either static or dynamic binary instrumentation, or more recently, using hardware support. Unfortunately, tracing all testcases incurs significant performance penalties---even when the overwhelming majority of testcases and their coverage information are discarded because they do not increase code coverage. To eliminate needless tracing by coverage-guided fuzzers, we introduce the notion of coverage-guided tracing. Coverage-guided tracing leverages two observations: (1) only a fraction of generated testcases increase coverage, and thus require tracing; and (2) coverage-increasing testcases become less frequent over time. Coverage-guided tracing works by encoding the current frontier of code coverage in the target binary so that it self-reports when a testcase produces new coverage---without tracing. This acts as a filter for tracing; restricting the expense of tracing to only coverage-increasing testcases. Thus, coverage-guided tracing chooses to tradeoff increased coverage-increasing-testcase handling time for the ability to execute testcases initially at native speed. To show the potential of coverage-guided tracing, we create an implementation based on the static binary instrumentor Dyninst called UnTracer. We evaluate UnTracer using eight real-world binaries commonly used by the fuzzing community. Experiments show that after only an hour of fuzzing, UnTracer's average overhead is below 1%, and after 24-hours of fuzzing, UnTracer approaches 0% overhead, while tracing every testcase with popular white- and black-box-binary tracers AFL-Clang, AFL-QEMU, and AFL-Dyninst incurs overheads of 36%, 612%, and 518%, respectively.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on coverage-guided tracing to reduce fuzzing overhead, not on empirical results in Python environments for input generation or fault detection."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Coverage-Guided Testing for Deep Learning Models: A Comprehensive Survey",
+    "paper_id": "https://arxiv.org/abs/2507.00496",
+    "arxiv_id": "https://arxiv.org/abs/2507.00496",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Hongjing Guo",
+      "Chuanqi Tao",
+      "Zhiqiu Huang",
+      "Weiqin Zou"
+    ],
+    "abstract": "As Deep Learning (DL) models are increasingly applied in safety-critical domains, ensuring their quality has emerged as a pressing challenge in modern software engineering. Among emerging validation paradigms, coverage-guided testing (CGT) has gained prominence as a systematic framework for identifying erroneous or unexpected model behaviors. Despite growing research attention, existing CGT studies remain methodologically fragmented, limiting the understanding of current advances and emerging trends. This work addresses that gap through a comprehensive review of state-of-the-art CGT methods for DL models, including test coverage analysis, coverage-guided test input generation, and coverage-guided test input optimization. This work provides detailed taxonomies to organize these methods based on methodological characteristics and application scenarios. We also investigate evaluation practices adopted in existing studies, including the use of benchmark datasets, model architectures, and evaluation aspects. Finally, open challenges and future directions are highlighted in terms of the correlation between structural coverage and testing objectives, method generalizability across tasks and models, practical deployment concerns, and the need for standardized evaluation and tool support. This work aims to provide a roadmap for future academic research and engineering practice in DL model quality assurance.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses coverage-guided testing in the context of deep learning models, a different task and domain from fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Industry Practice of Coverage-Guided Enterprise-Level DBMS Fuzzing",
+    "paper_id": "https://arxiv.org/abs/2103.00804",
+    "arxiv_id": "https://arxiv.org/abs/2103.00804",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Mingzhe Wang",
+      "Zhiyong Wu",
+      "Xinyi Xu",
+      "Jie Liang",
+      "Chijin Zhou",
+      "Huafeng Zhang",
+      "Yu Jiang"
+    ],
+    "abstract": "As an infrastructure for data persistence and analysis, Database Management Systems (DBMSs) are the cornerstones of modern enterprise software. To improve their correctness, the industry has been applying blackbox fuzzing for decades. Recently, the research community achieved impressive fuzzing gains using coverage guidance. However, due to the complexity and distributed nature of enterprise-level DBMSs, seldom are these researches applied to the industry.\n  In this paper, we apply coverage-guided fuzzing to enterprise-level DBMSs from Huawei and Bloomberg LP. In our practice of testing GaussDB and Comdb2, we found major challenges in all three testing stages. The challenges are collecting precise coverage, optimizing fuzzing performance, and analyzing root causes. In search of a general method to overcome these challenges, we propose Ratel, a coverage-guided fuzzer for enterprise-level DBMSs. With its industry-oriented design, Ratel improves the feedback precision, enhances the robustness of input generation, and performs an on-line investigation on the root cause of bugs. As a result, Ratel outperformed other fuzzers in terms of coverage and bugs. Compared to industrial black box fuzzers SQLsmith and SQLancer, as well as coverage-guided academic fuzzer Squirrel, Ratel covered 38.38%, 106.14%, 583.05% more basic blocks than the best results of other three fuzzers in GaussDB, PostgreSQL, and Comdb2, respectively. More importantly, Ratel has discovered 32, 42, and 5 unknown bugs in GaussDB, Comdb2, and PostgreSQL.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on coverage-guided fuzzing for DBMSs, which shares only a general term with the Python function input generation topic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "FOX: Coverage-guided Fuzzing as Online Stochastic Control",
+    "paper_id": "https://arxiv.org/abs/2406.04517",
+    "arxiv_id": "https://arxiv.org/abs/2406.04517",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Dongdong She",
+      "Adam Storek",
+      "Yuchong Xie",
+      "Seoyoung Kweon",
+      "Prashast Srivastava",
+      "Suman Jana"
+    ],
+    "abstract": "Fuzzing is an effective technique for discovering software vulnerabilities by generating random test inputs and executing them against the target program. However, fuzzing large and complex programs remains challenging due to difficulties in uncovering deeply hidden vulnerabilities. This paper addresses the limitations of existing coverage-guided fuzzers, focusing on the scheduler and mutator components. Existing schedulers suffer from information sparsity and the inability to handle fine-grained feedback metrics. The mutators are agnostic of target program branches, leading to wasted computation and slower coverage exploration. To overcome these issues, we propose an end-to-end online stochastic control formulation for coverage-guided fuzzing. Our approach incorporates a novel scheduler and custom mutator that can adapt to branch logic, maximizing aggregate edge coverage achieved over multiple stages. The scheduler utilizes fine-grained branch distance measures to identify frontier branches, where new coverage is likely to be achieved. The mutator leverages branch distance information to perform efficient and targeted seed mutations, leading to robust progress with minimal overhead. We present FOX, a proof-of-concept implementation of our control-theoretic approach, and compare it to industry-standard coverage-guided fuzzers. 6 CPU-years of extensive evaluations on the FuzzBench dataset and complex real-world programs (a total of 38 test programs) demonstrate that FOX outperforms existing state-of-the-art fuzzers, achieving average coverage improvements up to 26.45% in real-world standalone programs and 6.59% in FuzzBench programs over the state-of-the-art AFL++. In addition, it uncovers 20 unique bugs in popular real-world applications including eight that are previously unknown, showcasing real-world security impact.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper is about fuzzing techniques, which are only tangentially related to input generation for seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Pythia: Grammar-Based Fuzzing of REST APIs with Coverage-guided Feedback and Learning-based Mutations",
+    "paper_id": "https://arxiv.org/abs/2005.11498",
+    "arxiv_id": "https://arxiv.org/abs/2005.11498",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE",
+      "cs.LG"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Vaggelis Atlidakis",
+      "Roxana Geambasu",
+      "Patrice Godefroid",
+      "Marina Polishchuk",
+      "Baishakhi Ray"
+    ],
+    "abstract": "This paper introduces Pythia, the first fuzzer that augments grammar-based fuzzing with coverage-guided feedback and a learning-based mutation strategy for stateful REST API fuzzing. Pythia uses a statistical model to learn common usage patterns of a target REST API from structurally valid seed inputs. It then generates learning-based mutations by injecting a small amount of noise deviating from common usage patterns while still maintaining syntactic validity. Pythia's mutation strategy helps generate grammatically valid test cases and coverage-guided feedback helps prioritize the test cases that are more likely to find bugs. We present experimental evaluation on three production-scale, open-source cloud services showing that Pythia outperforms prior approaches both in code coverage and new bugs found. Using Pythia, we found 29 new bugs which we are in the process of reporting to the respective service owners.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on REST API fuzzing, using a method involving coverage-guided feedback and learning-based mutations, but does not address detecting seeded faults (mutants) in Python functions specifically."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "testRNN: Coverage-guided Testing on Recurrent Neural Networks",
+    "paper_id": "https://arxiv.org/abs/1906.08557",
+    "arxiv_id": "https://arxiv.org/abs/1906.08557",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE",
+      "cs.LG",
+      "cs.SE"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Wei Huang",
+      "Youcheng Sun",
+      "Xiaowei Huang",
+      "James Sharp"
+    ],
+    "abstract": "Recurrent neural networks (RNNs) have been widely applied to various sequential tasks such as text processing, video recognition, and molecular property prediction. We introduce the first coverage-guided testing tool, coined testRNN, for the verification and validation of a major class of RNNs, long short-term memory networks (LSTMs). The tool implements a generic mutation-based test case generation method, and it empirically evaluates the robustness of a network using three novel LSTM structural test coverage metrics. Moreover, it is able to help the model designer go through the internal data flow processing of the LSTM layer. The tool is available through: https://github.com/TrustAI/testRNN under the BSD 3-Clause licence.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on RNNs and LSTMs, not on input generation for Python functions, and thus only shares a weak connection with the main topic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Coverage-Guided Pre-Silicon Fuzzing of Open-Source Processors based on Leakage Contracts",
+    "paper_id": "https://arxiv.org/abs/2511.08443",
+    "arxiv_id": "https://arxiv.org/abs/2511.08443",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Gideon Geier",
+      "Pariya Hajipour",
+      "Jan Reineke"
+    ],
+    "abstract": "Hardware-software leakage contracts have emerged as a formalism for specifying side-channel security guarantees of modern processors, yet verifying that a complex hardware design complies with its contract remains a major challenge. While verification provides strong guarantees, current verification approaches struggle to scale to industrial-sized designs. Conversely, prevalent hardware fuzzing approaches are designed to find functional correctness bugs, but are blind to information leaks like Spectre.\n  To bridge this gap, we introduce a novel and scalable approach: coverage-guided hardware-software contract fuzzing. Our methodology leverages a self-compositional framework to make information leakage directly observable as microarchitectural state divergence. The core of our contribution is a new, security-oriented coverage metric, Self-Composition Deviation (SCD), which guides the fuzzer to explore execution paths that violate the leakage contract. We implemented this approach and performed an extensive evaluation on two open-source RISC-V cores: the in-order Rocket Core and the complex out-of-order BOOM core. Our results demonstrate that coverage-guided strategies outperform unguided fuzzing and that increased microarchitectural coverage leads to a faster discovery of security vulnerabilities in the BOOM core.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on coverage-guided fuzzing for hardware security in processors, not on Python environments or detecting seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "TensorFuzz: Debugging Neural Networks with Coverage-Guided Fuzzing",
+    "paper_id": "https://arxiv.org/abs/1807.10875",
+    "arxiv_id": "https://arxiv.org/abs/1807.10875",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Augustus Odena",
+      "Ian Goodfellow"
+    ],
+    "abstract": "Machine learning models are notoriously difficult to interpret and debug. This is particularly true of neural networks. In this work, we introduce automated software testing techniques for neural networks that are well-suited to discovering errors which occur only for rare inputs. Specifically, we develop coverage-guided fuzzing (CGF) methods for neural networks. In CGF, random mutations of inputs to a neural network are guided by a coverage metric toward the goal of satisfying user-specified constraints. We describe how fast approximate nearest neighbor algorithms can provide this coverage metric. We then discuss the application of CGF to the following goals: finding numerical errors in trained neural networks, generating disagreements between neural networks and quantized versions of those networks, and surfacing undesirable behavior in character level language models. Finally, we release an open source library called TensorFuzz that implements the described techniques.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on debugging neural networks with coverage-guided fuzzing, not on seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Using Relative Lines of Code to Guide Automated Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2103.07006",
+    "arxiv_id": "https://arxiv.org/abs/2103.07006",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Josie Holmes",
+      "Iftekhar Ahmed",
+      "Caius Brindescu",
+      "Rahul Gopinath",
+      "He Zhang",
+      "Alex Groce"
+    ],
+    "abstract": "Raw lines of code (LOC) is a metric that does not, at first glance, seem extremely useful for automated test generation. It is both highly language-dependent and not extremely meaningful, semantically, within a language: one coder can produce the same effect with many fewer lines than another. However, relative LOC , between components of the same project, turns out to be a highly useful metric for automated testing. In this article, we make use of a heuristic based on LOC counts for tested functions to dramatically improve the effectiveness of automated test generation. This approach is particularly valuable in languages where collecting code coverage data to guide testing has a very high overhead. We apply the heuristic to property-based Python testing using the TSTL (Template Scripting Testing Language) tool. In our experiments, the simple LOC heuristic can improve branch and statement coverage by large margins (often more than 20%, up to 40% or more) and improve fault detection by an even larger margin (usually more than 75% and up to 400% or more). The LOC heuristic is also easy to combine with other approaches and is comparable to, and possibly more effective than, two well-established approaches for guiding random testing.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper touches on automated test generation in Python, which is related but not specific to coverage-guided versus random input generation for detecting mutants."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Software Engineering and Methodology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3090763333",
+      "cited_by_count": 16
+    }
+  },
+  {
+    "title": "An empirical study of automated unit test generation for Python",
+    "paper_id": "https://arxiv.org/abs/2111.05003",
+    "arxiv_id": "https://arxiv.org/abs/2111.05003",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Stephan Lukasczyk",
+      "Florian Kroiß",
+      "Gordon Fraser"
+    ],
+    "abstract": "Abstract Various mature automated test generation tools exist for statically typed programming languages such as Java. Automatically generating unit tests for dynamically typed programming languages such as Python, however, is substantially more difficult due to the dynamic nature of these languages as well as the lack of type information. Our Pynguin framework provides automated unit test generation for Python. In this paper, we extend our previous work on Pynguin to support more aspects of the Python language, and by studying a larger variety of well-established state of the art test-generation algorithms, namely DynaMOSA, MIO, and MOSA. Furthermore, we improved our Pynguin tool to generate regression assertions, whose quality we also evaluate. Our experiments confirm that evolutionary algorithms can outperform random test generation also in the context of Python, and similar to the Java world, DynaMOSA yields the highest coverage results. However, our results also demonstrate that there are still fundamental remaining issues, such as inferring type information for code without this information, currently limiting the effectiveness of test generation for Python.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on automated test generation tools and techniques for Python, not specifically on coverage-guided versus random input generation for detecting faults."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Empirical Software Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3212260724",
+      "cited_by_count": 77
+    }
+  },
+  {
+    "title": "Generating Python Mutants From Bug Fixes Using Neural Machine Translation",
+    "paper_id": "https://doi.org/10.1109/access.2023.3302695",
+    "arxiv_id": "https://doi.org/10.1109/access.2023.3302695",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Sergen Aşik",
+      "Uğur Yayan"
+    ],
+    "abstract": "Due to the fast-paced development of technology, the software has become a crucial aspect of modern life, facilitating the operation and management of hardware devices. Nevertheless, using substandard software can result in severe complications for users, putting human lives at risk. This underscores the significance of error-free and premium-quality software. Verification and validation are essential in ensuring high-quality software development; software testing is integral to this process. Although code coverage is a prevalent method for assessing the efficacy of test suites, it has some limitations. Therefore, mutation testing is proposed as a remedy to tackle these limitations. Furthermore, mutation testing is recognized as a method for directing test case creation and evaluating the effectiveness of test suites. Our proposed method involves autonomously learning mutations from faults in real-world software applications. Firstly, our approach involves extracting bug fixes at the method-level, classifying them according to mutation types, and performing code abstraction. Subsequently, the approach utilizes a deep learning technique based on neural machine translation to develop mutation models. Our method has been trained and assessed using approximately ~588k bug fix commits extracted from GitHub. The results of our experimental assessment indicate that our models can forecast mutations resembling resolved bugs in 6% to 35% of instances. The models effectively revert fixed code to its original buggy version, reproducing the original bug and generating various other buggy codes with up to 94% accuracy. More than 96% of the generated mutants also demonstrate lexical and syntactic accuracy.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on Python mutant generation using machine learning, mentioning mutation testing but not empirical results for coverage-guided vs. random input generation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4385626895",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Fault-driven mutation testing for Python",
+    "paper_id": "https://openalex.org/W7139531172",
+    "arxiv_id": "https://openalex.org/W7139531172",
+    "source": "openalex",
+    "categories": [],
+    "published_year": null,
+    "authors": [
+      "Ghazal Neisi Minaei"
+    ],
+    "abstract": "Mutation testing is an effective method for assessing test adequacy by introducing artificial faults into programs.However, existing mutation testing techniques often overlook features unique to dynamic languages like Python.In this work, we present a set of seven mutation operators inspired by common anti-patterns in Python programs.We propose a mutation testing technique that leverages a combination of static and dynamic analyses to apply these operators, with a focus on reducing the generation of equivalent mutants.We implement our approach in a tool called Flame and evaluate its effectiveness on 15 opensource Python applications.Our results show that Flame revealed previously undetected weaknesses in the test suites for each category of the introduced mutants, while maintaining an average equivalent mutant rate of approximately 2%.This suggests Flame could be effective and complementary to prior techniques in assessing Python test suite adequacy and that it can guide improvements in test quality for Python programs.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper presents mutation testing in Python, which relates to the topic but does not focus specifically on empirical results comparing coverage-guided versus random input generation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Summit (Simon Fraser University)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7139531172",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Coverage-Guided Testing for Recurrent Neural Networks",
+    "paper_id": "https://arxiv.org/abs/1911.01952",
+    "arxiv_id": "https://arxiv.org/abs/1911.01952",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Wei Huang",
+      "Youcheng Sun",
+      "Xingyu Zhao",
+      "James Sharp",
+      "Wenjie Ruan",
+      "Jie Meng",
+      "Xiaowei Huang"
+    ],
+    "abstract": "Recurrent neural networks (RNNs) have been applied to a broad range of applications, including natural language processing, drug discovery, and video recognition. Their vulnerability to input perturbation is also known. Aligning with a view from software defect detection, this article aims to develop a coverage-guided testing approach to systematically exploit the internal behavior of RNNs, with the expectation that such testing can detect defects with high possibility. Technically, the long short-term memory network (LSTM), a major class of RNNs, is thoroughly studied. A family of three test metrics are designed to quantify not only the values but also the temporal relations (including both stepwise and bounded-length) exhibited when LSTM processing inputs. A genetic algorithm is applied to efficiently generate test cases. The test metrics and test case generation algorithm are implemented into a tooltestRNN, which is then evaluated on a set of LSTM benchmarks. Experiments confirm thattestRNNhas advantages over the state-of-the-art tool DeepStellar and attack-based defect detection methods, owing to its working with finer temporal semantics and the consideration of the naturalness of input perturbation. Furthermore,testRNNenables meaningful information to be collected and exhibited for users to understand the testing results, which is an important step toward interpretable neural network testing.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on coverage-guided testing of recurrent neural networks, which is a different domain and task than detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Reliability",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3013948624",
+      "cited_by_count": 55
+    }
+  },
+  {
+    "title": "An empirical study of fault localization in Python programs",
+    "paper_id": "https://arxiv.org/abs/2305.19834",
+    "arxiv_id": "https://arxiv.org/abs/2305.19834",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Mohammad Rezaalipour",
+      "Carlo A. Furia"
+    ],
+    "abstract": "Abstract Despite its massive popularity as a programming language, especially in novel domains like data science programs, there is comparatively little research about fault localization that targets Python. Even though it is plausible that several findings about programming languages like C/C++ and Java—the most common choices for fault localization research—carry over to other languages, whether the dynamic nature of Python and how the language is used in practice affect the capabilities of classic fault localization approaches remain open questions to investigate. This paper is the first multi-family large-scale empirical study of fault localization on real-world Python programs and faults. Using Zou et al.’s recent large-scale empirical study of fault localization in Java (Zou et al. 2021) as the basis of our study, we investigated the effectiveness (i.e., localization accuracy), efficiency (i.e., runtime performance), and other features (e.g., different entity granularities) of seven well-known fault-localization techniques in four families (spectrum-based, mutation-based, predicate switching, and stack-trace based) on 135 faults from 13 open-source Python projects from the BugsInPy curated collection (Widyasari et al. 2020). The results replicate for Python several results known about Java, and shed light on whether Python’s peculiarities affect the capabilities of fault localization. The replication package that accompanies this paper includes detailed data about our experiments, as well as the tool FauxPy that we implemented to conduct the study.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related through its focus on Python, but it addresses fault localization rather than input generation for detecting faults."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Empirical Software Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4399643987",
+      "cited_by_count": 12
+    }
+  },
+  {
+    "title": "Type-aware LLM-based Test Generation for Python Programs",
+    "paper_id": "https://arxiv.org/abs/2503.14000",
+    "arxiv_id": "https://arxiv.org/abs/2503.14000",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Runlin Liu",
+      "Zhe Zhang",
+      "Yu Hu",
+      "Yuhang Lin",
+      "Xiang Gao",
+      "Hailong Sun"
+    ],
+    "abstract": "Automated test generation has been extensively explored, yet generating high-quality tests for Python programs remains particularly challenging. Because of Python’s dynamic typing features, existing approaches, ranging from search-based software testing (SBST) to recent LLM-driven techniques, are often prone to type errors. Hence, existing methods often generate invalid inputs and semantically inconsistent test cases, which ultimately undermine their practical effectiveness. To address these limitations, we present Test4Py, a novel framework that enhances type correctness in automated test generation for Python. Test4Py leverages the program’s call graph to capture richer contextual information about parameters, and introduces a behavior-based type inference mechanism that accurately infers parameter types and constructs valid test inputs. Beyond input construction, Test4Py integrates an iterative repair procedure that progressively refines generated test cases to improve coverage. In an evaluation on 183 real-world Python modules, Test4Py achieved an average line coverage of 83.0% and branch coverage of 70.8%, outperforming state-of-the-art tools by 7.2% and 8.4% in relative gains, respectively.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to Python test generation, which touches on the subtopic, but focuses on LLM-based methods and type errors rather than coverage-guided input generation or empirical results."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Software Engineering and Methodology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7169841021",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Comparative Protein Structure Modeling Using MODELLER",
+    "paper_id": "https://doi.org/10.1002/cpbi.3",
+    "arxiv_id": "https://doi.org/10.1002/cpbi.3",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "Benjamin Webb",
+      "Andrej Šali"
+    ],
+    "abstract": "Abstract Comparative protein structure modeling predicts the three‐dimensional structure of a given protein sequence (target) based primarily on its alignment to one or more proteins of known structure (templates). The prediction process consists of fold assignment, target‐template alignment, model building, and model evaluation. This unit describes how to calculate comparative models using the program MODELLER and how to use the ModBase database of such models, and discusses all four steps of comparative modeling, frequently observed errors, and some applications. Modeling lactate dehydrogenase from Trichomonas vaginalis (TvLDH) is described as an example. The download and installation of the MODELLER software is also described. © 2016 by John Wiley & Sons, Inc.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on protein structure modeling, which is unrelated to input generation for Python function testing."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Current Protocols in Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4211196614",
+      "cited_by_count": 4348
+    }
+  },
+  {
+    "title": "Shifting the limits in wheat research and breeding using a fully annotated reference genome",
+    "paper_id": "https://doi.org/10.1126/science.aar7191",
+    "arxiv_id": "https://doi.org/10.1126/science.aar7191",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "R. Appels",
+      "Kellye Eversole",
+      "Nils Stein",
+      "C. Feuillet",
+      "Beat Keller",
+      "Jane Rogers",
+      "Curtis Jerry Pozniak",
+      "Frédéric Choulet",
+      "Assaf Distelfeld",
+      "Jesse Poland",
+      "Gil Ronen",
+      "Andrew G. Sharpe",
+      "Omer Barad",
+      "Kobi Baruch",
+      "Gabriel Keeble‐Gagnère",
+      "Martin Mascher",
+      "Gil Ben-Zvi",
+      "Ambre-Aurore Josselin",
+      "Axel Himmelbach",
+      "François Balfourier",
+      "Juan Jose Gutierrez-Gonzalez",
+      "Matthew Hayden",
+      "ChuShin Koh",
+      "Gary J. Muehlbauer",
+      "Raj Pasam",
+      "Etienne Paux",
+      "Philippe Rigault",
+      "Josquin F. G. Tibbits",
+      "Vijay Kumar Tiwari",
+      "M. Spannagl",
+      "Daniel Lang",
+      "Heidrun Gundlach",
+      "Georg Haberer",
+      "Klaus Mayer",
+      "Danara Ormanbekova",
+      "Verena M. Prade",
+      "Hana Šimková",
+      "Thomas Wicker",
+      "David Swarbreck",
+      "Hélène Rimbert",
+      "Marius Felder",
+      "Nicolas Guilhot",
+      "Gemy Kaithakottil",
+      "Jens Keilwagen",
+      "Philippe Leroy",
+      "Thomas M. Lux",
+      "Sven Olaf Twardziok",
+      "Luca Venturini",
+      "Angéla Juhász",
+      "Michaël Abrouk",
+      "Iris Fischer",
+      "Cristóbal Uauy",
+      "Philippa Borrill",
+      "Ricardo Humberto Ramirez-Gonzalez",
+      "Dominique Arnaud",
+      "Smahane Chalabi",
+      "Boulos Chalhoub",
+      "Aron T. Cory",
+      "Raju S. S. Datla",
+      "Mark W. Davey",
+      "John J. M. R. Jacobs",
+      "Stephen J. Robinson",
+      "Burkhard Steuernagel",
+      "Frédéric Van Ex",
+      "Brande B. H. Wulff",
+      "Moussa Benhamed",
+      "Abdelhafid Bendahmane",
+      "Lorenzo Concia",
+      "David Latrasse",
+      "Jan Bartoš",
+      "Arnaud Bellec",
+      "Hélène Bergès",
+      "Jaroslav Doležel",
+      "Zeev Frenkel",
+      "Bikram Gill",
+      "Abraham B. Korol",
+      "Thomas Letellier",
+      "Odd‐Arne Olsen",
+      "Kuldeep Singh",
+      "Miroslav Valárik",
+      "Edwin van der Vossen",
+      "Sonia Vautrin",
+      "Song Weining",
+      "Tzion Fahima",
+      "Vladimir Glikson",
+      "Dina Raats",
+      "Jarmila Číhalíková",
+      "Helena Toegelová",
+      "Jan Vrána",
+      "Pierre Sourdille",
+      "Benoît Darrier",
+      "Delfina Barabaschi",
+      "Luigi Cattivelli",
+      "Pilar Hernández",
+      "Sergio Gálvez",
+      "Hikmet Budak",
+      "Jonathan D. G. Jones",
+      "Kamil Witek",
+      "Guotai Yu",
+      "Ian Small"
+    ],
+    "abstract": "An annotated reference sequence representing the hexaploid bread wheat genome in 21 pseudomolecules has been analyzed to identify the distribution and genomic context of coding and noncoding elements across the A, B, and D subgenomes. With an estimated coverage of 94% of the genome and containing 107,891 high-confidence gene models, this assembly enabled the discovery of tissue- and developmental stage-related coexpression networks by providing a transcriptome atlas representing major stages of wheat development. Dynamics of complex gene families involved in environmental adaptation and end-use quality were revealed at subgenome resolution and contextualized to known agronomic single-gene or quantitative trait loci. This community resource establishes the foundation for accelerating wheat research and application through improved understanding of wheat biology and genomics-assisted breeding.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on wheat genomics and breeding, unrelated to input generation or fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2886785109",
+      "cited_by_count": 3108
+    }
+  },
+  {
+    "title": "A Survey on Knowledge Graphs: Representation, Acquisition, and Applications",
+    "paper_id": "https://arxiv.org/abs/2002.00388",
+    "arxiv_id": "https://arxiv.org/abs/2002.00388",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Shaoxiong Ji",
+      "Shirui Pan",
+      "Erik Cambria",
+      "Pekka Marttinen",
+      "Philip S. Yu"
+    ],
+    "abstract": "Human knowledge provides a formal understanding of the world. Knowledge graphs that represent structural relations between entities have become an increasingly popular research direction toward cognition and human-level intelligence. In this survey, we provide a comprehensive review of the knowledge graph covering overall research topics about: 1) knowledge graph representation learning; 2) knowledge acquisition and completion; 3) temporal knowledge graph; and 4) knowledge-aware applications and summarize recent breakthroughs and perspective directions to facilitate future research. We propose a full-view categorization and new taxonomies on these topics. Knowledge graph embedding is organized from four aspects of representation space, scoring function, encoding models, and auxiliary information. For knowledge acquisition, especially knowledge graph completion, embedding methods, path inference, and logical rule reasoning are reviewed. We further explore several emerging topics, including metarelational learning, commonsense reasoning, and temporal knowledge graphs. To facilitate future research on knowledge graphs, we also provide a curated collection of data sets and open-source libraries on different tasks. In the end, we have a thorough outlook on several promising research directions.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on knowledge graphs and has no relevance to coverage-guided or random input generation for fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3003265726",
+      "cited_by_count": 3035
+    }
+  },
+  {
+    "title": "Integrated Genomic Characterization of Pancreatic Ductal Adenocarcinoma",
+    "paper_id": "https://doi.org/10.1016/j.ccell.2017.07.007",
+    "arxiv_id": "https://doi.org/10.1016/j.ccell.2017.07.007",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Benjamin J. Raphael",
+      "Ralph H. Hruban",
+      "Andrew J. Aguirre",
+      "Richard A. Moffitt",
+      "Jen Jen Yeh",
+      "Chip Stewart",
+      "A. Gordon Robertson",
+      "Andrew D. Cherniack",
+      "Manaswi Gupta",
+      "Gad A. Getz",
+      "Stacey Gabriel",
+      "Matthew M. Meyerson",
+      "Carrie Cibulskis",
+      "Suzanne S. Fei",
+      "Toshinori Hinoue",
+      "Hui Shen",
+      "Peter W. Laird",
+      "Shiyun Ling",
+      "Yiling Lu",
+      "Gordon Brent Mills",
+      "Rehan Akbani",
+      "Phillipe Loher",
+      "Eric R. Londin",
+      "Isidore Rigoutsos",
+      "Aristeidis G. Telonis",
+      "Ewan A. Gibb",
+      "Anna Goldenberg",
+      "Aziz M. Mezlini",
+      "Katherine A. Hoadley",
+      "Eric Andrew Collisson",
+      "Eric S. Lander",
+      "Bradley A. Murray",
+      "Julian M. Hess",
+      "Mara W. Rosenberg",
+      "Louis Bergelson",
+      "Hailei Zhang",
+      "Juok Cho",
+      "Grace Tiao",
+      "Jaegil Kim",
+      "Dimitri G. Livitz",
+      "Ignaty Leshchiner",
+      "Brendan Michael Reardon",
+      "Eliezer M. Van Allen",
+      "Atanas Kamburov",
+      "Rameen Beroukhim",
+      "Gordon Saksena",
+      "Steven E. Schumacher",
+      "Michael S. Noble",
+      "David I. Heiman",
+      "Nils Gehlenborg",
+      "Jaegil Kim",
+      "Michael S. Lawrence",
+      "Volkan N. Adsay",
+      "Gloria M. Petersen",
+      "David S. Klimstra",
+      "Nabeel M. Bardeesy",
+      "Mark D.M. Leiserson",
+      "Reanne Bowlby",
+      "Katayoon Kasaian",
+      "İnanç Birol",
+      "Karen Mungall",
+      "Sara Sadeghi",
+      "John N. Weinstein",
+      "Paul T. Spellman",
+      "Yuexin Liu",
+      "Laufey Thora Amundadottir",
+      "Joel E. Tepper",
+      "Aatur Dilip Singhi",
+      "Rajiv Dhir",
+      "Paul Drwiega",
+      "Thomas C. Smyrk",
+      "Lizhi Zhang",
+      "Paula Kim",
+      "Jay Bowen",
+      "Jessica Frick",
+      "Julie M. Gastier",
+      "Mark Gerken",
+      "Kevin W. Lau",
+      "Kristen Leraas",
+      "Tara M. Lichtenberg",
+      "Nilsa C. Ramirez",
+      "Jeremy Renkel",
+      "Mark E. Sherman",
+      "Lisa Wise",
+      "Peggy Yena",
+      "Erik J. Zmuda",
+      "Juliann Shih",
+      "Adrian Ally",
+      "Miruna Balasundaram",
+      "Rebecca Birch Carlsen",
+      "Andy Chu",
+      "Eric Chuah",
+      "Amanda Clarke",
+      "Noreen Dhalla",
+      "Robert A. Holt",
+      "Steven J.M. Jones",
+      "Darlene Lee",
+      "Yussanne P. Ma",
+      "Marco A. Marra",
+      "Michael Mayo"
+    ],
+    "abstract": "We performed integrated genomic, transcriptomic, and proteomic profiling of 150 pancreatic ductal adenocarcinoma (PDAC) specimens, including samples with characteristic low neoplastic cellularity. Deep whole-exome sequencing revealed recurrent somatic mutations in KRAS, TP53, CDKN2A, SMAD4, RNF43, ARID1A, TGFβR2, GNAS, RREB1, and PBRM1. KRAS wild-type tumors harbored alterations in other oncogenic drivers, including GNAS, BRAF, CTNNB1, and additional RAS pathway genes. A subset of tumors harbored multiple KRAS mutations, with some showing evidence of biallelic mutations. Protein profiling identified a favorable prognosis subset with low epithelial-mesenchymal transition and high MTOR pathway scores. Associations of non-coding RNAs with tumor-specific mRNA subtypes were also identified. Our integrated multi-platform analysis reveals a complex molecular landscape of PDAC and provides a roadmap for precision medicine.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on genomic characterization of pancreatic ductal adenocarcinoma, which is unrelated to input generation techniques for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Cancer Cell",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2748710555",
+      "cited_by_count": 2007
+    }
+  },
+  {
+    "title": "The ChEMBL Database in 2023: a drug discovery platform spanning multiple bioactivity data types and time periods",
+    "paper_id": "https://doi.org/10.1093/nar/gkad1004",
+    "arxiv_id": "https://doi.org/10.1093/nar/gkad1004",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Barbara Zdrazil",
+      "Eloy Félix",
+      "Fiona M. I. Hunter",
+      "Emma Jayne Manners",
+      "James Blackshaw",
+      "Sybilla Corbett",
+      "Marleen De Veij",
+      "Harris Ioannidis",
+      "David Méndez",
+      "Juan Felipe Mosquera Morales",
+      "María Paula Magariños",
+      "Nicolas Bosc",
+      "Ricardo Arcila",
+      "Tevfik Kizilören",
+      "Anna Gaulton",
+      "A. Patrícia Bento",
+      "Melissa F. Adasme",
+      "Peter Monecke",
+      "Gregory A. Landrum",
+      "Andrew R. Leach"
+    ],
+    "abstract": "ChEMBL (https://www.ebi.ac.uk/chembl/) is a manually curated, high-quality, large-scale, open, FAIR and Global Core Biodata Resource of bioactive molecules with drug-like properties, previously described in the 2012, 2014, 2017 and 2019 Nucleic Acids Research Database Issues. Since its introduction in 2009, ChEMBL's content has changed dramatically in size and diversity of data types. Through incorporation of multiple new datasets from depositors since the 2019 update, ChEMBL now contains slightly more bioactivity data from deposited data vs data extracted from literature. In collaboration with the EUbOPEN consortium, chemical probe data is now regularly deposited into ChEMBL. Release 27 made curated data available for compounds screened for potential anti-SARS-CoV-2 activity from several large-scale drug repurposing screens. In addition, new patent bioactivity data have been added to the latest ChEMBL releases, and various new features have been incorporated, including a Natural Product likeness score, updated flags for Natural Products, a new flag for Chemical Probes, and the initial annotation of the action type for ∼270 000 bioactivity measurements.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses the ChEMBL database for drug discovery, unrelated to input generation for fault detection in Python."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nucleic Acids Research",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4388455891",
+      "cited_by_count": 1548
+    }
+  },
+  {
+    "title": "Can Large Language Models Write Good Property-Based Tests?",
+    "paper_id": "https://arxiv.org/abs/2307.04346",
+    "arxiv_id": "https://arxiv.org/abs/2307.04346",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Vasudev Vikram",
+      "Caroline Lemieux",
+      "Joshua Sunshine",
+      "Rohan Padhye"
+    ],
+    "abstract": "Property-based testing (PBT), while an established technique in the software testing research community, is still relatively underused in real-world software. Pain points in writing property-based tests include implementing diverse random input generators and thinking of meaningful properties to test. Developers, however, are more amenable to writing documentation; plenty of library API documentation is available and can be used as natural language specifications for PBTs. As large language models (LLMs) have recently shown promise in a variety of coding tasks, we investigate using modern LLMs to automatically synthesize PBTs using two prompting techniques. A key challenge is to rigorously evaluate the LLM-synthesized PBTs. We propose a methodology to do so considering several properties of the generated tests: (1) validity, (2) soundness, and (3) property coverage, a novel metric that measures the ability of the PBT to detect property violations through generation of property mutants. In our evaluation on 40 Python library API methods across three models (GPT-4, Gemini-1.5-Pro, Claude-3-Opus), we find that with the best model and prompting approach, a valid and sound PBT can be synthesized in 2.4 samples on average. We additionally find that our metric for determining soundness of a PBT is aligned with human judgment of property assertions, achieving a precision of 100% and recall of 97%. Finally, we evaluate the property coverage of LLMs across all API methods and find that the best model (GPT-4) is able to automatically synthesize correct PBTs for 21% of properties extractable from API documentation.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on property-based testing and evaluating large language models in Python environments, not directly on coverage-guided versus random input generation for detecting mutants."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "PyVADesign: a python-based cloning tool for one-step generation of large mutant libraries",
+    "paper_id": "https://doi.org/10.1093/bioinformatics/btaf433",
+    "arxiv_id": "https://doi.org/10.1093/bioinformatics/btaf433",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Rosan C.M. Kuin",
+      "Meindert Hugo Lamers",
+      "Gerard J. P. van Westen"
+    ],
+    "abstract": "MOTIVATION: The generation and analysis of diverse mutants of a protein is a powerful tool for understanding protein function. However, generating such mutants can be time-consuming, while the commercial option of buying a series of mutant plasmids can be expensive. In contrast, the insertion of a synthesized double-stranded DNA (dsDNA) fragment into a plasmid is a fast and low-cost method to generate a large library of mutants with one or more point mutations, insertions, or deletions. RESULTS: To aid in the design of these DNA fragments, we have developed PyVADesign: a Python package that makes the design and ordering of dsDNA fragments straightforward and cost-effective. In PyVADesign, the mutations of interest are clustered in different cloning groups for efficient exchange into the target plasmid. Additionally, primers that prepare the target plasmid for insertion of the dsDNA fragment, as well as primers for sequencing, are automatically designed within the same program. AVAILABILITY AND IMPLEMENTATION: PyVADesign is open source and available at https://github.com/CDDLeiden/PyVADesign and archived via Zenodo (https://doi.org/10.5281/zenodo.15057525).",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on mutant generation for protein studies, unrelated to input generation for detecting Python function faults."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4413889154",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Combining Type Inference and Automated Unit Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2507.01477",
+    "arxiv_id": "https://arxiv.org/abs/2507.01477",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Lukas Krodinger",
+      "Stephan Lukasczyk",
+      "Gordon Fraser"
+    ],
+    "abstract": "Automated unit test generation is an established research field that has so far focused on statically-typed programming languages. The lack of type information in dynamically-typed programming languages, such as Python, inhibits test generators, which heavily rely on information about parameter and return types of functions to select suitable arguments when constructing test cases. Since automated test generators inherently rely on frequent execution of candidate tests, we make use of these frequent executions to address this problem by introducing type tracing, which extracts type-related information during execution and gradually refines the available type information. We implement type tracing as an extension of the Pynguin test-generation framework for Python, allowing it (i) to infer parameter types by observing how parameters are used during runtime, (ii) to record the types of values that function calls return, and (iii) to use this type information to increase code coverage. The approach leads to up to 87.8 % more branch coverage, improved mutation scores, and to type information of similar quality to that produced by other state-of-the-art type-inference tools.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses automated unit test generation in Python, which only weakly relates to coverage-guided versus random input generation for fault detection."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4417182962",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "CCCE: A Continuous Code Calibration Engine for Autonomous Enterprise Codebase Maintenance via Knowledge Graph Traversal and Adaptive Decision Gating",
+    "paper_id": "https://arxiv.org/abs/2604.13102",
+    "arxiv_id": "https://arxiv.org/abs/2604.13102",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE",
+      "cs.AI"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Santhosh Kusuma Kumar Parimi"
+    ],
+    "abstract": "Enterprise software organizations face an escalating challenge in maintaining the integrity, security, and freshness of codebases that span hundreds of repositories, multiple programming languages, and thousands of interdependent packages. Existing approaches to codebase maintenance -- including static analysis, software composition analysis (SCA), and dependency management tools -- operate in isolation, address only narrow subsets of maintenance concerns, and require substantial manual intervention to propagate changes across interconnected systems. We present the Continuous Code Calibration Engine (CCCE), an event-driven, AI-agentic system that autonomously maintains enterprise codebases throughout the Software Development Life Cycle (SDLC). The CCCE introduces three key technical innovations: (1) a dynamic knowledge graph with bidirectional traversal algorithms that simultaneously compute forward impact propagation and backward test adequacy analysis; (2) an adaptive multi-stage gating framework that classifies calibration actions into four risk tiers using learned risk-confidence scoring rather than static rules; and (3) a multi-model continuous learning architecture operating at multiple temporal scales to refine calibration strategies, risk models, and organizational policies from operational feedback. We formalize the system's graph model, traversal algorithms, and decision logic, and demonstrate through three representative enterprise scenarios that the CCCE reduces mean time to remediation by enabling coordinated, cross-repository calibrations with human-in-the-loop (HITL) oversight where appropriate. The system generates atomic, semantically verified patches with progressive validation and intelligent rollback capabilities, providing end-to-end traceability from triggering events through calibration execution and outcome learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on enterprise codebase maintenance via a continuous code calibration engine, unrelated to input generation for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "An Empirical Evaluation of Property-Based Testing in Python",
+    "paper_id": "https://doi.org/10.1145/3764068",
+    "arxiv_id": "https://doi.org/10.1145/3764068",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Savitha Ravi",
+      "Michael J. Coblenz"
+    ],
+    "abstract": "Property-based testing (PBT) is a testing methodology with origins in the functional programming community. In recent years, PBT libraries have been developed for non-functional languages, including Python. However, to date, there is little evidence regarding how effective property-based tests are at finding bugs, and whether some kinds of property-based tests might be more effective than others. To gather this evidence, we conducted a corpus study of 426 Python programs that use Hypothesis, Python’s most popular library for PBT. We developed formal definitions for 12 categories of property-based test and implemented an intraprocedural static analysis that categorizes tests. Then, we evaluated the efficacy of test suites of 40 projects using mutation testing, and found that on average, each property-based test finds about 50 times as many mutations as the average unit test. We also identified the categories with the tests most effective at finding mutations, finding that tests that look for exceptions, that test inclusion in collections, and that check types are over 19 times more effective at finding mutations than other kinds of property-based tests. Finally, we conducted a parameter sweep study to assess the strength of property-based tests as a function of the number of random inputs generated, finding that 76% of mutations found were found within the first 20 inputs.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper provides empirical results using property-based testing in Python, which is related to the topic of detecting mutants but does not directly compare coverage-guided versus random input generation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on Programming Languages",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4414978328",
+      "cited_by_count": 5
+    }
+  },
+  {
+    "title": "ConcoLixir: Reactive LLM Discovery Oracles for Python Concolic Testing",
+    "paper_id": "https://arxiv.org/abs/2606.26545",
+    "arxiv_id": "https://arxiv.org/abs/2606.26545",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Dong Chen",
+      "Chih-Duo Hong",
+      "Fang Yu"
+    ],
+    "abstract": "Concolic testing combines concrete execution with symbolic constraint solving, but Python programs expose recurring limits. Library calls can cause symbolic variables to downgrade to concrete values. Regular expressions, checksums, parsers, and other semantic operations can be hard to solve, and exploration can plateau on already covered paths. We present ConcoLixir, a reactive LLM extension for Python concolic execution. The LLM acts as a discovery oracle, not a replacement for the solver or a correctness oracle. It generates initial seeds, proposes concrete inputs after solver failures, and targets uncovered code when coverage stalls. Each candidate is executed concolically, and only observed coverage and collected path constraints guide later exploration. Across synthetic, real-world, and library targets, ConcoLixir improves mean line coverage over the baseline concolic tester without an LLM oracle by 8.6, 15.1, and 17.0 percentage points. The gains are strongest near semantic barriers and library boundaries, and the full evaluation costs \\$1.63 in API charges. These results show that bounded LLM discovery can complement symbolic reasoning without replacing it.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses concolic testing improvements, relevant to input generation but focuses on LLM in Python, not specifically on coverage-guided vs random input generation."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7166020132",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "SIMEXPLORER: A testing framework to detect elusive software faults",
+    "paper_id": "https://openalex.org/W2102274093",
+    "arxiv_id": "https://openalex.org/W2102274093",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Tingting Yu"
+    ],
+    "abstract": "Modern computer software systems are prone to various classes of runtime faults due to their reliance on features such as concurrency and peripheral devices such as sensors. Testing remains a common method for uncovering faults in these systems. However, commonly used testing techniques that execute the program with test inputs and inspect program outputs to detect failures are often ineffective on these systems. In addition, existing testing techniques focus primarily on single applications, neglecting elusive faults that occur at the whole-system level due to complex system event interactions. This research provides a framework, SIMEXPLORER, that allows engineers to effectively test for subtle and intermittent faults in modern software systems by providing them with greater observability and controllability. The testing framework first employs dynamic analysis techniques to observe system execution, identify program locations of interest, and report faults related to oracles. It next employs virtualization to achieve fine-grained controllability that exercises event interleavings that are likely to expose faults. The framework also supports testing of evolving software. The ultimate benefit of SIMEXPLORER is its ability to test for broader classes of elusive faults that cannot be effectively detected by existing approaches. These faults include: (1) concurrency faults between applications and hardware interrupts; (2) concurrency faults caused by improper shared resource accesses among multiple processes, and software signals; (3) violations of expected worst-case interrupt latencies (WCILs); and (4) data races induced in evolving software. Advisors: Gregg Rothermel and Witawas Srisa-an",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on a framework for detecting elusive faults in complex software systems, which is unrelated to input generation techniques for seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Lincoln (University of Nebraska)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2102274093",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "The Quality of Claude AI-authored Python Tests Is Not Weaker Than Human-authored Tests",
+    "paper_id": "https://arxiv.org/abs/2608.15188",
+    "arxiv_id": "https://arxiv.org/abs/2608.15188",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Douglas J. Leith"
+    ],
+    "abstract": "We evaluate the quality of Claude AI-written Python tests against human-written Python tests from two established open-source projects Django and Pandas. Hundreds of tests per corpus are scored under one identical protocol. Using one-sided non-inferiority bounds, we find that the tests written by recent Claude models (Sonnet/Opus 4.6 and later) are no weaker than the two human-written corpora. In this study: (i) the AI-written corpus is tests from real tools, not synthetic tests generated in isolation against a fixed target, the setup used by every other AI-test-generation study we are aware of; (ii) every test is individually scored under three independent fault-injection protocols plus a seven-axis qualitative design rubric, allowing methods to cross-validate each other; (iii) tests are scored individually, rather than suite-level, identifying exactly which specific tests need attention.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses the quality of AI-authored Python tests compared to human-authored tests, not directly related to input generation for fault detection."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7203694983",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Clotho: Measuring Task-Specific Pre-Generation Test Adequacy for LLM Inputs",
+    "paper_id": "https://arxiv.org/abs/2509.17314",
+    "arxiv_id": "https://arxiv.org/abs/2509.17314",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Juyeon Yoon",
+      "Somin Kim",
+      "ROBERT H. FELDT",
+      "Shin Yoo"
+    ],
+    "abstract": "Software increasingly relies on the emergent capabilities of Large Language Models (LLMs), from natural language understanding to program analysis and generation. Yet testing them on specific tasks remains difficult and costly: many prompts lack ground truths, forcing reliance on human judgments, while existing test adequacy measures typically rely on output uncertainty and thus are only available after full inference. A key challenge is to assess how useful a test input is in a way that reflects the demands of the task, ideally before even generating any output. We introduce Clotho, a task-specific, pre-generation test adequacy measure that estimates input difficulty directly from LLM hidden states. Given a large pool of unlabelled inputs for a specific task, Clotho uses a Gaussian Mixture Model (GMM) to adaptively sample the most informative cases for human labelling. Based on this reference set the GMM can then rank unseen inputs by their likelihood of failure. In our empirical evaluation across eight benchmark tasks and three open-weight LLMs, Clotho can predict failures with a ROC-AUC of 0.716, after labelling reference sets that are on average only 5.4% of inputs. It does so without generating any outputs, thereby significantly reducing LLM execution costs compared to output-based uncertainty or confidence measures. Comparison of Clotho and these post-generation adequacy measures shows that the two approaches complement each other. Crucially, we show that adequacy scores learnt from open-weight LLMs transfer effectively to proprietary models, extending the applicability of the approach. When prioritising test inputs for proprietary models, Clotho increases the average number of failing inputs from 18.7 to 42.5 out of 100, compared to random prioritisation.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on LLM input testing, not input generation methods for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on software engineering.",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4415254167",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "A Survey of Challenges in Spectrum-Based Software Fault Localization",
+    "paper_id": "https://doi.org/10.1109/access.2022.3144079",
+    "arxiv_id": "https://doi.org/10.1109/access.2022.3144079",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Qusay Idrees Sarhan",
+      "Árpád Beszédes"
+    ],
+    "abstract": "In software debugging, fault localization is the most difficult, expensive, tedious, and time-consuming task, particularly for large-scale software systems. This is due to the fact that it requires significant human participation and it is difficult to automate its sub-tasks. Therefore, there is a high demand for automatic fault localization techniques that can help software engineers effectively find the locations of faults with minimal human intervention. This has led to the proposal of implementing different types of such techniques. However, Spectrum Based Fault Localization (SBFL) is considered amongst the most prominent techniques in this respect due to its efficiency and effectiveness. In SBFL, the probability of each program element (e.g., statement, block, or function) being faulty is calculated based on the results of executing test cases and their corresponding code coverage information. However, SBFL techniques are not yet widely adopted in the industry. The rationale behind this is that they pose a number of issues and their performance is affected by several influential factors. For example, the characteristics of bugs, target programs, test suites, and supporting tools make their effectiveness differ dramatically from one case to another. There are massive studies on SBFL that cover its usage, formulas, performance, etc. So far, no dedicated survey points out comprehensively the issues of SBFL. In this paper, various SBFL challenges and issues have been identified, categorized, and discussed alongside many directions. Also, the paper raises awareness of the works being achieved to address the identified issues and suggests some potential solutions too.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on Spectrum-Based Fault Localization challenges, not on empirical results for input generation in Python environments."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4205250223",
+      "cited_by_count": 71
+    }
+  },
+  {
+    "title": "Learn&Fuzz: Machine Learning for Input Fuzzing",
+    "paper_id": "https://arxiv.org/abs/1701.07232",
+    "arxiv_id": "https://arxiv.org/abs/1701.07232",
+    "source": "arxiv",
+    "categories": [
+      "cs.AI",
+      "cs.CR",
+      "cs.LG",
+      "cs.PL",
+      "cs.SE"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Patrice Godefroid",
+      "Hila Peleg",
+      "Rishabh Singh"
+    ],
+    "abstract": "Fuzzing consists of repeatedly testing an application with modified, or fuzzed, inputs with the goal of finding security vulnerabilities in input-parsing code. In this paper, we show how to automate the generation of an input grammar suitable for input fuzzing using sample inputs and neural-network-based statistical machine-learning techniques. We present a detailed case study with a complex input format, namely PDF, and a large complex security-critical parser for this format, namely, the PDF parser embedded in Microsoft's new Edge browser. We discuss (and measure) the tension between conflicting learning and fuzzing goals: learning wants to capture the structure of well-formed inputs, while fuzzing wants to break that structure in order to cover unexpected code paths and find bugs. We also present a new algorithm for this learn&fuzz challenge which uses a learnt input probability distribution to intelligently guide where to fuzz inputs.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on machine learning for input fuzzing in security contexts, not on empirical results in coverage-guided or random input generation for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Low-Cost and Comprehensive Non-textual Input Fuzzing with LLM-Synthesized Input Generators",
+    "paper_id": "https://arxiv.org/abs/2501.19282",
+    "arxiv_id": "https://arxiv.org/abs/2501.19282",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Kunpeng Zhang",
+      "Zongjie Li",
+      "Daoyuan Wu",
+      "Shuai Wang",
+      "Xin Xia"
+    ],
+    "abstract": "Modern software often accepts inputs with highly complex grammars. Recent advances in large language models (LLMs) have shown that they can be used to synthesize high-quality natural language text and code that conforms to the grammar of a given input format. Nevertheless, LLMs are often incapable or too costly to generate non-textual outputs, such as images, videos, and PDF files. This limitation hinders the application of LLMs in grammar-aware fuzzing.\n  We present a novel approach to enabling grammar-aware fuzzing over non-textual inputs. We employ LLMs to synthesize and also mutate input generators, in the form of Python scripts, that generate data conforming to the grammar of a given input format. Then, non-textual data yielded by the input generators are further mutated by traditional fuzzers (AFL++) to explore the software input space effectively. Our approach, namely G2FUZZ, features a hybrid strategy that combines a holistic search driven by LLMs and a local search driven by industrial quality fuzzers. Two key advantages are: (1) LLMs are good at synthesizing and mutating input generators and enabling jumping out of local optima, thus achieving a synergistic effect when combined with mutation-based fuzzers; (2) LLMs are less frequently invoked unless really needed, thus significantly reducing the cost of LLM usage. We have evaluated G2FUZZ on a variety of input formats, including TIFF images, MP4 audios, and PDF files. The results show that G2FUZZ outperforms SOTA tools such as AFL++, Fuzztruction, and FormatFuzzer in terms of code coverage and bug finding across most programs tested on three platforms: UNIFUZZ, FuzzBench, and MAGMA.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on non-textual input fuzzing with LLMs and not on detecting seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4407091727",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Format-aware Learn&Fuzz: Deep Test Data Generation for Efficient Fuzzing",
+    "paper_id": "https://arxiv.org/abs/1812.09961",
+    "arxiv_id": "https://arxiv.org/abs/1812.09961",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Morteza Zakeri Nasrabadi",
+      "Saeed Parsa",
+      "Akram Kalaee"
+    ],
+    "abstract": "Appropriate test data is a crucial factor to reach success in dynamic software testing, e.g., fuzzing. Most of the real-world applications, however, accept complex structure inputs containing data surrounded by meta-data which is processed in several stages comprising of the parsing and rendering (execution). It makes the automatically generating efficient test data, to be non-trivial and laborious activity. The success of deep learning to cope in solving complex tasks especially in generative tasks has motivated us to exploit it in the context of complex test data generation. To do so, a neural language model (NLM) based on deep recurrent neural networks (RNNs) is used to learn the structure of complex input. Our approach generates new test data while distinguishes between data and meta-data that makes it possible to target both the parsing and rendering parts of software under test (SUT). Such test data can improve, input fuzzing. To assess the proposed approach, we developed a modular file format fuzzer, IUST-DeepFuzz. Our conducted experiments on the MuPDF, a lightweight and favorite portable document format (PDF) reader, reveal that IUST-DeepFuzz reaches high coverage of SUT in comparison with the state-of-the-art tools such as learn&fuzz, AFL, Augmented-AFL and random fuzzing. We also observed that the simpler deep learning models, the higher code coverage.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on deep test data generation for fuzzing, which is not relevant to coverage-guided or random input generation for seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Kaizen: Metamorphic Fuzzing and Differential Testing for LLM-Translated HPC Applications",
+    "paper_id": "https://arxiv.org/abs/2607.04058",
+    "arxiv_id": "https://arxiv.org/abs/2607.04058",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE",
+      "cs.PL"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Oscar Ludwig",
+      "Ninad Anklesaria",
+      "Zheming Jin",
+      "Swaroop Pophale",
+      "Kausar Moshood",
+      "Christian J. DeVore",
+      "Brandon Gill",
+      "Cassius Villareal",
+      "Keita Teranishi",
+      "Manish Motwani"
+    ],
+    "abstract": "Large language models (LLMs) are increasingly used to port scientific codes across heterogeneous high-performance computing (HPC) programming models, such as translating CUDA to OpenMP, OpenACC, Kokkos or SYCL. However, current evaluations use compilation success, token-level similarity, or developer-written tests from static benchmarks, which cannot reliably ensure behavioral correctness. We present Kaizen, a metamorphic fuzzing and differential testing framework for evaluating the correctness of LLM-translated HPC code. Kaizen uses metamorphic fuzzing via source-code mutation to generate semantically equivalent programs, grammar-based input fuzzing to explore behavioral diversity, and differential testing to expose semantic divergences between original and translated applications that compile and pass developer-written tests yet produce incorrect scientific results. We evaluate Kaizen on CUDA-to-OpenMP translation of 16 scientific applications from seven domains using three fine-tuned LLMs at kernel-level and full-program granularity. Our evaluation reveals that (1) compilation success is a poor proxy for correctness; (2) LLM-translated programs exhibit systematic compile-time error patterns, with nine categories for kernel-level translation and 27 for full-program translation; (3) semantic errors that survive compilation are often input-dependent and require differential testing to expose; and (4) full-program translation is substantially harder than kernel-level translation. These findings highlight the need for correctness-oriented evaluation of LLM-assisted HPC code translations.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on metamorphic fuzzing for HPC code translation, unrelated to testing Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Revisiting Neural Program Smoothing for Fuzzing",
+    "paper_id": "https://arxiv.org/abs/2309.16618",
+    "arxiv_id": "https://arxiv.org/abs/2309.16618",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE",
+      "cs.AI",
+      "cs.CR"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Maria-Irina Nicolae",
+      "Max Eisele",
+      "Andreas Zeller"
+    ],
+    "abstract": "Testing with randomly generated inputs (fuzzing) has gained significant traction due to its capacity to expose program vulnerabilities automatically. Fuzz testing campaigns generate large amounts of data, making them ideal for the application of machine learning (ML). Neural program smoothing (NPS), a specific family of ML-guided fuzzers, aims to use a neural network as a smooth approximation of the program target for new test case generation.\n  In this paper, we conduct the most extensive evaluation of NPS fuzzers against standard gray-box fuzzers (>11 CPU years and >5.5 GPU years), and make the following contributions: (1) We find that the original performance claims for NPS fuzzers do not hold; a gap we relate to fundamental, implementation, and experimental limitations of prior works. (2) We contribute the first in-depth analysis of the contribution of machine learning and gradient-based mutations in NPS. (3) We implement Neuzz++, which shows that addressing the practical limitations of NPS fuzzers improves performance, but that standard gray-box fuzzers almost always surpass NPS-based fuzzers. (4) As a consequence, we propose new guidelines targeted at benchmarking fuzzing based on machine learning, and present MLFuzz, a platform with GPU access for easy and reproducible evaluation of ML-based fuzzers. Neuzz++, MLFuzz, and all our data are public.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "Paper focuses on neural program smoothing and ML-based fuzzers, with no empirical results specifically for Python environments."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Leveraging type annotations for effective fuzzing of python programs",
+    "paper_id": "https://openalex.org/W7221416258",
+    "arxiv_id": "https://openalex.org/W7221416258",
+    "source": "openalex",
+    "categories": [],
+    "published_year": null,
+    "authors": [],
+    "abstract": "Python is among the most popular programming languages, and it powers software systems across diverse domains. Ensuring Python-language systems can grow sustainably is a pressing challenge, complicated by Python's lack of static typing. Optional type annotations have been added to Python to address this, and static type checkers have emerged to offer some compile-time guarantees, but these tools often emit false positives, and there is evidence that developers have been slow to adopt them. To complement these existing Python code analysis tools, we propose and implement a novel approach, Type Hint Fuzzing. Type Hint Fuzzing leverages type annotations to automatically perform coverage-guided mutational fuzzing, an extremely successful software testing technique, in a target codebase. Because Type Hint Fuzzing executes the code, every issue found has an associated counterexample that triggers it, precluding false positives. Three key developments enable the Type Hint Fuzzing tool's implementation: 1) a model of Python's type system in the ACL2 Sedan theorem prover, with custom enumerators for primitive types 2) a type checker plugin that extracts type annotation information, and 3) a custom input encoding that is amenable to mutational fuzzing while preserving decodability. In this thesis, we elaborate on these developments and perform a rigorous evaluation to assess the performance of the tool. In our evaluation, we first compare the custom encoding to pickle, the de facto object serializer in Python, and find that the custom encoding is unequivocally better for fuzzing. Secondly, we explore various tool configurations to understand the effect of hyperparameters on fuzzing performance. We draw some conclusions, and find that more work is needed to fully understand these effects. Finally, we report issues that the tool found in the set of target repositories. Three bug reports have been accepted as legitimate by open-source maintainers, and two of them have been patched. We conclude with extensive discussion of the results and avenues of future work to build on this promising approach. --Author's abstract",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses coverage-guided fuzzing, related to the main topic, but focuses on type annotations in Python rather than empirical results of fault detection."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Digital Repository Service (Northeastern University)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7221416258",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Mutational Fuzz Testing for Constraint Modeling Systems",
+    "paper_id": "https://doi.org/10.4230/lipics.cp.2024.29",
+    "arxiv_id": "https://doi.org/10.4230/lipics.cp.2024.29",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Vanroose, Wout",
+      "Bleukx, Ignace",
+      "Devriendt, Jo",
+      "Tsouros, Dimos",
+      "Verhaeghe, Hélène",
+      "Guns, Tias"
+    ],
+    "abstract": "Constraint programming (CP) modeling languages, like MiniZinc, Essence and CPMpy, play a crucial role in making CP technology accessible to non-experts. Both solver-independent modeling frameworks and solvers themselves are complex pieces of software that can contain bugs, which undermines their usefulness. Mutational fuzz testing is a way to test complex systems by stochastically mutating input and verifying preserved properties of the mutated output. We investigate different mutations and verification methods that can be used on the constraint specifications directly. This includes methods proposed in the context of SMT problem specifications, as well as new methods related to global constraints, optimization, and solution counting/preservation. Our results show that such a fuzz testing approach improves the overall code coverage of a modeling system compared to only unit testing, and is able to find bugs in the whole toolchain, from the modeling language transformations themselves to the underlying solvers.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on mutational fuzz testing in constraint modeling systems, which is a different domain and task than detecting seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "DROPS (Schloss Dagstuhl – Leibniz Center for Informatics)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3104449953",
+      "cited_by_count": 43
+    }
+  },
+  {
+    "title": "Coverage-guided tensor compiler fuzzing with joint IR-pass mutation",
+    "paper_id": "https://arxiv.org/abs/2202.09947",
+    "arxiv_id": "https://arxiv.org/abs/2202.09947",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Jiawei Liu",
+      "Yuxiang Wei",
+      "Sen Yang",
+      "Yinlin Deng",
+      "Lingming Zhang"
+    ],
+    "abstract": "In the past decade, Deep Learning (DL) systems have been widely deployed in various application domains to facilitate our daily life, e.g., natural language processing, healthcare, activity recognition, and autonomous driving. Meanwhile, it is extremely challenging to ensure the correctness of DL systems (e.g., due to their intrinsic nondeterminism), and bugs in DL systems can cause serious consequences and may even threaten human lives. In the literature, researchers have explored various techniques to test, analyze, and verify DL models, since their quality directly affects the corresponding system behaviors. Recently, researchers have also proposed novel techniques for testing the underlying operator-level DL libraries (such as TensorFlow and PyTorch), which provide general binary implementations for each high-level DL operator and are the foundation for running DL models on different hardware platforms. However, there is still limited work targeting the reliability of the emerging tensor compilers (also known as DL compilers), which aim to automatically compile high-level tensor computation graphs directly into high-performance binaries for better efficiency, portability, and scalability than traditional operator-level libraries. Therefore, in this paper, we target the important problem of tensor compiler testing, and have proposed Tzer, a practical fuzzing technique for the widely used TVM tensor compiler. Tzer focuses on mutating the low-level Intermediate Representation (IR) for TVM due to the limited mutation space for the high-level IR. More specifically, Tzer leverages both general-purpose and tensor-compiler-specific mutators guided by coverage feedback for diverse and evolutionary IR mutation; furthermore, since tensor compilers provide various passes (i.e., transformations) for IR optimization, Tzer also performs pass mutation in tandem with IR mutation for more effective fuzzing. Our experimental results show that Tzer substantially outperforms existing fuzzing techniques on tensor compiler testing, with 75% higher coverage and 50% more valuable tests than the 2nd-best technique. Also, different components of Tzer have been validated via ablation study. To date, Tzer has detected 49 previously unknown bugs for TVM, with 37 bugs confirmed and 25 bugs fixed (PR merged).",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on tensor compiler fuzzing, not on coverage-guided input generation for detecting mutants in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on Programming Languages",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4221144766",
+      "cited_by_count": 53
+    }
+  },
+  {
+    "title": "Hybrid Fuzzing with LLM-Guided Input Mutation and Semantic Feedback",
+    "paper_id": "https://arxiv.org/abs/2511.03995",
+    "arxiv_id": "https://arxiv.org/abs/2511.03995",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Lin, Shiyin"
+    ],
+    "abstract": "Software fuzzing has become a cornerstone in automated vulnerability discovery, yet existing mutation strategies often lack semantic awareness, leading to redundant test cases and slow exploration of deep program states. In this work, I present a hybrid fuzzing framework that integrates static and dynamic analysis with Large Language Model (LLM)-guided input mutation and semantic feedback. Static analysis extracts control-flow and data-flow information, which is transformed into structured prompts for the LLM to generate syntactically valid and semantically diverse inputs. During execution, I augment traditional coverage-based feedback with semantic feedback signals-derived from program state changes, exception types, and output semantics-allowing the fuzzer to prioritize inputs that trigger novel program behaviors beyond mere code coverage. I implement our approach atop AFL++, combining program instrumentation with embedding-based semantic similarity metrics to guide seed selection. Evaluation on real-world open-source targets, including libpng, tcpdump, and sqlite, demonstrates that our method achieves faster time-to-first-bug, higher semantic diversity, and a competitive number of unique bugs compared to state-of-the-art fuzzers. This work highlights the potential of combining LLM reasoning with semantic-aware feedback to accelerate and deepen vulnerability discovery.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on hybrid fuzzing for vulnerability discovery, with specific targets unrelated to detecting seeded faults in Python, making it not relevant."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4416023734",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Mutation Testing with Machine Learning Approaches for Fuzzing, Smart Contracts, and Automated Repair: A Critical Survey",
+    "paper_id": "https://doi.org/10.21275/sr26313164836",
+    "arxiv_id": "https://doi.org/10.21275/sr26313164836",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Sobhan Kumar Bedajna",
+      "Sudipta Roy"
+    ],
+    "abstract": "This study critically examines mutation testing enhanced by machine learning across fuzzing systems, browser-based applications, integer overflow detection in smart contracts, and heuristic-based automated program repair. The analysis synthesizes recent literature to identify methodological trends, strengths, and unresolved limitations. Comparative evaluation indicates that reinforcement learning improves input scheduling and mutation efficiency but often lacks semantic understanding and computational scalability. Domain-specific mutation strategies demonstrate effectiveness in vulnerability detection yet remain limited in the process of generalization. The study highlights the need for intelligent mutation frameworks that integrate semantic modelling and cost-aware execution strategies. The findings guide the development of scalable, context-aware mutation testing methodologies.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper covers mutation testing in various domains but does not focus on detecting seeded faults in Python functions, making the connection weak."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Science and Research (IJSR)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7138975705",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "RW‐Fuzzer: A Fuzzing Method for Vulnerability Mining on Router Web Interface",
+    "paper_id": "https://doi.org/10.1155/2022/5311295",
+    "arxiv_id": "https://doi.org/10.1155/2022/5311295",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Longjuan Wang",
+      "Chunjie Cao",
+      "Jun Ye",
+      "Wenjie Zhong"
+    ],
+    "abstract": "As the main routing device of the network, most routers can be set up and managed through their web enabled admin portal. This paper proposes a new method for router admin portal vulnerability mining fuzzing test (RW‐fuzzer: Router Web fuzzer). The mutation samples that generated by Boofuzz are used to construct the test sample set for fuzzy testing. The constructed mutation test cases are more suitable for the attack load or critical value of the router’s Web interface. They can cause unexpected errors for the devices more easily, which achieves the goal of discover potential vulnerabilities, and the practicality is excellent. Based on the proposed RW‐fuzzer method, this work conducted fuzzing tests on 4 widely sold router models from manufacturers. Four nday vulnerabilities and one 0day vulnerability have been found. Experiment results show that the proposed RW‐fuzzer method is effective.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is specific to router web interface vulnerability mining, unrelated to Python function fault detection."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Wireless Communications and Mobile Computing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4224861230",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "ENHANCING FUZZ TESTING EFFICIENCY THROUGH AUTOMATED FUZZ TARGET GENERATION",
+    "paper_id": "https://arxiv.org/abs/2601.11972",
+    "arxiv_id": "https://arxiv.org/abs/2601.11972",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Tran Chi Thien"
+    ],
+    "abstract": "Abstract Fuzzing remains to be the most effective method for identifying security vulnerabilities in software. In the context of fuzz testing, the fuzzer supplies varied inputs to fuzz targets, which are designed to comprehensively exercise critical sections of the client code. Various studies have focused on optimizing and developing advanced fuzzers, such as AFL++, libFuzzer, Honggfuzz, syzkaller, ISP-Fuzzer, which have substantially enhanced vulnerability detection in widely used software and libraries. Nevertheless, achieving greater coverage necessitates improvements in both the quality and quantity of fuzz targets. In large-scale software projects and libraries–characterized by numerous user defined functions and data types–manual creation of fuzz targets is both labor-intensive and time-consuming. This challenge underscores the need for automated techniques not only to generate fuzz targets but also to streamline the execution and analysis of their results. In this paper, we introduce an approach to improving fuzz target generation through static analysis of library source code. The proposed method encompasses several key aspects: it analyzes source code structures to accurately construct function calls and generate fuzz targets; it maps fuzzer input data to the corresponding function parameters; it synthesizes compilation information for the fuzz targets; and it automatically collects and analyzes execution results. Experimental results on C/C++ libraries demonstrate that this approach outperforms several existing methods in the field.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on fuzz testing and fuzz target generation in C/C++ libraries, which is unrelated to the empirical results of coverage-guided versus random input generation for seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Programming and Computer Software",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4414399724",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Rust and Go directed fuzzing with LibAFL-DiFuzz",
+    "paper_id": "https://arxiv.org/abs/2601.22772",
+    "arxiv_id": "https://arxiv.org/abs/2601.22772",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Timofey Mezhuev",
+      "Darya Parygina",
+      "Daniil Kuts"
+    ],
+    "abstract": "In modern SSDLC, program analysis and automated testing are essential for minimizing vulnerabilities before software release, with fuzzing being a fast and widely used dynamic testing method. However, traditional coverage-guided fuzzing may be less effective in specific tasks like verifying static analysis reports or reproducing crashes, while directed fuzzing, focusing on targeted program locations using proximity metrics, proves to be more effective. Some of the earliest directed fuzzers are, for example, AFLGo and BEACON, which use different proximity metric approaches. Although most automated testing tools focus on C/C++ code, the growing popularity of Rust and Go causes the need for precise and efficient testing solutions for these languages. This work expands the applicability of directed fuzzing beyond traditional analysis of C/C++ software. We present a novel approach to directed greybox fuzzing tailored specifically for Rust and Go applications. We introduce advanced preprocessing techniques, rustc compiler customizations, and elaborate graph construction and instrumentation methods to enable effective targeting of specific program locations. Our implemented fuzzing tools, based on LibAFL-DiFuzz backend, demonstrate competitive advantages compared to popular existing fuzzers like afl$.$rs, cargo-fuzz, and go-fuzz. According to TTE (Time to Exposure) experiments, Rust-LibAFL-DiFuzz outperforms other tools by the best TTE result. Some stability issues can be explained by different mutation approaches. Go-LibAFL-DiFuzz outperforms its opponent by the best and, in the majority of cases, by average result, having two cases with orders of magnitude difference. These results prove better efficiency and accuracy of our approach.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on directed fuzzing for Rust and Go, unrelated to coverage-guided or random input generation for Python."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Controlling Exchange Pathways in Dynamic Supramolecular Polymers by Controlling Defects",
+    "paper_id": "https://doi.org/10.1021/acsnano.1c01398",
+    "arxiv_id": "https://doi.org/10.1021/acsnano.1c01398",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Anna Lucia de Marco",
+      "Davide Bochicchio",
+      "Andrea Gardin",
+      "Giovanni Doni",
+      "Giovanni Maria Pavan"
+    ],
+    "abstract": "High Resolution Image Download MS PowerPoint Slide Supramolecular fibers composed of monomers that self-assemble directionally via noncovalent interactions are ubiquitous in nature, and of great interest in chemistry. In these structures, the constitutive monomers continuously exchange in-and-out the assembly according to a well-defined supramolecular equilibrium. However, unraveling the exchange pathways and their molecular determinants constitutes a nontrivial challenge. Here, we combine coarse-grained modeling, enhanced sampling, and machine learning to investigate the key factors controlling the monomer exchange pathways in synthetic supramolecular polymers having an intrinsic dynamic behavior. We demonstrate how the competition of directional vs. nondirectional interactions between the monomers controls the creation/annihilation of defects in the supramolecular polymers, from where monomers exchange proceeds. This competition determines the exchange pathway, dictating whether a fiber statistically swaps monomers from the tips or from all along its length. Finally, thanks to their generality, our models allow the investigation of molecular approaches to control the exchange pathways in these dynamic assemblies.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on supramolecular polymers and chemistry, not input generation for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACS Nano",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3131111026",
+      "cited_by_count": 40
+    }
+  },
+  {
+    "title": "Identifying and Tracking Defects in Dynamic Supramolecular Polymers",
+    "paper_id": "https://doi.org/10.1021/acs.jpcb.9b11015",
+    "arxiv_id": "https://doi.org/10.1021/acs.jpcb.9b11015",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Piero Gasparotto",
+      "Davide Bochicchio",
+      "Michele Ceriotti",
+      "Giovanni Maria Pavan"
+    ],
+    "abstract": "A central paradigm of self-assembly is to create ordered structures starting from molecular monomers that spontaneously recognize and interact with each other via noncovalent interactions. In recent years, great efforts have been directed toward perfecting the design of a variety of supramolecular polymers and materials with different architectures. The resulting structures are often thought of as ideally perfect, defect-free supramolecular fibers, micelles, vesicles, etc., having an intrinsic dynamic character, which are typically studied at the level of statistical ensembles to assess their average properties. However, molecular simulations recently demonstrated that local defects that may be present or may form in these assemblies, and which are poorly captured by conventional approaches, are key to controlling their dynamic behavior and properties. The study of these defects poses considerable challenges, as the flexible/dynamic nature of these soft systems makes it difficult to identify what effectively constitutes a defect and to characterize its stability and evolution. Here, we demonstrate the power of unsupervised machine-learning techniques to systematically identify and compare defects in supramolecular polymer variants in different conditions, using as a benchmark 5 Å resolution coarse-grained molecular simulations of a family of supramolecular polymers. We show that this approach allows a complete data-driven characterization of the internal structure and dynamics of these complex assemblies and of the dynamic pathways for defects formation and resorption. This provides a useful, generally applicable approach to unambiguously identify defects in these dynamic self-assembled materials and to classify them based on their structure, stability, and dynamics.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on supramolecular polymers and uses machine learning for defect identification, which is unrelated to input generation for fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The Journal of Physical Chemistry B",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2998501189",
+      "cited_by_count": 52
+    }
+  },
+  {
+    "title": "scikit-image: image processing in Python",
+    "paper_id": "https://arxiv.org/abs/1407.6245",
+    "arxiv_id": "https://arxiv.org/abs/1407.6245",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Stéfan van der Walt",
+      "Johannes L. Schönberger",
+      "Juan Nunez-Iglesias",
+      "François Boulogne",
+      "Joshua Warner",
+      "Neil Yager",
+      "Emmanuelle Gouillart",
+      "Tony Yu",
+      "the scikit-image contributors"
+    ],
+    "abstract": "scikit-image is an image processing library that implements algorithms and utilities for use in research, education and industry applications. It is released under the liberal Modified BSD open source license, provides a well-documented API in the Python programming language, and is developed by an active, international team of collaborators. In this paper we highlight the advantages of open source to achieve the goals of the scikit-image library, and we showcase several real-world image processing applications that use scikit-image. More information can be found on the project homepage, http://scikit-image.org.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about an image processing library and not related to input generation or fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "PeerJ",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2015159529",
+      "cited_by_count": 6828
+    }
+  },
+  {
+    "title": "Versatile selective evolutionary pressure using synthetic defect in universal metabolism",
+    "paper_id": "https://doi.org/10.1038/s41467-021-27266-9",
+    "arxiv_id": "https://doi.org/10.1038/s41467-021-27266-9",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Lara Sellés Vidal",
+      "James W. Murray",
+      "John T. Heap"
+    ],
+    "abstract": "The non-natural needs of industrial applications often require new or improved enzymes. The structures and properties of enzymes are difficult to predict or design de novo. Instead, semi-rational approaches mimicking evolution entail diversification of parent enzymes followed by evaluation of isolated variants. Artificial selection pressures coupling desired enzyme properties to cell growth could overcome this key bottleneck, but are usually narrow in scope. Here we show diverse enzymes using the ubiquitous cofactors nicotinamide adenine dinucleotide (NAD) or nicotinamide adenine dinucleotide phosphate (NADP) can substitute for defective NAD regeneration, representing a very broadly-applicable artificial selection. Inactivation of Escherichia coli genes required for anaerobic NAD regeneration causes a conditional growth defect. Cells are rescued by foreign enzymes connected to the metabolic network only via NAD or NADP, but only when their substrates are supplied. Using this principle, alcohol dehydrogenase, imine reductase and nitroreductase variants with desired selectivity modifications, and a high-performing isopropanol metabolic pathway, are isolated from libraries of millions of variants in single-round experiments with typical limited information to guide design.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is unrelated to the subtopic of empirical results in Python environments, focusing instead on enzyme evolution in a biological context."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nature Communications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3215241210",
+      "cited_by_count": 35
+    }
+  },
+  {
+    "title": "The SYNTHIDIA Dataset: Synthetic Insulator Defect Imaging and Annotation",
+    "paper_id": "https://doi.org/10.1049/hve2.70091",
+    "arxiv_id": "https://doi.org/10.1049/hve2.70091",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Q. Z. Liu",
+      "Yadong Liu",
+      "Yingjie Yan",
+      "Jiang Qian",
+      "Xiuchen Jiang"
+    ],
+    "abstract": "ABSTRACT Accurate and timely insulator defect detection is crucial for maintaining the reliability and safety of the power supply. However, the development of deep‐learning‐based insulator defect detection is hindered by the scarcity of comprehensive, high‐quality datasets for insulator defects. To address this gap, the synthetic insulator defect imaging and annotation (SYNTHIDIA) system was proposed. SYNTHIDIA generates synthetic defect images in a 3D virtual environment using domain randomisation, offering a cost‐effective and versatile solution for creating diverse and annotated data. Our dataset includes 22,000 images with accurate pixel‐level and instance‐level annotations, covering broken defect and drop defect types. Through rigorous experiments, SYNTHIDIA demonstrates strong generalisation capabilities to real‐world data and provides valuable insights into the impact of various domain factors on model performance. The inclusion of 3D models further supports broader research initiatives. SYNTHIDIA addresses data insufficiency in insulator defect detection and enhances model performance in data‐limited scenarios, contributing significantly to the advancement of power inspection.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on synthetic insulator defect detection, which is not related to input generation methods for testing Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "High Voltage",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4414188996",
+      "cited_by_count": 5
+    }
+  },
+  {
+    "title": "Analysis of Feature Selection Methods in Software Defect Prediction Models",
+    "paper_id": "https://doi.org/10.1109/access.2023.3343249",
+    "arxiv_id": "https://doi.org/10.1109/access.2023.3343249",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Misbah Ali",
+      "Tehseen Mazhar",
+      "Tariq Shahzad",
+      "Yazeed Yasin Ghadi",
+      "Syed Muhammad Mohsin",
+      "Syed Muhammad Abrar Akber",
+      "Mohammed Ali"
+    ],
+    "abstract": "Improving software quality by proactively detecting potential defects during development is a major goal of software engineering. Software defect prediction plays a central role in achieving this goal. The power of data analytics and machine learning allows us to focus our efforts where they are needed most. A key factor in the success of software fault prediction is selecting relevant features and reducing data dimensionality. Feature selection methods contribute by filtering out the most critical attributes from a plethora of potential features. These methods have the potential to significantly improve the accuracy and efficiency of fault prediction models. However, the field of feature selection in the context of software fault prediction is vast and constantly evolving, with a variety of techniques and tools available. Based on these considerations, our systematic literature review conducts a comprehensive investigation of feature selection methods used in the context of software fault prediction. The research uses a refined search strategy involving four reputable digital libraries, including IEEE Explore, Science Direct, ACM Digital Library, and Springer Link, to provide a comprehensive and exhaustive review through a rigorous analysis of 49 selected primary studies from 2014. The results highlight several important issues. First, there is a prevalence of filtering and hybrid feature selection methods. Second, single classifiers such as Naïve Bayes, Support Vector Machine, and Decision Tree, as well as ensemble classifiers such as Random Forest, Bagging, and AdaBoost are commonly used. Third, evaluation metrics such as area under the curve, accuracy, and F-measure are commonly used for performance evaluation. Finally, there is a clear preference for tools such as WEKA, MATLAB, and Python. By providing insights into current trends and practices in the field, this study offers valuable guidance to researchers and practitioners to make informed decisions to improve software fault prediction models and contribute to the overall improvement of software quality.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on feature selection methods for software defect prediction, not input generation or empirical results related to fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4389747952",
+      "cited_by_count": 39
+    }
+  },
+  {
+    "title": "A Survey of Synthetic Data Augmentation Methods in Machine Vision",
+    "paper_id": "https://arxiv.org/abs/2403.10075",
+    "arxiv_id": "https://arxiv.org/abs/2403.10075",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Alhassan Mumuni",
+      "Fuseini Mumuni",
+      "Nana Kobina Gerrar"
+    ],
+    "abstract": "Abstract The standard approach to tackling computer vision problems is to train deep convolutional neural network (CNN) models using large-scale image datasets that are representative of the target task. However, in many scenarios, it is often challenging to obtain sufficient image data for the target task. Data augmentation is a way to mitigate this challenge. A common practice is to explicitly transform existing images in desired ways to create the required volume and variability of training data necessary to achieve good generalization performance. In situations where data for the target domain are not accessible, a viable workaround is to synthesize training data from scratch, i.e., synthetic data augmentation. This paper presents an extensive review of synthetic data augmentation techniques. It covers data synthesis approaches based on realistic 3D graphics modelling, neural style transfer (NST), differential neural rendering, and generative modelling using generative adversarial networks (GANs) and variational autoencoders (VAEs). For each of these classes of methods, we focus on the important data generation and augmentation techniques, general scope of application and specific use-cases, as well as existing limitations and possible workarounds. Additionally, we provide a summary of common synthetic datasets for training computer vision models, highlighting the main features, application domains and supported tasks. Finally, we discuss the effectiveness of synthetic data augmentation methods. Since this is the first paper to explore synthetic data augmentation methods in great detail, we are hoping to equip readers with the necessary background information and in-depth knowledge of existing methods and their attendant issues.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on synthetic data augmentation in computer vision, which is unrelated to input generation for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Machine Intelligence Research",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4392971772",
+      "cited_by_count": 148
+    }
+  }
+]

@@ -1,0 +1,2093 @@
+[
+  {
+    "title": "On the Effectiveness of Regularization Against Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2006.05336",
+    "arxiv_id": "https://arxiv.org/abs/2006.05336",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Yiğitcan Kaya",
+      "Sanghyun Hong",
+      "Tudor Dumitraş"
+    ],
+    "abstract": "Deep learning models often raise privacy concerns as they leak information about their training data. This enables an adversary to determine whether a data point was in a model's training set by conducting a membership inference attack (MIA). Prior work has conjectured that regularization techniques, which combat overfitting, may also mitigate the leakage. While many regularization mechanisms exist, their effectiveness against MIAs has not been studied systematically, and the resulting privacy properties are not well understood. We explore the lower bound for information leakage that practical attacks can achieve. First, we evaluate the effectiveness of 8 mechanisms in mitigating two recent MIAs, on three standard image classification tasks. We find that certain mechanisms, such as label smoothing, may inadvertently help MIAs. Second, we investigate the potential of improving the resilience to MIAs by combining complementary mechanisms. Finally, we quantify the opportunity of future MIAs to compromise privacy by designing a white-box `distance-to-confident' (DtC) metric, based on adversarial sample crafting. Our metric reveals that, even when existing MIAs fail, the training samples may remain distinguishable from test samples. This suggests that regularization mechanisms can provide a false sense of privacy, even when they appear effective against existing MIAs.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "Examines regularization techniques including weight decay against membership inference attacks, relevant to understanding its impact."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper investigates how effective regularization techniques are against membership inference attacks (MIAs) on deep learning models. MIAs pose a privacy risk by allowing adversaries to determine if a specific data point was part of the model's training set. Regularization, commonly used to combat overfitting, might help mitigate this leakage, but its effectiveness against MIAs has not been systematically studied. Understanding which regularization methods work best can help ensure better privacy protection without significantly compromising model utility.",
+      "methodology": "The study evaluates the effectiveness of 8 regularization mechanisms: distillation, label smoothing, Gaussian noise, random cropping, dropout, spatial dropout, weight decay, and early stopping. These mechanisms are tested independently and in combinations against two recent MIAs on CNN architectures for image classification tasks (Fashion-MNIST, CIFAR-10, and CIFAR-100). Additionally, a distance-to-confident (DtC) metric is designed to quantify potential future attack vulnerabilities, by perturbing data samples until high-confidence classification is achieved.",
+      "experimental_setup": "Experiments are conducted using datasets Fashion-MNIST (60,000 training, 10,000 validation images), CIFAR-10 (50,000 training, 10,000 validation), and CIFAR-100, each on different CNN architectures. Model performance and MIA effectiveness are measured by accuracy and adversary advantage metrics. Regularization methods are tested under different utility scenarios: maximum utility, <5% and <15% relative accuracy drop. Additionally, combinations of regularization methods are assessed.",
+      "results": "Regularization generally reduces MIA success, but some methods, like label smoothing, can increase vulnerability. Distillation and random cropping are consistently effective, reducing adversary advantage by up to 95% on simpler tasks within 5% accuracy drop and by up to 80% on complex tasks within 15% drop. However, a perceived drop in MIA success might not correspond to actual safety, as indicated by the persistence of the DtC gap, a measure of vulnerability to undiscovered attacks. Differential privacy (DP) provides true privacy guarantees at the cost of utility, unlike regularization which might offer a false sense of security.",
+      "limitations": "The study notes that regularization might not prevent unknown future attacks due to still present DtC gaps, indicating ongoing vulnerabilities. Regularization for utility doesn't inherently ensure privacy, and some methods can even worsen MIAs. Finding optimal combinations of regularization remains an important unresolved research challenge.",
+      "key_numbers": [
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "82%",
+          "condition": "Fashion-MNIST, <5% RAD"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "44%",
+          "condition": "CIFAR-10, <5% RAD"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "35%",
+          "condition": "CIFAR-100, <5% RAD"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "90.1%",
+          "condition": "Fashion-MNIST, <15% RAD, w/ DP"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "93.8%",
+          "condition": "CIFAR-10, Random Cropping, 15% RAD"
+        },
+        {
+          "metric": "DtC Gap (CIFAR-100)",
+          "value": "64%",
+          "condition": "Distillation"
+        },
+        {
+          "metric": "Accuracy Drop with DP",
+          "value": "16.7%",
+          "condition": "Fashion-MNIST, strong DP"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Salem's Attack)",
+          "value": "100%",
+          "condition": "Various mechanisms, 15% RAD"
+        },
+        {
+          "metric": "DtC Gap on Fashion-MNIST",
+          "value": "5%",
+          "condition": "Random Cropping, eliminates MIA"
+        },
+        {
+          "metric": "DtC Gap (CIFAR-100)",
+          "value": "60%",
+          "condition": "Spatial Dropout"
+        }
+      ],
+      "quotes": [
+        "\"Our metric reveals that, even when existing MIAs fail, the training samples may remain distinguishable from test samples.\"",
+        "\"Regularization mechanisms can provide a false sense of privacy, even when they appear effective against existing MIAs.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"Label smoothing might significantly exacerbate the vulnerability over a standard model.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates how effective regularization techniques are against membership inference attacks (MIAs) on deep learning models. MIAs pose a privacy risk by allowing adversaries to determine if a specific data point was part of the model's training set. Regularization, commonly used to combat overfitting, might help mitigate this leakage, but its effectiveness against MIAs has not been systematically studied. Understanding which regularization methods work best can help ensure better privacy protection without significantly compromising model utility.\n\nMETHODOLOGY: The study evaluates the effectiveness of 8 regularization mechanisms: distillation, label smoothing, Gaussian noise, random cropping, dropout, spatial dropout, weight decay, and early stopping. These mechanisms are tested independently and in combinations against two recent MIAs on CNN architectures for image classification tasks (Fashion-MNIST, CIFAR-10, and CIFAR-100). Additionally, a distance-to-confident (DtC) metric is designed to quantify potential future attack vulnerabilities, by perturbing data samples until high-confidence classification is achieved.\n\nEXPERIMENTAL SETUP: Experiments are conducted using datasets Fashion-MNIST (60,000 training, 10,000 validation images), CIFAR-10 (50,000 training, 10,000 validation), and CIFAR-100, each on different CNN architectures. Model performance and MIA effectiveness are measured by accuracy and adversary advantage metrics. Regularization methods are tested under different utility scenarios: maximum utility, <5% and <15% relative accuracy drop. Additionally, combinations of regularization methods are assessed.\n\nRESULTS: Regularization generally reduces MIA success, but some methods, like label smoothing, can increase vulnerability. Distillation and random cropping are consistently effective, reducing adversary advantage by up to 95% on simpler tasks within 5% accuracy drop and by up to 80% on complex tasks within 15% drop. However, a perceived drop in MIA success might not correspond to actual safety, as indicated by the persistence of the DtC gap, a measure of vulnerability to undiscovered attacks. Differential privacy (DP) provides true privacy guarantees at the cost of utility, unlike regularization which might offer a false sense of security.\n\nKEY NUMBERS (verified to appear in the paper):\n- Adversary Advantage Reduction (Yeom's Attack): 82% (Fashion-MNIST, <5% RAD)\n- Adversary Advantage Reduction (Yeom's Attack): 44% (CIFAR-10, <5% RAD)\n- Adversary Advantage Reduction (Yeom's Attack): 35% (CIFAR-100, <5% RAD)\n- Adversary Advantage Reduction (Yeom's Attack): 90.1% (Fashion-MNIST, <15% RAD, w/ DP)\n- Adversary Advantage Reduction (Yeom's Attack): 93.8% (CIFAR-10, Random Cropping, 15% RAD)\n- DtC Gap (CIFAR-100): 64% (Distillation)\n- Accuracy Drop with DP: 16.7% (Fashion-MNIST, strong DP)\n- Adversary Advantage Reduction (Salem's Attack): 100% (Various mechanisms, 15% RAD)\n- DtC Gap on Fashion-MNIST: 5% (Random Cropping, eliminates MIA)\n- DtC Gap (CIFAR-100): 60% (Spatial Dropout)\n\nLIMITATIONS: The study notes that regularization might not prevent unknown future attacks due to still present DtC gaps, indicating ongoing vulnerabilities. Regularization for utility doesn't inherently ensure privacy, and some methods can even worsen MIAs. Finding optimal combinations of regularization remains an important unresolved research challenge.\n\nQUOTES (verified verbatim):\n- \"\"Our metric reveals that, even when existing MIAs fail, the training samples may remain distinguishable from test samples.\"\"\n- \"\"Regularization mechanisms can provide a false sense of privacy, even when they appear effective against existing MIAs.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3034428008",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "Automated screening of privacy risks in medical AI",
+    "paper_id": "https://arxiv.org/abs/2610.30229",
+    "arxiv_id": "https://arxiv.org/abs/2610.30229",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.CR"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Konstantinos Vrettos",
+      "Eleftherios Tzanis",
+      "Haridimos Kondylakis",
+      "Evangelia E. Vassalou",
+      "Florence X. Doo",
+      "Michail E. Klontzas"
+    ],
+    "abstract": "Medical artificial intelligence (AI) models are often shared without their training data, assuming this protects the patients who contributed them. However, a model can reveal whether a patient's records were used in training, a privacy breach known as a membership inference attack. This risk is usually reported as a cohort average, which can appear negligible while individual patients are almost certainly exposed. Identifying potentially vulnerable records before developing a production model could make privacy assessment more practical. We measured each patient's vulnerability to membership inference attack, across 7,789 models trained on six clinical datasets in four modalities, including two adapted pretrained medical models. Training choices changed how many patients had high attack scores, but the patients who ranked highest by risk largely stayed the same across the configurations we tested. Stronger weight decay reduced the exposed cohort up to threefold, yet largely the same patients remained most at risk across training recipes, architectures and initializations, including foundation models. Therefore, we developed a lightweight screening tool that uses four small models to identify patients with high risk of exposure before production-model training. We also assessed if flagged patients could be protected without removing their data. Privacy screening should become incorporated into data preparation for clinical AI.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper touches on the effect of weight decay on membership inference but focuses on medical AI, which is a specific domain, thus making it only indirectly relevant."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership inference vulnerability and the mitigating influence of regularization and differential privacy in dental radiograph classifiers",
+    "paper_id": "https://doi.org/10.62486/aid2026153",
+    "arxiv_id": "https://doi.org/10.62486/aid2026153",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Teng He",
+      "龙稳亚",
+      "Yingjuan Xie"
+    ],
+    "abstract": "Introduction: Deep learning classifiers for dental panoramic radiographs are trained on patient images, and the privacy of that training data is rarely audited. Methods: ResNet-18 features were extracted from 182 annotated teeth in the openly licensed DENTEX dataset and used to train a four-class diagnostic classifier under four configurations (a baseline, L2 weight decay, dropout, and differentially private stochastic gradient descent). Membership inference was mounted with loss- and confidence-threshold attacks and scored with the area under the receiver operating characteristic curve across ten 70/30 train/test splits. Results: The baseline classifier was vulnerable, with a loss-based attack AUC of 0.648 (95% CI 0.62-0.68). L2 weight decay and dropout reduced the AUC only marginally, to 0.647 and 0.633, whereas differentially private training reduced it to 0.537 (95% CI 0.53-0.55) and brought the confidence-based attack to chance (0.499), while lowering test accuracy from 70.4% to 54.5%. Conclusions: Dental radiograph classifiers leak membership information; conventional regularization offers little protection, whereas differential privacy substantially reduces the risk at the cost of accuracy.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses the effect of weight decay on membership inference attacks but in the specific domain of dental radiograph classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "SAP Artificial Intelligence in Dentistry",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7224286584",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Privacy‐preserving generative framework for images against membership inference attacks",
+    "paper_id": "https://doi.org/10.1049/cmu2.12507",
+    "arxiv_id": "https://doi.org/10.1049/cmu2.12507",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Ruikang Yang",
+      "Jianfeng Ma",
+      "Yinbin Miao",
+      "Xindi Ma"
+    ],
+    "abstract": "Abstract Machine learning has become an integral part of modern intelligent systems in all aspects of life. Membership inference attacks (MIAs), as the significant model attacks, also jeopardize the privacy of the intelligent systems. Previous works on defending MIAs concentrate on the model output perturbation or tampering with the training process. However, data and model reuse are common in intelligent systems, which results in the lack of scalability of previous defending works. This paper proposes a new privacy‐preserving framework for images to transform source data into synthetic data to train models against MIAs. The synthetic data makes it easy to defend MIAs during data and model reuse to improve the scheme's scalability. The framework generates synthetic data satisfying differential privacy through the variational autoencoder model's information extraction and data generation capabilities to improve model accuracy. A noise addition mechanism with metric privacy for the latent code generated from source data is proposed, where noise is the product of Γ‐distribution and unit hyper‐sphere samples. Moreover, it is proved that the synthetic data also satisfies metric privacy. The experimental evaluations demonstrate that the framework reduces MIAs' attack accuracy to about 0.5 and maintains higher utility than DP‐SGD under the same setting.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a generative framework to defend against MIAs, not on the impact of weight decay on membership inference."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IET Communications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4306663569",
+      "cited_by_count": 15
+    }
+  },
+  {
+    "title": "Synthetic Image Learning: Preserving Performance and Preventing Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2407.15526",
+    "arxiv_id": "https://arxiv.org/abs/2407.15526",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Eugenio Lomurno",
+      "Matteo Matteucci"
+    ],
+    "abstract": "Generative artificial intelligence has transformed the generation of synthetic data, providing innovative solutions to challenges like data scarcity and privacy, which are particularly critical in fields such as medicine. However, the effective use of this synthetic data to train high-performance models remains a significant challenge. This paper addresses this issue by introducing Knowledge Recycling (KR), a pipeline designed to optimise the generation and use of synthetic data for training downstream classifiers. At the heart of this pipeline is Generative Knowledge Distillation (GKD), the proposed technique that significantly improves the quality and usefulness of the information provided to classifiers through a synthetic dataset regeneration and soft labelling mechanism. The KR pipeline has been tested on a variety of datasets, with a focus on six highly heterogeneous medical image datasets, ranging from retinal images to organ scans. The results show a significant reduction in the performance gap between models trained on real and synthetic data, with models based on synthetic data outperforming those trained on real data in some cases. Furthermore, the resulting models show almost complete immunity to Membership Inference Attacks, manifesting privacy properties missing in models trained with conventional techniques.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on synthetic data generation and privacy in medical imaging, not on the impact of weight decay on membership inference."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4405882601",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Can Membership Inferencing be Refuted?",
+    "paper_id": "https://arxiv.org/abs/2303.03648",
+    "arxiv_id": "https://arxiv.org/abs/2303.03648",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Zhifeng Kong",
+      "Amrita Roy Chowdhury",
+      "Kamalika Chaudhuri"
+    ],
+    "abstract": "Membership inference (MI) attack is currently the most popular test for measuring privacy leakage in machine learning models. Given a machine learning model, a data point and some auxiliary information, the goal of an MI attack is to determine whether the data point was used to train the model. In this work, we study the reliability of membership inference attacks in practice. Specifically, we show that a model owner can plausibly refute the result of a membership inference test on a data point $x$ by constructing a proof of repudiation that proves that the model was trained without $x$. We design efficient algorithms to construct proofs of repudiation for all data points of the training dataset. Our empirical evaluation demonstrates the practical feasibility of our algorithm by constructing proofs of repudiation for popular machine learning models on MNIST and CIFAR-10. Consequently, our results call for a re-evaluation of the implications of membership inference attacks in practice.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses repudiation of membership inference rather than the impact of weight decay on membership inference."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4323863074",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "On the Importance of Difficulty Calibration in Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2111.08440",
+    "arxiv_id": "https://arxiv.org/abs/2111.08440",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Lauren Watson",
+      "Chuan Guo",
+      "Graham Cormode",
+      "Alexandre Sablayrolles"
+    ],
+    "abstract": "The vulnerability of machine learning models to membership inference attacks has received much attention in recent years. However, existing attacks mostly remain impractical due to having high false positive rates, where non-member samples are often erroneously predicted as members. This type of error makes the predicted membership signal unreliable, especially since most samples are non-members in real world applications. In this work, we argue that membership inference attacks can benefit drastically from \\emph{difficulty calibration}, where an attack's predicted membership score is adjusted to the difficulty of correctly classifying the target sample. We show that difficulty calibration can significantly reduce the false positive rate of a variety of existing attacks without a loss in accuracy.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on difficulty calibration for improving membership inference attacks, not specifically on the impact of weight decay."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3211926155",
+      "cited_by_count": 31
+    }
+  },
+  {
+    "title": "Defending Model Inversion and Membership Inference Attacks via Prediction Purification",
+    "paper_id": "https://arxiv.org/abs/2005.03915",
+    "arxiv_id": "https://arxiv.org/abs/2005.03915",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Ziqi Yang",
+      "Shao, Bin",
+      "Bohan Xuan",
+      "Ee‐Chien Chang",
+      "Zhang, Fan"
+    ],
+    "abstract": "Neural networks are susceptible to data inference attacks such as the model inversion attack and the membership inference attack, where the attacker could infer the reconstruction and the membership of a data sample from the confidence scores predicted by the target classifier. In this paper, we propose a unified approach, namely purification framework, to defend data inference attacks. It purifies the confidence score vectors predicted by the target classifier by reducing their dispersion. The purifier can be further specialized in defending a particular attack via adversarial learning. We evaluate our approach on benchmark datasets and classifiers. We show that when the purifier is dedicated to one attack, it naturally defends the other one, which empirically demonstrates the connection between the two attacks. The purifier can effectively defend both attacks. For example, it can reduce the membership inference accuracy by up to 15% and increase the model inversion error by a factor of up to 4. Besides, it incurs less than 0.4% classification accuracy drop and less than 5.5% distortion to the confidence scores.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses defense mechanisms for inference attacks without specifically addressing the impact of weight decay on membership inference."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3023716276",
+      "cited_by_count": 58
+    }
+  },
+  {
+    "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+    "paper_id": "https://arxiv.org/abs/1506.01497",
+    "arxiv_id": "https://arxiv.org/abs/1506.01497",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "Shaoqing Ren",
+      "Kaiming He",
+      "Ross Girshick",
+      "Jian Sun"
+    ],
+    "abstract": "State-of-the-art object detection networks depend on region proposal algorithms to hypothesize object locations. Advances like SPPnet [1] and Fast R-CNN [2] have reduced the running time of these detection networks, exposing region proposal computation as a bottleneck. In this work, we introduce a Region Proposal Network (RPN) that shares full-image convolutional features with the detection network, thus enabling nearly cost-free region proposals. An RPN is a fully convolutional network that simultaneously predicts object bounds and objectness scores at each position. The RPN is trained end-to-end to generate high-quality region proposals, which are used by Fast R-CNN for detection. We further merge RPN and Fast R-CNN into a single network by sharing their convolutional features-using the recently popular terminology of neural networks with 'attention' mechanisms, the RPN component tells the unified network where to look. For the very deep VGG-16 model [3] , our detection system has a frame rate of 5 fps (including all steps) on a GPU, while achieving state-of-the-art object detection accuracy on PASCAL VOC 2007, 2012, and MS COCO datasets with only 300 proposals per image. In ILSVRC and COCO 2015 competitions, Faster R-CNN and RPN are the foundations of the 1st-place winning entries in several tracks. Code has been made publicly available.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on object detection with Faster R-CNN, which is unrelated to membership inference attacks or weight decay in image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W639708223",
+      "cited_by_count": 70847
+    }
+  },
+  {
+    "title": "Review of Deep Learning Algorithms and Architectures",
+    "paper_id": "https://doi.org/10.1109/access.2019.2912200",
+    "arxiv_id": "https://doi.org/10.1109/access.2019.2912200",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Ajay Shrestha",
+      "Ausif Mahmood"
+    ],
+    "abstract": "Deep learning (DL) is playing an increasingly important role in our lives. It has already made a huge impact in areas, such as cancer diagnosis, precision medicine, self-driving cars, predictive forecasting, and speech recognition. The painstakingly handcrafted feature extractors used in traditional learning, classification, and pattern recognition systems are not scalable for large-sized data sets. In many cases, depending on the problem complexity, DL can also overcome the limitations of earlier shallow networks that prevented efficient training and abstractions of hierarchical representations of multi-dimensional training data. Deep neural network (DNN) uses multiple (deep) layers of units with highly optimized algorithms and architectures. This paper reviews several optimization methods to improve the accuracy of the training and to reduce training time. We delve into the math behind training algorithms used in recent deep networks. We describe current shortcomings, enhancements, and implementations. The review also covers different types of deep architectures, such as deep convolution networks, deep residual networks, recurrent neural networks, reinforcement learning, variational autoencoders, and others.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper provides a broad review of deep learning techniques and architectures with no specific focus on weight decay or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2942231644",
+      "cited_by_count": 1882
+    }
+  },
+  {
+    "title": "Networks beyond pairwise interactions: Structure and dynamics",
+    "paper_id": "https://arxiv.org/abs/2006.01764",
+    "arxiv_id": "https://arxiv.org/abs/2006.01764",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Federico Battiston",
+      "Giulia Cencetti",
+      "Iacopo Iacopini",
+      "Vito Latora",
+      "Maxime Lucas",
+      "Alice Patania",
+      "Jean-Gabriel Young",
+      "Giovanni Petri"
+    ],
+    "abstract": "The complexity of many biological, social and technological systems stems from the richness of the interactions among their units. Over the past decades, a variety of complex systems has been successfully described as networks whose interacting pairs of nodes are connected by links. Yet, from human communications to chemical reactions and ecological systems, interactions can often occur in groups of three or more nodes and cannot be described simply in terms of dyads. Until recently little attention has been devoted to the higher-order architecture of real complex systems. However, a mounting body of evidence is showing that taking the higher-order structure of these systems into account can enhance our modeling capacities and help us understand and predict their dynamical behavior. Here we present a complete overview of the emerging field of networks beyond pairwise interactions. We discuss how to represent higher-order interactions and introduce the different frameworks used to describe higher-order systems, highlighting the links between the existing concepts and representations. We review the measures designed to characterize the structure of these systems and the models proposed to generate synthetic structures, such as random and growing bipartite graphs, hypergraphs and simplicial complexes. We introduce the rapidly growing research on higher-order dynamical systems and dynamical topology, discussing the relations between higher-order interactions and collective behavior. We focus in particular on new emergent phenomena characterizing dynamical processes, such as diffusion, synchronization, spreading, social dynamics and games, when extended beyond pairwise interactions. We conclude with a summary of empirical applications, and an outlook on current modeling and conceptual frontiers.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on network theory and higher-order interactions, unrelated to weight decay or membership inference in small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Physics Reports",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3033513666",
+      "cited_by_count": 1644
+    }
+  },
+  {
+    "title": "Explaining Deep Neural Networks and Beyond: A Review of Methods and Applications",
+    "paper_id": "https://arxiv.org/abs/2003.07631",
+    "arxiv_id": "https://arxiv.org/abs/2003.07631",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Wojciech Samek",
+      "Grégoire Montavon",
+      "Sebastian Lapuschkin",
+      "Christopher J. Anders",
+      "Klaus‐Robert Müller"
+    ],
+    "abstract": "With the broader and highly successful usage of machine learning (ML) in industry and the sciences, there has been a growing demand for explainable artificial intelligence (XAI). Interpretability and explanation methods for gaining a better understanding of the problem-solving abilities and strategies of nonlinear ML, in particular, deep neural networks, are, therefore, receiving increased attention. In this work, we aim to: 1) provide a timely overview of this active emerging field, with a focus on “post hoc” explanations, and explain its theoretical foundations; 2) put interpretability algorithms to a test both from a theory and comparative evaluation perspective using extensive simulations; 3) outline best practice aspects, i.e., how to best include interpretation methods into the standard usage of ML; and 4) demonstrate successful usage of XAI in a representative selection of application scenarios. Finally, we discuss challenges and possible future directions of this exciting foundational field of ML.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on explainability and interpretation methods for neural networks, not on membership inference attacks or the impact of weight decay."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the IEEE",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3132191748",
+      "cited_by_count": 1473
+    }
+  },
+  {
+    "title": "A Primer on Neural Network Models for Natural Language Processing",
+    "paper_id": "https://arxiv.org/abs/1510.00726",
+    "arxiv_id": "https://arxiv.org/abs/1510.00726",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "Yoav Goldberg"
+    ],
+    "abstract": "Over the past few years, neural networks have re-emerged as powerful machine-learning models, yielding state-of-the-art results in fields such as image recognition and speech processing. More recently, neural network models started to be applied also to textual natural language signals, again with very promising results. This tutorial surveys neural network models from the perspective of natural language processing research, in an attempt to bring natural-language researchers up to speed with the neural techniques. The tutorial covers input encoding for natural language tasks, feed-forward networks, convolutional networks, recurrent networks and recursive networks, as well as the computation graph abstraction for automatic gradient computation.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on neural network models for NLP and does not address image classifiers, membership inference, or weight decay."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Artificial Intelligence Research",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1888026739",
+      "cited_by_count": 1211
+    }
+  },
+  {
+    "title": "Free Argumentative Exchanges for Explaining Image Classifiers",
+    "paper_id": "https://arxiv.org/abs/2502.12995",
+    "arxiv_id": "https://arxiv.org/abs/2502.12995",
+    "source": "arxiv",
+    "categories": [
+      "cs.AI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Avinash Kori",
+      "Antonio Rago",
+      "Francesca Toni"
+    ],
+    "abstract": "Deep learning models are powerful image classifiers but their opacity hinders their trustworthiness. Explanation methods for capturing the reasoning process within these classifiers faithfully and in a clear manner are scarce, due to their sheer complexity and size. We provide a solution for this problem by defining a novel method for explaining the outputs of image classifiers with debates between two agents, each arguing for a particular class. We obtain these debates as concrete instances of Free Argumentative eXchanges (FAXs), a novel argumentation-based multi-agent framework allowing agents to internalise opinions by other agents differently than originally stated. We define two metrics (consensus and persuasion rate) to assess the usefulness of FAXs as argumentative explanations for image classifiers. We then conduct a number of empirical experiments showing that FAXs perform well along these metrics as well as being more faithful to the image classifiers than conventional, non-argumentative explanation methods. All our implementations can be found at https://github.com/koriavinash1/FAX.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on explanation methods for image classifiers, which is not relevant to membership inference or weight decay."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Calibrating Histopathology Image Classifiers using Label Smoothing",
+    "paper_id": "https://arxiv.org/abs/2201.11866",
+    "arxiv_id": "https://arxiv.org/abs/2201.11866",
+    "source": "arxiv",
+    "categories": [
+      "eess.IV",
+      "cs.CV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Jerry Wei",
+      "Lorenzo Torresani",
+      "Jason Wei",
+      "Saeed Hassanpour"
+    ],
+    "abstract": "The classification of histopathology images fundamentally differs from traditional image classification tasks because histopathology images naturally exhibit a range of diagnostic features, resulting in a diverse range of annotator agreement levels. However, examples with high annotator disagreement are often either assigned the majority label or discarded entirely when training histopathology image classifiers. This widespread practice often yields classifiers that do not account for example difficulty and exhibit poor model calibration. In this paper, we ask: can we improve model calibration by endowing histopathology image classifiers with inductive biases about example difficulty?\n  We propose several label smoothing methods that utilize per-image annotator agreement. Though our methods are simple, we find that they substantially improve model calibration, while maintaining (or even improving) accuracy. For colorectal polyp classification, a common yet challenging task in gastrointestinal pathology, we find that our proposed agreement-aware label smoothing methods reduce calibration error by almost 70%. Moreover, we find that using model confidence as a proxy for annotator agreement also improves calibration and accuracy, suggesting that datasets without multiple annotators can still benefit from our proposed label smoothing methods via our proposed confidence-aware label smoothing methods.\n  Given the importance of calibration (especially in histopathology image analysis), the improvements from our proposed techniques merit further exploration and potential implementation in other histopathology image classification tasks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on label smoothing for histopathology image classification, not on the impact of weight decay on membership inference."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Unsupervised Task Design to Meta-Train Medical Image Classifiers",
+    "paper_id": "https://arxiv.org/abs/1907.07816",
+    "arxiv_id": "https://arxiv.org/abs/1907.07816",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Gabriel Maicas",
+      "Cuong Nguyen",
+      "Farbod Motlagh",
+      "Jacinto C. Nascimento",
+      "Gustavo Carneiro"
+    ],
+    "abstract": "Meta-training has been empirically demonstrated to be the most effective pre-training method for few-shot learning of medical image classifiers (i.e., classifiers modeled with small training sets). However, the effectiveness of meta-training relies on the availability of a reasonable number of hand-designed classification tasks, which are costly to obtain, and consequently rarely available. In this paper, we propose a new method to unsupervisedly design a large number of classification tasks to meta-train medical image classifiers. We evaluate our method on a breast dynamically contrast enhanced magnetic resonance imaging (DCE-MRI) data set that has been used to benchmark few-shot training methods of medical image classifiers. Our results show that the proposed unsupervised task design to meta-train medical image classifiers builds a pre-trained model that, after fine-tuning, produces better classification results than other unsupervised and supervised pre-training methods, and competitive results with respect to meta-training that relies on hand-designed classification tasks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on meta-training for medical image classifiers, which is not relevant to the impact of weight decay on membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Testing DNN Image Classifiers for Confusion & Bias Errors",
+    "paper_id": "https://arxiv.org/abs/1905.07831",
+    "arxiv_id": "https://arxiv.org/abs/1905.07831",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE",
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Yuchi Tian",
+      "Ziyuan Zhong",
+      "Vicente Ordonez",
+      "Gail Kaiser",
+      "Baishakhi Ray"
+    ],
+    "abstract": "Image classifiers are an important component of today's software, from consumer and business applications to safety-critical domains. The advent of Deep Neural Networks (DNNs) is the key catalyst behind such wide-spread success. However, wide adoption comes with serious concerns about the robustness of software systems dependent on DNNs for image classification, as several severe erroneous behaviors have been reported under sensitive and critical circumstances. We argue that developers need to rigorously test their software's image classifiers and delay deployment until acceptable. We present an approach to testing image classifier robustness based on class property violations.\n  We found that many of the reported erroneous cases in popular DNN image classifiers occur because the trained models confuse one class with another or show biases towards some classes over others. These bugs usually violate some class properties of one or more of those classes. Most DNN testing techniques focus on per-image violations, so fail to detect class-level confusions or biases.\n  We developed a testing technique to automatically detect class-based confusion and bias errors in DNN-driven image classification software. We evaluated our implementation, DeepInspect, on several popular image classifiers with precision up to 100% (avg.~72.6%) for confusion errors, and up to 84.3% (avg.~66.8%) for bias errors. DeepInspect found hundreds of classification mistakes in widely-used models, many exposing errors indicating confusion or bias.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on testing image classifier robustness for class confusion and bias, which is not relevant to the specific interest in weight decay's impact on membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Robustness and invariance properties of image classifiers",
+    "paper_id": "https://arxiv.org/abs/2209.02408",
+    "arxiv_id": "https://arxiv.org/abs/2209.02408",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI",
+      "cs.LG",
+      "cs.RO"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Apostolos Modas"
+    ],
+    "abstract": "Deep neural networks have achieved impressive results in many image classification tasks. However, since their performance is usually measured in controlled settings, it is important to ensure that their decisions remain correct when deployed in noisy environments. In fact, deep networks are not robust to a large variety of semantic-preserving image modifications, even to imperceptible image changes known as adversarial perturbations. The poor robustness of image classifiers to small data distribution shifts raises serious concerns regarding their trustworthiness. To build reliable machine learning models, we must design principled methods to analyze and understand the mechanisms that shape robustness and invariance. This is exactly the focus of this thesis.\n  First, we study the problem of computing sparse adversarial perturbations. We exploit the geometry of the decision boundaries of image classifiers for computing sparse perturbations very fast, and reveal a qualitative connection between adversarial examples and the data features that image classifiers learn. Then, to better understand this connection, we propose a geometric framework that connects the distance of data samples to the decision boundary, with the features existing in the data. We show that deep classifiers have a strong inductive bias towards invariance to non-discriminative features, and that adversarial training exploits this property to confer robustness. Finally, we focus on the challenging problem of generalization to unforeseen corruptions of the data, and we propose a novel data augmentation scheme for achieving state-of-the-art robustness to common corruptions of the images.\n  Overall, our results contribute to the understanding of the fundamental mechanisms of deep image classifiers, and pave the way for building more reliable machine learning systems that can be deployed in real-world environments.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses robustness and invariance of image classifiers, not weight decay or membership inference."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Multiple Different Black Box Explanations for Image Classifiers",
+    "paper_id": "https://arxiv.org/abs/2309.14309",
+    "arxiv_id": "https://arxiv.org/abs/2309.14309",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Hana Chockler",
+      "David A. Kelly",
+      "Daniel Kroening"
+    ],
+    "abstract": "Existing explanation tools for image classifiers usually give only a single explanation for an image's classification. For many images, however, image classifiers accept more than one explanation for the image label. These explanations are useful for analyzing the decision process of the classifier and for detecting errors. Thus, restricting the number of explanations to just one severely limits insight into the behavior of the classifier.\n  In this paper, we describe an algorithm and a tool, MultEX, for computing multiple explanations as the output of a black-box image classifier for a given image. Our algorithm uses a principled approach based on actual causality. We analyze its theoretical complexity and evaluate MultEX against the state-of-the-art across three different models and three different datasets. We find that MultEX finds more explanations and that these explanations are of higher quality.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on explanations for image classifiers, not on membership inference attacks or weight decay."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "DeepCert: Verification of Contextually Relevant Robustness for Neural Network Image Classifiers",
+    "paper_id": "https://arxiv.org/abs/2103.01629",
+    "arxiv_id": "https://arxiv.org/abs/2103.01629",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Colin Paterson",
+      "Haoze Wu",
+      "John Grese",
+      "Radu Calinescu",
+      "Corina S. Pasareanu",
+      "Clark Barrett"
+    ],
+    "abstract": "We introduce DeepCert, a tool-supported method for verifying the robustness of deep neural network (DNN) image classifiers to contextually relevant perturbations such as blur, haze, and changes in image contrast. While the robustness of DNN classifiers has been the subject of intense research in recent years, the solutions delivered by this research focus on verifying DNN robustness to small perturbations in the images being classified, with perturbation magnitude measured using established Lp norms. This is useful for identifying potential adversarial attacks on DNN image classifiers, but cannot verify DNN robustness to contextually relevant image perturbations, which are typically not small when expressed with Lp norms. DeepCert addresses this underexplored verification problem by supporting:(1) the encoding of real-world image perturbations; (2) the systematic evaluation of contextually relevant DNN robustness, using both testing and formal verification; (3) the generation of contextually relevant counterexamples; and, through these, (4) the selection of DNN image classifiers suitable for the operational context (i)envisaged when a potentially safety-critical system is designed, or (ii)observed by a deployed system. We demonstrate the effectiveness of DeepCert by showing how it can be used to verify the robustness of DNN image classifiers build for two benchmark datasets (`German Traffic Sign' and `CIFAR-10') to multiple contextually relevant perturbations.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on verifying robustness to perturbations, unrelated to membership inference or weight decay."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "UPSET and ANGRI : Breaking High Performance Image Classifiers",
+    "paper_id": "https://arxiv.org/abs/1707.01159",
+    "arxiv_id": "https://arxiv.org/abs/1707.01159",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Sayantan Sarkar",
+      "Ankan Bansal",
+      "Upal Mahbub",
+      "Rama Chellappa"
+    ],
+    "abstract": "In this paper, targeted fooling of high performance image classifiers is achieved by developing two novel attack methods. The first method generates universal perturbations for target classes and the second generates image specific perturbations. Extensive experiments are conducted on MNIST and CIFAR10 datasets to provide insights about the proposed algorithms and show their effectiveness.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on fooling image classifiers through perturbation attacks, not on membership inference or the impact of weight decay."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership Inference Attacks for Unseen Classes",
+    "paper_id": "https://arxiv.org/abs/2506.06488",
+    "arxiv_id": "https://arxiv.org/abs/2506.06488",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Pratiksha Thaker",
+      "Neil Kale",
+      "Zhiwei Steven Wu",
+      "Virginia Smith"
+    ],
+    "abstract": "A key tool in developing safe AI models is \\emph{data auditing}, i.e., using statistical tools to determine whether harmful content may have been used in the training data of a black-box model. Unfortunately, most \\emph{membership inference attacks} (MIAs) used to perform this type of auditing themselves assume \\emph{access} to examples of harmful content from the same distribution as the query data. In real-world auditing scenarios, auditors often face legal and ethical restrictions preventing them from accessing a representative set of samples of harmful content to train MIA models effectively. We abstract and formalize this setting into a new data access model, the ``unseen class'' setting, and show that the state of the art MIAs fail due to the lack of access to the full target distribution. We show in this setting, \\emph{quantile regression attacks} outperform approaches typically considered to be SoTA. We demonstrate this both empirically and theoretically, showing that quantile regression attacks achieve up to \\textbf{11$\\times$ the TPR} of shadow model-based approaches in practice, and providing a theoretical model that outlines the generalization properties required for this approach to succeed. Our work identifies an important failure mode in existing MIAs and provides a cautionary tale for practitioners that aim to directly use existing tools for real-world applications of AI safety.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on membership inference attacks for unseen classes, not on the impact of weight decay on these attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4417118537",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Defending Membership Inference Attacks via Privacy-aware Sparsity Tuning",
+    "paper_id": "https://arxiv.org/abs/2410.06814",
+    "arxiv_id": "https://arxiv.org/abs/2410.06814",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Hengxiang Zhang",
+      "Qiang Hu",
+      "Hongxin Wei"
+    ],
+    "abstract": "Over-parameterized models are typically vulnerable to membership inference attacks, which aim to determine whether a specific sample is included in the training of a given model. Previous Weight regularizations (e.g., L1 regularization) typically impose uniform penalties on all parameters, leading to a suboptimal tradeoff between model utility and privacy. In this work, we first show that only a small fraction of parameters substantially impact the privacy risk. In light of this, we propose Privacy-aware Sparsity Tuning (PAST), a simple fix to the L1 Regularization, by employing adaptive penalties to different parameters. Our key idea behind PAST is to promote sparsity in parameters that significantly contribute to privacy leakage. In particular, we construct the adaptive weight for each parameter based on its privacy sensitivity, i.e., the gradient of the loss gap with respect to the parameter. Using PAST, the network shrinks the loss gap between members and non-members, leading to strong resistance to privacy attacks. Extensive experiments demonstrate the superiority of PAST, achieving a state-of-the-art balance in the privacy-utility trade-off.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses privacy-aware sparsity tuning rather than weight decay, with a focus on privacy rather than the specific impact of weight decay on membership inference."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "On the Privacy Risks of Deploying Recurrent Neural Networks in Machine Learning Models",
+    "paper_id": "https://arxiv.org/abs/2110.03054",
+    "arxiv_id": "https://arxiv.org/abs/2110.03054",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.AI"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Yunhao Yang",
+      "Parham Gohari",
+      "Ufuk Topcu"
+    ],
+    "abstract": "We study the privacy implications of training recurrent neural networks (RNNs) with sensitive training datasets. Considering membership inference attacks (MIAs), which aim to infer whether or not specific data records have been used in training a given machine learning model, we provide empirical evidence that a neural network's architecture impacts its vulnerability to MIAs. In particular, we demonstrate that RNNs are subject to a higher attack accuracy than feed-forward neural network (FFNN) counterparts. Additionally, we study the effectiveness of two prominent mitigation methods for preempting MIAs, namely weight regularization and differential privacy. For the former, we empirically demonstrate that RNNs may only benefit from weight regularization marginally as opposed to FFNNs. For the latter, we find that enforcing differential privacy through either of the following two methods leads to a less favorable privacy-utility trade-off in RNNs than alternative FFNNs: (i) adding Gaussian noise to the gradients calculated during training as a part of the so-called DP-SGD algorithm and (ii) adding Gaussian noise to the trainable parameters as a part of a post-training mechanism that we propose. As a result, RNNs can also be less amenable to mitigation methods, bringing us to the conclusion that the privacy risks pertaining to the recurrent architecture are higher than the feed-forward counterparts.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on RNNs rather than image classifiers and only tangentially mentions weight regularization as a mitigation technique."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Membership Inference Attacks on Machine Learning: A Survey",
+    "paper_id": "https://arxiv.org/abs/2103.07853",
+    "arxiv_id": "https://arxiv.org/abs/2103.07853",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Hongsheng Hu",
+      "Zoran A. Salcic",
+      "Lichao Sun",
+      "Gillian Dobbie",
+      "Philip S. Yu",
+      "Xuyun Zhang"
+    ],
+    "abstract": "Machine learning (ML) models have been widely applied to various applications, including image classification, text generation, audio recognition, and graph data analysis. However, recent studies have shown that ML models are vulnerable to membership inference attacks (MIAs), which aim to infer whether a data record was used to train a target model or not. MIAs on ML models can directly lead to a privacy breach. For example, via identifying the fact that a clinical record that has been used to train a model associated with a certain disease, an attacker can infer that the owner of the clinical record has the disease with a high chance. In recent years, MIAs have been shown to be effective on various ML models, e.g., classification models and generative models. Meanwhile, many defense methods have been proposed to mitigate MIAs. Although MIAs on ML models form a newly emerging and rapidly growing research area, there has been no systematic survey on this topic yet. In this article, we conduct the first comprehensive survey on membership inference attacks and defenses. We provide the taxonomies for both attacks and defenses, based on their characterizations, and discuss their pros and cons. Based on the limitations and gaps identified in this survey, we point out several promising future research directions to inspire the researchers who wish to follow this area. This survey not only serves as a reference for the research community but also provides a clear description for researchers outside this research domain. To further help the researchers, we have created an online resource repository, which we will keep updated with future relevant work. Interested readers can find the repository at https://github.com/HongshengHu/membership-inference-machine-learning-literature.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper surveys methods for membership inference attacks without specific focus on weight decay's impact, relevant mostly for general MIA context."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3138815606",
+      "cited_by_count": 571
+    }
+  },
+  {
+    "title": "Label-Only Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2007.14321",
+    "arxiv_id": "https://arxiv.org/abs/2007.14321",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Christopher A. Choquette-Choo",
+      "Florian Tramèr",
+      "Nicholas Carlini",
+      "Nicolas Papernot"
+    ],
+    "abstract": "Membership inference attacks are one of the simplest forms of privacy leakage for machine learning models: given a data point and model, determine whether the point was used to train the model. Existing membership inference attacks exploit models' abnormal confidence when queried on their training data. These attacks do not apply if the adversary only gets access to models' predicted labels, without a confidence measure. In this paper, we introduce label-only membership inference attacks. Instead of relying on confidence scores, our attacks evaluate the robustness of a model's predicted labels under perturbations to obtain a fine-grained membership signal. These perturbations include common data augmentations or adversarial examples. We empirically show that our label-only membership inference attacks perform on par with prior attacks that required access to model confidences. We further demonstrate that label-only attacks break multiple defenses against membership inference attacks that (implicitly or explicitly) rely on a phenomenon we call confidence masking. These defenses modify a model's confidence scores in order to thwart attacks, but leave the model's predicted labels unchanged. Our label-only attacks demonstrate that confidence-masking is not a viable defense strategy against membership inference. Finally, we investigate worst-case label-only attacks, that infer membership for a small number of outlier data points. We show that label-only attacks also match confidence-based attacks in this setting. We find that training models with differential privacy and (strong) L2 regularization are the only known defense strategies that successfully prevents all attacks. This remains true even when the differential privacy budget is too high to offer meaningful provable guarantees.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on label-only membership inference attacks without addressing the impact of weight decay, making it only weakly connected to the subtopic."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Conference on Machine Learning",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3046102592",
+      "cited_by_count": 207
+    }
+  },
+  {
+    "title": "Towards Demystifying Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/1807.09173",
+    "arxiv_id": "https://arxiv.org/abs/1807.09173",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Stacey Truex",
+      "Ling Liu",
+      "Mehmet Emre Gürsoy",
+      "Lei Yu",
+      "Wenqi Wei"
+    ],
+    "abstract": "Membership inference attacks seek to infer membership of individual training instances of a model to which an adversary has black-box access through a machine learning-as-a-service API. In providing an in-depth characterization of membership privacy risks against machine learning models, this paper presents a comprehensive study towards demystifying membership inference attacks from two complimentary perspectives. First, we provide a generalized formulation of the development of a black-box membership inference attack model. Second, we characterize the importance of model choice on model vulnerability through a systematic evaluation of a variety of machine learning models and model combinations using multiple datasets. Through formal analysis and empirical evidence from extensive experimentation, we characterize under what conditions a model may be vulnerable to such black-box membership inference attacks. We show that membership inference vulnerability is data-driven and corresponding attack models are largely transferable. Though different model types display different vulnerabilities to membership inference, so do different datasets. Our empirical results additionally show that (1) using the type of target model under attack within the attack model may not increase attack effectiveness and (2) collaborative learning exposes vulnerabilities to membership inference risks when the adversary is a participant. We also discuss countermeasure and mitigation strategies.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper is generally on membership inference attacks, but does not specifically address the impact of weight decay."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2884280357",
+      "cited_by_count": 84
+    }
+  },
+  {
+    "title": "Defenses to Membership Inference Attacks: A Survey",
+    "paper_id": "https://doi.org/10.1145/3620667",
+    "arxiv_id": "https://doi.org/10.1145/3620667",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Li Fang Hu",
+      "Anli Yan",
+      "Hongyang Yan",
+      "Jin Li",
+      "Teng Huang",
+      "Yingying Zhang",
+      "Changyu Dong",
+      "Chunsheng Yang"
+    ],
+    "abstract": "Machine learning (ML) has gained widespread adoption in a variety of fields, including computer vision and natural language processing. However, ML models are vulnerable to membership inference attacks (MIAs), which can infer whether access data was used in training a target model, thus compromising the privacy of training data. This has led researchers to focus on protecting the privacy of ML. To date, although there have been extensive efforts to defend against MIAs, we still lack a comprehensive understanding of the progress made in this area, which can often impede our ability to design the most effective defense strategies. In this article, we aim to fill this critical knowledge gap by providing a systematic analysis of membership inference defense. Specifically, we classify and summarize the existing membership inference defense schemes, focusing on optimization phase and objective, basic intuition, and key technology, and we discuss possible research directions of membership inference defense in the future.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper provides a survey on defenses against membership inference attacks, which is related, but does not specifically focus on weight decay's impact."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4386831200",
+      "cited_by_count": 47
+    }
+  },
+  {
+    "title": "Understanding Membership Inferences on Well-Generalized Learning Models",
+    "paper_id": "https://arxiv.org/abs/1802.04889",
+    "arxiv_id": "https://arxiv.org/abs/1802.04889",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Yunhui Long",
+      "Vincent Bindschaedler",
+      "Lei Wang",
+      "Diyue Bu",
+      "Xiaofeng Wang",
+      "Haixu Tang",
+      "Carl A. Gunter",
+      "Kai Chen"
+    ],
+    "abstract": "Membership Inference Attack (MIA) determines the presence of a record in a machine learning model's training data by querying the model. Prior work has shown that the attack is feasible when the model is overfitted to its training data or when the adversary controls the training algorithm. However, when the model is not overfitted and the adversary does not control the training algorithm, the threat is not well understood. In this paper, we report a study that discovers overfitting to be a sufficient but not a necessary condition for an MIA to succeed. More specifically, we demonstrate that even a well-generalized model contains vulnerable instances subject to a new generalized MIA (GMIA). In GMIA, we use novel techniques for selecting vulnerable instances and detecting their subtle influences ignored by overfitting metrics. Specifically, we successfully identify individual records with high precision in real-world datasets by querying black-box machine learning models. Further we show that a vulnerable record can even be indirectly attacked by querying other related records and existing generalization techniques are found to be less effective in protecting the vulnerable instances. Our findings sharpen the understanding of the fundamental cause of the problem: the unique influences the training instance may have on the model.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on membership inference in well-generalized models, not specifically on the impact of weight decay."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2786233556",
+      "cited_by_count": 155
+    }
+  },
+  {
+    "title": "Membership Inference Attacks and Defenses in Federated Learning: A Survey",
+    "paper_id": "https://arxiv.org/abs/2412.06157",
+    "arxiv_id": "https://arxiv.org/abs/2412.06157",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Li Bai",
+      "Haibo Hu",
+      "Qingqing Ye",
+      "Haoyang Li",
+      "Leixia Wang",
+      "Jianliang Xu"
+    ],
+    "abstract": "Federated learning is a decentralized machine learning approach where clients train models locally and share model updates to develop a global model. This enables low-resource devices to collaboratively build a high-quality model without requiring direct access to the raw training data. However, despite only sharing model updates, federated learning still faces several privacy vulnerabilities. One of the key threats is membership inference attacks, which target clients’ privacy by determining whether a specific example is part of the training set. These attacks can compromise sensitive information in real-world applications, such as medical diagnoses within a healthcare system. Although there has been extensive research on membership inference attacks, a comprehensive and up-to-date survey specifically focused on it within federated learning is still absent. To fill this gap, we categorize and summarize membership inference attacks and their corresponding defense strategies based on their characteristics in this setting. We introduce a unique taxonomy of existing attack research and provide a systematic overview of various countermeasures. For these studies, we thoroughly analyze the strengths and weaknesses of different approaches. Finally, we identify and discuss key future research directions for readers interested in advancing the field.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on membership inference attacks in federated learning rather than the impact of weight decay on such attacks in small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4404387360",
+      "cited_by_count": 146
+    }
+  },
+  {
+    "title": "A New Angle on L2 Regularization",
+    "paper_id": "https://arxiv.org/abs/1806.11186",
+    "arxiv_id": "https://arxiv.org/abs/1806.11186",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Thomas Tanay",
+      "Lewis D Griffin"
+    ],
+    "abstract": "Imagine two high-dimensional clusters and a hyperplane separating them. Consider in particular the angle between: the direction joining the two clusters' centroids and the normal to the hyperplane. In linear classification, this angle depends on the level of L2 regularization used. Can you explain why?",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses L2 regularization's impact on linear classification angles, but not in the context of membership inference or weight decay specifically."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "L2 Regularization versus Batch and Weight Normalization",
+    "paper_id": "https://arxiv.org/abs/1706.05350",
+    "arxiv_id": "https://arxiv.org/abs/1706.05350",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Twan van Laarhoven"
+    ],
+    "abstract": "Batch Normalization is a commonly used trick to improve the training of deep neural networks. These neural networks use L2 regularization, also called weight decay, ostensibly to prevent overfitting. However, we show that L2 regularization has no regularizing effect when combined with normalization. Instead, regularization has an influence on the scale of weights, and thereby on the effective learning rate. We investigate this dependence, both in theory, and experimentally. We show that popular optimization methods such as ADAM only partially eliminate the influence of normalization on the learning rate. This leads to a discussion on other ways to mitigate this issue.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses weight decay but in the context of normalization techniques, not its impact on membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "L2 Regularization for Learning Kernels",
+    "paper_id": "https://arxiv.org/abs/1205.2653",
+    "arxiv_id": "https://arxiv.org/abs/1205.2653",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2012,
+    "authors": [
+      "Corinna Cortes",
+      "Mehryar Mohri",
+      "Afshin Rostamizadeh"
+    ],
+    "abstract": "The choice of the kernel is critical to the success of many learning algorithms but it is typically left to the user. Instead, the training data can be used to learn the kernel by selecting it out of a given family, such as that of non-negative linear combinations of p base kernels, constrained by a trace or L1 regularization. This paper studies the problem of learning kernels with the same family of kernels but with an L2 regularization instead, and for regression problems. We analyze the problem of learning kernels with ridge regression. We derive the form of the solution of the optimization problem and give an efficient iterative algorithm for computing that solution. We present a novel theoretical analysis of the problem based on stability and give learning bounds for orthogonal kernels that contain only an additive term O(pp/m) when compared to the standard kernel ridge regression stability bound. We also report the results of experiments indicating that L1 regularization can lead to modest improvements for a small number of kernels, but to performance degradations in larger-scale cases. In contrast, L2 regularization never degrades performance and in fact achieves significant improvements with a large number of kernels.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper deals with L2 regularization in kernel learning, not the impact of weight decay on membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Effectiveness of L2 Regularization in Privacy-Preserving Machine Learning",
+    "paper_id": "https://arxiv.org/abs/2412.01541",
+    "arxiv_id": "https://arxiv.org/abs/2412.01541",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.CR"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Nikolaos Chandrinos",
+      "Iliana Loi",
+      "Panagiotis Zachos",
+      "Ioannis Symeonidis",
+      "Aristotelis Spiliotis",
+      "Maria Panou",
+      "Konstantinos Moustakas"
+    ],
+    "abstract": "Artificial intelligence, machine learning, and deep learning as a service have become the status quo for many industries, leading to the widespread deployment of models that handle sensitive data. Well-performing models, the industry seeks, usually rely on a large volume of training data. However, the use of such data raises serious privacy concerns due to the potential risks of leaks of highly sensitive information. One prominent threat is the Membership Inference Attack, where adversaries attempt to deduce whether a specific data point was used in a model's training process. An adversary's ability to determine an individual's presence represents a significant privacy threat, especially when related to a group of users sharing sensitive information. Hence, well-designed privacy-preserving machine learning solutions are critically needed in the industry. In this work, we compare the effectiveness of L2 regularization and differential privacy in mitigating Membership Inference Attack risks. Even though regularization techniques like L2 regularization are commonly employed to reduce overfitting, a condition that enhances the effectiveness of Membership Inference Attacks, their impact on mitigating these attacks has not been systematically explored.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses the impact of L2 regularization on membership inference attacks, which is related but not specific to the subtopic of weight decay's impact."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4413488541",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "Vanishing L2 regularization for the softmax Multi Armed Bandit",
+    "paper_id": "https://arxiv.org/abs/2605.03752",
+    "arxiv_id": "https://arxiv.org/abs/2605.03752",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "math.ST",
+      "stat.ML"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Stefana-Lucia Anita",
+      "Gabriel Turinici"
+    ],
+    "abstract": "Multi Armed Bandit (MAB) algorithms are a cornerstone of reinforcement learning and have been studied both theoretically and numerically. One of the most commonly used implementation uses a softmax mapping to prescribe the optimal policy and served as the foundation for downstream algorithms, including REINFORCE. Distinct from vanilla approaches, we consider here the L2 regularized softmax policy gradient where a quadratic term is subtracted from the mean reward. Previous studies exploiting convexity failed to identify a suitable theoretical framework to analyze its convergence when the regularization parameter vanishes. We prove here theoretical convergence results and confirm empirically that this regime makes the L2 regularization numerically advantageous on standard benchmarks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on L2 regularization in reinforcement learning, not on membership inference or image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Adaptive L2 Regularization in Person Re-Identification",
+    "paper_id": "https://arxiv.org/abs/2007.07875",
+    "arxiv_id": "https://arxiv.org/abs/2007.07875",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Xingyang Ni",
+      "Liang Fang",
+      "Heikki Huttunen"
+    ],
+    "abstract": "We introduce an adaptive L2 regularization mechanism in the setting of person re-identification. In the literature, it is common practice to utilize hand-picked regularization factors which remain constant throughout the training procedure. Unlike existing approaches, the regularization factors in our proposed method are updated adaptively through backpropagation. This is achieved by incorporating trainable scalar variables as the regularization factors, which are further fed into a scaled hard sigmoid function. Extensive experiments on the Market-1501, DukeMTMC-reID and MSMT17 datasets validate the effectiveness of our framework. Most notably, we obtain state-of-the-art performance on MSMT17, which is the largest dataset for person re-identification. Source code is publicly available at https://github.com/nixingyang/AdaptiveL2Regularization.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses adaptive L2 regularization in person re-identification, which is a different task from membership inference attacks on image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Robust method for finding sparse solutions to linear inverse problems using an L2 regularization",
+    "paper_id": "https://arxiv.org/abs/1701.00573",
+    "arxiv_id": "https://arxiv.org/abs/1701.00573",
+    "source": "arxiv",
+    "categories": [
+      "math.NA",
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Gonzalo H Otazu"
+    ],
+    "abstract": "We analyzed the performance of a biologically inspired algorithm called the Corrected Projections Algorithm (CPA) when a sparseness constraint is required to unambiguously reconstruct an observed signal using atoms from an overcomplete dictionary. By changing the geometry of the estimation problem, CPA gives an analytical expression for a binary variable that indicates the presence or absence of a dictionary atom using an L2 regularizer. The regularized solution can be implemented using an efficient real-time Kalman-filter type of algorithm. The smoother L2 regularization of CPA makes it very robust to noise, and CPA outperforms other methods in identifying known atoms in the presence of strong novel atoms in the signal.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses sparse solutions to linear inverse problems using L2 regularization, not weight decay or membership inference attacks on image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Construction of Differentially Private Empirical Distributions from a low-order Marginals Set through Solving Linear Equations with l2 Regularization",
+    "paper_id": "https://arxiv.org/abs/1812.05671",
+    "arxiv_id": "https://arxiv.org/abs/1812.05671",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CR"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Evercita C. Eugenio",
+      "Fang Liu"
+    ],
+    "abstract": "We introduce a new algorithm, Construction of dIfferentially Private Empirical Distributions from a low-order marginals set tHrough solving linear Equations with l2 Regularization (CIPHER), that produces differentially private empirical joint distributions from a set of low-order marginals. CIPHER is conceptually simple and requires no more than decomposing joint probabilities via basic probability rules to construct a linear equation set and subsequently solving the equations. Compared to the full-dimensional histogram (FDH) sanitization, CIPHER has drastic\\-ally lower requirements on computational storage and memory, which is practically attractive especially considering that the high-order signals preserved by the FDH sanitization are likely just sample randomness and rarely of interest. Our experiments demonstrate that CIPHER outperforms the multiplicative weighting exponential mechanism in preserving original information and has similar or superior cost-normalized utility to FDH sanitization at the same privacy budget.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on differential privacy and l2 regularization, not weight decay or membership inference in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Data and Model Dependencies of Membership Inference Attack",
+    "paper_id": "https://arxiv.org/abs/2002.06856",
+    "arxiv_id": "https://arxiv.org/abs/2002.06856",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Shakila Mahjabin Tonni",
+      "Dinusha Vatsalan",
+      "Farhad Farokhi",
+      "Dali Kaafar",
+      "Lu, Zhigang",
+      "Gioacchino Tangari"
+    ],
+    "abstract": "Machine learning (ML) models have been shown to be vulnerable to Membership Inference Attacks (MIA), which infer the membership of a given data point in the target dataset by observing the prediction output of the ML model. While the key factors for the success of MIA have not yet been fully understood, existing defense mechanisms such as using L2 regularization \\cite{10shokri2017membership} and dropout layers \\cite{salem2018ml} take only the model's overfitting property into consideration. In this paper, we provide an empirical analysis of the impact of both the data and ML model properties on the vulnerability of ML techniques to MIA. Our results reveal the relationship between MIA accuracy and properties of the dataset and training model in use. In particular, we show that the size of shadow dataset, the class and feature balance and the entropy of the target dataset, the configurations and fairness of the training model are the most influential factors. Based on those experimental findings, we conclude that along with model overfitting, multiple properties jointly contribute to MIA success instead of any single property. Building on our experimental findings, we propose using those data and model properties as regularizers to protect ML models against MIA. Our results show that the proposed defense mechanisms can reduce the MIA accuracy by up to 25\\% without sacrificing the ML model prediction utility.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses membership inference attacks in general terms but does not specifically focus on the impact of weight decay, although it considers various regularization methods including L2 regularization which is related to weight decay."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3006429329",
+      "cited_by_count": 13
+    }
+  },
+  {
+    "title": "Towards Securing Machine Learning Models Against Membership Inference Attacks",
+    "paper_id": "https://doi.org/10.32604/cmc.2022.019709",
+    "arxiv_id": "https://doi.org/10.32604/cmc.2022.019709",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Sana Ben Hamida",
+      "Hichem Mrabet",
+      "Sana Belguith",
+      "Adeeb Alhomoud",
+      "Abderrazak Jemai"
+    ],
+    "abstract": "From fraud detection to speech recognition, including price prediction, Machine Learning (ML) applications are manifold and can significantly improve different areas. Nevertheless, machine learning models are vulnerable and are exposed to different security and privacy attacks. Hence, these issues should be addressed while using ML models to preserve the security and privacy of the data used. There is a need to secure ML models, especially in the training phase to preserve the privacy of the training datasets and to minimise the information leakage. In this paper, we present an overview of ML threats and vulnerabilities, and we highlight current progress in the research works proposing defence techniques against ML security and privacy attacks. The relevant background for the different attacks occurring in both the training and testing/inferring phases is introduced before presenting a detailed overview of Membership Inference Attacks (MIA) and the related countermeasures. In this paper, we introduce a countermeasure against membership inference attacks (MIA) on Conventional Neural Networks (CNN) based on dropout and L2 regularization. Through experimental analysis, we demonstrate that this defence technique can mitigate the risks of MIA attacks while ensuring an acceptable accuracy of the model. Indeed, using CNN model training on two datasets CIFAR-10 and CIFAR-100, we empirically verify the ability of our defence strategy to decrease the impact of MIA on our model and we compare results of five different classifiers. Moreover, we present a solution to achieve a trade-off between the performance of the model and the mitigation of MIA attack.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "Paper focuses on general membership inference mitigation using L2 regularization, not specifically on weight decay impact."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computers, materials & continua/Computers, materials & continua (Print)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3187979413",
+      "cited_by_count": 13
+    }
+  },
+  {
+    "title": "High-Dimensional Asymptotics of Prediction: Ridge Regression and Classification",
+    "paper_id": "https://arxiv.org/abs/1507.03003",
+    "arxiv_id": "https://arxiv.org/abs/1507.03003",
+    "source": "arxiv",
+    "categories": [
+      "math.ST",
+      "stat.ML"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Edgar Dobriban",
+      "Stefan Wager"
+    ],
+    "abstract": "We provide a unified analysis of the predictive risk of ridge regression and regularized discriminant analysis in a dense random effects model. We work in a high-dimensional asymptotic regime where $p, n \\to \\infty$ and $p/n \\to γ\\in (0, \\, \\infty)$, and allow for arbitrary covariance among the features. For both methods, we provide an explicit and efficiently computable expression for the limiting predictive risk, which depends only on the spectrum of the feature-covariance matrix, the signal strength, and the aspect ratio $γ$. Especially in the case of regularized discriminant analysis, we find that predictive accuracy has a nuanced dependence on the eigenvalue distribution of the covariance matrix, suggesting that analyses based on the operator norm of the covariance matrix may not be sharp. Our results also uncover several qualitative insights about both methods: for example, with ridge regression, there is an exact inverse relation between the limiting predictive risk and the limiting estimation risk given a fixed signal strength. Our analysis builds on recent advances in random matrix theory.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses ridge regression and regularized discriminant analysis, but does not specifically address membership inference or weight decay, making the connection weak."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Anomalies in the Foundations of Ridge Regression",
+    "paper_id": "https://arxiv.org/abs/math/0703551",
+    "arxiv_id": "https://arxiv.org/abs/math/0703551",
+    "source": "arxiv",
+    "categories": [
+      "math.ST"
+    ],
+    "published_year": 2007,
+    "authors": [
+      "D. R. Jensen",
+      "D. E. Ramirez"
+    ],
+    "abstract": "  Anomalies persist in the foundations of ridge regression as set forth in Hoerl and Kennard (1970) and subsequently. Conventional ridge estimators and their properties do not follow on constraining lengths of solution vectors using LaGrange's method, as claimed. Estimators so constrained have singular distributions; the proposed solutions are not necessarily minimizing; and heretofore undiscovered bounds are exhibited for the ridge parameter. None of the considerable literature on estimation, prediction, cross--validation, choice of ridge parameter, and related issues, collectively known as ridge regression, is consistent with constrained optimization, nor with corresponding inequality constraints. The problem is traced to a misapplication of LaGrange's principle, failure to recognize the singularity of distributions, and misplaced links between constraints and the ridge parameter. Other principles, based on condition numbers, are seen to validate both conventional ridge and surrogate ridge regression to be defined. Numerical studies illustrate that ridge analysis often exhibits some of the same pathologies it is intended to redress.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on ridge regression anomalies, not on weight decay or membership inference in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Efficient Multiple Incremental Computation for Kernel Ridge Regression with Bayesian Uncertainty Modeling",
+    "paper_id": "https://arxiv.org/abs/1608.00621",
+    "arxiv_id": "https://arxiv.org/abs/1608.00621",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2016,
+    "authors": [
+      "Bo-Wei Chen",
+      "Nik Nailah Binti Abdullah",
+      "Sangoh Park"
+    ],
+    "abstract": "This study presents an efficient incremental/decremental approach for big streams based on Kernel Ridge Regression (KRR), a frequently used data analysis in cloud centers. To avoid reanalyzing the whole dataset whenever sensors receive new training data, typical incremental KRR used a single-instance mechanism for updating an existing system. However, this inevitably increased redundant computational time, not to mention applicability to big streams. To this end, the proposed mechanism supports incremental/decremental processing for both single and multiple samples (i.e., batch processing). A large scale of data can be divided into batches, processed by a machine, without sacrificing the accuracy. Moreover, incremental/decremental analyses in empirical and intrinsic space are also proposed in this study to handle different types of data either with a large number of samples or high feature dimensions, whereas typical methods focused only on one type. At the end of this study, we further the proposed mechanism to statistical Kernelized Bayesian Regression, so that uncertainty modeling with incremental/decremental computation becomes applicable. Experimental results showed that computational time was significantly reduced, better than the original nonincremental design and the typical single incremental method. Furthermore, the accuracy of the proposed method remained the same as the baselines. This implied that the system enhanced efficiency without sacrificing the accuracy. These findings proved that the proposed method was appropriate for variable streaming data analysis, thereby demonstrating the effectiveness of the proposed method.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on incremental computation for kernel ridge regression, not on image classifiers or membership inference."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "An Identity for Kernel Ridge Regression",
+    "paper_id": "https://arxiv.org/abs/1112.1390",
+    "arxiv_id": "https://arxiv.org/abs/1112.1390",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2011,
+    "authors": [
+      "Fedor Zhdanov",
+      "Yuri Kalnishkan"
+    ],
+    "abstract": "This paper derives an identity connecting the square loss of ridge regression in on-line mode with the loss of the retrospectively best regressor. Some corollaries about the properties of the cumulative loss of on-line ridge regression are also obtained.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on kernel ridge regression, which is not related to the impact of weight decay on membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Lecture notes on ridge regression",
+    "paper_id": "https://arxiv.org/abs/1509.09169",
+    "arxiv_id": "https://arxiv.org/abs/1509.09169",
+    "source": "arxiv",
+    "categories": [
+      "stat.ME"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Wessel N. van Wieringen"
+    ],
+    "abstract": "The linear regression model cannot be fitted to high-dimensional data, as the high-dimensionality brings about empirical non-identifiability. Penalized regression overcomes this non-identifiability by augmentation of the loss function by a penalty (i.e. a function of regression coefficients). The ridge penalty is the sum of squared regression coefficients, giving rise to ridge regression. Here many aspect of ridge regression are reviewed e.g. moments, mean squared error, its equivalence to constrained estimation, and its relation to Bayesian regression. Finally, its behaviour and use are illustrated in simulation and on high-throughput data. Subsequently, ridge regression is generalized to allow for a more general penalty. The ridge penalization framework is then translated to logistic regression and its properties are shown to carry over. To contrast ridge penalized estimation, the final chapters introduce its lasso counterpart and generalizations thereof.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses ridge regression, which shares the concept of regularization with weight decay, but it does not focus on membership inference attacks or weight decay's specific impact on them."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "ELM Ridge Regression Boosting",
+    "paper_id": "https://arxiv.org/abs/2310.16209",
+    "arxiv_id": "https://arxiv.org/abs/2310.16209",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "M. Andrecut"
+    ],
+    "abstract": "We discuss a boosting approach for the Ridge Regression (RR) method, with applications to the Extreme Learning Machine (ELM), and we show that the proposed method significantly improves the classification performance and robustness of ELMs.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about boosting Ridge Regression for ELMs and does not address membership inference or weight decay."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Ridge Regression Revisited: Debiasing, Thresholding and Bootstrap",
+    "paper_id": "https://arxiv.org/abs/2009.08071",
+    "arxiv_id": "https://arxiv.org/abs/2009.08071",
+    "source": "arxiv",
+    "categories": [
+      "math.ST",
+      "stat.AP",
+      "stat.ML"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Yunyi Zhang",
+      "Dimitris N. Politis"
+    ],
+    "abstract": "The success of the Lasso in the era of high-dimensional data can be attributed to its conducting an implicit model selection, i.e., zeroing out regression coefficients that are not significant. By contrast, classical ridge regression can not reveal a potential sparsity of parameters, and may also introduce a large bias under the high-dimensional setting. Nevertheless, recent work on the Lasso involves debiasing and thresholding, the latter in order to further enhance the model selection. As a consequence, ridge regression may be worth another look since -- after debiasing and thresholding -- it may offer some advantages over the Lasso, e.g., it can be easily computed using a closed-form expression. % and it has similar performance to threshold Lasso. In this paper, we define a debiased and thresholded ridge regression method, and prove a consistency result and a Gaussian approximation theorem. We further introduce a wild bootstrap algorithm to construct confidence regions and perform hypothesis testing for a linear combination of parameters. In addition to estimation, we consider the problem of prediction, and present a novel, hybrid bootstrap algorithm tailored for prediction intervals. Extensive numerical simulations further show that the debiased and thresholded ridge regression has favorable finite sample performance and may be preferable in some settings.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on ridge regression, which is not directly related to the impact of weight decay on membership inference in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Nonlinear Granger Causality using Kernel Ridge Regression",
+    "paper_id": "https://arxiv.org/abs/2309.05107",
+    "arxiv_id": "https://arxiv.org/abs/2309.05107",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG",
+      "econ.EM",
+      "stat.ME"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Wojciech \"Victor\" Fulmyk"
+    ],
+    "abstract": "I introduce a novel algorithm and accompanying Python library, named mlcausality, designed for the identification of nonlinear Granger causal relationships. This novel algorithm uses a flexible plug-in architecture that enables researchers to employ any nonlinear regressor as the base prediction model. Subsequently, I conduct a comprehensive performance analysis of mlcausality when the prediction regressor is the kernel ridge regressor with the radial basis function kernel. The results demonstrate that mlcausality employing kernel ridge regression achieves competitive AUC scores across a diverse set of simulated data. Furthermore, mlcausality with kernel ridge regression yields more finely calibrated $p$-values in comparison to rival algorithms. This enhancement enables mlcausality to attain superior accuracy scores when using intuitive $p$-value-based thresholding criteria. Finally, mlcausality with the kernel ridge regression exhibits significantly reduced computation times compared to existing nonlinear Granger causality algorithms. In fact, in numerous instances, this innovative approach achieves superior solutions within computational timeframes that are an order of magnitude shorter than those required by competing algorithms.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on Granger causality using kernel ridge regression, unrelated to weight decay or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A Blessing of Dimensionality in Membership Inference through Regularization",
+    "paper_id": "https://arxiv.org/abs/2205.14055",
+    "arxiv_id": "https://arxiv.org/abs/2205.14055",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Jasper Tan",
+      "Daniel LeJeune",
+      "Blake Mason",
+      "Hamid Javadi",
+      "Richard G. Baraniuk"
+    ],
+    "abstract": "Is overparameterization a privacy liability? In this work, we study the effect that the number of parameters has on a classifier's vulnerability to membership inference attacks. We first demonstrate how the number of parameters of a model can induce a privacy--utility trade-off: increasing the number of parameters generally improves generalization performance at the expense of lower privacy. However, remarkably, we then show that if coupled with proper regularization, increasing the number of parameters of a model can actually simultaneously increase both its privacy and performance, thereby eliminating the privacy--utility trade-off. Theoretically, we demonstrate this curious phenomenon for logistic regression with ridge regularization in a bi-level feature ensemble setting. Pursuant to our theoretical exploration, we develop a novel leave-one-out analysis tool to precisely characterize the vulnerability of a linear classifier to the optimal membership inference attack. We empirically exhibit this \"blessing of dimensionality\" for neural networks on a variety of tasks using early stopping as the regularizer.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses regularization and overparameterization in the context of membership inference attacks but focuses on a different aspect (dimensionality) rather than directly on weight decay."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4320458201",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "Token-Level Likelihood-Array Regression for Membership Inference and AI-Generated Text Detection",
+    "paper_id": "https://arxiv.org/abs/2608.22179",
+    "arxiv_id": "https://arxiv.org/abs/2608.22179",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Jiajun Sun",
+      "Zhanrui Cai"
+    ],
+    "abstract": "Membership inference asks whether a text was used to train a language model, whereas AI-generated text detection asks whether it was generated by a language model rather than written by a human. Existing likelihood-based methods typically compress token-level probabilities into a few prespecified scores, most often using only probabilities conditioned on the full preceding context. We propose likelihood-array regression (LAR), which evaluates each target token under nested left-context windows and organizes the resulting likelihood-derived features into a structured array. After aligning arrays across texts of different lengths, LAR learns how detection information varies with context scale, token position, and likelihood features. LAR-1 aggregates learned contributions from individual aligned cells, while LAR-2 adds second-order features formed from pairs of evaluations of the same target token across context lengths. For within-path quadratic model, we establish matching minimax lower and upper bounds, characterize errors from finite-dimensional approximation and random squared projections, and derive conditions under which an oracle spectral sieve attains the minimax rate. Across multiple scoring language models, LAR substantially improves membership inference and AI-generated text detection over likelihood-based baselines. The analyses further show that shorter-context likelihoods contain information beyond conventional full-context probabilities, while second-order features provide additional gains for membership inference.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "Paper focuses on text-based membership inference, unrelated to weight decay or image classifiers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7204185867",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Source Inference Attacks: Beyond Membership Inference Attacks in Federated Learning",
+    "paper_id": "https://arxiv.org/abs/2310.00222",
+    "arxiv_id": "https://arxiv.org/abs/2310.00222",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Hongsheng Hu",
+      "Xuyun Zhang",
+      "Zoran A. Salcic",
+      "Lichao Sun",
+      "Kim‐Kwang Raymond Choo",
+      "Gillian Dobbie"
+    ],
+    "abstract": "Federated learning (FL) is a popular approach to facilitate privacy-aware machine learning since it allows multiple clients to collaboratively train a global model without granting others access to their private data. It is, however, known that FL can be vulnerable tomembership inference attacks(MIAs), where the training records of the global model can be distinguished from the testing records. Surprisingly, research focusing on the investigation of the source inference problem appears to be lacking. We also observe that identifying a training record's source client can result in privacy breaches extending beyond MIAs. For example, consider an FL application where multiple hospitals jointly train a COVID-19 diagnosis model, membership inference attackers can identify the medical records that have been used for training, and any additional identification of the source hospital can result the patient from the particular hospital more prone to discrimination. Seeking to contribute to the literature gap, we take the first step to investigate source privacy in FL. Specifically, we propose a new inference attack (hereafter referred to assource inference attack– SIA), designed to facilitate an honest-but-curious server to identify the training record's source client. The proposed SIAs leverage the Bayesian theorem to allow the server to implement the attack in a non-intrusive manner without deviating from the defined FL protocol. We then evaluate SIAs in three different FL frameworks to show that in existing FL frameworks, the clients sharing gradients, model parameters, or predictions on a public dataset will leak such source information to the server. We also conduct extensive experiments on various datasets to investigate the key factors in an SIA. The experimental results validate the efficacy of the proposed SIAs, e.g., an attack success rate of 67.1% (baseline 10%) can be achieved when the clients share model parameters with the server. Comprehensive ablation studies demonstrate that the success of an SIA is directly related to the overfitting of the local models.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on source inference attacks in federated learning, not on the impact of weight decay on membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Dependable and Secure Computing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4387303170",
+      "cited_by_count": 43
+    }
+  },
+  {
+    "title": "High-Dimensional Analysis of Ridge Regression for Non-identically Distributed Data with a Variance Profile",
+    "paper_id": "https://arxiv.org/abs/2403.20200",
+    "arxiv_id": "https://arxiv.org/abs/2403.20200",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Jérémie Bigot",
+      "Issa-Mbenard Dabo",
+      "Camille Male"
+    ],
+    "abstract": "Abstract. High-dimensional linear regression has been thoroughly studied in the context of independent and identically distributed data. We propose to investigate high-dimensional regression models for independent but non-identically distributed data. To this end, we suppose that the set of observed predictors (or features) is a random matrix with a variance profile and with dimensions growing at a proportional rate. Assuming a random effect model, we study the predictive risk of the ridge estimator for linear regression with such a variance profile. In this setting, we provide deterministic equivalents of this risk and of the degree of freedom of the ridge estimator. For a certain class of variance profile, our work highlights the emergence of the well-known double descent phenomenon in high-dimensional regression for the minimum-norm least-squares estimator when the ridge regularization parameter goes to zero. We also exhibit variance profiles for which the shape of this predictive risk differs from double descent. The proofs of our results are based on tools from random matrix theory in the presence of a variance profile that have not been considered so far to study regression models. Numerical experiments are provided to show the accuracy of the aforementioned deterministic equivalents on the computation of the predictive risk of ridge regression. We also investigate the similarities and differences that exist with the standard setting of independent and identically distributed data.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on ridge regression for high-dimensional data with a variance profile, not on membership inference attacks or weight decay in image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "SIAM Journal on Mathematics of Data Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4393399740",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Forecasting Monthly Housing Sales to Foreigners with Type 1 Fuzzy Regression Functions Approach Based on Ridge Regression",
+    "paper_id": "https://doi.org/10.31466/kfbd.1074832",
+    "arxiv_id": "https://doi.org/10.31466/kfbd.1074832",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Minel DEMİRKAN PİŞKİN",
+      "Eren Baş"
+    ],
+    "abstract": "Artificial neural networks, fuzzy inference systems, and hybrid methods where these methods are used together have been frequently used in forecasting problems. Although fuzzy inference systems produce very effective results in forecasting problems, the fact that many classical fuzzy inference systems depend on the rule base makes it difficult to implement these methods. The type 1 fuzzy regression functions approach, which is not dependent on the rule base and has a simpler structure than many fuzzy inference systems, is frequently used in forecasting problems. Although the Type 1 fuzzy regression functions approach has superior forecasting performance, it is known that the method has a multicollinearity problem in the application process of this method. The type 1 fuzzy regression functions approach based on ridge regression both eliminates the multicollinearity problem of the Type 1 fuzzy regression functions approach and produce better forecasting results than the Type 1 fuzzy regression functions approach. In this study, the forecasting of monthly house sales to foreigners is carried out for the first time with the Type 1 fuzzy regression functions approach based on ridge regression, and the results of the analysis are compared with many methods suggested in the literature. As a result of the analysis, it is concluded that the forecasting results obtained with the Type 1 fuzzy regression functions approach based on ridge regression produce better results than some other methods in the literature.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on forecasting housing sales using fuzzy regression, unrelated to image classifiers, membership inference, or weight decay."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Karadeniz Fen Bilimleri Dergisi",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4311569069",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "Causal Evaluation of Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2602.02819",
+    "arxiv_id": "https://arxiv.org/abs/2602.02819",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Mathieu Even",
+      "Clément Berenfeld",
+      "Linus Bleistein",
+      "Tudor Cebere",
+      "Julie Josse",
+      "Aurélien Bellet"
+    ],
+    "abstract": "Membership Inference Attacks (MIAs) aim to distinguish training points (members) from unseen data (non-members), and are widely used to quantify memorization and assess privacy risks. Standard MIA evaluation requires repeated retraining, which is computationally costly for large models. One-run (single training with randomized data inclusion) and zero-run (post hoc evaluation) methods are often used instead, but their statistical validity remains unclear. We address this gap by framing MIA evaluation as a causal inference problem, defining \\emph{memorization as the causal effect of including a data point in the training set}. This novel formulation reveals and formalizes key sources of bias in existing protocols: one-run methods suffer from interference between jointly included points, while zero-run evaluations are additionally confounded by distribution shift between member and non-member evaluation data. We derive causal analogues of standard MIA metrics and propose practical estimators for multi-run, one-run, and zero-run regimes with non-asymptotic consistency guarantees. We validate our approach in several settings, including pretrained and fine-tuned LLMs, showing that it enables reliable measurement of MIA performance without retraining and under distribution shift. Overall, our framework provides a principled foundation for privacy evaluation in modern AI systems.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses causal evaluation of membership inference attacks but does not focus on the impact of weight decay, making its relevance to the subtopic weak."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7127641312",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Ridge Fuzzy Regression Modelling for Solving Multicollinearity",
+    "paper_id": "https://doi.org/10.3390/math8091572",
+    "arxiv_id": "https://doi.org/10.3390/math8091572",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Hyoshin Kim",
+      "Hye-Young Jung"
+    ],
+    "abstract": "This paper proposes an α-level estimation algorithm for ridge fuzzy regression modeling, addressing the multicollinearity phenomenon in the fuzzy linear regression setting. By incorporating α-levels in the estimation procedure, we are able to construct a fuzzy ridge estimator which does not depend on the distance between fuzzy numbers. An optimized α-level estimation algorithm is selected which minimizes the root mean squares for fuzzy data. Simulation experiments and an empirical study comparing the proposed ridge fuzzy regression with fuzzy linear regression is presented. Results show that the proposed model can control the effect of multicollinearity from moderate to extreme levels of correlation between covariates, across a wide spectrum of spreads for the fuzzy response.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on fuzzy regression and multicollinearity, which is not relevant to weight decay in membership inference."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3086831942",
+      "cited_by_count": 22
+    }
+  },
+  {
+    "title": "Unleashing the Potential of Regularization Strategies in Learning with Noisy Labels",
+    "paper_id": "https://arxiv.org/abs/2307.05025",
+    "arxiv_id": "https://arxiv.org/abs/2307.05025",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.CV"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Hui Kang",
+      "Sheng Liu",
+      "Huaxi Huang",
+      "Jun Yu",
+      "Bo Han",
+      "Dadong Wang",
+      "Tongliang Liu"
+    ],
+    "abstract": "In recent years, research on learning with noisy labels has focused on devising novel algorithms that can achieve robustness to noisy training labels while generalizing to clean data. These algorithms often incorporate sophisticated techniques, such as noise modeling, label correction, and co-training. In this study, we demonstrate that a simple baseline using cross-entropy loss, combined with widely used regularization strategies like learning rate decay, model weights average, and data augmentations, can outperform state-of-the-art methods. Our findings suggest that employing a combination of regularization strategies can be more effective than intricate algorithms in tackling the challenges of learning with noisy labels. While some of these regularization strategies have been utilized in previous noisy label learning research, their full potential has not been thoroughly explored. Our results encourage a reevaluation of benchmarks for learning with noisy labels and prompt reconsideration of the role of specialized learning algorithms designed for training with noisy labels.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses regularization strategies in the context of noisy labels, not specifically the impact of weight decay on membership inference."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "A Comparative Study on Regularization Strategies for Embedding-based Neural Networks",
+    "paper_id": "https://arxiv.org/abs/1508.03721",
+    "arxiv_id": "https://arxiv.org/abs/1508.03721",
+    "source": "arxiv",
+    "categories": [
+      "cs.CL",
+      "cs.LG"
+    ],
+    "published_year": 2015,
+    "authors": [
+      "Hao Peng",
+      "Lili Mou",
+      "Ge Li",
+      "Yunchuan Chen",
+      "Yangyang Lu",
+      "Zhi Jin"
+    ],
+    "abstract": "This paper aims to compare different regularization strategies to address a common phenomenon, severe overfitting, in embedding-based neural networks for NLP. We chose two widely studied neural models and tasks as our testbed. We tried several frequently applied or newly proposed regularization strategies, including penalizing weights (embeddings excluded), penalizing embeddings, re-embedding words, and dropout. We also emphasized on incremental hyperparameter tuning, and combining different regularizations. The results provide a picture on tuning hyperparameters for neural NLP models.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on regularization strategies in NLP, not on weight decay or image classifiers relevant to membership inference."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Regularization Strategies and Empirical Bayesian Learning for MKL",
+    "paper_id": "https://arxiv.org/abs/1011.3090",
+    "arxiv_id": "https://arxiv.org/abs/1011.3090",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG"
+    ],
+    "published_year": 2010,
+    "authors": [
+      "Ryota Tomioka",
+      "Taiji Suzuki"
+    ],
+    "abstract": "Multiple kernel learning (MKL), structured sparsity, and multi-task learning have recently received considerable attention. In this paper, we show how different MKL algorithms can be understood as applications of either regularization on the kernel weights or block-norm-based regularization, which is more common in structured sparsity and multi-task learning. We show that these two regularization strategies can be systematically mapped to each other through a concave conjugate operation. When the kernel-weight-based regularizer is separable into components, we can naturally consider a generative probabilistic model behind MKL. Based on this model, we propose learning algorithms for the kernel weights through the maximization of marginal likelihood. We show through numerical experiments that $\\ell_2$-norm MKL and Elastic-net MKL achieve comparable accuracy to uniform kernel combination. Although uniform kernel combination might be preferable from its simplicity, $\\ell_2$-norm MKL and Elastic-net MKL can learn the usefulness of the information sources represented as kernels. In particular, Elastic-net MKL achieves sparsity in the kernel weights.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on multiple kernel learning and regularization strategies unrelated to membership inference or weight decay in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Statistical models and regularization strategies in statistical image reconstruction of low-dose X-ray CT: a survey",
+    "paper_id": "https://arxiv.org/abs/1412.1732",
+    "arxiv_id": "https://arxiv.org/abs/1412.1732",
+    "source": "arxiv",
+    "categories": [
+      "physics.med-ph",
+      "cs.CV"
+    ],
+    "published_year": 2014,
+    "authors": [
+      "Hao Zhang",
+      "Jing Wang",
+      "Jianhua Ma",
+      "Hongbing Lu",
+      "Zhengrong Liang"
+    ],
+    "abstract": "Statistical image reconstruction (SIR) methods have shown potential to substantially improve the image quality of low-dose X-ray computed tomography (CT) as compared to the conventional filtered back-projection (FBP) method for various clinical tasks. According to the maximum a posterior (MAP) estimation, the SIR methods can be typically formulated by an objective function consisting of two terms: (1) data-fidelity (or equivalently, data-fitting or data-mismatch) term modeling the statistics of projection measurements, and (2) regularization (or equivalently, prior or penalty) term reflecting prior knowledge or expectation on the characteristics of the image to be reconstructed. Existing SIR methods for low-dose CT can be divided into two groups: (1) those that use calibrated transmitted photon counts (before log-transform) with penalized maximum likelihood (pML) criterion, and (2) those that use calibrated line-integrals (after log-transform) with penalized weighted least-squares (PWLS) criterion. Accurate statistical modeling of the projection measurements is a prerequisite for SIR, while the regularization term in the objective function also plays a critical role for successful image reconstruction. This paper reviews several statistical models on CT projection measurements and various regularization strategies incorporating prior knowledge or expected properties of the image to be reconstructed, which together formulate the objective function of the SIR methods for low-dose X-ray CT.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on statistical image reconstruction for low-dose CT, which is unrelated to membership inference attacks or weight decay in image classification tasks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Fast Learning Rate of Non-Sparse Multiple Kernel Learning and Optimal Regularization Strategies",
+    "paper_id": "https://arxiv.org/abs/1111.3781",
+    "arxiv_id": "https://arxiv.org/abs/1111.3781",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML"
+    ],
+    "published_year": 2011,
+    "authors": [
+      "Taiji Suzuki"
+    ],
+    "abstract": "In this paper, we give a new generalization error bound of Multiple Kernel Learning (MKL) for a general class of regularizations, and discuss what kind of regularization gives a favorable predictive accuracy. Our main target in this paper is dense type regularizations including \\ellp-MKL. According to the recent numerical experiments, the sparse regularization does not necessarily show a good performance compared with dense type regularizations. Motivated by this fact, this paper gives a general theoretical tool to derive fast learning rates of MKL that is applicable to arbitrary mixed-norm-type regularizations in a unifying manner. This enables us to compare the generalization performances of various types of regularizations. As a consequence, we observe that the homogeneity of the complexities of candidate reproducing kernel Hilbert spaces (RKHSs) affects which regularization strategy (\\ell1 or dense) is preferred. In fact, in homogeneous complexity settings where the complexities of all RKHSs are evenly same, \\ell1-regularization is optimal among all isotropic norms. On the other hand, in inhomogeneous complexity settings, dense type regularizations can show better learning rate than sparse \\ell1-regularization. We also show that our learning rate achieves the minimax lower bound in homogeneous complexity settings.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses generalization error bounds and regularization strategies in Multiple Kernel Learning, which is tangentially related but not specifically about weight decay or membership inference."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  }
+]

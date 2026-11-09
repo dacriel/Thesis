@@ -1,0 +1,1880 @@
+[
+  {
+    "title": "Semantic Fuzzing with Zest",
+    "paper_id": "https://arxiv.org/abs/1812.00078",
+    "arxiv_id": "https://arxiv.org/abs/1812.00078",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Rohan Padhye",
+      "Caroline Lemieux",
+      "Koushik Sen",
+      "Mike Papadakis",
+      "Yves Le Traon"
+    ],
+    "abstract": "Programs expecting structured inputs often consist of both a syntactic analysis stage, which parses raw input, and a semantic analysis stage, which conducts checks on the parsed input and executes the core logic of the program. Generator-based testing tools in the lineage of QuickCheck are a promising way to generate random syntactically valid test inputs for these programs. We present Zest, a technique which automatically guides QuickCheck-like randominput generators to better explore the semantic analysis stage of test programs. Zest converts random-input generators into deterministic parametric generators. We present the key insight that mutations in the untyped parameter domain map to structural mutations in the input domain. Zest leverages program feedback in the form of code coverage and input validity to perform feedback-directed parameter search. We evaluate Zest against AFL and QuickCheck on five Java programs: Maven, Ant, BCEL, Closure, and Rhino. Zest covers 1.03x-2.81x as many branches within the benchmarks semantic analysis stages as baseline techniques. Further, we find 10 new bugs in the semantic analysis stages of these benchmarks. Zest is the most effective technique in finding these bugs reliably and quickly, requiring at most 10 minutes on average to find each bug.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses random input generation but focuses on program semantic analysis and is evaluated on Java applications, not Python functions."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Can Large Language Models Write Good Property-Based Tests?",
+    "paper_id": "https://arxiv.org/abs/2307.04346",
+    "arxiv_id": "https://arxiv.org/abs/2307.04346",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Vasudev Vikram",
+      "Caroline Lemieux",
+      "Joshua Sunshine",
+      "Rohan Padhye"
+    ],
+    "abstract": "Property-based testing (PBT), while an established technique in the software testing research community, is still relatively underused in real-world software. Pain points in writing property-based tests include implementing diverse random input generators and thinking of meaningful properties to test. Developers, however, are more amenable to writing documentation; plenty of library API documentation is available and can be used as natural language specifications for PBTs. As large language models (LLMs) have recently shown promise in a variety of coding tasks, we investigate using modern LLMs to automatically synthesize PBTs using two prompting techniques. A key challenge is to rigorously evaluate the LLM-synthesized PBTs. We propose a methodology to do so considering several properties of the generated tests: (1) validity, (2) soundness, and (3) property coverage, a novel metric that measures the ability of the PBT to detect property violations through generation of property mutants. In our evaluation on 40 Python library API methods across three models (GPT-4, Gemini-1.5-Pro, Claude-3-Opus), we find that with the best model and prompting approach, a valid and sound PBT can be synthesized in 2.4 samples on average. We additionally find that our metric for determining soundness of a PBT is aligned with human judgment of property assertions, achieving a precision of 100% and recall of 97%. Finally, we evaluate the property coverage of LLMs across all API methods and find that the best model (GPT-4) is able to automatically synthesize correct PBTs for 21% of properties extractable from API documentation.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on property-based testing using LLMs instead of random input generation, which is not directly relevant to the subtopic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "PADRAIG: Precise Android Automated Input Generation",
+    "paper_id": "https://arxiv.org/abs/2608.00230",
+    "arxiv_id": "https://arxiv.org/abs/2608.00230",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Jordan Doyle",
+      "Thomas Laurent",
+      "Anthony Ventresque"
+    ],
+    "abstract": "Android automated test input generation has been a highly researched topic for over a decade and has shown promising results with a variety of approaches. Random input generation is commonly used and the easiest to maintain, but ultimately inefficient. Systematic and search-based approaches produce effective tests but require a disproportionally large generation runtime. Model-based approaches have the additional overhead of modelling the application under test (AUT) but they result in a faster test generation.\n  In this paper we present Precise AnDRoid Automated Input Generation (PADRAIG), a model-based test input generation framework that uses a detailed control flow model of the AUT to generate tests that can achieve higher line coverage, with a lower test generation runtime than the state of the art. We compare the line coverage achieved, and the generation runtime of PADRAIG against 3 state of the art tools, each of which uses a different test input generation technique. Our results, using 19 randomly selected Android apps from the F-Droid application store, show that PADRAIG achieves, on average, 16% more coverage of the AUT than the state of the art and it can generate tests with, on average, 84% less runtime.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on Android app testing, which is a different domain and task than Python fault detection, though it mentions random input generation."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Compositional Generator Equivalence (Extended Version)",
+    "paper_id": "https://arxiv.org/abs/2606.22616",
+    "arxiv_id": "https://arxiv.org/abs/2606.22616",
+    "source": "arxiv",
+    "categories": [
+      "cs.PL"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Anthony Vandikas",
+      "Kiarash Sotoudeh",
+      "Marsha Chechik"
+    ],
+    "abstract": "Property-based testing (PBT) is a powerful technique for software verification that relies on random input generators and \"shrinking\" processes to find and minimize counterexamples to executable specifications called properties. While optimizing these generators is crucial for testing efficiency, formally justifying such optimizations is currently difficult because existing languages lack a compositional semantics that is coarse-grained enough for high-level reasoning.\n  In this paper, we first provide a formal account of the syntax and semantics of Hedgehog, a popular PBT framework. We demonstrate that Hedgehog's distribution semantics - which models how users typically reason about generators - is non-compositional. Furthermore, we prove that any sound and complete compositional semantics for Hedgehog must necessarily be equivalent to its sampling semantics, which is too fine-grained to justify common program optimizations.\n  To resolve this dilemma, we introduce Hedgehog$^\\rightarrow$, a restricted version of the language based on the arrow calculus, and prove that Hedgehog$^\\rightarrow$ possesses a compositional distribution semantics. We evaluate Hedgehog$^\\rightarrow$ through a Haskell implementation and show that it remains expressive enough to capture generators of practical interest, while providing the formal foundation needed for compositional generator equivalence proofs.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses random input generation but focuses on compositional semantics in PBT, which is not directly about Python function fault detection."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Random Test Generation With Input Cube Avoidance",
+    "paper_id": "https://doi.org/10.1109/tvlsi.2008.2001943",
+    "arxiv_id": "https://doi.org/10.1109/tvlsi.2008.2001943",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2008,
+    "authors": [
+      "Irith Pomeranz",
+      "Sudhakar M. Reddy"
+    ],
+    "abstract": "Test generation procedures attempt to assign values to the inputs of a circuit so as to detect target faults. We investigate a complementary view whereby the goal is to avoid the assignment of certain input values in order not to prevent faults from being detected. We describe a procedure for computing input cubes (or incompletely specified input vectors) that should be avoided during test generation for target faults. We demonstrate that avoiding such input cubes leads to the detection of target faults after the application of limited numbers of random input vectors. This indicates that explicit test generation is not necessary once certain input values are precluded. Other potential uses of the computed input cubes are in a deterministic test generation procedure to reduce the search space, and during built-in test generation to preclude input vectors that will not lead to the detection of target faults. We consider stuck-at faults in full-scan circuits. We also extend the discussion to four-way bridging faults.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on test generation for detecting faults in circuits, which is unrelated to Python functions or random input generation techniques for them."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2125065223",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Test generation for sequential circuits using parallel fault simulation with random inputs",
+    "paper_id": "https://doi.org/10.1002/scj.4690261003",
+    "arxiv_id": "https://doi.org/10.1002/scj.4690261003",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 1995,
+    "authors": [
+      "Yuzo Takamatsu",
+      "Isao Higashi",
+      "Tsuyoshi Kodama"
+    ],
+    "abstract": "Abstract This paper presents a simple test generation method for sequential circuits using a parallelesimulator with random inputs. The proposed test generation method generates sequences by simulating as many states as possible, without using a cost function for a target fault. To generate effective test sequences, dynamic switching is done between I‐Mode and S‐Mode parallel simulators. Here the I‐Mode simulates 32 patterns for one state in parallel and the S‐Mode simulates 32 patterns for 32 states in parallel. Experimental results for ISCAS'89 benchmark sequential circuits show that our method achieves test sequences with high coverage in acceptable CPU time.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on test generation for sequential circuits, which shares some concepts with input generation but is in a different domain."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Systems and Computers in Japan",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2057669771",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Counter-based random single input change test sequence generation",
+    "paper_id": "https://openalex.org/W2368908303",
+    "arxiv_id": "https://openalex.org/W2368908303",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2010,
+    "authors": [
+      "Liang Bei"
+    ],
+    "abstract": "Sources of power consumption for digital CMOS are analyzed and low consumption technologies of BIST for COMS VLSI are summarized in this paper.In order to reduce the internal switching activity rate of the circuit-under - test(CUT),which can recombine testing vector to raise the correlation between testing vector,an approach test pattern generation construction based on the Random Single Input Change(RSIC) test theory was proposed,which optimize the switching activity of circuit-under - test and then result in decrease of test power consumption,it is suitable for BIST of digital VLSI especially.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on test pattern generation for reducing power consumption in digital VLSI circuits, not on random input generation techniques for detecting mutants in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Microcomputer & its Applications",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2368908303",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Randomized and Diverse Input State Generation for Quantum Program Testing",
+    "paper_id": "https://arxiv.org/abs/2605.03957",
+    "arxiv_id": "https://arxiv.org/abs/2605.03957",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Maryse Ernzer",
+      "Seung Yeob Shin",
+      "Fabrizio Pastore",
+      "Domenico Bianculli"
+    ],
+    "abstract": "With the accelerating development of quantum technologies and their growing computational potential, quantum systems are being adapted for simulations and other critical tasks across diverse domains, making the reliability of the corresponding quantum software an essential concern. Although recent efforts have started to incorporate quantum-specific properties such as magnitude, phase, and entanglement under the form of input-coverage criteria into software testing, the unique structure of the quantum state space demands for more comprehensive testing. In particular, the notion of complete state-space exploration has so far received little attention. To address this gap, we propose a framework for evaluating test circuit generators with respect to their coverage of the quantum state space. Our contribution is threefold: we develop a set of diversity scores that capture both local and global indicators of the extent to which the state space is explored; we propose a test circuit generator that produces test input states via a Brick-Circuit (BC) construction designed to approximate ideal random states using hardware-compatible gates; we compare the proposed construction with existing generators based on their ability to generate uniformly distributed random test input states. Our extended diversity scores quantify the local correlations and global spread of magnitude, phase and entanglement. Using these scores, we evaluate the expressibility, defined as the capability to span the quantum state space uniformly, and entangling capabilities of existing generators relative to the BC generator. Our results show that the hardware-compatible BC generator achieves higher expressibility and entanglement performance at shallower depths than existing circuit generators.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses random input generation for quantum program testing, which is different from input generation for Python functions."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7160434317",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Ranking of input cubes based on their lingering synchronisation effects and their use in random sequential test generation",
+    "paper_id": "https://doi.org/10.1049/iet-cdt.2010.0014",
+    "arxiv_id": "https://doi.org/10.1049/iet-cdt.2010.0014",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2011,
+    "authors": [
+      "Irith Pomeranz",
+      "Sudhakar M. Reddy"
+    ],
+    "abstract": "The authors define the notion of a lingering synchronisation effect. Such an effect occurs when a primary input cube (an incompletely specified primary input vector) determines the state of a circuit for several time units after it is applied. A primary input cube with a lingering synchronisation effect may prevent certain faults from being detected when it appears repeatedly in a test sequence. It should therefore be avoided when the goal is to achieve a high fault coverage. The authors demonstrate that benchmark circuits have primary input cubes with small numbers of specified values (typically one or two), which have lingering synchronisation effects. In some cases, the synchronisation effects linger for large numbers of time units. The authors define a ranking of primary input cubes based on the severity of their lingering synchronisation effects. They describe a random test generation process that avoids primary input cubes with lingering synchronisation effects, and achieves high fault coverage for benchmark circuits. The test generation process uses the severity of the lingering synchronisation effects of the primary input cubes to decide on the ones it should avoid.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on lingering synchronisation effects in circuits, unrelated to random input generation for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IET Computers & Digital Techniques",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2081656391",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Genuine Multipartite Nonlocality for Arbitrary Input: Maximal Randomness Generation and Robust Self-Testing",
+    "paper_id": "https://arxiv.org/abs/2606.10936",
+    "arxiv_id": "https://arxiv.org/abs/2606.10936",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Rajdeep Paul",
+      "Ranendu Adhikary",
+      "A. K. Pan"
+    ],
+    "abstract": "Bell nonlocality provides the foundation for device-independent (DI) certification of quantum devices. We introduce a Bell inequality capable of identifying genuine multipartite nonlocality (GMNL) in an arbitrary m-partite scenario with an arbitrary odd number of measurements per party. Since the multi-setting nature of this inequality precludes the use of Jordan's Lemma, we construct an analytical sum-of-squares (SOS) decomposition to obtain the optimal quantum violation without assuming any bound on the Hilbert space dimension. This, in turn, enables self-testing of the shared entangled state and the corresponding measurement observables, up to local isometries, whose existence we confirm using a swap-based certification scheme. In addition, we show that our framework enables the extraction of maximal global DI randomness (m bits) at the optimal quantum violation, thereby exceeding previous limitations in the GMNL regime. Finally, we demonstrate that the architecture of our inequality yields improved robustness to noise as the number of measurement settings grows, ensuring experimental feasibility.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses quantum device certification and multipartite nonlocality, which is unrelated to random input generation for fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7164136435",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Automated and Efficient Test-Generation for Grid-Based Multiagent Systems: Comparing Random Input Filtering versus Constraint Solving",
+    "paper_id": "https://doi.org/10.1145/3624736",
+    "arxiv_id": "https://doi.org/10.1145/3624736",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Sina Entekhabi",
+      "Wojciech Mostowski",
+      "Mohammad Reza Mousavi"
+    ],
+    "abstract": "Automatic generation of random test inputs is an approach that can alleviate the challenges of manual test case design. However, random test cases may be ineffective in fault detection and increase testing cost, especially in systems where test execution is resource- and time-consuming. To remedy this, the domain knowledge of test engineers can be exploited to select potentially effective test cases. To this end, test selection constraints suggested by domain experts can be utilized either for filtering randomly generated test inputs or for direct generation of inputs using constraint solvers. In this article, we propose a domain specific language (DSL) for formalizing locality-based test selection constraints of autonomous agents and discuss the impact of test selection filters, specified in our DSL, on randomly generated test cases. We study and compare the performance of filtering and constraint solving approaches in generating selective test cases for different test scenario parameters and discuss the role of these parameters in test generation performance. Through our study, we provide criteria for suitability of the random data filtering approach versus the constraint solving one under the varying size and complexity of our testing problem. We formulate the corresponding research questions and answer them by designing and conducting experiments using QuickCheck for random test data generation with filtering and Z3 for constraint solving. Our observations and statistical analysis indicate that applying filters can significantly improve test efficiency of randomly generated test cases. Furthermore, we observe that test scenario parameters affect the performance of the filtering and constraint solving approaches differently. In particular, our results indicate that the two approaches have complementary strengths: random generation and filtering works best for large agent numbers and long paths, while its performance degrades in the larger grid sizes and more strict constraints. On the contrary, constraint solving has a robust performance for large grid sizes and strict constraints, while its performance degrades with more agents and long paths.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper deals with test generation for grid-based multiagent systems, not Python functions, and is more about test selection using domain-specific constraints rather than purely random input generation techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Software Engineering and Methodology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4387219713",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "SFIDMT-ART: A metamorphic group generation method based on Adaptive Random Testing applied to source and follow-up input domains",
+    "paper_id": "https://doi.org/10.1016/j.infsof.2024.107528",
+    "arxiv_id": "https://doi.org/10.1016/j.infsof.2024.107528",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Zhihao Ying",
+      "Dave Towey",
+      "Anthony Graham Bellotti",
+      "Tsong Yueh Chen",
+      "Zhi Quan Zhou"
+    ],
+    "abstract": "Context: The performance of metamorphic testing relates strongly to the quality of test cases. However, most related research has only focused on source test cases, ignoring follow-up test cases to some extent. In this paper, we identify a potential problem that may be encountered with existing metamorphic group generation algorithms. We then propose a possible solution to address this problem. Based on this solution, we design a new algorithm for generating effective source and follow-up test cases.Objective: To improve the performance (test effectiveness and efficiency) of metamorphic testing.Methods: We introduce the concept of the input-domain difference problem, which is likely to affect the performance of metamorphic group generation algorithms. We propose a new test-case distribution criterion for metamorphic testing to address this problem.Based on our proposed criterion, we further present a new metamorphic group generation algorithm, from a black-box perspective, with new distance metrics to facilitate this algorithm.Results: Our algorithm performs significantly better than existing algorithms, in terms of test effectiveness, efficiency and test-case diversity.Conclusions: Through experiments, we find that the input-domain difference problem is likely to affect the performance of metamorphic group generation algorithms. The experimental results demonstrate that our algorithm can achieve good test efficiency, effectiveness, and test-case diversity.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on metamorphic testing and adaptive random testing, but does not specifically address random input generation techniques for detecting seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Information and Software Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4400768472",
+      "cited_by_count": 7
+    }
+  },
+  {
+    "title": "Very Deep Convolutional Networks for Large-Scale Image Recognition",
+    "paper_id": "https://arxiv.org/abs/1409.1556",
+    "arxiv_id": "https://arxiv.org/abs/1409.1556",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Karen Simonyan",
+      "Andrew Zisserman"
+    ],
+    "abstract": "In this work we investigate the effect of the convolutional network depth on its accuracy in the large-scale image recognition setting. Our main contribution is a thorough evaluation of networks of increasing depth using an architecture with very small (3x3) convolution filters, which shows that a significant improvement on the prior-art configurations can be achieved by pushing the depth to 16-19 weight layers. These findings were the basis of our ImageNet Challenge 2014 submission, where our team secured the first and the second places in the localisation and classification tracks respectively. We also show that our representations generalise well to other datasets, where they achieve state-of-the-art results. We have made our two best-performing ConvNet models publicly available to facilitate further research on the use of deep visual representations in computer vision.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image recognition using deep convolutional networks, unrelated to random input generation techniques for testing Python functions."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1686810756",
+      "cited_by_count": 105694
+    }
+  },
+  {
+    "title": "A short history of SHELX",
+    "paper_id": "https://doi.org/10.1107/s0108767307043930",
+    "arxiv_id": "https://doi.org/10.1107/s0108767307043930",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2007,
+    "authors": [
+      "George M. Sheldrick"
+    ],
+    "abstract": "An account is given of the development of the SHELX system of computer programs from SHELX-76 to the present day. In addition to identifying useful innovations that have come into general use through their implementation in SHELX, a critical analysis is presented of the less-successful features, missed opportunities and desirable improvements for future releases of the software. An attempt is made to understand how a program originally designed for photographic intensity data, punched cards and computers over 10000 times slower than an average modern personal computer has managed to survive for so long. SHELXL is the most widely used program for small-molecule refinement and SHELXS and SHELXD are often employed for structure solution despite the availability of objectively superior programs. SHELXL also finds a niche for the refinement of macromolecules against high-resolution or twinned data; SHELXPRO acts as an interface for macromolecular applications. SHELXC, SHELXD and SHELXE are proving useful for the experimental phasing of macromolecules, especially because they are fast and robust and so are often employed in pipelines for high-throughput phasing. This paper could serve as a general literature citation when one or more of the open-source SHELX programs (and the Bruker AXS version SHELXTL) are employed in the course of a crystal-structure determination.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about the history of the SHELX software for crystal structure determination, not about random input generation techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Acta Crystallographica Section A Foundations of Crystallography",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2131350133",
+      "cited_by_count": 87783
+    }
+  },
+  {
+    "title": "Gapped BLAST and PSI-BLAST: a new generation of protein database search programs",
+    "paper_id": "https://doi.org/10.1093/nar/25.17.3389",
+    "arxiv_id": "https://doi.org/10.1093/nar/25.17.3389",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 1997,
+    "authors": [
+      "Stephen F. Altschul"
+    ],
+    "abstract": "The BLAST programs are widely used tools for searching protein and DNA databases for sequence similarities. For protein comparisons, a variety of definitional, algorithmic and statistical refinements described here permits the execution time of the BLAST programs to be decreased substantially while enhancing their sensitivity to weak similarities. A new criterion for triggering the extension of word hits, combined with a new heuristic for generating gapped alignments, yields a gapped BLAST program that runs at approximately three times the speed of the original. In addition, a method is introduced for automatically combining statistically significant alignments produced by BLAST into a position-specific score matrix, and searching the database using this matrix. The resulting Position-Specific Iterated BLAST (PSI-BLAST) program runs at approximately the same speed per iteration as gapped BLAST, but in many cases is much more sensitive to weak but biologically relevant sequence similarities. PSI-BLAST is used to uncover several new and interesting members of the BRCT superfamily.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on protein database search programs, unrelated to random input generation for fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nucleic Acids Research",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2158714788",
+      "cited_by_count": 72636
+    }
+  },
+  {
+    "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+    "paper_id": "https://arxiv.org/abs/1506.01497",
+    "arxiv_id": "https://arxiv.org/abs/1506.01497",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "Shaoqing Ren",
+      "Kaiming He",
+      "Ross Girshick",
+      "Jian Sun"
+    ],
+    "abstract": "State-of-the-art object detection networks depend on region proposal algorithms to hypothesize object locations. Advances like SPPnet [1] and Fast R-CNN [2] have reduced the running time of these detection networks, exposing region proposal computation as a bottleneck. In this work, we introduce a Region Proposal Network (RPN) that shares full-image convolutional features with the detection network, thus enabling nearly cost-free region proposals. An RPN is a fully convolutional network that simultaneously predicts object bounds and objectness scores at each position. The RPN is trained end-to-end to generate high-quality region proposals, which are used by Fast R-CNN for detection. We further merge RPN and Fast R-CNN into a single network by sharing their convolutional features-using the recently popular terminology of neural networks with 'attention' mechanisms, the RPN component tells the unified network where to look. For the very deep VGG-16 model [3] , our detection system has a frame rate of 5 fps (including all steps) on a GPU, while achieving state-of-the-art object detection accuracy on PASCAL VOC 2007, 2012, and MS COCO datasets with only 300 proposals per image. In ILSVRC and COCO 2015 competitions, Faster R-CNN and RPN are the foundations of the 1st-place winning entries in several tracks. Code has been made publicly available.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses object detection with region proposal networks, not input generation techniques for fault detection."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W639708223",
+      "cited_by_count": 71442
+    }
+  },
+  {
+    "title": "The Sequence Alignment/Map format and SAMtools",
+    "paper_id": "https://doi.org/10.1093/bioinformatics/btp352",
+    "arxiv_id": "https://doi.org/10.1093/bioinformatics/btp352",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2009,
+    "authors": [
+      "Heng Li",
+      "Bob Handsaker",
+      "Alec Wysoker",
+      "Tim J. Fennell",
+      "Jue Ruan",
+      "Nils Homer",
+      "Gábor Marth",
+      "Gonçalo R. Abecasis",
+      "Richard Michael Durbin",
+      "1000 Genome Project Data Processing Subgroup"
+    ],
+    "abstract": "SUMMARY: The Sequence Alignment/Map (SAM) format is a generic alignment format for storing read alignments against reference sequences, supporting short and long reads (up to 128 Mbp) produced by different sequencing platforms. It is flexible in style, compact in size, efficient in random access and is the format in which alignments from the 1000 Genomes Project are released. SAMtools implements various utilities for post-processing alignments in the SAM format, such as indexing, variant caller and alignment viewer, and thus provides universal tools for processing read alignments. AVAILABILITY: http://samtools.sourceforge.net.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about sequence alignment and the SAM format, which is unrelated to random input generation techniques for detecting seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Bioinformatics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2108234281",
+      "cited_by_count": 60208
+    }
+  },
+  {
+    "title": "SBFT Tool Competition 2024 -- Python Test Case Generation Track",
+    "paper_id": "https://arxiv.org/abs/2401.15189",
+    "arxiv_id": "https://arxiv.org/abs/2401.15189",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Nicolas Erni",
+      "Al-Ameen Mohammed Ali Mohammed",
+      "Christian Birchler",
+      "Pouria Derakhshanfar",
+      "Stephan Lukasczyk",
+      "Sebastiano Panichella"
+    ],
+    "abstract": "Test case generation (TCG) for Python poses distinctive challenges due to the language's dynamic nature and the absence of strict type information. Previous research has successfully explored automated unit TCG for Python, with solutions outperforming random test generation methods. Nevertheless, fundamental issues persist, hindering the practical adoption of existing test case generators. To address these challenges, we report on the organization, challenges, and results of the first edition of the Python Testing Competition. Four tools, namely UTBotPython, Klara, Hypothesis Ghostwriter, and Pynguin were executed on a benchmark set consisting of 35 Python source files sampled from 7 open-source Python projects for a time budget of 400 seconds. We considered one configuration of each tool for each test subject and evaluated the tools' effectiveness in terms of code and mutation coverage. This paper describes our methodology, the analysis of the results together with the competing tools, and the challenges faced while running the competition experiments.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on tool competition and test case generation effectiveness, not specifically on random input generation techniques."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4391417546",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "An Empirical Study of Automated Unit Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2111.05003",
+    "arxiv_id": "https://arxiv.org/abs/2111.05003",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Stephan Lukasczyk",
+      "Florian Kroiß",
+      "Gordon Fraser"
+    ],
+    "abstract": "Various mature automated test generation tools exist for statically typed programming languages such as Java. Automatically generating unit tests for dynamically typed programming languages such as Python, however, is substantially more difficult due to the dynamic nature of these languages as well as the lack of type information. Our Pynguin framework provides automated unit test generation for Python. In this paper, we extend our previous work on Pynguin to support more aspects of the Python language, and by studying a larger variety of well-established state of the art test-generation algorithms, namely DynaMOSA, MIO, and MOSA. Furthermore, we improved our Pynguin tool to generate regression assertions, whose quality we also evaluate. Our experiments confirm that evolutionary algorithms can outperform random test generation also in the context of Python, and similar to the Java world, DynaMOSA yields the highest coverage results. However, our results also demonstrate that there are still fundamental remaining issues, such as inferring type information for code without this information, currently limiting the effectiveness of test generation for Python.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to automated unit test generation for Python, which involves evolutionary algorithms and covers random test generation only as a comparison."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Empirical Software Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3212260724",
+      "cited_by_count": 77
+    }
+  },
+  {
+    "title": "Automated Unit Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2007.14049",
+    "arxiv_id": "https://arxiv.org/abs/2007.14049",
+    "source": "arxiv",
+    "categories": [
+      "cs.SE"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Stephan Lukasczyk",
+      "Florian Kroiß",
+      "Gordon Fraser"
+    ],
+    "abstract": "Automated unit test generation is an established research field, and mature test generation tools exist for statically typed programming languages such as Java. It is, however, substantially more difficult to automatically generate supportive tests for dynamically typed programming languages such as Python, due to the lack of type information and the dynamic nature of the language. In this paper, we describe a foray into the problem of unit test generation for dynamically typed languages. We introduce Pynguin, an automated unit test generation framework for Python. Using Pynguin, we aim to empirically shed light on two central questions: (1) Do well-established search-based test generation methods, previously evaluated only on statically typed languages, generalise to dynamically typed languages? (2) What is the influence of incomplete type information and dynamic typing on the problem of automated test generation? Our experiments confirm that evolutionary algorithms can outperform random test generation also in the context of Python, and can even alleviate the problem of absent type information to some degree. However, our results demonstrate that dynamic typing nevertheless poses a fundamental issue for test generation, suggesting future work on integrating type inference.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on automated test generation for Python, which is related but not directly about random input generation techniques for fault detection."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "CoverUp: Effective High Coverage Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2403.16218",
+    "arxiv_id": "https://arxiv.org/abs/2403.16218",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Juan Altmayer Pizzorno",
+      "Emery D. Berger"
+    ],
+    "abstract": "Testing is an essential part of software development. Test generation tools attempt to automate the otherwise labor-intensive task of test creation, but generating high-coverage tests remains challenging. This paper proposes Cover Up, a novel approach to driving the generation of high-coverage Python regression tests. Cover Up combines coverage analysis, code context, and feedback in prompts that iteratively guide the LLM to generate tests that improve line and branch coverage. We evaluate our prototype Cover Up implementation across a benchmark of challenging code derived from open-source Python projects and show that Cover Up substantially improves on the state of the art. Compared to CodaMosa , a hybrid search/LLM-based test generator, Cover Up achieves a per-module median line+branch coverage of 80% (vs. 47%). Compared to MuTAP, a mutation- and LLM-based test generator, Cover Up achieves an overall line+branch coverage of 89% (vs. 77%). We also demonstrate that CoverUp’s performance stems not only from the LLM used but from the combined effectiveness of its components.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper describes a method for high-coverage test generation, which is relevant but not specifically focused on random input generation techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on software engineering.",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4411450140",
+      "cited_by_count": 84
+    }
+  },
+  {
+    "title": "Using Relative Lines of Code to Guide Automated Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2103.07006",
+    "arxiv_id": "https://arxiv.org/abs/2103.07006",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Josie Holmes",
+      "Iftekhar Ahmed",
+      "Caius Brindescu",
+      "Rahul Gopinath",
+      "He Zhang",
+      "Alex Groce"
+    ],
+    "abstract": "Raw lines of code (LOC) is a metric that does not, at first glance, seem extremely useful for automated test generation. It is both highly language-dependent and not extremely meaningful, semantically, within a language: one coder can produce the same effect with many fewer lines than another. However, relative LOC , between components of the same project, turns out to be a highly useful metric for automated testing. In this article, we make use of a heuristic based on LOC counts for tested functions to dramatically improve the effectiveness of automated test generation. This approach is particularly valuable in languages where collecting code coverage data to guide testing has a very high overhead. We apply the heuristic to property-based Python testing using the TSTL (Template Scripting Testing Language) tool. In our experiments, the simple LOC heuristic can improve branch and statement coverage by large margins (often more than 20%, up to 40% or more) and improve fault detection by an even larger margin (usually more than 75% and up to 400% or more). The LOC heuristic is also easy to combine with other approaches and is comparable to, and possibly more effective than, two well-established approaches for guiding random testing.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses LOC heuristics for test generation, which is related to random input generation, but from a coverage and testing perspective rather than focusing specifically on random input techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Software Engineering and Methodology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3090763333",
+      "cited_by_count": 16
+    }
+  },
+  {
+    "title": "Type-aware LLM-based Test Generation for Python Programs",
+    "paper_id": "https://arxiv.org/abs/2503.14000",
+    "arxiv_id": "https://arxiv.org/abs/2503.14000",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Runlin Liu",
+      "Zhe Zhang",
+      "Yu Hu",
+      "Yuhang Lin",
+      "Xiang Gao",
+      "Hailong Sun"
+    ],
+    "abstract": "Automated test generation has been extensively explored, yet generating high-quality tests for Python programs remains particularly challenging. Because of Python’s dynamic typing features, existing approaches, ranging from search-based software testing (SBST) to recent LLM-driven techniques, are often prone to type errors. Hence, existing methods often generate invalid inputs and semantically inconsistent test cases, which ultimately undermine their practical effectiveness. To address these limitations, we present Test4Py, a novel framework that enhances type correctness in automated test generation for Python. Test4Py leverages the program’s call graph to capture richer contextual information about parameters, and introduces a behavior-based type inference mechanism that accurately infers parameter types and constructs valid test inputs. Beyond input construction, Test4Py integrates an iterative repair procedure that progressively refines generated test cases to improve coverage. In an evaluation on 183 real-world Python modules, Test4Py achieved an average line coverage of 83.0% and branch coverage of 70.8%, outperforming state-of-the-art tools by 7.2% and 8.4% in relative gains, respectively.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on type-aware test generation rather than random input generation."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Software Engineering and Methodology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7169841021",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "PsychoPy—Psychophysics software in Python",
+    "paper_id": "https://doi.org/10.1016/j.jneumeth.2006.11.017",
+    "arxiv_id": "https://doi.org/10.1016/j.jneumeth.2006.11.017",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2007,
+    "authors": [
+      "Jonathan W. Peirce"
+    ],
+    "abstract": "The vast majority of studies into visual processing are conducted using computer display technology. The current paper describes a new free suite of software tools designed to make this task easier, using the latest advances in hardware and software. PsychoPy is a platform-independent experimental control system written in the Python interpreted language using entirely free libraries. PsychoPy scripts are designed to be extremely easy to read and write, while retaining complete power for the user to customize the stimuli and environment. Tools are provided within the package to allow everything from stimulus presentation and response collection (from a wide range of devices) to simple data analysis such as psychometric function fitting. Most importantly, PsychoPy is highly extensible and the whole system can evolve via user contributions. If a user wants to add support for a particular stimulus, analysis or hardware device they can look at the code for existing examples, modify them and submit the modifications back into the package so that the whole community benefits.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper describes psychophysics software and does not address random input generation techniques or fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Neuroscience Methods",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1964694219",
+      "cited_by_count": 4592
+    }
+  },
+  {
+    "title": "Plain random test generation with PRTest",
+    "paper_id": "https://doi.org/10.1007/s10009-020-00568-x",
+    "arxiv_id": "https://doi.org/10.1007/s10009-020-00568-x",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Thomas Lemberger"
+    ],
+    "abstract": "Abstract Automatic test-suite generation tools are often complex and their behavior is not predictable. To provide a minimum baseline that test-suite generators should be able to surpass, we present PRTest, a random black-box test-suite generator for C programs: To create a test, PRTest natively executes the program under test and creates a new, random test value whenever an input value is required. After execution, PRTest checks whether any new program branches were covered and, if this is the case, the created test is added to the test suite. This way, tests are rapidly created either until a crash is found, or until the user aborts the creation. While this naive mechanism is not competitive with more sophisticated, state-of-the-art test-suite generation tools, it is able to provide a good baseline for Test-Comp and a fast alternative for automatic test-suite generation for programs with simple control flow. PRTest is publicly available and open source.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on random test generation for C programs, not Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal on Software Tools for Technology Transfer",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3038600945",
+      "cited_by_count": 17
+    }
+  },
+  {
+    "title": "A Multilayer Perceptron Model for Stochastic Synthesis",
+    "paper_id": "https://doi.org/10.3390/hydrology8020067",
+    "arxiv_id": "https://doi.org/10.3390/hydrology8020067",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Evangelos Rozos",
+      "Panayiotis Dimitriadis",
+      "Katerina Mazi",
+      "Antonis D. Koussis"
+    ],
+    "abstract": "Time series analysis is a major mathematical tool in hydrology, with the moving average being the most popular model type for this purpose due to its simplicity. During the last 20 years, various studies have focused on an important statistical characteristic, namely the long-term persistence and the simultaneous statistical consistency at all timescales, when different timescales are involved in the simulation. Though these issues have been successfully addressed by various researchers, the solutions that have been suggested are mathematically advanced, which poses a challenge regarding their adoption by practitioners. In this study, a multilayer perceptron network is used to obtain synthetic daily values of rainfall. In order to develop this model, first, an appropriate set of features was selected, and then, a custom cost function was crafted to preserve the important statistical properties in the synthetic time series. This approach was applied to two locations of different climatic conditions that have a long record of daily measurements (more than 100 years for the first and more than 40 years for the second). The results indicate that the suggested methodology is capable of preserving all important statistical characteristics. The advantage of this model is that, once it has been trained, it is straightforward to apply and can be modified easily to analyze other types of hydrologic time series.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on time series analysis in hydrology using perceptron models, unrelated to input generation for fault detection in Python."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Hydrology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3153462313",
+      "cited_by_count": 38
+    }
+  },
+  {
+    "title": "Efficient synthesis of robust models for stochastic systems",
+    "paper_id": "https://doi.org/10.1016/j.jss.2018.05.013",
+    "arxiv_id": "https://doi.org/10.1016/j.jss.2018.05.013",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Radu Călinescu",
+      "Milan Češka",
+      "Simos Gerasimou",
+      "Marta Kwiatkowska",
+      "Nicola Paoletti"
+    ],
+    "abstract": "We describe a tool-supported method for the efficient synthesis of parametric continuous-time Markov chains (pCTMC) that correspond to robust designs of a system under development. The pCTMCs generated by our RObust DEsign Synthesis (RODES) method are resilient to changes in the system’s operational profile, satisfy strict reliability, performance and other quality constraints, and are Pareto-optimal or nearly Pareto-optimal with respect to a set of quality optimisation criteria. By integrating sensitivity analysis at designer-specified tolerance levels and Pareto optimality, RODES produces designs that are potentially slightly suboptimal in return for less sensitivity—an acceptable trade-off in engineering practice. We demonstrate the effectiveness of our method and the efficiency of its GPU-accelerated tool support across multiple application domains by using RODES to design a producer-consumer system, a replicated file system and a workstation cluster system.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on the synthesis of models for stochastic systems, not on random input generation techniques for Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Systems and Software",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2804728961",
+      "cited_by_count": 50
+    }
+  },
+  {
+    "title": "Mapping Stochastic Collective Behavior Distinguishes Subtle Mutations in Social Bacteria",
+    "paper_id": "https://doi.org/10.1103/prxlife.1.023011",
+    "arxiv_id": "https://doi.org/10.1103/prxlife.1.023011",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Merrill E. Asp",
+      "Eduardo A. Caro",
+      "Roy D. Welch",
+      "Alison E. Patteson"
+    ],
+    "abstract": "Abstract The genotype-to-phenotype problem (G2P) for multicellular development asks how genetic inputs control collective phenotypic outputs. It is a difficult problem even to observe. On the genotype side, the phenotypic impact of mutation is often subtle due at least partly to gene redundancy and myriad other factors. On the phenotype side, biological and even technical developmental replicates can display significant phenotypic variation due at least in part to stochasticity, again with other factors. We attempt to partially resolve the G2P inputs and outputs from the obfuscating effects of factors like redundancy and stochasticity. As a model organism, we selected the biofilm-forming species Myxococcus xanthus , a motile self-organizing bacterium that forms three-dimensional cell aggregates that grow and mature into spore-filled fruiting bodies when under starvation stress. We developed data acquisition tools and analysis and visualization methods that can produce a topological map of M. xanthus development. We demonstrate that even subtle effects on developmental dynamics caused by mutation can be identified, discriminated, characterized, and given statistical significance.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on stochastic behavior in bacteria and does not address input generation techniques for fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "PRX Life",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4390049860",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Bottom-Up Synthesis of Memory Mutations with Separation Logic",
+    "paper_id": "https://doi.org/10.4230/lipics.ecoop.2025.10",
+    "arxiv_id": "https://doi.org/10.4230/lipics.ecoop.2025.10",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Ferdowsi, Kasra",
+      "Peleg, Hila"
+    ],
+    "abstract": "Programming-by-Example (PBE) is the paradigm of program synthesis specified via input-output pairs. It is commonly used because examples are easy to provide and collect from the environment. A popular optimization for enumerative synthesis with examples is Observational Equivalence (OE), which groups programs into equivalence classes according to their evaluation on example inputs. Current formulations of OE, however, are severely limited by the assumption that the synthesizer’s target language contains only pure components with no side-effects, either enforcing this in their target language, or ignoring it, leading to an incorrect enumeration. This limits their ability to use realistic component sets. We address this limitation by borrowing from Separation Logic, which can compositionally reason about heap mutations. We reformulate PBE using a restricted Separation Logic: Concrete Heap Separation Logic (CHSL), transforming the search for programs into a proof search in CHSL. This lets us perform bottom-up enumerative synthesis without the need for expert-provided annotations or domain-specific inferences, but with three key advantages: we (i) preserve correctness in the presence of memory-mutating operations, (ii) compact the search space by representing many concrete programs as one under CHSL, and (iii) perform a provably correct OE-reduction. We present SObEq (Side-effects in OBservational EQuivalence), a bottom-up enumerative algorithm that, given a PBE task, searches for its CHSL derivation. The SObEq algorithm is proved correct with no purity assumptions: we show it is guaranteed to lose no solutions. We also evaluate our implementation of SObEq on benchmarks from the literature and online sources, and show that it produces high-quality results quickly.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on program synthesis using separation logic, unrelated to random input generation for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "DROPS (Schloss Dagstuhl – Leibniz Center for Informatics)",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7109954153",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "SOD1 mutations associated with amyotrophic lateral sclerosis analysis of variant severity",
+    "paper_id": "https://doi.org/10.1038/s41598-021-03891-8",
+    "arxiv_id": "https://doi.org/10.1038/s41598-021-03891-8",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Mariusz Berdyński",
+      "Przemysław Miszta",
+      "Krzysztof Safranow",
+      "Peter Munch Andersen",
+      "Mitsuya Morita",
+      "Sławomir Filipek",
+      "Cezary Żekanowski",
+      "Magdalena Kuźma‐Kozakiewicz"
+    ],
+    "abstract": "Mutations in superoxide dismutase 1 gene (SOD1) are linked to amyotrophic lateral sclerosis (ALS), a neurodegenerative disorder predominantly affecting upper and lower motor neurons. The clinical phenotype of ALS shows inter- and intrafamilial heterogeneity. The aim of the study was to analyze the relations between individual SOD1 mutations and the clinical presentation using in silico methods to assess the SOD1 mutations severity. We identified SOD1 causative variants in a group of 915 prospectively tested consecutive Polish ALS patients from a neuromuscular clinical center, performed molecular modeling of mutated SOD1 proteins and in silico analysis of mutation impact on clinical phenotype and survival analysis of associations between mutations and hazard of clinical end-points. Fifteen SOD1 mutations were identified in 21.1% familial and 2.3% sporadic ALS cases. Their effects on SOD1 protein structure and functioning inferred from molecular modeling and in silico analyses correlate well with the clinical data. Molecular modeling results support the hypothesis that folding intermediates rather than mature SOD1 protein give rise to the source of cytotoxic conformations in ALS. Significant associations between type of mutation and clinical end-points were found.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on genetic mutations related to ALS, unrelated to input generation techniques for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Scientific Reports",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4206363717",
+      "cited_by_count": 198
+    }
+  },
+  {
+    "title": "Stochastic Community Assembly: Does It Matter in Microbial Ecology?",
+    "paper_id": "https://doi.org/10.1128/mmbr.00002-17",
+    "arxiv_id": "https://doi.org/10.1128/mmbr.00002-17",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Jizhong Z. Zhou",
+      "Daliang Ning"
+    ],
+    "abstract": "Understanding the mechanisms controlling community diversity, functions, succession, and biogeography is a central, but poorly understood, topic in ecology, particularly in microbial ecology. Although stochastic processes are believed to play nonnegligible roles in shaping community structure, their importance relative to deterministic processes is hotly debated. The importance of ecological stochasticity in shaping microbial community structure is far less appreciated. Some of the main reasons for such heavy debates are the difficulty in defining stochasticity and the diverse methods used for delineating stochasticity. Here, we provide a critical review and synthesis of data from the most recent studies on stochastic community assembly in microbial ecology. We then describe both stochastic and deterministic components embedded in various ecological processes, including selection, dispersal, diversification, and drift. We also describe different approaches for inferring stochasticity from observational diversity patterns and highlight experimental approaches for delineating ecological stochasticity in microbial communities. In addition, we highlight research challenges, gaps, and future directions for microbial community assembly research.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on microbial ecology and does not relate to input generation techniques for fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Microbiology and Molecular Biology Reviews",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2761955173",
+      "cited_by_count": 2772
+    }
+  },
+  {
+    "title": "Optimal Design of Stochastic DNA Synthesis Protocols based on Generative Sequence Models",
+    "paper_id": "https://doi.org/10.1101/2021.10.28.466307",
+    "arxiv_id": "https://doi.org/10.1101/2021.10.28.466307",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Eli N. Weinstein",
+      "Alan N. Amin",
+      "Will Grathwohl",
+      "Daniel Kassler",
+      "Jean Disset",
+      "Debora S. Marks"
+    ],
+    "abstract": "Abstract Generative probabilistic models of biological sequences have widespread existing and potential applications in analyzing, predicting and designing proteins, RNA and genomes. To test the predictions of such a model experimentally, the standard approach is to draw samples, and then synthesize each sample individually in the laboratory. However, often orders of magnitude more sequences can be experimentally assayed than can affordably be synthesized individually. In this article, we propose instead to use stochastic synthesis methods, such as mixed nucleotides or trimers. We describe a black-box algorithm for optimizing stochastic synthesis protocols to produce approximate samples from any target generative model. We establish theoretical bounds on the method’s performance, and validate it in simulation using held-out sequence-to-function predictors trained on real experimental data. We show that using optimized stochastic synthesis protocols in place of individual synthesis can increase the number of hits in protein engineering efforts by orders of magnitude, e.g. from zero to a thousand.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on stochastic DNA synthesis and biological sequences, unrelated to random input generation techniques for Python functions."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3211709178",
+      "cited_by_count": 17
+    }
+  },
+  {
+    "title": "The repertoire of mutational signatures in human cancer",
+    "paper_id": "https://doi.org/10.1038/s41586-020-1943-3",
+    "arxiv_id": "https://doi.org/10.1038/s41586-020-1943-3",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Ludmil B. Alexandrov",
+      "Jaegil Kim",
+      "Nicholas J. Haradhvala",
+      "Mi Ni Huang",
+      "Alvin Wei Tian Ng",
+      "Yang Wu",
+      "Arnoud Boot",
+      "Kyle R. Covington",
+      "Dmitry A. Gordenin",
+      "Erik N. Bergstrom",
+      "S. M. Ashiqul Islam",
+      "Núria López-Bigas",
+      "Leszek J. Klimczak",
+      "John Richard McPherson",
+      "Sandro Morganella",
+      "Radhakrishnan Sabarinathan",
+      "David A. Wheeler",
+      "Ville Mustonen",
+      "PCAWG Mutational Signatures Working Group",
+      "Ludmil B. Alexandrov",
+      "Erik N. Bergstrom",
+      "Arnoud Boot",
+      "Paul Christopher Boutros",
+      "Kin Chan",
+      "Kyle R. Covington",
+      "Akihiro Fujimoto",
+      "Gad A. Getz",
+      "Dmitry A. Gordenin",
+      "Nicholas J. Haradhvala",
+      "Mi Ni Huang",
+      "S. M. Ashiqul Islam",
+      "Marat D. Kazanov",
+      "Jaegil Kim",
+      "Leszek J. Klimczak",
+      "Núria López-Bigas",
+      "Michael S. Lawrence",
+      "Iñigo Martincorena",
+      "John R. McPherson",
+      "Sandro Morganella",
+      "Ville Mustonen",
+      "Hidewaki Nakagawa",
+      "Alvin Wei Tian Ng",
+      "Paz P Polak",
+      "Stephenie D. Prokopec",
+      "Steven A. Roberts",
+      "Steve Rozen",
+      "Radhakrishnan Sabarinathan",
+      "Natalie Saini",
+      "Tatsuhiro Shibata",
+      "Yuichi Shiraishi",
+      "Michael R. Stratton",
+      "Bin Tean Teh",
+      "Ignacio Vázquez-Garćıa",
+      "David A. Wheeler",
+      "Yang Wu",
+      "Fouad Yousif",
+      "Willie Yu",
+      "Gad A. Getz",
+      "Steven G. Rozen",
+      "Michael R. Stratton",
+      "Lauri A. Aaltonen",
+      "Federico Abascal",
+      "Adam A. Abeshouse",
+      "Hiroyuki Aburatani",
+      "David J. Adams",
+      "Nishant Agrawal",
+      "Keun Soo Ahn",
+      "Sung‐Min Ahn",
+      "Hiroshi Aikata",
+      "Rehan Akbani",
+      "Kadir Caner Akdemir",
+      "Hikmat A Al‐Ahmadie",
+      "Sultan T. Al‐Sedairy",
+      "Fátima Al‐Shahrour",
+      "Malik Alawi",
+      "Monique Albert",
+      "Kenneth Aldape",
+      "Ludmil B. Alexandrov",
+      "Adrian Ally",
+      "Kathryn Alsop",
+      "Eva G. Álvarez",
+      "Fernanda M Amary",
+      "Samirkumar B. Amin",
+      "Brice Aminou",
+      "Ole Ammerpohl",
+      "Matthew J. Anderson",
+      "Yeng Shiong Ang",
+      "Davide Antonello",
+      "Pavana Anur",
+      "Samuel A. J. R. Aparicio",
+      "Elizabeth L. Appelbaum",
+      "Yasuhito Arai",
+      "Axel Aretz",
+      "Koji Arihiro",
+      "Shun‐ichi Ariizumi",
+      "Joshua Armenia",
+      "Laurent Arnould",
+      "Sylvia L. Asa",
+      "Yassen Assenov",
+      "Gurnit Atwal"
+    ],
+    "abstract": "ABSTRACT Somatic mutations in cancer genomes are caused by multiple mutational processes each of which generates a characteristic mutational signature. Using 84,729,690 somatic mutations from 4,645 whole cancer genome and 19,184 exome sequences encompassing most cancer types we characterised 49 single base substitution, 11 doublet base substitution, four clustered base substitution, and 17 small insertion and deletion mutational signatures. The substantial dataset size compared to previous analyses enabled discovery of new signatures, separation of overlapping signatures and decomposition of signatures into components that may represent associated, but distinct, DNA damage, repair and/or replication mechanisms. Estimation of the contribution of each signature to the mutational catalogues of individual cancer genomes revealed associations with exogenous and endogenous exposures and defective DNA maintenance processes. However, many signatures are of unknown cause. This analysis provides a systematic perspective on the repertoire of mutational processes contributing to the development of human cancer including a comprehensive reference set of mutational signatures in human cancer.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on mutational signatures in cancer, not on input generation techniques for testing Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nature",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3004480399",
+      "cited_by_count": 3487
+    }
+  },
+  {
+    "title": "Probabilistic programming in Python using PyMC3",
+    "paper_id": "https://arxiv.org/abs/1507.08050",
+    "arxiv_id": "https://arxiv.org/abs/1507.08050",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "John Salvatier",
+      "Thomas V. Wiecki",
+      "Christopher Fonnesbeck"
+    ],
+    "abstract": "Probabilistic Programming allows for automatic Bayesian inference on user-defined probabilistic models. Recent advances in Markov chain Monte Carlo (MCMC) sampling allow inference on increasingly complex models. This class of MCMC, known as Hamliltonian Monte Carlo, requires gradient information which is often not readily available. PyMC3 is a new open source Probabilistic Programming framework written in Python that uses Theano to compute gradients via automatic differentiation as well as compile probabilistic programs on-the-fly to C for increased speed. Contrary to other Probabilistic Programming languages, PyMC3 allows model specification directly in Python code. The lack of a domain specific language allows for great flexibility and direct interaction with the model. This paper is a tutorial-style introduction to this software package.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about probabilistic programming and Bayesian inference, not random input generation techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "PeerJ Computer Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2217402295",
+      "cited_by_count": 2483
+    }
+  },
+  {
+    "title": "Pysteps: an open-source Python library for probabilistic precipitation nowcasting (v1.0)",
+    "paper_id": "https://doi.org/10.5194/gmd-12-4185-2019",
+    "arxiv_id": "https://doi.org/10.5194/gmd-12-4185-2019",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Seppo Pulkkinen",
+      "Daniele Nerini",
+      "Andrés A. Pérez Hortal",
+      "Carlos Velasco‐Forero",
+      "Alan W. Seed",
+      "Urs Germann",
+      "Loris Foresti"
+    ],
+    "abstract": "Abstract. Pysteps is an open-source and community-driven Python library for probabilistic precipitation nowcasting – that is to say, very-short range forecasting (0–6 h). The aim of pysteps is to serve two different needs. The first is to provide a modular and well-documented framework for researchers interested in developing new methods for nowcasting and stochastic space-time simulation of precipitation. The second aim is to offer a highly configurable and easily accessible platform for practitioners ranging from weather forecasters to hydrologists. In this sense, pysteps has the potential to become an important component for integrated early warning systems for severe weather. The pysteps library supports standard input/output file formats and implements several optical flow methods as well as advanced stochastic generators to produce ensemble nowcasts. In addition, it includes tools for visualizing and post-processing the nowcasts and methods for deterministic, probabilistic, and neighbourhood forecast verification. The pysteps library is described and its potential is demonstrated using radar composite images from Finland, Switzerland, United States, and Australia. Finally, scientific experiments are carried out to help the reader to understand the pysteps framework and sensitivity to model parameters.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on probabilistic precipitation nowcasting, unrelated to random input generation techniques for detecting seeded faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Geoscientific model development",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2945086703",
+      "cited_by_count": 323
+    }
+  },
+  {
+    "title": "Counterexample Generation in Probabilistic Model Checking",
+    "paper_id": "https://doi.org/10.1109/tse.2009.5",
+    "arxiv_id": "https://doi.org/10.1109/tse.2009.5",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2009,
+    "authors": [
+      "Tingting Han",
+      "Joost-Pieter Katoen",
+      "Berteun Damman"
+    ],
+    "abstract": "Providing evidence for the refutation of a property is an essential, if not the most important, feature of model checking. This paper considers algorithms for counterexample generation for probabilistic CTL formulae in discrete-time Markov chains. Finding the strongest evidence (i.e., the most probable path) violating a (bounded) until-formula is shown to be reducible to a single-source (hop-constrained) shortest path problem. Counterexamples of smallest size that deviate most from the required probability bound can be obtained by applying (small amendments to) k-shortest (hop-constrained) paths algorithms. These results can be extended to Markov chains with rewards, to LTL model checking, and are useful for Markov decision processes. Experimental results show that typically the size of a counterexample is excessive. To obtain much more compact representations, we present a simple algorithm to generate (minimal) regular expressions that can act as counterexamples. The feasibility of our approach is illustrated by means of two communication protocols: leader election in an anonymous ring network and the Crowds protocol.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on probabilistic model checking and counterexample generation, not on input generation techniques for fault detection in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Software Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2047217912",
+      "cited_by_count": 118
+    }
+  },
+  {
+    "title": "Denoising diffusion probabilistic models for 3D medical image generation",
+    "paper_id": "https://arxiv.org/abs/2211.03364",
+    "arxiv_id": "https://arxiv.org/abs/2211.03364",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Firas Khader",
+      "Gustav Anton Müller‐Franzes",
+      "Soroosh Tayebi Arasteh",
+      "Tianyu Han",
+      "Christoph Haarburger",
+      "Maximilian Franz Schulze-Hagen",
+      "Philipp Schad",
+      "Sandy Engelhardt",
+      "Bettina Baeßler",
+      "Sebastian Foersch",
+      "Johannes Stegmaier",
+      "Christiane Katharina Kuhl",
+      "Sven Nebelung",
+      "Jakob Nikolas Kather",
+      "Daniel Truhn"
+    ],
+    "abstract": "Recent advances in computer vision have shown promising results in image generation. Diffusion probabilistic models have generated realistic images from textual input, as demonstrated by DALL-E 2, Imagen, and Stable Diffusion. However, their use in medicine, where imaging data typically comprises three-dimensional volumes, has not been systematically evaluated. Synthetic images may play a crucial role in privacy-preserving artificial intelligence and can also be used to augment small datasets. We show that diffusion probabilistic models can synthesize high-quality medical data for magnetic resonance imaging (MRI) and computed tomography (CT). For quantitative evaluation, two radiologists rated the quality of the synthesized images regarding \"realistic image appearance\", \"anatomical correctness\", and \"consistency between slices\". Furthermore, we demonstrate that synthetic images can be used in self-supervised pre-training and improve the performance of breast segmentation models when data is scarce (Dice scores, 0.91 [without synthetic data], 0.95 [with synthetic data]).",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on 3D medical image generation using diffusion probabilistic models, unrelated to random input generation techniques for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Scientific Reports",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4372336638",
+      "cited_by_count": 372
+    }
+  },
+  {
+    "title": "Test generation for higher-order functions in dynamic languages",
+    "paper_id": "https://doi.org/10.1145/3276531",
+    "arxiv_id": "https://doi.org/10.1145/3276531",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Marija Selakovic",
+      "Michael Pradel",
+      "Rezwana Karim",
+      "Frank Tip"
+    ],
+    "abstract": "Test generation has proven to provide an effective way of identifying programming errors. Unfortunately, current test generation techniques are challenged by higher-order functions in dynamic languages, such as JavaScript functions that receive callbacks. In particular, existing test generators suffer from the unavailability of statically known type signatures, do not provide functions or provide only trivial functions as inputs, and ignore callbacks triggered by the code under test. This paper presents LambdaTester, a novel test generator that addresses the specific problems posed by higher-order functions in dynamic languages. The approach automatically infers at what argument position a method under test expects a callback, generates and iteratively improves callback functions given as input to this method, and uses novel test oracles that check whether and how callback functions are invoked. We apply LambdaTester to test 43 higher-order functions taken from 13 popular JavaScript libraries. The approach detects unexpected behavior in 12 of the 13 libraries, many of which are missed by a state-of-the-art test generator.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on test generation for higher-order functions in dynamic languages, not random input generation for Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the ACM on Programming Languages",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2898182742",
+      "cited_by_count": 29
+    }
+  },
+  {
+    "title": "Combining Type Inference and Automated Unit Test Generation for Python",
+    "paper_id": "https://arxiv.org/abs/2507.01477",
+    "arxiv_id": "https://arxiv.org/abs/2507.01477",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Lukas Krodinger",
+      "Stephan Lukasczyk",
+      "Gordon Fraser"
+    ],
+    "abstract": "Automated unit test generation is an established research field that has so far focused on statically-typed programming languages. The lack of type information in dynamically-typed programming languages, such as Python, inhibits test generators, which heavily rely on information about parameter and return types of functions to select suitable arguments when constructing test cases. Since automated test generators inherently rely on frequent execution of candidate tests, we make use of these frequent executions to address this problem by introducing type tracing, which extracts type-related information during execution and gradually refines the available type information. We implement type tracing as an extension of the Pynguin test-generation framework for Python, allowing it (i) to infer parameter types by observing how parameters are used during runtime, (ii) to record the types of values that function calls return, and (iii) to use this type information to increase code coverage. The approach leads to up to 87.8 % more branch coverage, improved mutation scores, and to type information of similar quality to that produced by other state-of-the-art type-inference tools.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses type inference and test generation rather than random input generation techniques, leading to only a weak connection to the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4417182962",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "A Python-based framework for probabilistic rockfall trajectory analysis",
+    "paper_id": "https://doi.org/10.1016/j.ige.2026.08.001",
+    "arxiv_id": "https://doi.org/10.1016/j.ige.2026.08.001",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Rouhollah Basirat"
+    ],
+    "abstract": "Rockfall events pose significant hazards to infrastructure and human safety in mountainous regions. This paper presents a comprehensive Python-based probabilistic rockfall simulation framework (PRSM) developed for 2D trajectory analysis of falling rocks. The model integrates projectile motion physics, impact mechanics with normal and tangential restitution coefficients, rolling behavior with friction angle, and stochastic variations in rock properties and initial conditions. The framework employs an algorithm to simulate rockfall trajectories, velocities, and energies. Statistical outputs including probability density functions, velocity and energy envelopes, and shape factors. The model's flexibility allows for user-defined slope geometries and rock characteristics, making it applicable to various geological settings. Validation against analytical solutions and comparison with established software demonstrate the model's accuracy and reliability. In addition, a comprehensive sensitivity analysis demonstrated that slope geometry and the normal restitution coefficient are the dominant controls on rockfall runout, velocity, and kinetic energy, whereas shape factor and rolling parameters exert secondary influences through impact energy dissipation mechanisms. The open-source nature of the implementation provides a transparent and customizable tool for rockfall hazard assessment.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on rockfall trajectory analysis using a Python-based framework, which is unrelated to random input generation techniques for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Intelligent geoengineering.",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7204464989",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Stan : A Probabilistic Programming Language",
+    "paper_id": "https://doi.org/10.18637/jss.v076.i01",
+    "arxiv_id": "https://doi.org/10.18637/jss.v076.i01",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Bob Carpenter",
+      "Andrew Gelman",
+      "Matthew D. Hoffman",
+      "Daniel C. Lee",
+      "Ben Goodrich",
+      "Michael Betancourt",
+      "Marcus A. Brubaker",
+      "Jiqiang Guo",
+      "Peter Li",
+      "Allen Beye Riddell"
+    ],
+    "abstract": "Stan is a probabilistic programming language for specifying statistical models. A Stan program imperatively defines a log probability function over parameters conditioned on specified data and constants. As of version 2.14.0, Stan provides full Bayesian inference for continuous-variable models through Markov chain Monte Carlo methods such as the No-U-Turn sampler, an adaptive form of Hamiltonian Monte Carlo sampling. Penalized maximum likelihood estimates are calculated using optimization methods such as the limited memory Broyden-Fletcher-Goldfarb-Shanno algorithm. Stan is also a platform for computing log densities and their gradients and Hessians, which can be used in alternative algorithms such as variational Bayes, expectation propagation, and marginal inference using approximate integration. To this end, Stan is set up so that the densities, gradients, and Hessians, along with intermediate quantities of the algorithm such as acceptance probabilities, are easily accessible. Stan can be called from the command line using the cmdstan package, through R using the rstan package, and through Python using the pystan package. All three interfaces support sampling and optimization-based inference with diagnostics and posterior analysis. rstan and pystan also provide access to log probabilities, gradients, Hessians, parameter transforms, and specialized plotting.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is not relevant as it focuses on probabilistic programming and statistical modeling rather than random input generation techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Statistical Software",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2577537660",
+      "cited_by_count": 7822
+    }
+  },
+  {
+    "title": "A Hitchhiker's guide to statistical tests for assessing randomized algorithms in software engineering",
+    "paper_id": "https://doi.org/10.1002/stvr.1486",
+    "arxiv_id": "https://doi.org/10.1002/stvr.1486",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2012,
+    "authors": [
+      "Andrea Arcuri",
+      "Lionel Briand"
+    ],
+    "abstract": "Randomized algorithms are widely used to address many types of software engineering problems, especially in the area of software verification and validation with a strong emphasis on test automation. However, randomized algorithms are affected by chance and so require the use of appropriate statistical tests to be properly analysed in a sound manner. This paper features a systematic review regarding recent publications in 2009 and 2010 showing that, overall, empirical analyses involving randomized algorithms in software engineering tend to not properly account for the random nature of these algorithms. Many of the novel techniques presented clearly appear promising, but the lack of soundness in their empirical evaluations casts unfortunate doubts on their actual usefulness. In software engineering, although there are guidelines on how to carry out empirical analyses involving human subjects, those guidelines are not directly and fully applicable to randomized algorithms. Furthermore, many of the textbooks on statistical analysis are written from the viewpoints of social and natural sciences, which present different challenges from randomized algorithms. To address the questionable overall quality of the empirical analyses reported in the systematic review, this paper provides guidelines on how to carry out and properly analyse randomized algorithms applied to solve software engineering tasks, with a particular focus on software testing, which is by far the most frequent application area of randomized algorithms within software engineering. Copyright © 2012 John Wiley & Sons, Ltd.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on statistical tests for randomized algorithms in software engineering, not on random input generation techniques for Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Software Testing Verification and Reliability",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1526710119",
+      "cited_by_count": 627
+    }
+  },
+  {
+    "title": "The Oracle Problem in Software Testing: A Survey",
+    "paper_id": "https://doi.org/10.1109/tse.2014.2372785",
+    "arxiv_id": "https://doi.org/10.1109/tse.2014.2372785",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2014,
+    "authors": [
+      "Earl T. Barr",
+      "Mark Harman",
+      "Phil McMinn",
+      "Muzammil Shahbaz",
+      "Shin Yoo"
+    ],
+    "abstract": "Testing involves examining the behaviour of a system in order to discover potential faults. Given an input for a system, the challenge of distinguishing the corresponding desired, correct behaviour from potentially incorrect behavior is called the “test oracle problem”. Test oracle automation is important to remove a current bottleneck that inhibits greater overall test automation. Without test oracle automation, the human has to determine whether observed behaviour is correct. The literature on test oracles has introduced techniques for oracle automation, including modelling, specifications, contract-driven development and metamorphic testing. When none of these is completely adequate, the final source of test oracle information remains the human, who may be aware of informal specifications, expectations, norms and domain specific information that provide informal oracle guidance. All forms of test oracles, even the humble human, involve challenges of reducing cost and increasing benefit. This paper provides a comprehensive survey of current approaches to the test oracle problem and an analysis of trends in this important area of software testing research and practice.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on the test oracle problem in software testing, not on random input generation techniques."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Software Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2041713059",
+      "cited_by_count": 1128
+    }
+  },
+  {
+    "title": "Shadow Symbolic Execution for Testing Software Patches",
+    "paper_id": "https://doi.org/10.1145/3208952",
+    "arxiv_id": "https://doi.org/10.1145/3208952",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Tomasz Kuchta",
+      "Hristina Palikareva",
+      "Cristian Cadar"
+    ],
+    "abstract": "While developers are aware of the importance of comprehensively testing patches, the large effort involved in coming up with relevant test cases means that such testing rarely happens in practice. Furthermore, even when test cases are written to cover the patch, they often exercise the same behaviour in the old and the new version of the code. In this article, we present a symbolic execution-based technique that is designed to generate test inputs that cover the new program behaviours introduced by a patch. The technique works by executing both the old and the new version in the same symbolic execution instance, with the old version shadowing the new one. During this combined shadow execution, whenever a branch point is reached where the old and the new version diverge, we generate a test input exercising the divergence and comprehensively test the new behaviours of the new version. We evaluate our technique on the Coreutils patches from the CoREBench suite of regression bugs, and show that it is able to generate test inputs that exercise newly added behaviours and expose some of the regression bugs.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on test input generation using symbolic execution for software patch testing, which is a different task from random input generation for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Software Engineering and Methodology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2894151403",
+      "cited_by_count": 25
+    }
+  },
+  {
+    "title": "A NOVEL APPROACH FOR TEST DATA GENERATION",
+    "paper_id": "https://doi.org/10.21917/ijsc.2022.0381",
+    "arxiv_id": "https://doi.org/10.21917/ijsc.2022.0381",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Gagan Kumar",
+      "Vinay Chopra"
+    ],
+    "abstract": "Software testing is an essential phase in software design process, accounting for more than half of the total cost due to its rigorous and time-consuming nature. Path test data generation is the most important stage in software testing, and researchers have devised several methods to automate it. In this research, a novel approach based on ant colony optimization and negative selection algorithm (NSA) is projected to automatically create test data for path testing. The most widely used benchmark programs such as triangle classification, dayfinder, minmax and isprime, has been used to test the proposed approach. When compared to random testing, the experimental findings reveal that the proposed method is more efficient in terms of coverage, execution time and more effective in terms of test data creation.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a novel approach using ant colony optimization for path test data generation, not specifically on random input generation techniques for seeded faults in Python."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ICTACT Journal on Soft Computing",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4403847638",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Generate High-Coverage Unit Test Data Using the LLM Tool",
+    "paper_id": "https://doi.org/10.35940/ijitee.l9996.13121124",
+    "arxiv_id": "https://doi.org/10.35940/ijitee.l9996.13121124",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Ngoc Thi Bich Do",
+      "Chi Quynh Nguyen"
+    ],
+    "abstract": "Unit testing is a critical phase in the software development lifecycle, essential for ensuring the quality and reliability of code. However, the manual creation of unit test scripts and the preparation of corresponding test data can be a time consuming and labor intensive process. To address these challenges, several automated approaches have been explored, including search based, constraint based, random-based, and symbolic execution based techniques for generating unit tests. In recent years, the rapid advancement of large language models (LLMs) has opened new avenues for automating various tasks, including the automatic generation of unit test scripts and test data. Despite their potential, using LLMs in a straightforward manner to generate unit tests may lead to low test coverage. This means that a significant portion of the source code, including specific statements or branches, may remain untested, which can reduce the effectiveness of the tests. To overcome this limitation, the paper presents a novel approach that not only automates the generation of unit test scripts and test data but also improves test coverage. The proposed solution begins by using an LLM tool (such as ChatGPT) to generate initial unit test scripts and data from the source code. To enhance test coverage, the specification document of the source code is also input into the LLM to generate additional test data. Following this, a coverage checking tool is used to evaluate the test coverage and identify untested statements or branches. The LLM is then applied again to generate new test data aimed specifically at addressing these gaps. The initial experimental results indicate that this method significantly improves test coverage, demonstrating its potential to enhance automated unit testing processes.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on unit test data generation using LLMs, not specifically on random input generation techniques for detecting faults in Python functions."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Innovative Technology and Exploring Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4404763109",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "Software Testing With Large Language Models: Survey, Landscape, and Vision",
+    "paper_id": "https://arxiv.org/abs/2307.07221",
+    "arxiv_id": "https://arxiv.org/abs/2307.07221",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Junjie Wang",
+      "Yuchao Huang",
+      "Chunyang Chen",
+      "Zhe Liu",
+      "Song Wang",
+      "Qing Wang"
+    ],
+    "abstract": "Pre-trained large language models (LLMs) have recently emerged as a breakthrough technology in natural language processing and artificial intelligence, with the ability to handle large-scale datasets and exhibit remarkable performance across a wide range of tasks. Meanwhile, software testing is a crucial undertaking that serves as a cornerstone for ensuring the quality and reliability of software products. As the scope and complexity of software systems continue to grow, the need for more effective software testing techniques becomes increasingly urgent, making it an area ripe for innovative approaches such as the use of LLMs. This paper provides a comprehensive review of the utilization of LLMs in software testing. It analyzes 102 relevant studies that have used LLMs for software testing, from both the software testing and LLMs perspectives. The paper presents a detailed discussion of the software testing tasks for which LLMs are commonly used, among which test case preparation and program repair are the most representative. It also analyzes the commonly used LLMs, the types of prompt engineering that are employed, as well as the accompanied techniques with these LLMs. It also summarizes the key challenges and potential opportunities in this direction. This work can serve as a roadmap for future research in this area, highlighting potential avenues for exploration, and identifying gaps in our current understanding of the use of LLMs in software testing.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on using LLMs for software testing, not on random input generation techniques for Python."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Software Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4391974543",
+      "cited_by_count": 667
+    }
+  },
+  {
+    "title": "Testing machine learning based systems: a systematic mapping",
+    "paper_id": "https://doi.org/10.1007/s10664-020-09881-0",
+    "arxiv_id": "https://doi.org/10.1007/s10664-020-09881-0",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Vincenzo Riccio",
+      "Gunel Jahangirova",
+      "Andrea Stocco",
+      "Nargiz Humbatova",
+      "Michael Weiß",
+      "Paolo Tonella"
+    ],
+    "abstract": "Abstract Context: A Machine Learning based System (MLS) is a software system including one or more components that learn how to perform a task from a given data set. The increasing adoption of MLSs in safety critical domains such as autonomous driving, healthcare, and finance has fostered much attention towards the quality assurance of such systems. Despite the advances in software testing, MLSs bring novel and unprecedented challenges, since their behaviour is defined jointly by the code that implements them and the data used for training them. Objective: To identify the existing solutions for functional testing of MLSs, and classify them from three different perspectives: (1) the context of the problem they address, (2) their features, and (3) their empirical evaluation. To report demographic information about the ongoing research. To identify open challenges for future research. Method: We conducted a systematic mapping study about testing techniques for MLSs driven by 33 research questions. We followed existing guidelines when defining our research protocol so as to increase the repeatability and reliability of our results. Results: We identified 70 relevant primary studies, mostly published in the last years. We identified 11 problems addressed in the literature. We investigated multiple aspects of the testing approaches, such as the used/proposed adequacy criteria, the algorithms for test input generation, and the test oracles. Conclusions: The most active research areas in MLS testing address automated scenario/input generation and test oracle creation. MLS testing is a rapidly growing and developing research area, with many open challenges, such as the generation of realistic inputs and the definition of reliable evaluation metrics and benchmarks.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on testing machine learning systems, not random input generation for Python function fault detection."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Empirical Software Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3087720408",
+      "cited_by_count": 260
+    }
+  },
+  {
+    "title": "A Review on the Process of Automated Software Testing",
+    "paper_id": "https://arxiv.org/abs/2209.03069",
+    "arxiv_id": "https://arxiv.org/abs/2209.03069",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Durga Shree N",
+      "S. Sree Dharinya",
+      "Dasari Vijayasree",
+      "Nadendla Sai Roopa",
+      "Anugu Arun"
+    ],
+    "abstract": "The requirements in automation, digitalization, and fast computations have loaded the IT sector with expectations of highly reliable, efficient, and cost-effective software. Given that the process of testing, verification, and validation of software products consumes 50-75% of the total revenue if the testing process is ineffective, \"n\" times the expenditure must be invested to mend the havoc caused. A delay in project completion is often attributed to the testing phase because of the numerous cycles of debugging process. The software testing process determines the face of the product released to the user. It sets the standard and reliability of a company's outputs. As the complexity increases, testing gets intense so as to examine all the outliers and various branches of the processing flow. The testing process is automated using software tools to avoid the tedious manual process of test input generation and validation criteria, which certifies the program only to a certain confidence level in the presence of outliers.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper abstracts on automated software testing in general without focusing on random input generation techniques for mutant detection in Python."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4297676895",
+      "cited_by_count": 7
+    }
+  }
+]

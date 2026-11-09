@@ -1,0 +1,2145 @@
+[
+  {
+    "title": "On the Effectiveness of Regularization Against Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2006.05336",
+    "arxiv_id": "https://arxiv.org/abs/2006.05336",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Yiğitcan Kaya",
+      "Sanghyun Hong",
+      "Tudor Dumitraş"
+    ],
+    "abstract": "Deep learning models often raise privacy concerns as they leak information about their training data. This enables an adversary to determine whether a data point was in a model's training set by conducting a membership inference attack (MIA). Prior work has conjectured that regularization techniques, which combat overfitting, may also mitigate the leakage. While many regularization mechanisms exist, their effectiveness against MIAs has not been studied systematically, and the resulting privacy properties are not well understood. We explore the lower bound for information leakage that practical attacks can achieve. First, we evaluate the effectiveness of 8 mechanisms in mitigating two recent MIAs, on three standard image classification tasks. We find that certain mechanisms, such as label smoothing, may inadvertently help MIAs. Second, we investigate the potential of improving the resilience to MIAs by combining complementary mechanisms. Finally, we quantify the opportunity of future MIAs to compromise privacy by designing a white-box `distance-to-confident' (DtC) metric, based on adversarial sample crafting. Our metric reveals that, even when existing MIAs fail, the training samples may remain distinguishable from test samples. This suggests that regularization mechanisms can provide a false sense of privacy, even when they appear effective against existing MIAs.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper evaluates regularization techniques, including label smoothing, against membership inference attacks, which is relevant to understanding their role in mitigating attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper investigates how effective regularization techniques are against membership inference attacks (MIAs) on deep learning models. MIAs pose a privacy risk by allowing adversaries to determine if a specific data point was part of the model's training set. Regularization, commonly used to combat overfitting, might help mitigate this leakage, but its effectiveness against MIAs has not been systematically studied. Understanding which regularization methods work best can help ensure better privacy protection without significantly compromising model utility.",
+      "methodology": "The study evaluates the effectiveness of 8 regularization mechanisms: distillation, label smoothing, Gaussian noise, random cropping, dropout, spatial dropout, weight decay, and early stopping. These mechanisms are tested independently and in combinations against two recent MIAs on CNN architectures for image classification tasks (Fashion-MNIST, CIFAR-10, and CIFAR-100). Additionally, a distance-to-confident (DtC) metric is designed to quantify potential future attack vulnerabilities, by perturbing data samples until high-confidence classification is achieved.",
+      "experimental_setup": "Experiments are conducted using datasets Fashion-MNIST (60,000 training, 10,000 validation images), CIFAR-10 (50,000 training, 10,000 validation), and CIFAR-100, each on different CNN architectures. Model performance and MIA effectiveness are measured by accuracy and adversary advantage metrics. Regularization methods are tested under different utility scenarios: maximum utility, <5% and <15% relative accuracy drop. Additionally, combinations of regularization methods are assessed.",
+      "results": "Regularization generally reduces MIA success, but some methods, like label smoothing, can increase vulnerability. Distillation and random cropping are consistently effective, reducing adversary advantage by up to 95% on simpler tasks within 5% accuracy drop and by up to 80% on complex tasks within 15% drop. However, a perceived drop in MIA success might not correspond to actual safety, as indicated by the persistence of the DtC gap, a measure of vulnerability to undiscovered attacks. Differential privacy (DP) provides true privacy guarantees at the cost of utility, unlike regularization which might offer a false sense of security.",
+      "limitations": "The study notes that regularization might not prevent unknown future attacks due to still present DtC gaps, indicating ongoing vulnerabilities. Regularization for utility doesn't inherently ensure privacy, and some methods can even worsen MIAs. Finding optimal combinations of regularization remains an important unresolved research challenge.",
+      "key_numbers": [
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "82%",
+          "condition": "Fashion-MNIST, <5% RAD"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "44%",
+          "condition": "CIFAR-10, <5% RAD"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "35%",
+          "condition": "CIFAR-100, <5% RAD"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "90.1%",
+          "condition": "Fashion-MNIST, <15% RAD, w/ DP"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Yeom's Attack)",
+          "value": "93.8%",
+          "condition": "CIFAR-10, Random Cropping, 15% RAD"
+        },
+        {
+          "metric": "DtC Gap (CIFAR-100)",
+          "value": "64%",
+          "condition": "Distillation"
+        },
+        {
+          "metric": "Accuracy Drop with DP",
+          "value": "16.7%",
+          "condition": "Fashion-MNIST, strong DP"
+        },
+        {
+          "metric": "Adversary Advantage Reduction (Salem's Attack)",
+          "value": "100%",
+          "condition": "Various mechanisms, 15% RAD"
+        },
+        {
+          "metric": "DtC Gap on Fashion-MNIST",
+          "value": "5%",
+          "condition": "Random Cropping, eliminates MIA"
+        },
+        {
+          "metric": "DtC Gap (CIFAR-100)",
+          "value": "60%",
+          "condition": "Spatial Dropout"
+        }
+      ],
+      "quotes": [
+        "\"Our metric reveals that, even when existing MIAs fail, the training samples may remain distinguishable from test samples.\"",
+        "\"Regularization mechanisms can provide a false sense of privacy, even when they appear effective against existing MIAs.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"Label smoothing might significantly exacerbate the vulnerability over a standard model.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates how effective regularization techniques are against membership inference attacks (MIAs) on deep learning models. MIAs pose a privacy risk by allowing adversaries to determine if a specific data point was part of the model's training set. Regularization, commonly used to combat overfitting, might help mitigate this leakage, but its effectiveness against MIAs has not been systematically studied. Understanding which regularization methods work best can help ensure better privacy protection without significantly compromising model utility.\n\nMETHODOLOGY: The study evaluates the effectiveness of 8 regularization mechanisms: distillation, label smoothing, Gaussian noise, random cropping, dropout, spatial dropout, weight decay, and early stopping. These mechanisms are tested independently and in combinations against two recent MIAs on CNN architectures for image classification tasks (Fashion-MNIST, CIFAR-10, and CIFAR-100). Additionally, a distance-to-confident (DtC) metric is designed to quantify potential future attack vulnerabilities, by perturbing data samples until high-confidence classification is achieved.\n\nEXPERIMENTAL SETUP: Experiments are conducted using datasets Fashion-MNIST (60,000 training, 10,000 validation images), CIFAR-10 (50,000 training, 10,000 validation), and CIFAR-100, each on different CNN architectures. Model performance and MIA effectiveness are measured by accuracy and adversary advantage metrics. Regularization methods are tested under different utility scenarios: maximum utility, <5% and <15% relative accuracy drop. Additionally, combinations of regularization methods are assessed.\n\nRESULTS: Regularization generally reduces MIA success, but some methods, like label smoothing, can increase vulnerability. Distillation and random cropping are consistently effective, reducing adversary advantage by up to 95% on simpler tasks within 5% accuracy drop and by up to 80% on complex tasks within 15% drop. However, a perceived drop in MIA success might not correspond to actual safety, as indicated by the persistence of the DtC gap, a measure of vulnerability to undiscovered attacks. Differential privacy (DP) provides true privacy guarantees at the cost of utility, unlike regularization which might offer a false sense of security.\n\nKEY NUMBERS (verified to appear in the paper):\n- Adversary Advantage Reduction (Yeom's Attack): 82% (Fashion-MNIST, <5% RAD)\n- Adversary Advantage Reduction (Yeom's Attack): 44% (CIFAR-10, <5% RAD)\n- Adversary Advantage Reduction (Yeom's Attack): 35% (CIFAR-100, <5% RAD)\n- Adversary Advantage Reduction (Yeom's Attack): 90.1% (Fashion-MNIST, <15% RAD, w/ DP)\n- Adversary Advantage Reduction (Yeom's Attack): 93.8% (CIFAR-10, Random Cropping, 15% RAD)\n- DtC Gap (CIFAR-100): 64% (Distillation)\n- Accuracy Drop with DP: 16.7% (Fashion-MNIST, strong DP)\n- Adversary Advantage Reduction (Salem's Attack): 100% (Various mechanisms, 15% RAD)\n- DtC Gap on Fashion-MNIST: 5% (Random Cropping, eliminates MIA)\n- DtC Gap (CIFAR-100): 60% (Spatial Dropout)\n\nLIMITATIONS: The study notes that regularization might not prevent unknown future attacks due to still present DtC gaps, indicating ongoing vulnerabilities. Regularization for utility doesn't inherently ensure privacy, and some methods can even worsen MIAs. Finding optimal combinations of regularization remains an important unresolved research challenge.\n\nQUOTES (verified verbatim):\n- \"\"Our metric reveals that, even when existing MIAs fail, the training samples may remain distinguishable from test samples.\"\"\n- \"\"Regularization mechanisms can provide a false sense of privacy, even when they appear effective against existing MIAs.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3034428008",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "Evaluating Membership Inference Through Adversarial Robustness",
+    "paper_id": "https://arxiv.org/abs/2205.06986",
+    "arxiv_id": "https://arxiv.org/abs/2205.06986",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.AI"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Zhaoxi Zhang",
+      "Leo Yu Zhang",
+      "Xufei Zheng",
+      "Bilal Hussain Abbasi",
+      "Shengshan Hu"
+    ],
+    "abstract": "The usage of deep learning is being escalated in many applications. Due to its outstanding performance, it is being used in a variety of security and privacy-sensitive areas in addition to conventional applications. One of the key aspects of deep learning efficacy is to have abundant data. This trait leads to the usage of data which can be highly sensitive and private, which in turn causes wariness with regard to deep learning in the general public. Membership inference attacks are considered lethal as they can be used to figure out whether a piece of data belongs to the training dataset or not. This can be problematic with regards to leakage of training data information and its characteristics. To highlight the significance of these types of attacks, we propose an enhanced methodology for membership inference attacks based on adversarial robustness, by adjusting the directions of adversarial perturbations through label smoothing under a white-box setting. We evaluate our proposed method on three datasets: Fashion-MNIST, CIFAR-10, and CIFAR-100. Our experimental results reveal that the performance of our method surpasses that of the existing adversarial robustness-based method when attacking normally trained models. Additionally, through comparing our technique with the state-of-the-art metric-based membership inference methods, our proposed method also shows better performance when attacking adversarially trained models. The code for reproducing the results of this work is available at \\url{https://github.com/plll4zzx/Evaluating-Membership-Inference-Through-Adversarial-Robustness}.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on adversarial robustness in membership inference attacks, with only a mention of label smoothing, not its role in mitigating attacks specifically."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "The Computer Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4280534256",
+      "cited_by_count": 19
+    }
+  },
+  {
+    "title": "Membership Inference Attacks on Machine Learning: A Survey",
+    "paper_id": "https://arxiv.org/abs/2103.07853",
+    "arxiv_id": "https://arxiv.org/abs/2103.07853",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Hongsheng Hu",
+      "Zoran A. Salcic",
+      "Lichao Sun",
+      "Gillian Dobbie",
+      "Philip S. Yu",
+      "Xuyun Zhang"
+    ],
+    "abstract": "Machine learning (ML) models have been widely applied to various applications, including image classification, text generation, audio recognition, and graph data analysis. However, recent studies have shown that ML models are vulnerable to membership inference attacks (MIAs), which aim to infer whether a data record was used to train a target model or not. MIAs on ML models can directly lead to a privacy breach. For example, via identifying the fact that a clinical record that has been used to train a model associated with a certain disease, an attacker can infer that the owner of the clinical record has the disease with a high chance. In recent years, MIAs have been shown to be effective on various ML models, e.g., classification models and generative models. Meanwhile, many defense methods have been proposed to mitigate MIAs. Although MIAs on ML models form a newly emerging and rapidly growing research area, there has been no systematic survey on this topic yet. In this article, we conduct the first comprehensive survey on membership inference attacks and defenses. We provide the taxonomies for both attacks and defenses, based on their characterizations, and discuss their pros and cons. Based on the limitations and gaps identified in this survey, we point out several promising future research directions to inspire the researchers who wish to follow this area. This survey not only serves as a reference for the research community but also provides a clear description for researchers outside this research domain. To further help the researchers, we have created an online resource repository, which we will keep updated with future relevant work. Interested readers can find the repository at https://github.com/HongshengHu/membership-inference-machine-learning-literature.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper is a general survey on membership inference attacks without specific focus on label smoothing."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3138815606",
+      "cited_by_count": 571
+    }
+  },
+  {
+    "title": "Defenses to Membership Inference Attacks: A Survey",
+    "paper_id": "https://doi.org/10.1145/3620667",
+    "arxiv_id": "https://doi.org/10.1145/3620667",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Li Fang Hu",
+      "Anli Yan",
+      "Hongyang Yan",
+      "Jin Li",
+      "Teng Huang",
+      "Yingying Zhang",
+      "Changyu Dong",
+      "Chunsheng Yang"
+    ],
+    "abstract": "Machine learning (ML) has gained widespread adoption in a variety of fields, including computer vision and natural language processing. However, ML models are vulnerable to membership inference attacks (MIAs), which can infer whether access data was used in training a target model, thus compromising the privacy of training data. This has led researchers to focus on protecting the privacy of ML. To date, although there have been extensive efforts to defend against MIAs, we still lack a comprehensive understanding of the progress made in this area, which can often impede our ability to design the most effective defense strategies. In this article, we aim to fill this critical knowledge gap by providing a systematic analysis of membership inference defense. Specifically, we classify and summarize the existing membership inference defense schemes, focusing on optimization phase and objective, basic intuition, and key technology, and we discuss possible research directions of membership inference defense in the future.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper surveys defenses against membership inference attacks, touching on the topic but not focusing on label smoothing specifically."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Computing Surveys",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4386831200",
+      "cited_by_count": 47
+    }
+  },
+  {
+    "title": "Synthetic Image Learning: Preserving Performance and Preventing Membership Inference Attacks",
+    "paper_id": "https://doi.org/10.31224/4060",
+    "arxiv_id": "https://doi.org/10.31224/4060",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Eugenio Lomurno",
+      "Matteo Matteucci"
+    ],
+    "abstract": "Generative artificial intelligence has transformed the generation of synthetic data, providing innovative solutions to challenges like data scarcity and privacy, which are particularly critical in fields such as medicine. However, the effective use of this synthetic data to train high-performance models remains a significant challenge. This paper addresses this issue by introducing Knowledge Recycling (KR), a pipeline designed to optimise the generation and use of synthetic data for training downstream classifiers. At the heart of this pipeline is Generative Knowledge Distillation, the proposed technique that significantly improves the quality and usefulness of the information provided to classifiers through a synthetic dataset regeneration and soft labelling mechanism. The KR pipeline has been tested on a variety of datasets, with a focus on six highly heterogeneous medical image datasets, ranging from retinal images to organ scans. The results show a significant reduction in the performance gap between models trained on real and synthetic data, with models based on synthetic data outperforming those trained on real data in some cases. Furthermore, the resulting models show almost complete immunity to Membership Inference Attacks, manifesting privacy properties missing in models trained with conventional techniques.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses using synthetic data to address membership inference attacks in a specific domain (medical images) without focusing on label smoothing."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4403968638",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Rethinking Membership Inference Attacks Against Transfer Learning",
+    "paper_id": "https://arxiv.org/abs/2501.11577",
+    "arxiv_id": "https://arxiv.org/abs/2501.11577",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Cong Wu",
+      "Jing Chen",
+      "Qianru Fang",
+      "Kun He",
+      "Ziming Zhao",
+      "Hao Ren",
+      "Guowen Xu",
+      "Yang Liu",
+      "Yang Xiang"
+    ],
+    "abstract": "Transfer learning, successful in knowledge translation across related tasks, faces a substantial privacy threat from membership inference attacks (MIAs). These attacks, despite posing significant risk to ML model's training data, remain limitedexplored in transfer learning. The interaction between teacher and student models in transfer learning has not been thoroughly explored in MIAs, potentially resulting in an under-examined aspect of privacy vulnerabilities within transfer learning. In this paper, we propose a new MIA vector against transfer learning, to determine whether a specific data point was used to train the teacher model while only accessing the student model in a whitebox setting. Our method delves into the intricate relationship between teacher and student models, analyzing the discrepancies in hidden layer representations between the student model and its shadow counterpart. These identified differences are then adeptly utilized to refine the shadow model's training process and to inform membership inference decisions effectively. Our method, evaluated across four datasets in diverse transfer learning tasks, reveals that even when an attacker only has access to the student model, the teacher model's training data remains susceptible to MIAs. We believe our work unveils the unexplored risk of membership inference in transfer learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "This paper addresses membership inference attacks specifically in the context of transfer learning, not the role of label smoothing in mitigating these attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Information Forensics and Security",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4399563768",
+      "cited_by_count": 74
+    }
+  },
+  {
+    "title": "Membership Leakage in Label-Only Exposures",
+    "paper_id": "https://arxiv.org/abs/2007.15528",
+    "arxiv_id": "https://arxiv.org/abs/2007.15528",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Zheng Li",
+      "Zhang, Yang"
+    ],
+    "abstract": "Machine learning (ML) has been widely adopted in various privacy-critical applications, e.g., face recognition and medical image analysis. However, recent research has shown that ML models are vulnerable to attacks against their training data. Membership inference is one major attack in this domain: Given a data sample and model, an adversary aims to determine whether the sample is part of the model's training set. Existing membership inference attacks leverage the confidence scores returned by the model as their inputs (score-based attacks). However, these attacks can be easily mitigated if the model only exposes the predicted label, i.e., the final model decision. In this paper, we propose decision-based membership inference attacks and demonstrate that label-only exposures are also vulnerable to membership leakage. In particular, we develop two types of decision-based attacks, namely transfer attack, and boundary attack. Empirical evaluation shows that our decision-based attacks can achieve remarkable performance, and even outperform the previous score-based attacks in some cases. We further present new insights on the success of membership inference based on quantitative and qualitative analysis, i.e., member samples of a model are more distant to the model's decision boundary than non-member samples. Finally, we evaluate multiple defense mechanisms against our decision-based attacks and show that our two types of attacks can bypass most of these defenses.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on decision-based membership inference attacks rather than loss-based ones or label smoothing, which is not the subtopic's focus."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3127447688",
+      "cited_by_count": 14
+    }
+  },
+  {
+    "title": "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks",
+    "paper_id": "https://arxiv.org/abs/1506.01497",
+    "arxiv_id": "https://arxiv.org/abs/1506.01497",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "Shaoqing Ren",
+      "Kaiming He",
+      "Ross Girshick",
+      "Jian Sun"
+    ],
+    "abstract": "State-of-the-art object detection networks depend on region proposal algorithms to hypothesize object locations. Advances like SPPnet [1] and Fast R-CNN [2] have reduced the running time of these detection networks, exposing region proposal computation as a bottleneck. In this work, we introduce a Region Proposal Network (RPN) that shares full-image convolutional features with the detection network, thus enabling nearly cost-free region proposals. An RPN is a fully convolutional network that simultaneously predicts object bounds and objectness scores at each position. The RPN is trained end-to-end to generate high-quality region proposals, which are used by Fast R-CNN for detection. We further merge RPN and Fast R-CNN into a single network by sharing their convolutional features-using the recently popular terminology of neural networks with 'attention' mechanisms, the RPN component tells the unified network where to look. For the very deep VGG-16 model [3] , our detection system has a frame rate of 5 fps (including all steps) on a GPU, while achieving state-of-the-art object detection accuracy on PASCAL VOC 2007, 2012, and MS COCO datasets with only 300 proposals per image. In ILSVRC and COCO 2015 competitions, Faster R-CNN and RPN are the foundations of the 1st-place winning entries in several tracks. Code has been made publicly available.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on object detection techniques, not on membership inference attacks or label smoothing."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W639708223",
+      "cited_by_count": 70847
+    }
+  },
+  {
+    "title": "Evaluating the added predictive ability of a new marker: From area under the ROC curve to reclassification and beyond",
+    "paper_id": "https://doi.org/10.1002/sim.2929",
+    "arxiv_id": "https://doi.org/10.1002/sim.2929",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2007,
+    "authors": [
+      "Michael J. Pencina",
+      "Ralph B. D’Agostino",
+      "Ralph B. D’Agostino",
+      "Ramachandran Srini Vasan"
+    ],
+    "abstract": "Identification of key factors associated with the risk of developing cardiovascular disease and quantification of this risk using multivariable prediction algorithms are among the major advances made in preventive cardiology and cardiovascular epidemiology in the 20th century. The ongoing discovery of new risk markers by scientists presents opportunities and challenges for statisticians and clinicians to evaluate these biomarkers and to develop new risk formulations that incorporate them. One of the key questions is how best to assess and quantify the improvement in risk prediction offered by these new models. Demonstration of a statistically significant association of a new biomarker with cardiovascular risk is not enough. Some researchers have advanced that the improvement in the area under the receiver-operating-characteristic curve (AUC) should be the main criterion, whereas others argue that better measures of performance of prediction models are needed. In this paper, we address this question by introducing two new measures, one based on integrated sensitivity and specificity and the other on reclassification tables. These new measures offer incremental information over the AUC. We discuss the properties of these new measures and contrast them with the AUC. We also develop simple asymptotic tests of significance. We illustrate the use of these measures with an example from the Framingham Heart Study. We propose that scientists consider these types of measures in addition to the AUC when assessing the performance of newer biomarkers.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on cardiovascular risk prediction and AUC evaluation, unrelated to image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Statistics in Medicine",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2112316706",
+      "cited_by_count": 6496
+    }
+  },
+  {
+    "title": "Machine Learning for Fluid Mechanics",
+    "paper_id": "https://arxiv.org/abs/1905.11075",
+    "arxiv_id": "https://arxiv.org/abs/1905.11075",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Steven L. Brunton",
+      "Bernd R. Noack",
+      "Petros Koumoutsakos"
+    ],
+    "abstract": "The field of fluid mechanics is rapidly advancing, driven by unprecedented volumes of data from experiments, field measurements, and large-scale simulations at multiple spatiotemporal scales. Machine learning (ML) offers a wealth of techniques to extract information from data that can be translated into knowledge about the underlying fluid mechanics. Moreover, ML algorithms can augment domain knowledge and automate tasks related to flow control and optimization. This article presents an overview of past history, current developments, and emerging opportunities of ML for fluid mechanics. We outline fundamental ML methodologies and discuss their uses for understanding, modeling, optimizing, and controlling fluid flows. The strengths and limitations of these methods are addressed from the perspective of scientific inquiry that considers data as an inherent part of modeling, experiments, and simulations. ML provides a powerful information-processing framework that can augment, and possibly even transform, current lines of fluid mechanics research and industrial applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on fluid mechanics and does not address label smoothing or membership inference attacks in image classifiers."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Annual Review of Fluid Mechanics",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2973119841",
+      "cited_by_count": 3063
+    }
+  },
+  {
+    "title": "From Frequency to Meaning: Vector Space Models of Semantics",
+    "paper_id": "https://arxiv.org/abs/1003.1141",
+    "arxiv_id": "https://arxiv.org/abs/1003.1141",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2010,
+    "authors": [
+      "Peter D. Turney",
+      "Patrick Pantel"
+    ],
+    "abstract": "Computers understand very little of the meaning of human language. This profoundly limits our ability to give instructions to computers, the ability of computers to explain their actions to us, and the ability of computers to analyse and process text. Vector space models (VSMs) of semantics are beginning to address these limits. This paper surveys the use of VSMs for semantic processing of text. We organize the literature on VSMs according to the structure of the matrix in a VSM. There are currently three broad classes of VSMs, based on term-document, word-context, and pair-pattern matrices, yielding three classes of applications. We survey a broad range of applications in these three categories and we take a detailed look at a specific open source project in each category. Our goal in this survey is to show the breadth of applications of VSMs for semantics, to provide a new perspective on VSMs for those who are already familiar with the area, and to provide pointers into the literature for those who are less familiar with the field.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on vector space models for semantic processing of text, unrelated to label smoothing or membership inference attacks on image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Artificial Intelligence Research",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W1662133657",
+      "cited_by_count": 2866
+    }
+  },
+  {
+    "title": "Attack Mitigation in Gateways of Pervasive Systems",
+    "paper_id": "https://arxiv.org/abs/2501.10159",
+    "arxiv_id": "https://arxiv.org/abs/2501.10159",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Erol Gelenbe",
+      "Mohammed Nasereddin"
+    ],
+    "abstract": "In pervasive systems, mobile devices and other sensors access Gateways, which are Servers that communicate with the devices, provide low latency services, connect them with each other, and connect them to the Internet and backbone networks. Gateway Servers are often equipped with Attack Detection (AD) software that analyzes the incoming traffic to protect the system against Cyberattacks, which can overwhelm the Gateway and the system as a whole. This paper describes a traffiic shaping, attack detection and an optimum attack mitigation scheme to protect the Gateway and the system as a whole from Cyberattacks. The approach is described and evaluated in an experimental testbed. The key parameter of the optimum mitigation technique is chosen based on an analytical model whose predictions are validated through detailed experiments.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on attack mitigation in pervasive systems gateways, unrelated to label smoothing or image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "LAMP: Prompt Layer 7 Attack Mitigation with Programmable Data Planes",
+    "paper_id": "https://arxiv.org/abs/1812.05647",
+    "arxiv_id": "https://arxiv.org/abs/1812.05647",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Garegin Grigoryan",
+      "Yaoqing Liu"
+    ],
+    "abstract": "While there are various methods to detect application layer attacks or intrusion attempts on an individual end host, it is not efficient to provide all end hosts in the network with heavy-duty defense systems or software firewalls. In this work, we leverage a new concept of programmable data planes, to directly react on alerts raised by a victim and prevent further attacks on the whole network by blocking the attack at the network edge. We call our design LAMP, Layer 7 Attack Mitigation with Programmable data planes. We implemented LAMP using the P4 data plane programming language and evaluated its effectiveness and efficiency in the Behavioral Model (bmv2) environment.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on network-level attack mitigation using programmable data planes, not image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Feedback control for distributed ledgers: An attack mitigation policy for DAG-based DLTs",
+    "paper_id": "https://arxiv.org/abs/2204.11691",
+    "arxiv_id": "https://arxiv.org/abs/2204.11691",
+    "source": "arxiv",
+    "categories": [
+      "eess.SY"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Pietro Ferraro",
+      "Andreas Penzkofer",
+      "Christopher King",
+      "Robert Shorten"
+    ],
+    "abstract": "In this paper we present a feedback approach to the design of an attack mitigation policy for DAG-based Distributed Ledgers. We develop a model to analyse the behaviour of the ledger under the so called Tips Inflation Attack and we design a control strategy to counteract this attack strategy. The efficacy of this approach is showcased through a theoretical analysis, in the form of two theorems about the stability properties of the ledger with and without the controller, and extensive Monte Carlo simulations of an agent-based model of the distributed ledger.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on attack mitigation in DAG-based distributed ledgers, not image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Adaptive Attack Mitigation for IoV Flood Attacks",
+    "paper_id": "https://arxiv.org/abs/2501.10224",
+    "arxiv_id": "https://arxiv.org/abs/2501.10224",
+    "source": "arxiv",
+    "categories": [
+      "cs.NI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Erol Gelenbe",
+      "Mohammed Nasereddin"
+    ],
+    "abstract": "Gateway Servers for the Internet of Vehicles (IoV) must meet stringent Security and Quality of Service (QoS) requirements, including cyberattack protection, low delays and minimal packet loss, to offer secure real-time data exchange for human and vehicle safety and efficient road traffic management. Therefore, it is vital to protect these systems from cyberattacks with adequate Attack Detection (AD) and Mitigation mechanisms. Such attacks often include packet Floods that impair the QoS of the networks and Gateways and even impede the Gateways capability to carry out AD. Thus, this paper first evaluates these effects using system measurements during Flood attacks. It then demonstrates how a Smart Quasi-Deterministic Policy Forwarder (SQF) at the entrance of the Gateway can regulate the incoming traffic to ensure that the Gateway supports the AD to operate promptly during an attack. Since Flood attacks create substantial packet backlogs, we propose a novel Adaptive Attack Mitigation (AAM) system that is activated after an attack is detected to dynamically sample the incoming packet stream, determine whether the attack is continuing, and also drop batches of packets at the input to reduce the effects of the attack. The AAM is designed to minimize a cost function that includes the sampling overhead and the cost of lost benign packets. We show experimentally that the Optimum AAM approach is effective in mitigating attacks and present theoretical and experimental results that validate the proposed approach.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses mitigation of network flood attacks in the context of Internet of Vehicles, unrelated to label smoothing or membership inference in small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Optimal Attack against Cyber-Physical Control Systems with Reactive Attack Mitigation",
+    "paper_id": "https://arxiv.org/abs/1706.01628",
+    "arxiv_id": "https://arxiv.org/abs/1706.01628",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.IT",
+      "eess.SY"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Subhash Lakshminarayana",
+      "Teo Zhan Teng",
+      "David K. Y. Yau",
+      "Rui Tan"
+    ],
+    "abstract": "This paper studies the performance and resilience of a cyber-physical control system (CPCS) with attack detection and reactive attack mitigation. It addresses the problem of deriving an optimal sequence of false data injection attacks that maximizes the state estimation error of the system. The results provide basic understanding about the limit of the attack impact. The design of the optimal attack is based on a Markov decision process (MDP) formulation, which is solved efficiently using the value iteration method. Using the proposed framework, we quantify the effect of false positives and mis-detections on the system performance, which can help the joint design of the attack detection and mitigation. To demonstrate the use of the proposed framework in a real-world CPCS, we consider the voltage control system of power grids, and run extensive simulations using PowerWorld, a high-fidelity power system simulator, to validate our analysis. The results show that by carefully designing the attack sequence using our proposed approach, the attacker can cause a large deviation of the bus voltages from the desired setpoint. Further, the results verify the optimality of the derived attack sequence and show that, to cause maximum impact, the attacker must carefully craft his attack to strike a balance between the attack magnitude and stealthiness, due to the simultaneous presence of attack detection and mitigation.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on attacks on cyber-physical control systems, not on image classifiers or label smoothing in membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Performance and Resilience of Cyber-Physical Control Systems with Reactive Attack Mitigation",
+    "paper_id": "https://arxiv.org/abs/1904.09445",
+    "arxiv_id": "https://arxiv.org/abs/1904.09445",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.IT",
+      "eess.SY"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Subhash Lakshminarayana",
+      "Jabir Shabbir Karachiwala",
+      "Teo Zhan Teng",
+      "Rui Tan",
+      "David K. Y. Yau"
+    ],
+    "abstract": "This paper studies the performance and resilience of a linear cyber-physical control system (CPCS) with attack detection and reactive attack mitigation in the context of power grids. It addresses the problem of deriving an optimal sequence of false data injection attacks that maximizes the state estimation error of the power system. The results provide basic understanding about the limit of the attack impact. The design of the optimal attack is based on a Markov decision process (MDP) formulation, which is solved efficiently using the value iteration method. We apply the proposed framework to the voltage control system of power grids and run extensive simulations using PowerWorld. The results show that our framework can accurately characterize the maximum state estimation errors caused by an attacker who carefully designs the attack sequence to strike a balance between the attack magnitude and stealthiness, due to the simultaneous presence of attack detection and mitigation. Moreover, based on the proposed framework, we analyze the impact of false positives and negatives in detecting attacks on the system performance. The results are important for the system defenders in the joint design of attack detection and mitigation to reduce the impact of these attack detection errors.Finally, as MDP solutions are not scalable for high-dimensional systems, we apply Q-learning with linear and non-linear (neural networks based) function approximators to solve the attacker's problem in these systems and compare their performances.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on cyber-physical control systems and power grids, not on image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "The role of Blockchain in DDoS attacks mitigation: techniques, open challenges and future directions",
+    "paper_id": "https://arxiv.org/abs/2202.03617",
+    "arxiv_id": "https://arxiv.org/abs/2202.03617",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Rajasekhar Chaganti",
+      "Bharat Bhushan",
+      "Vinayakumar Ravi"
+    ],
+    "abstract": "With the proliferation of new technologies such as Internet of Things (IOT) and Software-Defined Networking(SDN) in the recent years, the distributed denial of service (DDoS)attack vector has broadened and opened new opportunities for more sophisticated DDoS attacks on the targeted victims. The new attack vector includes unsecured and vulnerable IoT devices connected to the internet, denial of service vulnerabilities like southbound channel saturation in the SDN architecture. Given the high-volume and pervasive nature of these attacks, it is beneficial for stakeholders to collaborate in detecting and mitigating the denial of service attacks in a timely manner. The blockchain technology is considered to improve the security aspects owing to the decentralized design, secured distributed storage and privacy. A thorough exploration and classification of blockchain techniques used for DDoS attack mitigation is not explored in the prior art. This paper reviews and categorizes the existed state-of-the-art DDoS mitigation solutions based on blockchain technology. The DDoS mitigation techniques are classified based on the solution deployment location i.e. network based, near attacker location, near victim location and hybrid solutions in the network architecture with emphasis on the IoT and SDN architectures. Additionally, based on our study, the research challenges and future directions to implement the blockchain based DDoS mitigation solutions are discussed. We believe that this paper could serve as a starting point and reference resource for future researchers working on denial of service attacks detection and mitigation using blockchain technology.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about blockchain in DDoS attack mitigation, not related to label smoothing or image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "DNS attack mitigation Using OpenStack Isolation",
+    "paper_id": "https://arxiv.org/abs/2106.04575",
+    "arxiv_id": "https://arxiv.org/abs/2106.04575",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Hassnain ul hassan",
+      "Rizal Mohd Nor",
+      "Md Amiruzzaman",
+      "Sharyar Wani",
+      "Md. Rajibul Islam"
+    ],
+    "abstract": "The Domain Name System (DNS) is essential for the Internet, giving a mechanism to resolve hostnames into Internet Protocol (IP) addresses. DNS is known as the world's largest distributed database that manages hostnames and Internet Protocol. By having the DNS, only simple names that can be easily memorized will be used and then the domain name system will map it into the numeric Internet Protocol addresses that are used by computers to communicate. This research aims to propose a model for the development of a private cloud infrastructure to host DNS. The cloud infrastructure will be created using the OpenStack software platform where each server will be hosted separately in a different virtual machine. Virtual network architecture will be created using the Software Defined Networking (SDN) approach and it will be secured using Firewall as a Service (FWaaS). By hosting DNS in private cloud infrastructure, the DNS servers will be out of reach by attackers which will prevent DNS attacks. Besides, available research had proven that the cloud is the best choice for DNS. A prototype had been implemented and evaluated for its efficiencies. The findings from the evaluation carried out shown a positive result.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about DNS attack mitigation using cloud infrastructure, unrelated to image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Neighborhood Blending: A Lightweight Inference-Time Defense Against Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2602.12943",
+    "arxiv_id": "https://arxiv.org/abs/2602.12943",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Osama Zafar",
+      "Shaojie Zhan",
+      "Tianxi Ji",
+      "Erman Ayday"
+    ],
+    "abstract": "In recent years, the widespread adoption of Machine Learning as a Service (MLaaS), particularly in sensitive environments, has raised considerable privacy concerns. Of particular importance are membership inference attacks (MIAs), which exploit behavioral discrepancies between training and non-training data to determine whether a specific record was included in the model's training set, thereby presenting significant privacy risks. Although existing defenses, such as adversarial regularization, DP-SGD, and MemGuard, assist in mitigating these threats, they often entail trade-offs such as compromising utility, increased computational requirements, or inconsistent protection against diverse attack vectors. In this paper, we introduce a novel inference-time defense mechanism called Neighborhood Blending, which mitigates MIAs without retraining the model or incurring significant computational overhead. Our approach operates post-training by smoothing the model's confidence outputs based on the neighborhood of a queried sample. By averaging predictions from similar training samples selected using differentially private sampling, our method establishes a consistent confidence pattern, rendering members and non-members indistinguishable to an adversary while maintaining high utility. Significantly, Neighborhood Blending maintains label integrity (zero label loss) and ensures high utility through an adaptive, \"pay-as-you-go\" distortion strategy. It is a model-agnostic approach that offers a practical, lightweight solution that enhances privacy without sacrificing model utility. Through extensive experiments across diverse datasets and models, we demonstrate that our defense significantly reduces MIA success rates while preserving model performance, outperforming existing post-hoc defenses like MemGuard and training-time techniques like DP-SGD in terms of utility retention.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on a different defense strategy than label smoothing, which is the subtopic of interest."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7129080484",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "AdaMixup: A Dynamic Defense Framework for Membership Inference Attack Mitigation",
+    "paper_id": "https://arxiv.org/abs/2501.02182",
+    "arxiv_id": "https://arxiv.org/abs/2501.02182",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Ying Chen",
+      "Chen, Jiajing",
+      "Yijie Weng",
+      "Chang, ChiaHua",
+      "Yu, Dezhi",
+      "Guanbiao Lin"
+    ],
+    "abstract": "Membership inference attacks have emerged as a significant privacy concern in the training of deep learning models, where attackers can infer whether a data point was part of the training set based on the model's outputs. To address this challenge, we propose a novel defense mechanism, AdaMixup. AdaMixup employs adaptive mixup techniques to enhance the model's robustness against membership inference attacks by dynamically adjusting the mixup strategy during training. This method not only improves the model's privacy protection but also maintains high performance. Experimental results across multiple datasets demonstrate that AdaMixup significantly reduces the risk of membership inference attacks while achieving a favorable trade-off between defensive efficiency and model accuracy. This research provides an effective solution for data privacy protection and lays the groundwork for future advancements in mixup training methods.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a different defense mechanism (AdaMixup) rather than label smoothing for mitigating membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4406138570",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Mitigating Membership Inference Attacks via Generative Denoising Mechanisms",
+    "paper_id": "https://doi.org/10.3390/math13193070",
+    "arxiv_id": "https://doi.org/10.3390/math13193070",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Zonghuang Yang",
+      "Xiaolong Yan",
+      "Guoguang Chen",
+      "Xiaoli Tian"
+    ],
+    "abstract": "Membership Inference Attacks (MIAs) pose a significant threat to privacy in modern machine learning systems, enabling adversaries to determine whether a specific data record was used during model training. Existing defense techniques often degrade model utility or rely on heuristic noise injection, which fails to provide a robust, mathematically grounded defense. In this paper, we propose Diffusion-Driven Data Preprocessing (D3P), a novel privacy-preserving framework leveraging generative diffusion models to transform sensitive training data before learning, thereby reducing the susceptibility of trained models to MIAs. Our method integrates a mathematically rigorous denoising process into a privacy-oriented diffusion pipeline, which ensures that the reconstructed data maintains essential semantic features for model utility while obfuscating fine-grained patterns that MIAs exploit. We further introduce a privacy–utility optimization strategy grounded in formal probabilistic analysis, enabling adaptive control of the diffusion noise schedule to balance attack resilience and predictive performance. Experimental evaluations across multiple datasets and architectures demonstrate that D3P significantly reduces MIA success rates by up to 42.3% compared to state-of-the-art defenses, with a less than 2.5% loss in accuracy. This work provides a theoretically principled and empirically validated pathway for integrating diffusion-based generative mechanisms into privacy-preserving AI pipelines, which is particularly suitable for deployment in cloud-based and blockchain-enabled machine learning environments.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on generative denoising mechanisms, not label smoothing, for mitigating membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4414475508",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Membership Inference Attacks via Adversarial Examples",
+    "paper_id": "https://arxiv.org/abs/2207.13572",
+    "arxiv_id": "https://arxiv.org/abs/2207.13572",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Hamid Jalalzai",
+      "Elie Kadoche",
+      "Rémi Leluc",
+      "Vincent Plassier"
+    ],
+    "abstract": "The raise of machine learning and deep learning led to significant improvement in several domains. This change is supported by both the dramatic rise in computation power and the collection of large datasets. Such massive datasets often include personal data which can represent a threat to privacy. Membership inference attacks are a novel direction of research which aims at recovering training data used by a learning algorithm. In this paper, we develop a mean to measure the leakage of training data leveraging a quantity appearing as a proxy of the total variation of a trained model near its training samples. We extend our work by providing a novel defense mechanism. Our contributions are supported by empirical evidence through convincing numerical experiments.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on adversarial examples for membership inference attacks, without mentioning label smoothing or its role in mitigating attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4288723611",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "An Attack on Facial Soft-biometric Privacy Enhancement",
+    "paper_id": "https://arxiv.org/abs/2111.12405",
+    "arxiv_id": "https://arxiv.org/abs/2111.12405",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Dailé Osorio-Roig",
+      "Christian Rathgeb",
+      "Pawel Drozdowski",
+      "Philipp Terhörst",
+      "Vitomir Štruc",
+      "Christoph Busch"
+    ],
+    "abstract": "In the recent past, different researchers have proposed privacy-enhancing face recognition systems designed to conceal soft-biometric attributes at feature level. These works have reported impressive results, but generally did not consider specific attacks in their analysis of privacy protection. We introduce an attack on said schemes based on two observations: (1) highly similar facial representations usually originate from face images with similar soft-biometric attributes; (2) to achieve high recognition accuracy, robustness against intra-class variations within facial representations has to be retained in their privacy-enhanced versions. The presented attack only requires the privacy-enhancing algorithm as a black-box and a relatively small database of face images with annotated soft-biometric attributes. Firstly, an intercepted privacy-enhanced face representation is compared against the attacker's database. Subsequently, the unknown attribute is inferred from the attributes associated with the highest obtained similarity scores. In the experiments, the attack is applied against two state-of-the-art approaches. The attack is shown to circumvent the privacy enhancement to a considerable degree and is able to correctly classify gender with an accuracy of up to approximately 90%. Future works on privacy-enhancing face recognition are encouraged to include the proposed attack in evaluations on the privacy protection.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on privacy attacks in face recognition, not on membership inference attacks or label smoothing effects in small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Joint Privacy Enhancement and Quantization in Federated Learning",
+    "paper_id": "https://arxiv.org/abs/2208.10888",
+    "arxiv_id": "https://arxiv.org/abs/2208.10888",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CR"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Natalie Lang",
+      "Elad Sofer",
+      "Tomer Shaked",
+      "Nir Shlezinger"
+    ],
+    "abstract": "Federated learning (FL) is an emerging paradigm for training machine learning models using possibly private data available at edge devices. The distributed operation of FL gives rise to challenges that are not encountered in centralized machine learning, including the need to preserve the privacy of the local datasets, and the communication load due to the repeated exchange of updated models. These challenges are often tackled individually via techniques that induce some distortion on the updated models, e.g., local differential privacy (LDP) mechanisms and lossy compression. In this work we propose a method coined joint privacy enhancement and quantization (JoPEQ), which jointly implements lossy compression and privacy enhancement in FL settings. In particular, JoPEQ utilizes vector quantization based on random lattice, a universal compression technique whose byproduct distortion is statistically equivalent to additive noise. This distortion is leveraged to enhance privacy by augmenting the model updates with dedicated multivariate privacy preserving noise. We show that JoPEQ simultaneously quantizes data according to a required bit-rate while holding a desired privacy level, without notably affecting the utility of the learned model. This is shown via analytical LDP guarantees, distortion and convergence bounds derivation, and numerical studies. Finally, we empirically assert that JoPEQ demolishes common attacks known to exploit privacy leakage.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy enhancement and quantization in federated learning, not on label smoothing in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Privacy Enhancement for Cloud-Based Few-Shot Learning",
+    "paper_id": "https://arxiv.org/abs/2205.07864",
+    "arxiv_id": "https://arxiv.org/abs/2205.07864",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CR",
+      "cs.CV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Archit Parnami",
+      "Muhammad Usama",
+      "Liyue Fan",
+      "Minwoo Lee"
+    ],
+    "abstract": "Requiring less data for accurate models, few-shot learning has shown robustness and generality in many application domains. However, deploying few-shot models in untrusted environments may inflict privacy concerns, e.g., attacks or adversaries that may breach the privacy of user-supplied data. This paper studies the privacy enhancement for the few-shot learning in an untrusted environment, e.g., the cloud, by establishing a novel privacy-preserved embedding space that preserves the privacy of data and maintains the accuracy of the model. We examine the impact of various image privacy methods such as blurring, pixelization, Gaussian noise, and differentially private pixelization (DP-Pix) on few-shot image classification and propose a method that learns privacy-preserved representation through the joint loss. The empirical results show how privacy-performance trade-off can be negotiated for privacy-enhanced few-shot learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses privacy enhancement methods in the context of few-shot learning, not label smoothing's role in mitigating attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Recoverable Anonymization for Pose Estimation: A Privacy-Enhancing Approach",
+    "paper_id": "https://arxiv.org/abs/2409.02715",
+    "arxiv_id": "https://arxiv.org/abs/2409.02715",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Wenjun Huang",
+      "Yang Ni",
+      "Arghavan Rezvani",
+      "SungHeon Jeong",
+      "Hanning Chen",
+      "Yezi Liu",
+      "Fei Wen",
+      "Mohsen Imani"
+    ],
+    "abstract": "Human pose estimation (HPE) is crucial for various applications. However, deploying HPE algorithms in surveillance contexts raises significant privacy concerns due to the potential leakage of sensitive personal information (SPI) such as facial features, and ethnicity. Existing privacy-enhancing methods often compromise either privacy or performance, or they require costly additional modalities. We propose a novel privacy-enhancing system that generates privacy-enhanced portraits while maintaining high HPE performance. Our key innovations include the reversible recovery of SPI for authorized personnel and the preservation of contextual information. By jointly optimizing a privacy-enhancing module, a privacy recovery module, and a pose estimator, our system ensures robust privacy protection, efficient SPI recovery, and high-performance HPE. Experimental results demonstrate the system's robust performance in privacy enhancement, SPI recovery, and HPE.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy in human pose estimation, unrelated to membership inference attacks or label smoothing in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "PrivacyProber: Assessment and Detection of Soft-Biometric Privacy-Enhancing Techniques",
+    "paper_id": "https://arxiv.org/abs/2211.08864",
+    "arxiv_id": "https://arxiv.org/abs/2211.08864",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Peter Rot",
+      "Peter Peer",
+      "Vitomir Štruc"
+    ],
+    "abstract": "Soft-biometric privacy-enhancing techniques represent machine learning methods that aim to: (i) mitigate privacy concerns associated with face recognition technology by suppressing selected soft-biometric attributes in facial images (e.g., gender, age, ethnicity) and (ii) make unsolicited extraction of sensitive personal information infeasible. Because such techniques are increasingly used in real-world applications, it is imperative to understand to what extent the privacy enhancement can be inverted and how much attribute information can be recovered from privacy-enhanced images. While these aspects are critical, they have not been investigated in the literature. We, therefore, study the robustness of several state-of-the-art soft-biometric privacy-enhancing techniques to attribute recovery attempts. We propose PrivacyProber, a high-level framework for restoring soft-biometric information from privacy-enhanced facial images, and apply it for attribute recovery in comprehensive experiments on three public face datasets, i.e., LFW, MUCT and Adience. Our experiments show that the proposed framework is able to restore a considerable amount of suppressed information, regardless of the privacy-enhancing technique used, but also that there are significant differences between the considered privacy models. These results point to the need for novel mechanisms that can improve the robustness of existing privacy-enhancing techniques and secure them against potential adversaries trying to restore suppressed information.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy-enhancing techniques for face recognition, unrelated to label smoothing or membership inference attacks in small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Optimal Forgery and Suppression of Ratings for Privacy Enhancement in Recommendation Systems",
+    "paper_id": "https://arxiv.org/abs/1302.2501",
+    "arxiv_id": "https://arxiv.org/abs/1302.2501",
+    "source": "arxiv",
+    "categories": [
+      "cs.IT",
+      "math.OC"
+    ],
+    "published_year": 2013,
+    "authors": [
+      "Javier Parra-Arnau",
+      "David Rebollo-Monedero",
+      "Jordi Forné"
+    ],
+    "abstract": "Recommendation systems are information-filtering systems that tailor information to users on the basis of knowledge about their preferences. The ability of these systems to profile users is what enables such intelligent functionality, but at the same time, it is the source of serious privacy concerns. In this paper we investigate a privacy-enhancing technology that aims at hindering an attacker in its efforts to accurately profile users based on the items they rate. Our approach capitalizes on the combination of two perturbative mechanisms---the forgery and the suppression of ratings. While this technique enhances user privacy to a certain extent, it inevitably comes at the cost of a loss in data utility, namely a degradation of the recommendation's accuracy. In short, it poses a trade-off between privacy and utility.\n  The theoretical analysis of said trade-off is the object of this work. We measure privacy as the Kullback-Leibler divergence between the user's and the population's item distributions, and quantify utility as the proportion of ratings users consent to forge and eliminate. Equipped with these quantitative measures, we find a closed-form solution to the problem of optimal forgery and suppression of ratings, and characterize the trade-off among privacy, forgery rate and suppression rate. Experimental results on a popular recommendation system show how our approach may contribute to privacy enhancement.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy in recommendation systems, unrelated to image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Privacy Enhancement for Gaze Data Using a Noise-Infused Autoencoder",
+    "paper_id": "https://arxiv.org/abs/2508.10918",
+    "arxiv_id": "https://arxiv.org/abs/2508.10918",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.HC"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Samantha Aziz",
+      "Oleg Komogortsev"
+    ],
+    "abstract": "We present a privacy-enhancing mechanism for gaze signals using a latent-noise autoencoder that prevents users from being re-identified across play sessions without their consent, while retaining the usability of the data for benign tasks. We evaluate privacy-utility trade-offs across biometric identification and gaze prediction tasks, showing that our approach significantly reduces biometric identifiability with minimal utility degradation. Unlike prior methods in this direction, our framework retains physiologically plausible gaze patterns suitable for downstream use, which produces favorable privacy-utility trade-off. This work advances privacy in gaze-based systems by providing a usable and effective mechanism for protecting sensitive gaze data.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy in gaze data, unrelated to label smoothing or membership inference attacks in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Label Calibration in Source Free Domain Adaptation",
+    "paper_id": "https://arxiv.org/abs/2501.07072",
+    "arxiv_id": "https://arxiv.org/abs/2501.07072",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Shivangi Rai",
+      "Rini Smita Thakur",
+      "Kunal Jangid",
+      "Vinod K Kurmi"
+    ],
+    "abstract": "Source-free domain adaptation (SFDA) utilizes a pre-trained source model with unlabeled target data. Self-supervised SFDA techniques generate pseudolabels from the pre-trained source model, but these pseudolabels often contain noise due to domain discrepancies between the source and target domains. Traditional self-supervised SFDA techniques rely on deterministic model predictions using the softmax function, leading to unreliable pseudolabels. In this work, we propose to introduce predictive uncertainty and softmax calibration for pseudolabel refinement using evidential deep learning. The Dirichlet prior is placed over the output of the target network to capture uncertainty using evidence with a single forward pass. Furthermore, softmax calibration solves the translation invariance problem to assist in learning with noisy labels. We incorporate a combination of evidential deep learning loss and information maximization loss with calibrated softmax in both prior and non-prior target knowledge SFDA settings. Extensive experimental analysis shows that our method outperforms other state-of-the-art methods on benchmark datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on domain adaptation and calibration of pseudolabels, not on label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Identifying Incorrect Classifications with Balanced Uncertainty",
+    "paper_id": "https://arxiv.org/abs/2110.08030",
+    "arxiv_id": "https://arxiv.org/abs/2110.08030",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Bolian Li",
+      "Zige Zheng",
+      "Changqing Zhang"
+    ],
+    "abstract": "Uncertainty estimation is critical for cost-sensitive deep-learning applications (i.e. disease diagnosis). It is very challenging partly due to the inaccessibility of uncertainty groundtruth in most datasets. Previous works proposed to estimate the uncertainty from softmax calibration, Monte Carlo sampling, subjective logic and so on. However, these existing methods tend to be over-confident about their predictions with unreasonably low overall uncertainty, which originates from the imbalance between positive (correct classifications) and negative (incorrect classifications) samples. For this issue, we firstly propose the distributional imbalance to model the imbalance in uncertainty estimation as two kinds of distribution biases, and secondly propose Balanced True Class Probability (BTCP) framework, which learns an uncertainty estimator with a novel Distributional Focal Loss (DFL) objective. Finally, we evaluate the BTCP in terms of failure prediction and out-of-distribution (OOD) detection on multiple datasets. The experimental results show that BTCP outperforms other uncertainty estimation methods especially in identifying incorrect classifications.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on uncertainty estimation and incorrect classification identification, not on label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Rethinking Post-Hoc Calibration in Semantic Segmentation",
+    "paper_id": "https://arxiv.org/abs/2607.01902",
+    "arxiv_id": "https://arxiv.org/abs/2607.01902",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Tristan Kirscher",
+      "Kim-Celine Kahl",
+      "Balint Kovacs",
+      "Maximilian R. Rokuss",
+      "Klaus Maier-Hein",
+      "Xavier Coubez",
+      "Philippe Meyer",
+      "Sylvain Faisan"
+    ],
+    "abstract": "Reliable confidence estimates are essential in semantic segmentation, yet modern models often remain miscalibrated. We investigate two overlooked issues in post-hoc calibration. First, adding a constant to all logits leaves softmax probabilities unchanged, but several standard calibrators depend on this arbitrary offset. In segmentation, this offset can vary across pixels or voxels, introducing spatially varying representation dependence. We characterize translation-invariant (TI) calibrators and construct TI counterparts of shift-sensitive methods. Second, calibrating with cross-entropy can degrade segmentation quality due to mismatched training and calibration objectives and limited calibration data. We investigate decision-preserving calibration under argmax- and order-preservation constraints. Since these constraints restrict affine softmax calibrators to temperature scaling, we introduce more expressive class-conditional affine calibrators that preserve decisions. Across natural-image and medical segmentation benchmarks, including corruption-based covariate shift, TI variants generally improve calibration, while decision-preserving variants prevent segmentation degradation by construction and retain strong calibration performance. Our findings provide practical design principles for post-hoc calibration in semantic segmentation.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on post-hoc calibration in semantic segmentation, unrelated to label smoothing or mitigation of membership inference attacks in small-data image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Calibrating One-Round Membership Inference with Neighbors",
+    "paper_id": "https://arxiv.org/abs/2609.36331",
+    "arxiv_id": "https://arxiv.org/abs/2609.36331",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Francesco Rita",
+      "Jie Zhang",
+      "Florian Tramèr"
+    ],
+    "abstract": "The state-of-the-art Membership Inference (MI) methods calibrate their signal separately for each example using reference models, auxiliary models trained to exclude the target. This paradigm scales poorly to modern large models, however, whose training is too expensive to replicate. This has motivated one-round settings, where only a single trained model is available; but without reference models the per-example calibration that drives the strongest attacks can no longer be estimated, leaving the membership signal weak. We ask whether neighbors of the target point can recover this calibration without training any additional model. Our key observation is that reference models serve only to reveal how an example behaves under models not trained on it, and that querying the target model on nearby samples yields the same information. We propose two complementary ways to obtain such neighbors, and show that querying them against an early training checkpoint further sharpens the signal. We evaluate across three image classification datasets and three training setups, showing that neighbors yield strong membership signals and competitive attack performance at no additional training cost.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a novel membership inference attack method rather than label smoothing as a mitigation strategy."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7214957830",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "SoK: Challenges in Tabular Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2601.15874",
+    "arxiv_id": "https://arxiv.org/abs/2601.15874",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Cristina Li Pera",
+      "Tânia Carvalho",
+      "Maxime Cordy",
+      "Lu is Antunes"
+    ],
+    "abstract": "Membership Inference Attacks (MIAs) are currently a dominant approach for evaluating privacy in machine learning applications. Despite their significance in identifying records belonging to the training dataset, several concerns remain unexplored, particularly with regard to tabular data. In this paper, first, we provide an extensive review and analysis of MIAs considering two main learning paradigms: centralized and federated learning. We extend and refine the taxonomy for both. Second, we demonstrate the efficacy of MIAs in tabular data using several attack strategies, also including defenses. Furthermore, in a federated learning scenario, we consider the threat posed by an outsider adversary, which is often neglected. Third, we demonstrate the high vulnerability of single-outs (records with a unique signature) to MIAs. Lastly, we explore how MIAs transfer across model architectures. Our results point towards a general poor performance of these attacks in tabular data which contrasts with previous state-of-the-art. Notably, even attacks with limited attack performance can still successfully expose a large portion of single-outs. Moreover, our findings suggest that using different surrogate models makes MIAs more effective.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on membership inference attacks in tabular data, not image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7125513253",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "ReproMIA: A Comprehensive Analysis of Model Reprogramming for Proactive Membership Inference Attacks",
+    "paper_id": "https://arxiv.org/abs/2603.28942",
+    "arxiv_id": "https://arxiv.org/abs/2603.28942",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Chihan Huang",
+      "Huaijin Wang",
+      "Shuai Wang"
+    ],
+    "abstract": "The pervasive deployment of deep learning models across critical domains has concurrently intensified privacy concerns due to their inherent propensity for data memorization. While Membership Inference Attacks (MIAs) serve as the gold standard for auditing these privacy vulnerabilities, conventional MIA paradigms are increasingly constrained by the prohibitive computational costs of shadow model training and a precipitous performance degradation under low False Positive Rate constraints. To overcome these challenges, we introduce a novel perspective by leveraging the principles of model reprogramming as an active signal amplifier for privacy leakage. Building upon this insight, we present \\texttt{ReproMIA}, a unified and efficient proactive framework for membership inference. We rigorously substantiate, both theoretically and empirically, how our methodology proactively induces and magnifies latent privacy footprints embedded within the model's representations. We provide specialized instantiations of \\texttt{ReproMIA} across diverse architectural paradigms, including LLMs, Diffusion Models, and Classification Models. Comprehensive experimental evaluations across more than ten benchmarks and a variety of model architectures demonstrate that \\texttt{ReproMIA} consistently and substantially outperforms existing state-of-the-art baselines, achieving a transformative leap in performance specifically within low-FPR regimes, such as an average of 5.25\\% AUC and 10.68\\% TPR@1\\%FPR increase over the runner-up for LLMs, as well as 3.70\\% and 12.40\\% respectively for Diffusion Models.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on model reprogramming for membership inference attacks, unrelated to label smoothing as a mitigation technique."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7147428812",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "From membership-privacy leakage to quantum machine unlearning",
+    "paper_id": "https://arxiv.org/abs/2509.06086",
+    "arxiv_id": "https://arxiv.org/abs/2509.06086",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Junjian Su",
+      "Runze He",
+      "Guanghui Li",
+      "Su‐Juan Qin",
+      "Zhimin He",
+      "Haozhen Situ",
+      "Fei Gao"
+    ],
+    "abstract": "Quantum machine learning (QML) has the potential to achieve quantum advantage for specific tasks by combining quantum computation with classical machine learning (ML). In classical ML, a significant challenge is membership-privacy leakage, whereby an attacker can infer from model outputs whether specific data were used in training. When specific data are required to be withdrawn, removing their influence from the trained model becomes necessary. Machine unlearning (MU) addresses this issue by enabling the model to forget the withdrawn data, thereby preventing membership-privacy leakage. However, this leakage remains underexplored in QML. This raises two research questions: do QML models leak membership privacy about their training data, and can MU methods efficiently mitigate such leakage in QML models? We investigate these questions using two quantum neural network (QNN) architectures, a basic QNN and a hybrid QNN, evaluated in noiseless simulations and cloud quantum device demonstrations. To answer the first question, we analyze how quantum constraints shape membership-privacy leakage in QML and then formalize a realistic gray-box threat model accordingly. Based on this, we design a membership inference attack (MIA) tailored to QNN outputs, and our results provide clear evidence of membership leakage in both QNNs. To answer the second question, we propose a quantum machine unlearning (QMU) framework, comprising three MU mechanisms. Evaluations on two QNN architectures show that QMU removes the influence of the withdrawn data while preserving accuracy for retained data. A comparative analysis further characterizes the three MU mechanisms with respect to data dependence, computational cost, and robustness.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on quantum machine learning and machine unlearning, unrelated to label smoothing or classical image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Physical Review Applied",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7140132505",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "An adaptive differential privacy framework for clinical llms with context-aware noise calibration, hierarchical budgeting, and real-time auditing",
+    "paper_id": "https://doi.org/10.1038/s41598-026-45883-6",
+    "arxiv_id": "https://doi.org/10.1038/s41598-026-45883-6",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Ans D. Alghamdi"
+    ],
+    "abstract": "Ensuring that artificial intelligence can support clinical report generation without compromising patient privacy remains a critical challenge in healthcare AI. To address this issue, we propose a novel framework (PrivLLM-Guard) for differentially private large language models (LLMs) designed for real-time confidential medical text generation and summarization. While LLMs have demonstrated substantial potential in automating clinical documentation, the extreme sensitivity of healthcare data demands rigorous, formally grounded privacy guarantees. Our proposed framework addresses this need by combining advanced (ε,δ)-differential privacy techniques with three key innovations: (i) an adaptive noise calibration system that dynamically adjusts Gaussian noise parameters based on input sensitivity and real-time privacy risk scores, (ii) a hierarchical privacy budget allocation mechanism that assigns differentiated protection levels to medical data categories (e.g., patient identifiers, diagnoses, demographics) using Rényi Differential Privacy (RDP) accounting for tight composition bounds during long-sequence generation, and (iii) an integrated real-time privacy auditing module that continuously monitors information leakage probabilities and triggers adaptive mitigation responses. The framework integrates bidirectional transformer encoders with autoregressive decoders, further enhanced by privacy-aware attention mechanisms with calibrated noise injection (Eq. 5) and gradient perturbation via differentially-private SGD with adaptive clipping (Eqs. 3–4). Extensive experiments on three large-scale medical datasets (MIMIC-III with 2.1 M documents, i2b2 with 858 K records, and a proprietary hospital dataset with 1.5 M records) under strict privacy constraints (ε = 0.1, δ = 10⁻⁶) demonstrate BLEU-4 scores of 89.7% for generation and ROUGE-L scores of 92.3% for summarization, representing a 16.8% improvement over the best baseline. The model processes 512-token sequences in real time with an average latency of 245 ms, a throughput of 19.3 requests per second, and memory usage of just 4.2 GB. Formal computational complexity analysis shows O(n²·d + n·κ) inference cost, where n is sequence length, d is model dimension, and κ represents per-token noise calibration overhead. Compared to state-of-the-art privacy-preserving LLMs, By improving the utility–privacy trade-off by 15.8%, mitigating membership inference risk by 65.9%, and reducing computational overhead by 23.4%, the framework establishes a more secure, efficient, and trustworthy foundation for clinical AI deployment.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy frameworks for clinical LLMs, unrelated to image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Scientific Reports",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7148254046",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Unveiling Graph Copycats: Inference Attacks with Student Models",
+    "paper_id": "https://doi.org/10.56553/popets-2026-0050",
+    "arxiv_id": "https://doi.org/10.56553/popets-2026-0050",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Paul Agbaje",
+      "Afia Anjum",
+      "Arkajyoti Mitra",
+      "Habeeb Olufowobi"
+    ],
+    "abstract": "Graph Neural Networks (GNNs) are deep learning models designed to address the complexities of graph-structured, non-Euclidean data. Due to their complexity, knowledge distillation (KD) is often employed to transfer knowledge from a GNN to a simpler, more efficient student model, such as a Multi-Layer Perceptron (MLP), enabling deployment in large-scale industrial applications. However, KD can inadvertently leak sensitive information from the teacher to the student, posing significant privacy risks. We present the first membership inference attacks targeting GNNs in KD pipeline, showing that student MLPs can reveal whether a node appeared in the teacher’s training data. Our attacks operate in a black-box setting, requiring access only to the student outputs, and remain effective in cross-dataset scenarios. Experimental evaluations across four GNN models and eight datasets show the effectiveness of our approach, achieving up to 0.9014 precision under low FPR of 1% in cross-dataset settings. These results expose significant vulnerabilities in GNN-based KD frameworks, emphasizing the need for strong security measures during the KD process involving GNNs.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses inference attacks on GNNs using knowledge distillation, not directly related to label smoothing in image classifiers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings on Privacy Enhancing Technologies",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7162118514",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Self-Progressing Robust Training",
+    "paper_id": "https://arxiv.org/abs/2012.11769",
+    "arxiv_id": "https://arxiv.org/abs/2012.11769",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Minhao Cheng",
+      "Pin-Yu Chen",
+      "Sijia Liu",
+      "Shiyu Chang",
+      "Cho-Jui Hsieh",
+      "Payel Das"
+    ],
+    "abstract": "Enhancing model robustness under new and even adversarial environments is a crucial milestone toward building trustworthy machine learning systems. Current robust training methods such as adversarial training explicitly uses an \"attack\" (e.g., $\\ell_{\\infty}$-norm bounded perturbation) to generate adversarial examples during model training for improving adversarial robustness. In this paper, we take a different perspective and propose a new framework called SPROUT, self-progressing robust training. During model training, SPROUT progressively adjusts training label distribution via our proposed parametrized label smoothing technique, making training free of attack generation and more scalable. We also motivate SPROUT using a general formulation based on vicinity risk minimization, which includes many robust training methods as special cases. Compared with state-of-the-art adversarial training methods (PGD-l_inf and TRADES) under l_inf-norm bounded attacks and various invariance tests, SPROUT consistently attains superior performance and is more scalable to large neural networks. Our results shed new light on scalable, effective and attack-independent robust training methods.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper primarily focuses on robustness training and introduces a new training framework with label smoothing, but does not specifically address membership inference attacks or their mitigation."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Gradient Masking of Label Smoothing in Adversarial Robustness",
+    "paper_id": "https://doi.org/10.1109/access.2020.3048120",
+    "arxiv_id": "https://doi.org/10.1109/access.2020.3048120",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Hyungyu Lee",
+      "Ho Bae",
+      "Sungroh Yoon"
+    ],
+    "abstract": "Deep neural networks (DNNs) have achieved impressive results in several image classification tasks. However, these architectures are unstable for adversarial examples (AEs) such as inputs crafted by a hardly perceptible perturbation with the intent of causing neural networks to make errors. AEs must be considered to prevent accidents in areas such as unmanned car driving using visual object detection in Internet of Things (IoT) networks. Gaussian noise with label smoothing or logit squeezing can be used to increase the robustness against AEs in the training of DNNs. However, from a model interpretability aspect, Gaussian noise with label smoothing does not increase the adversarial robustness of the model. To resolve this problem, we tackle the AE instead of measuring the accuracy of the model against AEs. Considering that a robust model shows a small curvature of the loss surface, we propose a metric to measure the strength of the AEs and the robustness of the model. Furthermore, we introduce a method to verify the existence of the obfuscated gradients of the model based on the black-box attack sanity check method. The proposed method enables us to identify a gradient masking problem wherein the model does not provide useful gradients and exploits false defenses. We evaluate our technique against representative adversarially trained models using the CIFAR10, CIFAR100, SVHN, and Restricted ImageNet datasets. Our results show that the performance of some false defense models decreases by up to 32% compared to the previous evaluation metrics. Moreover, our metric reveals that traditional metrics used to measure the robustness of the model may produce false results.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on adversarial robustness and gradient masking, not membership inference or the direct role of label smoothing in attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3116676518",
+      "cited_by_count": 34
+    }
+  },
+  {
+    "title": "Distributional Smoothing with Virtual Adversarial Training",
+    "paper_id": "https://arxiv.org/abs/1507.00677",
+    "arxiv_id": "https://arxiv.org/abs/1507.00677",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Takeru Miyato",
+      "Shin‐ichi Maeda",
+      "Masanori Koyama",
+      "Ken Nakae",
+      "Shin Ishii"
+    ],
+    "abstract": "We propose local distributional smoothness (LDS), a new notion of smoothness for statistical model that can be used as a regularization term to promote the smoothness of the model distribution. We named the LDS based regularization as virtual adversarial training (VAT). The LDS of a model at an input datapoint is defined as the KL-divergence based robustness of the model distribution against local perturbation around the datapoint. VAT resembles adversarial training, but distinguishes itself in that it determines the adversarial direction from the model distribution alone without using the label information, making it applicable to semi-supervised learning. The computational cost for VAT is relatively low. For neural network, the approximated gradient of the LDS can be computed with no more than three pairs of forward and back propagations. When we applied our technique to supervised and semi-supervised learning for the MNIST dataset, it outperformed all the training methods other than the current state of the art method, which is based on a highly advanced generative model. We also applied our method to SVHN and NORB, and confirmed our method's superior performance over the current state of the art semi-supervised method applied to these datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on virtual adversarial training, which indirectly relates to label smoothing but does not directly address its role in mitigating membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W769612788",
+      "cited_by_count": 340
+    }
+  },
+  {
+    "title": "Unlabeled Data Improves Adversarial Robustness",
+    "paper_id": "https://arxiv.org/abs/1905.13736",
+    "arxiv_id": "https://arxiv.org/abs/1905.13736",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Yair Carmon",
+      "Aditi Raghunathan",
+      "Ludwig Schmidt",
+      "Percy Liang",
+      "John C. Duchi"
+    ],
+    "abstract": "We demonstrate, theoretically and empirically, that adversarial robustness can significantly benefit from semisupervised learning. Theoretically, we revisit the simple Gaussian model of Schmidt et al. that shows a sample complexity gap between standard and robust classification. We prove that unlabeled data bridges this gap: a simple semisupervised learning procedure (self-training) achieves high robust accuracy using the same number of labels required for achieving high standard accuracy. Empirically, we augment CIFAR-10 with 500K unlabeled images sourced from 80 Million Tiny Images and use robust self-training to outperform state-of-the-art robust accuracies by over 5 points in (i) $\\ell_\\infty$ robustness against several strong attacks via adversarial training and (ii) certified $\\ell_2$ and $\\ell_\\infty$ robustness via randomized smoothing. On SVHN, adding the dataset's own extra training set with the labels removed provides gains of 4 to 10 points, within 1 point of the gain from using the extra labels.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on adversarial robustness and semisupervised learning, not on label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2947099774",
+      "cited_by_count": 417
+    }
+  },
+  {
+    "title": "Tight Certificates of Adversarial Robustness for Randomly Smoothed Classifiers",
+    "paper_id": "https://arxiv.org/abs/1906.04948",
+    "arxiv_id": "https://arxiv.org/abs/1906.04948",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Guang-He Lee",
+      "Yuan Yang",
+      "Shiyu Chang",
+      "Tommi Jaakkola"
+    ],
+    "abstract": "Strong theoretical guarantees of robustness can be given for ensembles of classifiers generated by input randomization. Specifically, an $\\ell_2$ bounded adversary cannot alter the ensemble prediction generated by an additive isotropic Gaussian noise, where the radius for the adversary depends on both the variance of the distribution as well as the ensemble margin at the point of interest. We build on and considerably expand this work across broad classes of distributions. In particular, we offer adversarial robustness guarantees and associated algorithms for the discrete case where the adversary is $\\ell_0$ bounded. Moreover, we exemplify how the guarantees can be tightened with specific assumptions about the function class of the classifier such as a decision tree. We empirically illustrate these results with and without functional restrictions across image and molecule datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on adversarial robustness through random smoothing, not on label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "neural information processing systems",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2981554050",
+      "cited_by_count": 57
+    }
+  },
+  {
+    "title": "On the Convergence and Robustness of Adversarial Training",
+    "paper_id": "https://arxiv.org/abs/2112.08304",
+    "arxiv_id": "https://arxiv.org/abs/2112.08304",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Yisen Wang",
+      "Xingjun Ma",
+      "James Bailey",
+      "Jinfeng Yi",
+      "Bowen Zhou",
+      "Quanquan Gu"
+    ],
+    "abstract": "Improving the robustness of deep neural networks (DNNs) to adversarial examples is an important yet challenging problem for secure deep learning. Across existing defense techniques, adversarial training with Projected Gradient Decent (PGD) is amongst the most effective. Adversarial training solves a min-max optimization problem, with the \\textit{inner maximization} generating adversarial examples by maximizing the classification loss, and the \\textit{outer minimization} finding model parameters by minimizing the loss on adversarial examples generated from the inner maximization. A criterion that measures how well the inner maximization is solved is therefore crucial for adversarial training. In this paper, we propose such a criterion, namely First-Order Stationary Condition for constrained optimization (FOSC), to quantitatively evaluate the convergence quality of adversarial examples found in the inner maximization. With FOSC, we find that to ensure better robustness, it is essential to use adversarial examples with better convergence quality at the \\textit{later stages} of training. Yet at the early stages, high convergence quality adversarial examples are not necessary and may even lead to poor robustness. Based on these observations, we propose a \\textit{dynamic} training strategy to gradually increase the convergence quality of the generated adversarial examples, which significantly improves the robustness of adversarial training. Our theoretical and empirical results show the effectiveness of the proposed method.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on adversarial training and robustness, which is not relevant to the subtopic of label smoothing in mitigating membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2945793108",
+      "cited_by_count": 212
+    }
+  },
+  {
+    "title": "RobustBench: a standardized adversarial robustness benchmark",
+    "paper_id": "https://arxiv.org/abs/2010.09670",
+    "arxiv_id": "https://arxiv.org/abs/2010.09670",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Francesco Croce",
+      "Maksym Andriushchenko",
+      "Vikash Sehwag",
+      "Edoardo Debenedetti",
+      "Nicolas Flammarion",
+      "Mung Chiang",
+      "Prateek Mittal",
+      "Matthias Hein"
+    ],
+    "abstract": "As a research community, we are still lacking a systematic understanding of the progress on adversarial robustness which often makes it hard to identify the most promising ideas in training robust models. A key challenge in benchmarking robustness is that its evaluation is often error-prone leading to robustness overestimation. Our goal is to establish a standardized benchmark of adversarial robustness, which as accurately as possible reflects the robustness of the considered models within a reasonable computational budget. To this end, we start by considering the image classification task and introduce restrictions (possibly loosened in the future) on the allowed models. We evaluate adversarial robustness with AutoAttack, an ensemble of white- and black-box attacks, which was recently shown in a large-scale study to improve almost all robustness evaluations compared to the original publications. To prevent overadaptation of new defenses to AutoAttack, we welcome external evaluations based on adaptive attacks, especially where AutoAttack flags a potential overestimation of robustness. Our leaderboard, hosted at https://robustbench.github.io/, contains evaluations of 120+ models and aims at reflecting the current state of the art in image classification on a set of well-defined tasks in $\\ell_\\infty$- and $\\ell_2$-threat models and on common corruptions, with possible extensions in the future. Additionally, we open-source the library https://github.com/RobustBench/robustbench that provides unified access to 80+ robust models to facilitate their downstream applications. Finally, based on the collected models, we analyze the impact of robustness on the performance on distribution shifts, calibration, out-of-distribution detection, fairness, privacy leakage, smoothness, and transferability.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper is about adversarial robustness benchmarking, not specifically about label smoothing or its effect on mitigating attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3093235747",
+      "cited_by_count": 284
+    }
+  },
+  {
+    "title": "Distributional Smoothing by Virtual Adversarial Examples",
+    "paper_id": "https://arxiv.org/abs/1507.00677",
+    "arxiv_id": "https://arxiv.org/abs/1507.00677",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2015,
+    "authors": [
+      "Takeru Miyato",
+      "Shin‐ichi Maeda",
+      "Masanori Koyama",
+      "Ken Nakae",
+      "Shin Ishii"
+    ],
+    "abstract": "We propose local distributional smoothness (LDS), a new notion of smoothness for statistical model that can be used as a regularization term to promote the smoothness of the model distribution. We named the LDS based regularization as virtual adversarial training (VAT). The LDS of a model at an input datapoint is defined as the KL-divergence based robustness of the model distribution against local perturbation around the datapoint. VAT resembles adversarial training, but distinguishes itself in that it determines the adversarial direction from the model distribution alone without using the label information, making it applicable to semi-supervised learning. The computational cost for VAT is relatively low. For neural network, the approximated gradient of the LDS can be computed with no more than three pairs of forward and back propagations. When we applied our technique to supervised and semi-supervised learning for the MNIST dataset, it outperformed all the training methods other than the current state of the art method, which is based on a highly advanced generative model. We also applied our method to SVHN and NORB, and confirmed our method's superior performance over the current state of the art semi-supervised method applied to these datasets.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on virtual adversarial training for distributional smoothness, which is not directly related to label smoothing's role in mitigating membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Conference on Learning Representations",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2295827731",
+      "cited_by_count": 16
+    }
+  },
+  {
+    "title": "Chance-constrained OPF: A Distributed Method with Confidentiality Preservation",
+    "paper_id": "https://arxiv.org/abs/2203.00043",
+    "arxiv_id": "https://arxiv.org/abs/2203.00043",
+    "source": "arxiv",
+    "categories": [
+      "eess.SY"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Mengshuo Jia",
+      "Gabriela Hug",
+      "Yifan Su",
+      "Chen Shen"
+    ],
+    "abstract": "Given the increased percentage of wind power in power systems, chance-constrained optimal power flow (CC-OPF) calculation, as a means to take wind power uncertainty into account with a guaranteed security level, is being promoted. Compared to the local CC-OPF within a regional grid, the global CC-OPF of a multi-regional interconnected grid is able to coordinate across different regions and therefore improve the economic efficiency when integrating high percentage of wind power generation. In this global problem, however, multiple regional independent system operators (ISOs) participate in the decision-making process, raising the need for distributed but coordinated approaches. Most notably, due to regulation restrictions, commercial interest, and data security, regional ISOs may refuse to share confidential information with others, including generation cost, load data, system topologies, and line parameters. But this information is needed to build and solve the global CC-OPF spanning multiple areas. To tackle these issues, this paper proposes a distributed CC-OPF method with confidentiality preservation, which enables regional ISOs to determine the optimal dispatchable generations within their regions without disclosing confidential data. This method does not require parameter tunings and will not suffer from convergence challenges. Results from IEEE test cases show that this method is highly accurate.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is on power systems and confidentiality, unrelated to image classifiers or label smoothing."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Confidentiality-Preserving Publish/Subscribe: A Survey",
+    "paper_id": "https://arxiv.org/abs/1705.09404",
+    "arxiv_id": "https://arxiv.org/abs/1705.09404",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2017,
+    "authors": [
+      "Emanuel Onica",
+      "Pascal Felber",
+      "Hugues Mercier",
+      "Etienne Rivière"
+    ],
+    "abstract": "Publish/subscribe (pub/sub) is an attractive communication paradigm for large-scale distributed applications running across multiple administrative domains. Pub/sub allows event-based information dissemination based on constraints on the nature of the data rather than on pre-established communication channels. It is a natural fit for deployment in untrusted environments such as public clouds linking applications across multiple sites. However, pub/sub in untrusted environments lead to major confidentiality concerns stemming from the content-centric nature of the communications. This survey classifies and analyzes different approaches to confidentiality preservation for pub/sub, from applications of trust and access control models to novel encryption techniques. It provides an overview of the current challenges posed by confidentiality concerns and points to future research directions in this promising field.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses confidentiality in publish/subscribe systems, unrelated to label smoothing or membership inference attacks on image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "PC4PM: A Tool for Privacy/Confidentiality Preservation in Process Mining",
+    "paper_id": "https://arxiv.org/abs/2107.14499",
+    "arxiv_id": "https://arxiv.org/abs/2107.14499",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Majid Rafiei",
+      "Alexander Schnitzler",
+      "Wil M. P. van der Aalst"
+    ],
+    "abstract": "Process mining enables business owners to discover and analyze their actual processes using event data that are widely available in information systems. Event data contain detailed information which is incredibly valuable for providing insights. However, such detailed data often include highly confidential and private information. Thus, concerns of privacy and confidentiality in process mining are becoming increasingly relevant and new techniques are being introduced. To make the techniques easily accessible, new tools need to be developed to integrate the introduced techniques and direct users to appropriate solutions based on their needs. In this paper, we present a Python-based infrastructure implementing and integrating state-of-the-art privacy/confidentiality preservation techniques in process mining. Our tool provides an easy-to-use web-based user interface for privacy-preserving data publishing, risk analysis, and data utility analysis. The tool also provides a set of anonymization operations that can be utilized to support privacy/confidentiality preservation. The tool manages both standard XES event logs and non-standard event data. We also store and manage privacy metadata to track the changes made by privacy/confidentiality preservation techniques.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on privacy preservation in process mining, unrelated to label smoothing or image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Tempo: Confidentiality Preservation in Cloud-Based Neural Network Training",
+    "paper_id": "https://arxiv.org/abs/2401.11531",
+    "arxiv_id": "https://arxiv.org/abs/2401.11531",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.LG"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Rongwu Xu",
+      "Zhixuan Fang"
+    ],
+    "abstract": "Cloud deep learning platforms provide cost-effective deep neural network (DNN) training for customers who lack computation resources. However, cloud systems are often untrustworthy and vulnerable to attackers, leading to growing concerns about model privacy. Recently, researchers have sought to protect data privacy in deep learning by leveraging CPU trusted execution environments (TEEs), which minimize the use of cryptography, but existing works failed to simultaneously utilize the computational resources of GPUs to assist in training and prevent model leakage. This paper presents Tempo, the first cloud-based deep learning system that cooperates with TEE and distributed GPUs for efficient DNN training with model confidentiality preserved. To tackle the challenge of preserving privacy while offloading linear algebraic operations from TEE to GPUs for efficient batch computation, we introduce a customized permutation-based obfuscation algorithm to blind both inputs and model parameters. An optimization mechanism that reduces encryption operations is proposed for faster weight updates during backpropagation to speed up training. We implement Tempo and evaluate it with both training and inference for two prevalent DNNs. Empirical results indicate that Tempo outperforms baselines and offers sufficient privacy protection.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on model confidentiality within cloud-based training, not on label smoothing's role in mitigating membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "SecGraph: Towards SGX-based Efficient and Confidentiality-Preserving Graph Search",
+    "paper_id": "https://arxiv.org/abs/2403.19531",
+    "arxiv_id": "https://arxiv.org/abs/2403.19531",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.DB",
+      "cs.SI"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Qiuhao Wang",
+      "Xu Yang",
+      "Saiyu Qi",
+      "Yong Qi"
+    ],
+    "abstract": "Graphs have more expressive power and are widely researched in various search demand scenarios, compared with traditional relational and XML models. Today, many graph search services have been deployed on a third-party server, which can alleviate users from the burdens of maintaining large-scale graphs and huge computation costs. Nevertheless, outsourcing graph search services to the third-party server may invade users' privacy. PeGraph was recently proposed to achieve the encrypted search over the social graph. The main idea of PeGraph is to maintain two data structures XSet and TSet motivated by the OXT technology to support encrypted conductive search. However, PeGraph still has some limitations. First, PeGraph suffers from high communication and computation costs in search operations. Second, PeGraph cannot support encrypted search over dynamic graphs. In this paper, we propose an SGX-based efficient and confidentiality-preserving graph search scheme SecGraph that can support insertion and deletion operations. We first design a new proxy-token generation method to reduce the communication cost. Then, we design an LDCF-encoded XSet based on the Logarithmic Dynamic Cuckoo Filter to reduce the computation cost. Finally, we design a new dynamic version of TSet named Twin-TSet to enable encrypted search over dynamic graphs. We have demonstrated the confidentiality preservation property of SecGraph through rigorous security analysis. Experiment results show that SecGraph yields up to 208x improvement in search time compared with PeGraph and the communication cost in PeGraph is up to 540x larger than that in SecGraph.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper addresses graph search and privacy, which is unrelated to membership inference attacks or label smoothing in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "TrustBOM: A Scalable Architecture for Confidentiality-Preserving SBOMs Across Organizations",
+    "paper_id": "https://arxiv.org/abs/2609.21419",
+    "arxiv_id": "https://arxiv.org/abs/2609.21419",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR",
+      "cs.DC"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Van Thang Nguyen",
+      "Frederic Rupprecht",
+      "Tom Lawrence",
+      "Lucca Di Benedetto",
+      "Sören Schubert",
+      "Amor Rezgui",
+      "Sebastian Werner",
+      "Maria C. Borges",
+      "Stefan Tai"
+    ],
+    "abstract": "Software Bills of Materials (SBOMs) have emerged as a key mechanism for software supply chain governance in enterprise architectures. However, their adoption across organizations remains limited due to concerns about exposing sensitive dependency information. To address this limitation, we propose TrustBOM, a scalable architecture for confidentiality-preserving SBOMs integrated into enterprise CI/CD workflows. TrustBOM enables software providers to attest that specific vulnerabilities or restricted licenses are absent from their software without revealing the underlying dependency graph. This is achieved using zero-knowledge non-membership proofs, which are applied selectively based on consumer-defined policy constraints. The architecture ensures that proof generation scales linearly with the number of asserted constraints rather than with the size of the SBOM, enabling efficient operation in large-scale enterprise environments. Empirical evaluation demonstrates linear performance, with an average proof generation time of 0.9 seconds per constraint on commodity hardware, indicating the feasibility of deployment in enterprise platform ecosystems.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is not relevant as it focuses on confidentiality-preserving measures for software supply chains, unrelated to the subtopic of label smoothing in mitigating membership inference attacks in image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Ekiden: A Platform for Confidentiality-Preserving, Trustworthy, and Performant Smart Contract Execution",
+    "paper_id": "https://arxiv.org/abs/1804.05141",
+    "arxiv_id": "https://arxiv.org/abs/1804.05141",
+    "source": "arxiv",
+    "categories": [
+      "cs.CR"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Raymond Cheng",
+      "Fan Zhang",
+      "Jernej Kos",
+      "Warren He",
+      "Nicholas Hynes",
+      "Noah Johnson",
+      "Ari Juels",
+      "Andrew Miller",
+      "Dawn Song"
+    ],
+    "abstract": "Smart contracts are applications that execute on blockchains. Today they manage billions of dollars in value and motivate visionary plans for pervasive blockchain deployment. While smart contracts inherit the availability and other security assurances of blockchains, however, they are impeded by blockchains' lack of confidentiality and poor performance.\n  We present Ekiden, a system that addresses these critical gaps by combining blockchains with Trusted Execution Environments (TEEs). Ekiden leverages a novel architecture that separates consensus from execution, enabling efficient TEE-backed confidentiality-preserving smart-contracts and high scalability. Our prototype (with Tendermint as the consensus layer) achieves example performance of 600x more throughput and 400x less latency at 1000x less cost than the Ethereum mainnet.\n  Another contribution of this paper is that we systematically identify and treat the pitfalls arising from harmonizing TEEs and blockchains. Treated separately, both TEEs and blockchains provide powerful guarantees, but hybridized, though, they engender new attacks. For example, in naive designs, privacy in TEE-backed contracts can be jeopardized by forgery of blocks, a seemingly unrelated attack vector. We believe the insights learned from Ekiden will prove to be of broad importance in hybridized TEE-blockchain systems.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on smart contracts and confidentiality in blockchain, unrelated to the role of label smoothing in mitigating inference attacks on image classifiers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Tractable Query Answering under Epistemic Confidentiality Policies in DL Ontologies (extended version)",
+    "paper_id": "https://arxiv.org/abs/2607.16715",
+    "arxiv_id": "https://arxiv.org/abs/2607.16715",
+    "source": "arxiv",
+    "categories": [
+      "cs.AI"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Lorenzo Marconi",
+      "Daniela Rieti",
+      "Riccardo Rosati"
+    ],
+    "abstract": "We study Controlled Query Evaluation (CQE), a declarative approach to confidentiality-preserving data access, in the context of Description Logic (DL) ontologies, and for confidentiality policies expressed through Epistemic Dependencies (EDs). We first address the problem of answering queries (specifically, Boolean unions of conjunctive queries) under known semantics for CQE (GA- and IGA-entailment). Our results show that if the TBox is expressed in $\\text{DL-Lite}_{\\mathcal{R}}$, CQE is computationally intractable in general. Moreover, in the presence of EDs, the IGA semantics has recently been proven not to satisfy an important confidentiality preservation property known as indistinguishability. With the goal of defining computationally easier and confidentiality-preserving forms of CQE, we introduce a new semantics for CQE, based on the notion of minimal policy violation (MPV). We show that the new semantics provides a sound approximation of the previous ones, while satisfying the indistinguishability property. We also prove that, in the case of $\\text{DL-Lite}_{\\mathcal{R}}$ ontologies, query entailment under the MPV semantics can be decided in polynomial time in data complexity. Finally, we present a software implementation of our framework that we used to evaluate the feasibility of this new approach using an existing benchmark for OWL 2 QL.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on data confidentiality in DL ontologies, unrelated to label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "DisguisedNets: Secure Image Outsourcing for Confidential Model Training in Clouds",
+    "paper_id": "https://doi.org/10.1145/3609506",
+    "arxiv_id": "https://doi.org/10.1145/3609506",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Keke Chen",
+      "Yuechun Gu",
+      "Sagar Sharma"
+    ],
+    "abstract": "Large training data and expensive model tweaking are standard features of deep learning with images. As a result, data owners often utilize cloud resources to develop large-scale complex models, which also raises privacy concerns. Existing cryptographic solutions for training deep neural networks (DNNs) are too expensive, cannot effectively utilize cloud GPU resources, and also put a significant burden on client-side pre-processing. This article presents an image disguising approach: DisguisedNets, which allows users to securely outsource images to the cloud and enables confidential, efficient GPU-based model training. DisguisedNets uses a novel combination of image blocktization, block-level random permutation, and block-level secure transformations: random multidimensional projection (RMT) or AES pixel-level encryption (AES) to transform training data. Users can use existing DNN training methods and GPU resources without any modification to training models with disguised images. We have analyzed and evaluated the methods under a multi-level threat model and compared them with another similar method—InstaHide. We also show that the image disguising approach, including both DisguisedNets and InstaHide, can effectively protect models from model-targeted attacks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on securing image outsourcing for cloud training, not on label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ACM Transactions on Internet Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4384407428",
+      "cited_by_count": 8
+    }
+  },
+  {
+    "title": "Secure-by-Disguise: A Systematic Evaluation of Image Disguising for Confidential Medical Image Modeling",
+    "paper_id": "https://arxiv.org/abs/2607.08867",
+    "arxiv_id": "https://arxiv.org/abs/2607.08867",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Jason Rojas",
+      "Jiajie He",
+      "Yash Patel",
+      "Yuechun Gu",
+      "Zeyun Yu",
+      "Keke Chen"
+    ],
+    "abstract": "Cloud-based deep learning enables large-scale medical image analysis but raises significant privacy concerns when sensitive patient images are outsourced for model development. Image disguising has recently emerged as a promising privacy-enhancing technology (PET) that transforms images into visually unintelligible representations while preserving information for downstream learning. We established a unified framework to evaluate representative methods, DisguisedNets and NeuraCrypt, across four datasets involving classification and semantic segmentation tasks. Our analysis assessed predictive utility, efficiency, and robustness against reconstruction attacks. Results showed that image disguising performance varies significantly between tasks; while methods preserved utility for medical image classification, they caused substantial degradation in dense semantic segmentation. Specifically, Randomized Multidimensional Transformation (RMT) offered the optimal balance of performance and security, whereas AES-based disguising severely impacted utility. Furthermore, regression-based reconstruction attacks effective on natural images proved considerably less successful on realistic medical images. These findings provide a systematic assessment of PET suitability for confidential medical AI applications.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image disguising techniques for privacy in medical image analysis, unrelated to label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7168164446",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Developing Deep Learning Models for Classifying Medical Imaging Data",
+    "paper_id": "https://doi.org/10.20944/preprints202506.1420.v1",
+    "arxiv_id": "https://doi.org/10.20944/preprints202506.1420.v1",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Owen Graham",
+      "Lloris Wilcox"
+    ],
+    "abstract": "The rapid evolution of deep learning has fundamentally transformed medical image analysis, enabling unprecedented advancements in diagnostic accuracy, disease detection, and clinical decision support. This study presents a comprehensive investigation into the development, optimization, and evaluation of deep learning models specifically tailored for the classification of medical imaging data across various modalities, including radiographs (X-rays), computed tomography (CT), magnetic resonance imaging (MRI), and ultrasound. The research addresses critical challenges associated with data heterogeneity, limited labeled samples, class imbalance, and the need for explainability in clinical contexts. A hybrid methodology was adopted, combining convolutional neural networks (CNNs), transfer learning techniques, and attention mechanisms to develop robust classifiers capable of distinguishing between pathological and non-pathological images with high precision. Publicly available datasets such as ChestX-ray14, BraTS, and NIH's DeepLesion were used to ensure diversity and generalizability. The models were evaluated using rigorous metrics including accuracy, area under the receiver operating characteristic curve (AUC-ROC), sensitivity, specificity, and F1-score. The best-performing architecture—based on an ensemble of ResNet50 and EfficientNet-B4—achieved an average classification accuracy of 94.3% and an AUC-ROC of 0.97 across multiple tasks, outperforming traditional machine learning baselines. Furthermore, the study explores the integration of Grad-CAM and SHAP interpretability frameworks to visualize and validate the model’s decision-making process, enhancing clinical trust and adoption potential. A critical component of the research also includes a comparative analysis of training paradigms under supervised, semi-supervised, and self-supervised learning conditions, demonstrating that hybrid semi-supervised approaches significantly reduce dependency on large annotated datasets without compromising model performance. This work contributes to the growing body of knowledge in AI-driven healthcare by offering a scalable and generalizable framework for automated image classification, addressing both technical performance and ethical transparency. The findings have far-reaching implications for radiology, oncology, and pathology, potentially enabling faster diagnosis, reduced diagnostic error, and improved healthcare accessibility, particularly in low-resource settings. Future research directions include integrating multimodal imaging data, leveraging federated learning for privacy-preserving training, and extending the framework to real-time clinical deployment.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on medical image classification, unrelated to membership inference attacks or label smoothing."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4411361619",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "CycleGAN-Based Data Augmentation for Scanning Electron Microscope Images to Enhance Integrated Circuit Manufacturing Defect Classification",
+    "paper_id": "https://doi.org/10.3390/electronics15040803",
+    "arxiv_id": "https://doi.org/10.3390/electronics15040803",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "An Yen",
+      "Nemo Chang",
+      "Jean Chien",
+      "Lily Chuang",
+      "Eric Lee"
+    ],
+    "abstract": "Semiconductor defect inspection is frequently hindered by data scarcity and the resulting class imbalance in supervised learning. This study proposes a CycleGAN-based data augmentation pipeline designed to synthesize realistic defective CD-SEM images from abundant normal patterns, incorporating a quantitative quality control mechanism. Using an ADI CD-SEM dataset, we conducted a sensitivity analysis by cropping original 1024 × 1024 micrographs into 512 × 512 and 256 × 256 inputs. Our results indicate that increasing the effective defect-area ratio is critical for improving generative stability and defect visibility. To ensure data integrity, we applied a screening protocol based on the Structural Similarity Index (SSIM) and a median absolute deviation noise metric to exclude low-fidelity outputs. When integrated into the training of XceptionNet classifiers, this filtered augmentation strategy yielded substantial performance gains on a held-out test set, specifically improving the Recall and F1 score while maintaining a near-ceiling AUC. These results demonstrate that controlled CycleGAN augmentation, coupled with objective quality filtering, effectively mitigates class imbalance constraints and significantly enhances the robustness of automated defect detection.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on data augmentation for defect classification in semiconductors, unrelated to label smoothing or membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Electronics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7128790847",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Spiking neural transformer based confidentiality preserving framework for breast cancer detection in histopathology images",
+    "paper_id": "https://doi.org/10.1007/s44163-026-02179-y",
+    "arxiv_id": "https://doi.org/10.1007/s44163-026-02179-y",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Harish Kumar",
+      "Anuradha Taluja",
+      "N. Partheeban",
+      "Shashi Mehrotra"
+    ],
+    "abstract": "Breast cancer diagnosis by medical imaging requires accuracy and high sensitivity to patient information. Even though artificial intelligence has made major progress in the field of histopathological image analysis, there are still limitations such as noise in the image, structural variability, and class imbalance, low interpretability of deep learning models, high computational complexity, and privacy risks. To overcome these limitations, this paper suggests a Confidentiality-Preserving Spiking Neural Transformer for Breast Cancer Detection (CP-SNT) to secure and robustly detect breast cancer. In initial phase Robust Double-Weighted Guided Image Filtration (RDWGIF) is applied to improve the quality of histopathological images and reduce noise, but not fine tissue borders. This is followed by the Discrete Quaternion Quadratic Phase Fourier Transform (DQQPFT) that obtains discriminative frequency and phase-domain features, allowing the representation of complex structural and textual patterns. The central classification layer is a Probabilistic Spiking Neural Network (PSNN) that is integrated with a Causality-Aware Transformer Network (CATN) spike-based uncertainty modeling and attention-directed learning, respectively. To maintain the privacy of data in training and inference, PrivTuner using Homomorphic Encryption allows the safe computation of medical data encrypted with the homomorphic encryption to avoid the disclosure of sensitive patient data. The proposed CP-SNT framework is evaluated on the publicly available BreakHis and Breast Histopathology Images (BHI) datasets of 16,116 images to validate classification performance across multi-scale and patch-level histopathological samples. Comprehensive experimental validation on the BreakHis and BHI datasets demonstrates that the proposed CP-SNT model achieves accuracies of 98.60% and 98.37%, respectively. The framework further records precision values above 98.1% and F1-scores near 98.2%, reflecting its strong capability to minimize both false positives and false negatives. Such outstanding performance highlights the effectiveness of the hybrid spiking-transformer architecture combined with encrypted-domain computation for secure and high-confidence breast cancer diagnosis.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on breast cancer detection in histopathological images, a specific medical domain, which is not relevant to the subtopic of label smoothing in membership inference attacks."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Discover Artificial Intelligence",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7215076617",
+      "cited_by_count": 0
+    }
+  }
+]

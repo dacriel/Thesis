@@ -1,0 +1,1343 @@
+[
+  {
+    "title": "Well-tuned Simple Nets Excel on Tabular Datasets",
+    "paper_id": "https://arxiv.org/abs/2106.11189",
+    "arxiv_id": "https://arxiv.org/abs/2106.11189",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2021,
+    "authors": [
+      "Arlind Kadra",
+      "Marius Lindauer",
+      "Frank Hutter",
+      "Josif Grabocka"
+    ],
+    "abstract": "Tabular datasets are the last \"unconquered castle\" for deep learning, with traditional ML methods like Gradient-Boosted Decision Trees still performing strongly even against recent specialized neural architectures. In this paper, we hypothesize that the key to boosting the performance of neural networks lies in rethinking the joint and simultaneous application of a large set of modern regularization techniques. As a result, we propose regularizing plain Multilayer Perceptron (MLP) networks by searching for the optimal combination/cocktail of 13 regularization techniques for each dataset using a joint optimization over the decision on which regularizers to apply and their subsidiary hyperparameters. We empirically assess the impact of these regularization cocktails for MLPs in a large-scale empirical study comprising 40 tabular datasets and demonstrate that (i) well-regularized plain MLPs significantly outperform recent state-of-the-art specialized neural network architectures, and (ii) they even outperform strong traditional ML methods, such as XGBoost.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper directly addresses neural network architectures for tabular data by evaluating and optimizing MLPs specifically on small tabular datasets against gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper investigates how well-tuned Multilayer Perceptrons (MLPs) with the right combination of modern regularization techniques can outperform state-of-the-art neural networks and traditional machine learning methods such as Gradient-Boosted Decision Trees (GBDT) on tabular datasets. This is significant because deep learning models often struggle with tabular data where traditional methods perform well, and enhancing the performance of neural networks here could open new possibilities for applications in diverse fields such as finance and climate science.",
+      "methodology": "The authors propose optimizing plain MLP networks using a joint optimization approach over a set of 13 modern regularization techniques. This involves systematically searching for the optimal combination of these techniques and their hyperparameters per dataset. The techniques include data augmentation, decoupled weight decay, model averaging (such as dropout), and learning dynamics optimizations. Bayesian optimization with hyperband (BOHB) is employed to efficiently explore the hyperparameter space and identify the best 'regularization cocktail' for each dataset.",
+      "experimental_setup": "Experiments were conducted on a large collection of 40 tabular datasets sourced from OpenML and other benchmarks. Each dataset was split into 60% training, 20% validation, and 20% testing sets, with data standardized for zero mean and unit variance. Comparisons were made against baselines including NODE, TabNet, AutoGluon Tabular, XGBoost, Auto-sklearn's GBDT, and CatBoost. Experiments ran on a CPU cluster with 128GB memory and multiple runs conducted in parallel using BOHB for hyperparameter optimization over several days.",
+      "results": "Well-regularized MLPs outperformed traditional methods like XGBoost and state-of-the-art neural architectures, demonstrating superiority on 35 out of 40 datasets. On average, the proposed method had a Wilcoxon p-value of 0.0002 when compared to XGBoost, showing statistical significance. Moreover, the new models were efficient in runtime, achieving improved results in just 30 minutes compared to XGBoost, and increasing the performance gap significantly over longer runs as well.",
+      "limitations": "The study focuses solely on classification tasks with somewhat balanced datasets that have at least 452 data points and up to 416,188. Regression tasks and scenarios with extreme data conditions (like significant outliers or missing values) were not explored. Additionally, the integration of regularization cocktails into recent neural network architectures wasn't attempted due to coding complexity.",
+      "key_numbers": [
+        {
+          "metric": "balanced accuracy",
+          "value": "82.443",
+          "condition": "MLP+C on Adult"
+        },
+        {
+          "metric": "balanced accuracy",
+          "value": "61.461",
+          "condition": "MLP+C on Arrhythmia"
+        },
+        {
+          "metric": "balanced accuracy",
+          "value": "99.850",
+          "condition": "MLP+C on kr-vs-kp"
+        },
+        {
+          "metric": "balance_accuracy",
+          "value": "74.643",
+          "condition": "MLP+C on credit-g"
+        },
+        {
+          "metric": "balanced accuracy",
+          "value": "27.701",
+          "condition": "MLP+C on Helena"
+        },
+        {
+          "metric": "balanced accuracy",
+          "value": "94.010",
+          "condition": "MLP+C on Dionis"
+        },
+        {
+          "metric": "p-value",
+          "value": "0.0002",
+          "condition": "Wilcoxon test vs. XGBoost"
+        },
+        {
+          "metric": "time efficiency",
+          "value": "30 minutes",
+          "condition": "significant improvement over XGBoost"
+        },
+        {
+          "metric": "wins",
+          "value": "35/5/0",
+          "condition": "MLP+C vs. other methods"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "'Well-regularized plain MLPs significantly outperform recent state-of-the-art specialized neural network architectures.'",
+        "'We provide a simple, yet principled answer to that question, by posing the selection of the optimal subset of regularization techniques.'",
+        "'Regularization cocktails enable even simple MLPs to outperform both recent neural network architectures as well as traditional strong ML methods.'"
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper investigates how well-tuned Multilayer Perceptrons (MLPs) with the right combination of modern regularization techniques can outperform state-of-the-art neural networks and traditional machine learning methods such as Gradient-Boosted Decision Trees (GBDT) on tabular datasets. This is significant because deep learning models often struggle with tabular data where traditional methods perform well, and enhancing the performance of neural networks here could open new possibilities for applications in diverse fields such as finance and climate science.\n\nMETHODOLOGY: The authors propose optimizing plain MLP networks using a joint optimization approach over a set of 13 modern regularization techniques. This involves systematically searching for the optimal combination of these techniques and their hyperparameters per dataset. The techniques include data augmentation, decoupled weight decay, model averaging (such as dropout), and learning dynamics optimizations. Bayesian optimization with hyperband (BOHB) is employed to efficiently explore the hyperparameter space and identify the best 'regularization cocktail' for each dataset.\n\nEXPERIMENTAL SETUP: Experiments were conducted on a large collection of 40 tabular datasets sourced from OpenML and other benchmarks. Each dataset was split into 60% training, 20% validation, and 20% testing sets, with data standardized for zero mean and unit variance. Comparisons were made against baselines including NODE, TabNet, AutoGluon Tabular, XGBoost, Auto-sklearn's GBDT, and CatBoost. Experiments ran on a CPU cluster with 128GB memory and multiple runs conducted in parallel using BOHB for hyperparameter optimization over several days.\n\nRESULTS: Well-regularized MLPs outperformed traditional methods like XGBoost and state-of-the-art neural architectures, demonstrating superiority on 35 out of 40 datasets. On average, the proposed method had a Wilcoxon p-value of 0.0002 when compared to XGBoost, showing statistical significance. Moreover, the new models were efficient in runtime, achieving improved results in just 30 minutes compared to XGBoost, and increasing the performance gap significantly over longer runs as well.\n\nKEY NUMBERS (verified to appear in the paper):\n- balanced accuracy: 82.443 (MLP+C on Adult)\n- balanced accuracy: 61.461 (MLP+C on Arrhythmia)\n- balanced accuracy: 99.850 (MLP+C on kr-vs-kp)\n- balance_accuracy: 74.643 (MLP+C on credit-g)\n- balanced accuracy: 27.701 (MLP+C on Helena)\n- balanced accuracy: 94.010 (MLP+C on Dionis)\n- p-value: 0.0002 (Wilcoxon test vs. XGBoost)\n- time efficiency: 30 minutes (significant improvement over XGBoost)\n- wins: 35/5/0 (MLP+C vs. other methods)\n\nLIMITATIONS: The study focuses solely on classification tasks with somewhat balanced datasets that have at least 452 data points and up to 416,188. Regression tasks and scenarios with extreme data conditions (like significant outliers or missing values) were not explored. Additionally, the integration of regularization cocktails into recent neural network architectures wasn't attempted due to coding complexity.",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "neural information processing systems",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3213949891",
+      "cited_by_count": 102
+    }
+  },
+  {
+    "title": "Regularization Learning Networks: Deep Learning for Tabular Datasets",
+    "paper_id": "https://arxiv.org/abs/1805.06440",
+    "arxiv_id": "https://arxiv.org/abs/1805.06440",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG"
+    ],
+    "published_year": 2018,
+    "authors": [
+      "Ira Shavitt",
+      "Eran Segal"
+    ],
+    "abstract": "Despite their impressive performance, Deep Neural Networks (DNNs) typically underperform Gradient Boosting Trees (GBTs) on many tabular-dataset learning tasks. We propose that applying a different regularization coefficient to each weight might boost the performance of DNNs by allowing them to make more use of the more relevant inputs. However, this will lead to an intractable number of hyperparameters. Here, we introduce Regularization Learning Networks (RLNs), which overcome this challenge by introducing an efficient hyperparameter tuning scheme which minimizes a new Counterfactual Loss. Our results show that RLNs significantly improve DNNs on tabular datasets, and achieve comparable results to GBTs, with the best performance achieved with an ensemble that combines GBTs and RLNs. RLNs produce extremely sparse networks, eliminating up to 99.8% of the network edges and 82% of the input features, thus providing more interpretable models and reveal the importance that the network assigns to different inputs. RLNs could efficiently learn a single network in datasets that comprise both tabular and unstructured data, such as in the setting of medical imaging accompanied by electronic health records. An open source implementation of RLN can be found at https://github.com/irashavitt/regularization_learning_networks.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper specifically addresses neural network architectures for tabular data, directly relevant to the subtopic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge that Deep Neural Networks (DNNs) underperform compared to Gradient Boosting Trees (GBTs) on tabular datasets. This is significant as it limits the applicability of DNNs in scenarios where input features have varying importance, typical in tabular datasets such as electronic health records. The goal is to enhance the performance of DNNs so that they can rival GBTs in these contexts by introducing a new learning model called Regularization Learning Networks (RLNs). The importance lies in utilizing tabular data more effectively and providing interpretable models with sparse networks.",
+      "methodology": "The RLNs introduce a distinct approach by applying different regularization coefficients to each weight in a neural network, which helps in capturing the varying importance of different features in tabular datasets. The novel Counterfactual Loss function is introduced for hyperparameter tuning, allowing efficient optimization of regularization coefficients alongside network weights. This method ensures the creation of sparse networks, simplifying the model's structure and enhancing interpretability. The key idea is to efficiently adjust up to millions of hyperparameters, optimizing in the log space, and using a projection method to prevent vanishing coefficients.",
+      "experimental_setup": "Experiments were conducted on a dataset of 2,574 healthy participants, focusing on traits such as cholesterol levels and BMI, derived from gut microbiome data and covariates. Comparisons were made against GBTs, standard DNNs, and Linear Models (LM). The models were evaluated using R² as the metric of explained variance. Various ensemble strategies were also tested, specifically the RLN and GBT ensemble. Detailed justification for hyperparameters and model configurations were referred to as supplementary material.",
+      "results": "RLNs improved DNN performance significantly, doubling the explained variance derived from traits data. On average, RLNs achieved 2% ± 2% less explained variance than GBTs, marking a significant enhancement over DNNs. Ensembles of RLN and GBT outperformed GBT alone on multiple traits, achieving the best results in almost all cases, with up to 99.8% of network edges pruned for sparsity. Individual RLN models that were previously suboptimal were greatly improved when used in ensembles, especially with GBTs, with the combination showing the best overall performance for most traits.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "R2 improvement factor",
+          "value": "2.57 ± 0.05",
+          "condition": "RLN vs DNN"
+        },
+        {
+          "metric": "Variance explained by RLN ensembles",
+          "value": "1.4% ± 0.1% lower",
+          "condition": "compared to GBT ensembles on average"
+        },
+        {
+          "metric": "Explained variance",
+          "value": "31.9%",
+          "condition": "RLN + GBT max for Age"
+        },
+        {
+          "metric": "Percent of pruned edges",
+          "value": "99.8%",
+          "condition": "RLN networks"
+        },
+        {
+          "metric": "Percent of pruned features",
+          "value": "82%",
+          "condition": "RLN input features"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "RLNs significantly improve DNNs on tabular datasets.",
+        "RLNs achieve comparable results to GBTs.",
+        "RLNs produce extremely sparse networks, eliminating up to 99.8% of the network edges."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge that Deep Neural Networks (DNNs) underperform compared to Gradient Boosting Trees (GBTs) on tabular datasets. This is significant as it limits the applicability of DNNs in scenarios where input features have varying importance, typical in tabular datasets such as electronic health records. The goal is to enhance the performance of DNNs so that they can rival GBTs in these contexts by introducing a new learning model called Regularization Learning Networks (RLNs). The importance lies in utilizing tabular data more effectively and providing interpretable models with sparse networks.\n\nMETHODOLOGY: The RLNs introduce a distinct approach by applying different regularization coefficients to each weight in a neural network, which helps in capturing the varying importance of different features in tabular datasets. The novel Counterfactual Loss function is introduced for hyperparameter tuning, allowing efficient optimization of regularization coefficients alongside network weights. This method ensures the creation of sparse networks, simplifying the model's structure and enhancing interpretability. The key idea is to efficiently adjust up to millions of hyperparameters, optimizing in the log space, and using a projection method to prevent vanishing coefficients.\n\nEXPERIMENTAL SETUP: Experiments were conducted on a dataset of 2,574 healthy participants, focusing on traits such as cholesterol levels and BMI, derived from gut microbiome data and covariates. Comparisons were made against GBTs, standard DNNs, and Linear Models (LM). The models were evaluated using R² as the metric of explained variance. Various ensemble strategies were also tested, specifically the RLN and GBT ensemble. Detailed justification for hyperparameters and model configurations were referred to as supplementary material.\n\nRESULTS: RLNs improved DNN performance significantly, doubling the explained variance derived from traits data. On average, RLNs achieved 2% ± 2% less explained variance than GBTs, marking a significant enhancement over DNNs. Ensembles of RLN and GBT outperformed GBT alone on multiple traits, achieving the best results in almost all cases, with up to 99.8% of network edges pruned for sparsity. Individual RLN models that were previously suboptimal were greatly improved when used in ensembles, especially with GBTs, with the combination showing the best overall performance for most traits.\n\nKEY NUMBERS (verified to appear in the paper):\n- R2 improvement factor: 2.57 ± 0.05 (RLN vs DNN)\n- Variance explained by RLN ensembles: 1.4% ± 0.1% lower (compared to GBT ensembles on average)\n- Explained variance: 31.9% (RLN + GBT max for Age)\n- Percent of pruned edges: 99.8% (RLN networks)\n- Percent of pruned features: 82% (RLN input features)\n\nLIMITATIONS: Not mentioned in the text.",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "neural information processing systems",
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2803253185",
+      "cited_by_count": 65
+    }
+  },
+  {
+    "title": "TabPFN: A Transformer That Solves Small Tabular Classification Problems in a Second",
+    "paper_id": "https://arxiv.org/abs/2207.01848",
+    "arxiv_id": "https://arxiv.org/abs/2207.01848",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Noah Hollmann",
+      "Müller, Samuel",
+      "Katharina Eggensperger",
+      "Frank Hutter"
+    ],
+    "abstract": "We present TabPFN, a trained Transformer that can do supervised classification for small tabular datasets in less than a second, needs no hyperparameter tuning and is competitive with state-of-the-art classification methods. TabPFN performs in-context learning (ICL), it learns to make predictions using sequences of labeled examples (x, f(x)) given in the input, without requiring further parameter updates. TabPFN is fully entailed in the weights of our network, which accepts training and test samples as a set-valued input and yields predictions for the entire test set in a single forward pass. TabPFN is a Prior-Data Fitted Network (PFN) and is trained offline once, to approximate Bayesian inference on synthetic datasets drawn from our prior. This prior incorporates ideas from causal reasoning: It entails a large space of structural causal models with a preference for simple structures. On the 18 datasets in the OpenML-CC18 suite that contain up to 1 000 training data points, up to 100 purely numerical features without missing values, and up to 10 classes, we show that our method clearly outperforms boosted trees and performs on par with complex state-of-the-art AutoML systems with up to 230$\\times$ speedup. This increases to a 5 700$\\times$ speedup when using a GPU. We also validate these results on an additional 67 small numerical datasets from OpenML. We provide all our code, the trained TabPFN, an interactive browser demo and a Colab notebook at https://github.com/automl/TabPFN.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper introduces a new neural network architecture specifically for small tabular datasets, perfectly fitting the subtopic."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of performing supervised classification on small tabular datasets rapidly, specifically in less than a second, without the need for hyperparameter tuning. The significance of this research lies in its potential to transform the handling of tabular data, which is prevalent in real-world machine learning applications but often dominated by gradient-boosted decision trees due to their efficiency. The research proposes a radical shift from traditional model fitting to utilizing a pre-trained transformer model, TabPFN, to solve classification tasks efficiently. The approach is designed to offer competitive performance with state-of-the-art methods, while significantly reducing computation time and complexity.",
+      "methodology": "TabPFN is a transformer-based Prior-Data Fitted Network (PFN) designed for small tabular classification tasks. It utilizes in-context learning, making predictions using sequences of labeled examples without further parameter updates. The network operates on a novel prior, incorporating structural causal models (SCMs) and Bayesian Neural Networks (BNNs) to model feature dependencies and causal mechanisms. This prior embodies simplicity preferences, as per Occam's razor, favoring simpler SCMs and BNNs. The PFN's offline training on synthetic datasets allows it to approximate a Bayesian posterior predictive distribution efficiently, enabling quick inference through a single forward pass without hyperparameter tuning.",
+      "experimental_setup": "The experimental setup involves evaluating TabPFN across 18 datasets from the OpenML-CC18 suite, containing up to 1,000 training points, 100 numerical features, and 10 classes, ensuring no missing values. Datasets encompass small numerical samples suitable for TabPFN's architecture. TabPFN's performance is compared against traditional models like XGBoost, LightGBM, CatBoost, and state-of-the-art AutoML systems such as Auto-sklearn 2.0 and AutoGluon. Metrics used include ROC AUC, and evaluation is conducted over 5 random data splits with varying time budgets, ranging from 1 second to 1 hour, ensuring comprehensive performance analysis across different conditions.",
+      "results": "TabPFN demonstrated a speedup of up to 230× using CPU and 5,700× with GPU compared to traditional AutoML frameworks, providing competitive accuracy with a mean ROC AUC comparable to the best AutoML systems in much less time (0.62s on GPU). Quantitatively, TabPFN achieved state-of-the-art performance on small numerical datasets, showing significant improvements in computational efficiency while maintaining comparable accuracy to current best practices. The method successfully provided rapid and efficient classification on tabular data, proving its viability as a competitive alternative to existing models.",
+      "limitations": "Some limitations include the focus on numerical datasets without missing values, as performance was generally lower on datasets including categorical features and missing values. Additionally, TabPFN currently scales only to small datasets due to the quadratic scaling of transformer-based architectures in both runtime and memory usage for larger data. There is also a need for better handling of categorical features and missing data, and robustness against unimportant features, which were identified as areas for further development.",
+      "key_numbers": [
+        {
+          "metric": "Speedup",
+          "value": "230×",
+          "condition": "Using CPU"
+        },
+        {
+          "metric": "Inference Time",
+          "value": "0.62s",
+          "condition": "Using GPU with 32 permutations"
+        }
+      ],
+      "quotes": [
+        "TabPFN is a Prior-Data Fitted Network (PFN) and is trained offline once, to approximate Bayesian inference on synthetic datasets drawn from our prior.",
+        "We propose a radical change to how tabular classification is done."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "TabPFN performs in-context learning (ICL), it learns to make predictions using sequences of labeled examples (x, f(x)) given in the input."
+      ],
+      "numbers_removed": [
+        {
+          "metric": "Speedup",
+          "value": "5,700×",
+          "condition": "Using GPU"
+        },
+        {
+          "metric": "Mean ROC AUC",
+          "value": "Not mentioned",
+          "condition": "Across 18 datasets"
+        }
+      ],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of performing supervised classification on small tabular datasets rapidly, specifically in less than a second, without the need for hyperparameter tuning. The significance of this research lies in its potential to transform the handling of tabular data, which is prevalent in real-world machine learning applications but often dominated by gradient-boosted decision trees due to their efficiency. The research proposes a radical shift from traditional model fitting to utilizing a pre-trained transformer model, TabPFN, to solve classification tasks efficiently. The approach is designed to offer competitive performance with state-of-the-art methods, while significantly reducing computation time and complexity.\n\nMETHODOLOGY: TabPFN is a transformer-based Prior-Data Fitted Network (PFN) designed for small tabular classification tasks. It utilizes in-context learning, making predictions using sequences of labeled examples without further parameter updates. The network operates on a novel prior, incorporating structural causal models (SCMs) and Bayesian Neural Networks (BNNs) to model feature dependencies and causal mechanisms. This prior embodies simplicity preferences, as per Occam's razor, favoring simpler SCMs and BNNs. The PFN's offline training on synthetic datasets allows it to approximate a Bayesian posterior predictive distribution efficiently, enabling quick inference through a single forward pass without hyperparameter tuning.\n\nEXPERIMENTAL SETUP: The experimental setup involves evaluating TabPFN across 18 datasets from the OpenML-CC18 suite, containing up to 1,000 training points, 100 numerical features, and 10 classes, ensuring no missing values. Datasets encompass small numerical samples suitable for TabPFN's architecture. TabPFN's performance is compared against traditional models like XGBoost, LightGBM, CatBoost, and state-of-the-art AutoML systems such as Auto-sklearn 2.0 and AutoGluon. Metrics used include ROC AUC, and evaluation is conducted over 5 random data splits with varying time budgets, ranging from 1 second to 1 hour, ensuring comprehensive performance analysis across different conditions.\n\nRESULTS: TabPFN demonstrated a speedup of up to 230× using CPU and 5,700× with GPU compared to traditional AutoML frameworks, providing competitive accuracy with a mean ROC AUC comparable to the best AutoML systems in much less time (0.62s on GPU). Quantitatively, TabPFN achieved state-of-the-art performance on small numerical datasets, showing significant improvements in computational efficiency while maintaining comparable accuracy to current best practices. The method successfully provided rapid and efficient classification on tabular data, proving its viability as a competitive alternative to existing models.\n\nKEY NUMBERS (verified to appear in the paper):\n- Speedup: 230× (Using CPU)\n- Inference Time: 0.62s (Using GPU with 32 permutations)\n\nLIMITATIONS: Some limitations include the focus on numerical datasets without missing values, as performance was generally lower on datasets including categorical features and missing values. Additionally, TabPFN currently scales only to small datasets due to the quadratic scaling of transformer-based architectures in both runtime and memory usage for larger data. There is also a need for better handling of categorical features and missing data, and robustness against unimportant features, which were identified as areas for further development.\n\nQUOTES (verified verbatim):\n- \"TabPFN is a Prior-Data Fitted Network (PFN) and is trained offline once, to approximate Bayesian inference on synthetic datasets drawn from our prior.\"\n- \"We propose a radical change to how tabular classification is done.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4302009014",
+      "cited_by_count": 284
+    }
+  },
+  {
+    "title": "A Survey on Deep Tabular Learning",
+    "paper_id": "https://arxiv.org/abs/2410.12034",
+    "arxiv_id": "https://arxiv.org/abs/2410.12034",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Shriyank Somvanshi",
+      "Subasish Das",
+      "Javed, Syed Aaqib",
+      "Gian Antariksa",
+      "Ahmed Hossain"
+    ],
+    "abstract": "Tabular data, widely used in industries like healthcare, finance, and transportation, presents unique challenges for deep learning due to its heterogeneous nature and lack of spatial structure. This survey reviews the evolution of deep learning models for tabular data, from early fully connected networks (FCNs) to advanced architectures like TabNet, SAINT, TabTranSELU, and MambaNet. These models incorporate attention mechanisms, feature embeddings, and hybrid architectures to address tabular data complexities. TabNet uses sequential attention for instance-wise feature selection, improving interpretability, while SAINT combines self-attention and intersample attention to capture complex interactions across features and data points, both advancing scalability and reducing computational overhead. Hybrid architectures such as TabTransformer and FT-Transformer integrate attention mechanisms with multi-layer perceptrons (MLPs) to handle categorical and numerical data, with FT-Transformer adapting transformers for tabular datasets. Research continues to balance performance and efficiency for large datasets. Graph-based models like GNN4TDL and GANDALF combine neural networks with decision trees or graph structures, enhancing feature representation and mitigating overfitting in small datasets through advanced regularization techniques. Diffusion-based models like the Tabular Denoising Diffusion Probabilistic Model (TabDDPM) generate synthetic data to address data scarcity, improving model robustness. Similarly, models like TabPFN and Ptab leverage pre-trained language models, incorporating transfer learning and self-supervised techniques into tabular tasks. This survey highlights key advancements and outlines future research directions on scalability, generalization, and interpretability in diverse tabular data applications.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper directly addresses neural network architectures for tabular data, providing a comprehensive review of relevant models and advancements."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the application of deep learning models to tabular data, which is widely used across various industries. Despite the success of deep learning in image and text data, its application to tabular data remains challenging due to issues like heterogeneous features, small sample sizes, and complex feature interactions. This paper surveys the development and evolution of deep learning models specifically for tabular data, assessing their ability to improve interpretability, scalability, and efficiency. Understanding these advancements is crucial for exploiting deep learning's potential in practical applications such as healthcare and finance.",
+      "methodology": "The paper reviews multiple deep learning architectures tailored for tabular data. It examines models from fully connected networks to advanced structures like TabNet, which uses sequential attention for feature selection, improving model interpretability. Similarly, SAINT incorporates self and intersample attention to enhance feature interaction understanding. Hybrid models like TabTransformer combine attention mechanisms with multi-layer perceptrons to handle both categorical and numerical data types efficiently. Additionally, graph-based and diffusion models are discussed for their unique approaches to feature representation and data augmentation.",
+      "experimental_setup": "This is a survey paper, hence it does not conduct experimental setups with specific datasets or baselines. Instead, it describes models' potential on tabular data across industries without specific dataset names or sizes. Comparative performance through qualitative analysis is mentioned, but specifics about datasets, baselines, or quantitative metrics are not provided.",
+      "results": "The survey highlights qualitative improvements in deep learning for tabular data, such as enhanced model interpretability and feature representation. It notes that TabNet has shown superior accuracy in facies classification compared to traditional models like decision trees and deep models such as 1D-CNNs and MLPs. However, no specific quantitative outcomes or numerical results are detailed in the text. The paper also discusses advancements like reduced computational overhead, particularly with models like SAINT.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [],
+      "quotes": [
+        "\"Tabular data... presents unique challenges for deep learning due to its heterogeneous nature and lack of spatial structure.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 1,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "\"TabNet uses sequential attention for instance-wise feature selection, improving interpretability.\"",
+        "\"SAINT combines self-attention and intersample attention to capture complex interactions across features and data points.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the application of deep learning models to tabular data, which is widely used across various industries. Despite the success of deep learning in image and text data, its application to tabular data remains challenging due to issues like heterogeneous features, small sample sizes, and complex feature interactions. This paper surveys the development and evolution of deep learning models specifically for tabular data, assessing their ability to improve interpretability, scalability, and efficiency. Understanding these advancements is crucial for exploiting deep learning's potential in practical applications such as healthcare and finance.\n\nMETHODOLOGY: The paper reviews multiple deep learning architectures tailored for tabular data. It examines models from fully connected networks to advanced structures like TabNet, which uses sequential attention for feature selection, improving model interpretability. Similarly, SAINT incorporates self and intersample attention to enhance feature interaction understanding. Hybrid models like TabTransformer combine attention mechanisms with multi-layer perceptrons to handle both categorical and numerical data types efficiently. Additionally, graph-based and diffusion models are discussed for their unique approaches to feature representation and data augmentation.\n\nEXPERIMENTAL SETUP: This is a survey paper, hence it does not conduct experimental setups with specific datasets or baselines. Instead, it describes models' potential on tabular data across industries without specific dataset names or sizes. Comparative performance through qualitative analysis is mentioned, but specifics about datasets, baselines, or quantitative metrics are not provided.\n\nRESULTS: The survey highlights qualitative improvements in deep learning for tabular data, such as enhanced model interpretability and feature representation. It notes that TabNet has shown superior accuracy in facies classification compared to traditional models like decision trees and deep models such as 1D-CNNs and MLPs. However, no specific quantitative outcomes or numerical results are detailed in the text. The paper also discusses advancements like reduced computational overhead, particularly with models like SAINT.\n\nLIMITATIONS: Not mentioned in the text\n\nQUOTES (verified verbatim):\n- \"\"Tabular data... presents unique challenges for deep learning due to its heterogeneous nature and lack of spatial structure.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4403577299",
+      "cited_by_count": 45
+    }
+  },
+  {
+    "title": "TabNet: Attentive Interpretable Tabular Learning",
+    "paper_id": "https://arxiv.org/abs/1908.07442",
+    "arxiv_id": "https://arxiv.org/abs/1908.07442",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Sercan Ö. Arık",
+      "Tomas Pfister"
+    ],
+    "abstract": "We propose a novel high-performance and interpretable canonical deep tabular data learning architecture, TabNet. TabNet uses sequential attention to choose which features to reason from at each decision step, enabling interpretability and more efficient learning as the learning capacity is used for the most salient features. We demonstrate that TabNet outperforms other variants on a wide range of non-performance-saturated tabular datasets and yields interpretable feature attributions plus insights into its global behavior. Finally, we demonstrate self-supervised learning for tabular data, significantly improving performance when unlabeled data is abundant.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper proposes a neural network architecture specifically for tabular data, making it relevant for neural network architectures on small tabular datasets."
+    },
+    "seminal": true,
+    "work_type": "conference-paper",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of developing a deep learning architecture suitable for tabular data, which has traditionally been dominated by decision tree-based models due to their efficiency and interpretability. Despite the success of deep learning in other domains like image and text, its application to tabular data remains underexplored. The research question focuses on how to create a canonical deep learning model for tabular data that offers both high performance and feature interpretability. This is critical because tabular data is the most common data type in real-world AI applications.",
+      "methodology": "The authors present TabNet, a deep learning architecture that uses sequential attention to perform feature selection and reasoning at each decision step. This method enables interpretability by allowing instance-wise selection of salient features. The architecture integrates feature transformers and attentive transformers with a masking strategy that leverages sparsemax normalisation to induce sparsity in feature selection, allowing it to focus on the most informative features. This model is designed to work end-to-end with gradient descent, and can be expanded to include unsupervised pre-training to bolster performance where unlabeled data is prevalent.",
+      "experimental_setup": "A variety of datasets were used to evaluate TabNet, including synthetic datasets (constructed to focus on feature selection) and real-world datasets like Forest Cover Type, Poker Hand, Sarcos, Higgs Boson, and Rossmann Store Sales. These datasets exhibit diverse characteristics such as regression and classification tasks, dataset sizes, and feature types. The models were compared against both traditional and state-of-the-art methods, using metrics such as accuracy and mean squared error. Experiments were conducted without elaborate preprocessing and used settings like batch normalization and large batch sizes for training.",
+      "results": "TabNet demonstrated superior performance across multiple datasets. For example, on the Forest Cover Type classification task, it achieved an accuracy of 96.99%, outperforming models like XGBoost (89.34%) and AutoML Tables (94.95%). In the Poker Hand dataset, it achieved nearly perfect accuracy (99.2%) compared to XGBoost's 71.1%. In terms of regression tasks on Sarcos, the largest TabNet model achieved a test MSE of 0.14, significantly outperforming other state-of-the-art models. On the Higgs Boson dataset, TabNet outperformed dense neural networks and showed competitive results compared to sparse evolutionary models.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Test accuracy",
+          "value": "96.99%",
+          "condition": "Forest Cover Type using TabNet"
+        },
+        {
+          "metric": "Test accuracy",
+          "value": "89.34%",
+          "condition": "Forest Cover Type using XGBoost"
+        },
+        {
+          "metric": "Test accuracy",
+          "value": "99.2%",
+          "condition": "Poker Hand using TabNet"
+        },
+        {
+          "metric": "Test MSE",
+          "value": "0.14",
+          "condition": "Sarcos using largest TabNet model"
+        },
+        {
+          "metric": "Test accuracy",
+          "value": "78.84%",
+          "condition": "Higgs Boson using TabNet-M"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "TabNet uses sequential attention to choose which features to reason from at each decision step.",
+        "TabNet outperforms or is on par with other tabular learning models on various datasets.",
+        "we demonstrate significant performance improvements by using unsupervised pre-training to predict masked features."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of developing a deep learning architecture suitable for tabular data, which has traditionally been dominated by decision tree-based models due to their efficiency and interpretability. Despite the success of deep learning in other domains like image and text, its application to tabular data remains underexplored. The research question focuses on how to create a canonical deep learning model for tabular data that offers both high performance and feature interpretability. This is critical because tabular data is the most common data type in real-world AI applications.\n\nMETHODOLOGY: The authors present TabNet, a deep learning architecture that uses sequential attention to perform feature selection and reasoning at each decision step. This method enables interpretability by allowing instance-wise selection of salient features. The architecture integrates feature transformers and attentive transformers with a masking strategy that leverages sparsemax normalisation to induce sparsity in feature selection, allowing it to focus on the most informative features. This model is designed to work end-to-end with gradient descent, and can be expanded to include unsupervised pre-training to bolster performance where unlabeled data is prevalent.\n\nEXPERIMENTAL SETUP: A variety of datasets were used to evaluate TabNet, including synthetic datasets (constructed to focus on feature selection) and real-world datasets like Forest Cover Type, Poker Hand, Sarcos, Higgs Boson, and Rossmann Store Sales. These datasets exhibit diverse characteristics such as regression and classification tasks, dataset sizes, and feature types. The models were compared against both traditional and state-of-the-art methods, using metrics such as accuracy and mean squared error. Experiments were conducted without elaborate preprocessing and used settings like batch normalization and large batch sizes for training.\n\nRESULTS: TabNet demonstrated superior performance across multiple datasets. For example, on the Forest Cover Type classification task, it achieved an accuracy of 96.99%, outperforming models like XGBoost (89.34%) and AutoML Tables (94.95%). In the Poker Hand dataset, it achieved nearly perfect accuracy (99.2%) compared to XGBoost's 71.1%. In terms of regression tasks on Sarcos, the largest TabNet model achieved a test MSE of 0.14, significantly outperforming other state-of-the-art models. On the Higgs Boson dataset, TabNet outperformed dense neural networks and showed competitive results compared to sparse evolutionary models.\n\nKEY NUMBERS (verified to appear in the paper):\n- Test accuracy: 96.99% (Forest Cover Type using TabNet)\n- Test accuracy: 89.34% (Forest Cover Type using XGBoost)\n- Test accuracy: 99.2% (Poker Hand using TabNet)\n- Test MSE: 0.14 (Sarcos using largest TabNet model)\n- Test accuracy: 78.84% (Higgs Boson using TabNet-M)\n\nLIMITATIONS: Not mentioned in the text",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2969724595",
+      "cited_by_count": 372
+    }
+  },
+  {
+    "title": "Post-Hoc Feature Selection Layer for Neural Networks Interpretability",
+    "paper_id": "https://arxiv.org/abs/2610.31420",
+    "arxiv_id": "https://arxiv.org/abs/2610.31420",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "João Kenji Suwa",
+      "João Pedro Silveira e Silva",
+      "Bruno Iochins Grisci"
+    ],
+    "abstract": "The interpretability of complex neural networks remains a critical challenge, especially for models already deployed in high-stakes domains. To address this, we adapted the Feature Selection Layer (FSL) to optimize feature weights post-training, a variant we term post-hoc FSL. Our approach reframes the FSL as a lightweight, trainable module that integrates with already frozen pre-trained models on tabular datasets to highlight the features the original model considers most important. This post-hoc FSL learns feature relevance by fine-tuning its weights based on the original model's learned outputs. Crucially, this process is non-invasive, operating without altering the original model's architecture or its learned parameters. We conducted our experiments using both statistical and visual metrics, including accuracy, F1 score, recall, precision, weighted t-SNE and silhouette score, and also analyzed the stability of the post-hoc FSL on high-dimensional synthetic and real-world tabular datasets. We compared the post-hoc FSL feature weighting method using these metrics against the original embedded FSL and other post-hoc interpretability methods, such as Integrated Gradients, Noise Tunnel, DeepLIFT, Gradient SHAP, and Feature Ablation. Experimental results demonstrate that the post-hoc FSL feature weighting method successfully identified relevant features across the different datasets, maintaining the predictive power of the original neural network while enhancing its interpretability.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on feature interpretability for neural networks on tabular datasets, indirectly related to Neural Network Architectures for Tabular Data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "RVFL-X: A Novel Randomized Network Based on Complex Transformed Real-Valued Tabular Datasets",
+    "paper_id": "https://arxiv.org/abs/2510.06278",
+    "arxiv_id": "https://arxiv.org/abs/2510.06278",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "M. Sajid",
+      "Mushir Akhtar",
+      "A. Quadir",
+      "M. Tanveer"
+    ],
+    "abstract": "Recent advancements in neural networks, supported by foundational theoretical insights, emphasize the superior representational power of complex numbers. However, their adoption in randomized neural networks (RNNs) has been limited due to the lack of effective methods for transforming real-valued tabular datasets into complex-valued representations. To address this limitation, we propose two methods for generating complex-valued representations from real-valued datasets: a natural transformation and an autoencoder-driven method. Building on these mechanisms, we propose RVFL-X, a complex-valued extension of the random vector functional link (RVFL) network. RVFL-X integrates complex transformations into real-valued datasets while maintaining the simplicity and efficiency of the original RVFL architecture. By leveraging complex components such as input, weights, and activation functions, RVFL-X processes complex representations and produces real-valued outputs. Comprehensive evaluations on 80 real-valued UCI datasets demonstrate that RVFL-X consistently outperforms both the original RVFL and state-of-the-art (SOTA) RNN variants, showcasing its robustness and effectiveness across diverse application domains.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a specific neural network architecture variant and its application on tabular datasets, which shares a general term but only weakly relates to general neural network architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "HyperTab: Hypernetwork Approach for Deep Learning on Small Tabular Datasets",
+    "paper_id": "https://arxiv.org/abs/2304.03543",
+    "arxiv_id": "https://arxiv.org/abs/2304.03543",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Witold Wydmański",
+      "Oleksii Bulenok",
+      "Marek Śmieja"
+    ],
+    "abstract": "Deep learning has achieved impressive performance in many domains, such as computer vision and natural language processing, but its advantage over classical shallow methods on tabular datasets remains questionable. It is especially challenging to surpass the performance of tree-like ensembles, such as XGBoost or Random Forests, on small-sized datasets (less than 1k samples). To tackle this challenge, we introduce HyperTab, a hypernetwork-based approach to solving small sample problems on tabular datasets. By combining the advantages of Random Forests and neural networks, HyperTab generates an ensemble of neural networks, where each target model is specialized to process a specific lower-dimensional view of the data. Since each view plays the role of data augmentation, we virtually increase the number of training samples while keeping the number of trainable parameters unchanged, which prevents model overfitting. We evaluated HyperTab on more than 40 tabular datasets of a varying number of samples and domains of origin, and compared its performance with shallow and deep learning models representing the current state-of-the-art. We show that HyperTab consistently outranks other methods on small data (with a statistically significant difference) and scores comparable to them on larger datasets.\n  We make a python package with the code available to download at https://pypi.org/project/hypertab/",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper proposes a neural network architecture specifically tailored for small tabular datasets, relevant to the subtopic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE International Conference on Data Science and Advanced Analytics (DSAA)",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4388409018",
+      "cited_by_count": 14
+    }
+  },
+  {
+    "title": "Tabular Image: a method to convert tabular data to images for convolutional neural networks",
+    "paper_id": "https://arxiv.org/abs/2608.07132",
+    "arxiv_id": "https://arxiv.org/abs/2608.07132",
+    "source": "arxiv",
+    "categories": [
+      "cs.CE"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Junhao Liang",
+      "Xingjie Wei",
+      "Barbara Summers"
+    ],
+    "abstract": "Improving the predictive capability of credit scoring models is always an active area of research in the financial sector. Recognising the impressive effectiveness of neural networks in different domains (such as computer vision and natural language processing), various neural networks have been tested to potentially improve loan default prediction on credit data. Nevertheless, a significant challenge emerges due to the predominantly tabular nature of credit data, which is not well-suited to the structure and strengths of neural networks, hindering their ability to surpass traditional machine learning models in credit scoring. To overcome the challenge, we propose a novel data transformation method called \\textit{Tabular Image} that converts tabular data into images to take advantage of the powerful two-dimensional convolutional neural networks that perform extremely well on images while mitigating the challenges tabular data poses to deep networks. The \\textit{Tabular Image} can convert tabular data into compact and resilient images compared with existing transformation methods by creatively embedding two crucial measures in credit scoring, the weight of evidence and information value, in the image. Applications to three credit scoring benchmark datasets suggest that simply training a two-dimensional convolutional neural network with \\textit{Tabular Image} can provide state-of-the-art predictive performance. In addition, the advantage of our proposed method's prediction is more evident in the large dataset. Our innovative approach raises the possibility of leveraging two-dimensional convolutional neural networks in credit scoring using a proper data representation method. Furthermore, a flexible framework is provided to suit various tabular datasets in other domains.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper applies neural networks to tabular data but focuses on a method for converting tabular data to images, mainly in the financial domain."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "One-step learning algorithm selection for classification via convolutional neural networks",
+    "paper_id": "https://arxiv.org/abs/2305.09101",
+    "arxiv_id": "https://arxiv.org/abs/2305.09101",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Sebastian Maldonado",
+      "Carla Vairetti",
+      "Ignacio Figueroa"
+    ],
+    "abstract": "As with any task, the process of building machine learning models can benefit from prior experience. Meta-learning for classifier selection leverages knowledge about the characteristics of different datasets and/or the past performance of machine learning techniques to inform better decisions in the current modeling process. Traditional meta-learning approaches first collect metadata that describe this prior experience and then use it as input for an algorithm selection model. In this paper, however, a one-step scheme is proposed in which convolutional neural networks are trained directly on tabular datasets for binary classification. The aim is to learn the underlying structure of the data without the need to explicitly identify meta-features. Experiments with simulated datasets show that the proposed approach achieves near-perfect performance in identifying both linear and nonlinear patterns, outperforming the conventional two-step method based on meta-features. The method is further applied to real-world datasets, providing recommendations on the most suitable classifiers based on the data's inherent structure.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on convolutional neural networks for algorithm selection rather than neural network architectures specifically designed for tabular data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Generating tabular datasets under differential privacy",
+    "paper_id": "https://arxiv.org/abs/2308.14784",
+    "arxiv_id": "https://arxiv.org/abs/2308.14784",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.AI",
+      "cs.CR",
+      "cs.DB"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Gianluca Truda"
+    ],
+    "abstract": "Machine Learning (ML) is accelerating progress across fields and industries, but relies on accessible and high-quality training data. Some of the most important datasets are found in biomedical and financial domains in the form of spreadsheets and relational databases. But this tabular data is often sensitive in nature. Synthetic data generation offers the potential to unlock sensitive data, but generative models tend to memorise and regurgitate training data, which undermines the privacy goal. To remedy this, researchers have incorporated the mathematical framework of Differential Privacy (DP) into the training process of deep neural networks. But this creates a trade-off between the quality and privacy of the resulting data. Generative Adversarial Networks (GANs) are the dominant paradigm for synthesising tabular data under DP, but suffer from unstable adversarial training and mode collapse, which are exacerbated by the privacy constraints and challenging tabular data modality. This work optimises the quality-privacy trade-off of generative models, producing higher quality tabular datasets with the same privacy guarantees. We implement novel end-to-end models that leverage attention mechanisms to learn reversible tabular representations. We also introduce TableDiffusion, the first differentially-private diffusion model for tabular data synthesis. Our experiments show that TableDiffusion produces higher-fidelity synthetic datasets, avoids the mode collapse problem, and achieves state-of-the-art performance on privatised tabular data synthesis. By implementing TableDiffusion to predict the added noise, we enabled it to bypass the challenges of reconstructing mixed-type tabular data. Overall, the diffusion paradigm proves vastly more data and privacy efficient than the adversarial paradigm, due to augmented re-use of each data batch and a smoother iterative training process.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on differential privacy and generative models for tabular data, not on neural network architectures for tabular data in general."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Scaling tabular data of training datasets with neural networks",
+    "paper_id": "https://doi.org/10.26565/2304-6201-2023-59-07",
+    "arxiv_id": "https://doi.org/10.26565/2304-6201-2023-59-07",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Dmytro Uzlov",
+      "Anastasiia Morozova",
+      "Victoriya Kuznietcova",
+      "Kyrylo Rukkas"
+    ],
+    "abstract": "The paper proposes a method of scaling the tabular data of the training dataset using neural networks, describes the architecture of such networks. Relevance. Presently, there is a problem of insufficient amount of raw data for training artificial intelligence models, which leads to significant modeling error. The work is devoted to the development of approaches to the generation of artificial tabular data, which can be used in the future for artificial intelligence models. Goal. The purpose of the work was to analyze methods and algorithms for scaling the training dataset for tabular data using neural networks. Research methods. The main research method is the process of selecting the parameters of the artificial data generation algorithm and choosing the optimal parameters of the neural network architecture. The results. Using neural networks for scaling the tabular data of the training dataset confirmed the efficiency of the proposed approach. The results of the algorithm adjustment and the selection of the optimal parameters of the neural network showed that the generated artificial data most resemble the initial ones in terms of the criteria of average value, maximum, minimum and dependence between data. Conclusions. The task of scaling the tabular data of the training dataset using neural networks has been solved. This approach makes it possible to significantly simplify the process of learning neural networks. The scientific novelty of this work lies in the development of approaches and methods for increasing tabular data using artificial intelligence and deep learning.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is relevant as it discusses neural network architectures for tabular data, but focuses on data augmentation rather than direct comparison with gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Bulletin of V N Karazin Kharkiv National University series «Mathematical modeling Information technology Automated control systems»",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4415914668",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Artificial Neural Network for Classification Task in Tabular Datasets and Image Processing: A Systematic Literature Review",
+    "paper_id": "https://doi.org/10.15575/join.v8i2.1002",
+    "arxiv_id": "https://doi.org/10.15575/join.v8i2.1002",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Adi Zaenul Mustaqim",
+      "Nurdana Ahmad Fadil",
+      "Dyah Aruming Tyas"
+    ],
+    "abstract": "Artificial Neural Network (ANN) is one of the machine learning algorithms that is widely used for classification cases. Some examples of classification cases that can be handled with ANN include classifications in the health sector, banking, and classification in image processing. This study presents a systematic literature review (SLR) of the ANN algorithm to find a research gap that can be used in future research. There are 3 phases used in preparing the SLR. Those are planning, conducting, and reporting. Formulation of research questions and establishing a review protocol is carried out in the planning phase. The second phase is conducted. In this phase, searching for relevant articles is carried out, determining the quality of the literature found and selecting particles according to what has been formulated in the planning phase. The selected literature is then carried out by the process of extracting data and information and then synthesizing the data. Writing SLR articles based on existing findings is carried out in the last phase, namely reporting. The results of data and information extraction from the 13 reviewed articles show that the ANN algorithm is powerful enough with satisfactory results to handle classification cases that use tabular datasets or image datasets. The challenges faced are the need for extensive training data so that ANN performance can be better, the use of appropriate evaluation measures based on the cases studied does not only rely on accuracy scores, and the determination of the correct hyperparameters to get better performance in the case of image processing.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses neural networks for tabular data, but its focus is a broad literature review including image processing, not specific architectures for small tabular datasets."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Jurnal Online Informatika",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4390342690",
+      "cited_by_count": 3
+    }
+  },
+  {
+    "title": "Modern Neural Networks for Small Tabular Datasets: The New Default for Field‐Scale Digital Soil Mapping?",
+    "paper_id": "https://arxiv.org/abs/2508.09888",
+    "arxiv_id": "https://arxiv.org/abs/2508.09888",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Viacheslav Barkov",
+      "Jonas Schmidinger",
+      "Robin Gebbers",
+      "Martin Atzmueller"
+    ],
+    "abstract": "ABSTRACT In the field of pedometrics, tabular machine learning is the predominant method for soil property prediction from remote and proximal soil sensing data, forming a central component of Digital Soil Mapping (DSM). At the field‐scale, this pedometric modeling task is typically constrained by small training sample sizes and high feature‐to‐sample ratios, particularly when using spectroscopic data. Traditionally, these conditions have proven challenging for conventional deep learning methods. Classical machine learning algorithms, particularly tree‐based models like Random Forest and linear models such as Partial Least Squares Regression, have long been the default choice for pedometric modeling within DSM. Recent advances in artificial neural networks (ANN) for tabular data challenge this view, yet their suitability for field‐scale DSM has not been proven. We introduce a comprehensive benchmark that evaluates state‐of‐the‐art ANN architectures, including the latest multilayer perceptron (MLP)‐based models (TabM, RealMLP), attention‐based transformer variants (FT‐Transformer, ExcelFormer, T2G‐Former, AMFormer), retrieval‐augmented approaches (TabR, ModernNCA), and an in‐context learning foundation model (TabPFN). Our evaluation encompasses 31 field‐ and farm‐scale datasets containing 30–460 soil samples and three critical soil properties: soil organic matter or soil organic carbon, pH, and clay content. Our results reveal that modern ANNs consistently outperform classical methods on the majority of tasks, demonstrating that deep learning has matured sufficiently to overcome the long‐standing dominance of classical machine learning for soil property prediction. Notably, TabPFN delivers the strongest overall performance, showing robustness across varying conditions. We therefore recommend the adoption of modern ANNs for field‐scale DSM and propose TabPFN as the new default choice in the toolkit of every pedometrician.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses neural network architectures for small tabular datasets but focuses specifically on digital soil mapping, which is a specific domain, reducing its general applicability."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "European Journal of Soil Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7131643135",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Semantic Classification of Tabular Datasets via Character-Level Convolutional Neural Networks",
+    "paper_id": "https://arxiv.org/abs/1901.08456",
+    "arxiv_id": "https://arxiv.org/abs/1901.08456",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Paul Azunre",
+      "Craig Corcoran",
+      "Numa Dhamani",
+      "Jeffrey L. Gleason",
+      "Garrett Honke",
+      "David Sullivan",
+      "Rebecca Ruppel",
+      "Sandeep Kumar Verma",
+      "Jonathon Morgan"
+    ],
+    "abstract": "A character-level convolutional neural network (CNN) motivated by applications in \"automated machine learning\" (AutoML) is proposed to semantically classify columns in tabular data. Simulated data containing a set of base classes is first used to learn an initial set of weights. Hand-labeled data from the CKAN repository is then used in a transfer-learning paradigm to adapt the initial weights to a more sophisticated representation of the problem (e.g., including more classes). In doing so, realistic data imperfections are learned and the set of classes handled can be expanded from the base set with reduced labeled data and computing power requirements. Results show the effectiveness and flexibility of this approach in three diverse domains: semantic classification of tabular data, age prediction from social media posts, and email spam classification. In addition to providing further evidence of the effectiveness of transfer learning in natural language processing (NLP), our experiments suggest that analyzing the semantic structure of language at the character level without additional metadata---i.e., network structure, headers, etc.---can produce competitive accuracy for type classification, spam classification, and social media age prediction. We present our open-source toolkit SIMON, an acronym for Semantic Inference for the Modeling of ONtologies, which implements this approach in a user-friendly and scalable/parallelizable fashion.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on semantic classification using CNNs for tabular data but does not address neural network architectures for tabular data specifically, nor does it compare with gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2914033468",
+      "cited_by_count": 7
+    }
+  },
+  {
+    "title": "Improving 1d Convolutional Neural Network (1d Cnn) Performance in Processing Tabular Datasets Using Principal Component Analysis",
+    "paper_id": "https://doi.org/10.21203/rs.3.rs-2149472/v1",
+    "arxiv_id": "https://doi.org/10.21203/rs.3.rs-2149472/v1",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Kridanto Surendro",
+      "Muhammad Ibnu Choldun Rachmatullah",
+      "Judhi Santoso"
+    ],
+    "abstract": "Abstract Convolutional Neural Network (CNN) has been used significantly in various applications to process data that have spatial or temporal relationship, such as image and video recognition, medical image analysis, natural language processing, and speech recognition. This study used CNN to process tabular datasets with unknown spatial and temporal relationship between attributes. It used a principal component analysis (PCA) process to obtain the relationship between the attributes, which are connected based on their variance values and expected to provide a spatial relationship. Therefore, after being transformed with PCA, the dataset remains in the tabular form but between attributes already have a relationship. Because the transformed dataset is still a one-dimensional dataset, the CNN model used is 1D CNN which is more suitable for processing one-dimensional data. To compare the performance of 1D CNN against the original dataset and the dataset that has been transformed with PCA, the Iris and Covertype datasets were used. By using the Wilcoxon difference test, it turns out that two datasets that have been transformed with PCA provide better performance than using the original dataset. Furthermore, the PCA implementation to the NCI-60 dataset using 1D CNN performed better compared to previous research. This research has an accuracy of 83.34%. The previous research transformed the dataset into a two-dimensional image classified using 2D CNN at an accuracy of 75.4%.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper explores neural network architectures (1D CNN with PCA) for tabular data, which is related but focuses on PCA and CNN rather than a direct comparison with gradient-boosted trees."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4306409413",
+      "cited_by_count": 8
+    }
+  },
+  {
+    "title": "Deep Neural Networks and Tabular Data: A Survey",
+    "paper_id": "https://arxiv.org/abs/2110.01889",
+    "arxiv_id": "https://arxiv.org/abs/2110.01889",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Vadim Borisov",
+      "Tobias Leemann",
+      "Kathrin Seßler",
+      "Johannes Haug",
+      "Martin Pawelczyk",
+      "Gjergji Kasneci"
+    ],
+    "abstract": "Heterogeneous tabular data are the most commonly used form of data and are essential for numerous critical and computationally demanding applications. On homogeneous datasets, deep neural networks have repeatedly shown excellent performance and have therefore been widely adopted. However, their adaptation to tabular data for inference or data generation tasks remains highly challenging. To facilitate further progress in the field, this work provides an overview of state-of-the-art deep learning methods for tabular data. We categorize these methods into three groups: data transformations, specialized architectures, and regularization models. For each of these groups, our work offers a comprehensive overview of the main approaches. Moreover, we discuss deep learning approaches for generating tabular data and also provide an overview over strategies for explaining deep models on tabular data. Thus, our first contribution is to address the main research streams and existing methodologies in the mentioned areas while highlighting relevant challenges and open research questions. Our second contribution is to provide an empirical comparison of traditional machine learning methods with 11 deep learning approaches across five popular real-world tabular datasets of different sizes and with different learning objectives. Our results, which we have made publicly available as competitive benchmarks, indicate that algorithms based on gradient-boosted tree ensembles still mostly outperform deep learning models on supervised learning tasks, suggesting that the research progress on competitive deep learning models for tabular data is stagnating. To the best of our knowledge, this is the first in-depth overview of deep learning approaches for tabular data; as such, this work can serve as a valuable starting point to guide researchers and practitioners interested in deep learning with tabular data.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper provides a comprehensive overview of neural network architectures and methods specifically for tabular data, aligning well with the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Neural Networks and Learning Systems",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3202428668",
+      "cited_by_count": 1188
+    }
+  },
+  {
+    "title": "Enhanced Intrusion Detection Using Conditional-Tabular-Generative-Adversarial-Network-Augmented Data and a Convolutional Neural Network: A Robust Approach to Addressing Imbalanced Cybersecurity Datasets",
+    "paper_id": "https://doi.org/10.3390/math13121923",
+    "arxiv_id": "https://doi.org/10.3390/math13121923",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Shridhar Allagi",
+      "Toralkar Pawan",
+      "Wai Yie Leong"
+    ],
+    "abstract": "Intrusion prevention and classification are common in the research field of cyber security. Models built from training data may fail to prevent or classify intrusions accurately if the dataset is imbalanced. Most researchers employ SMOTE to balance the dataset. SMOTE in turn fails to address the constraints associated with the dataset, such as diverse data types, preserving the data distribution, capturing non-linear relationships, and preserving oversampling noise. The novelty of this work is in addressing the issues associated with data distribution and SMOTE by employing Conditional Tabular Generative Adversarial Networks (CTGANs) on NSL_KDD and UNSW_NB15 datasets. The balanced input corpus is fed into the CNN model to predict the intrusion. The CNN model involves two convolution layers, max-pooling, ReLU as the activation layer, and a dense layer. The proposed work employs measures such as accuracy, recall, precision, specificity and F1-score for measuring the model performance. The study shows that CTGAN improves the intrusion detection rate. This research highlights the high-quality synthetic samples generated by CTGAN that significantly enhance CNN-based intrusion detection performance on imbalance datasets. This demonstrates the potential for deploying GAN-based oversampling techniques in real-world cybersecurity systems to improve detection accuracy and reduce false negatives.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on CNNs for cybersecurity datasets, not NN architectures for general tabular data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Mathematics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4411182090",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "Converting tabular data into images for deep learning with convolutional neural networks",
+    "paper_id": "https://doi.org/10.1038/s41598-021-90923-y",
+    "arxiv_id": "https://doi.org/10.1038/s41598-021-90923-y",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Yitan Zhu",
+      "Thomas Scott Brettin",
+      "Fangfang Xia",
+      "Alexander Partin",
+      "Maulik P. Shukla",
+      "Hyunseung Yoo",
+      "Yvonne A. Evrard",
+      "James H. Doroshow",
+      "Rick L. Stevens"
+    ],
+    "abstract": "Convolutional neural networks (CNNs) have been successfully used in many applications where important information about data is embedded in the order of features, such as speech and imaging. However, most tabular data do not assume a spatial relationship between features, and thus are unsuitable for modeling using CNNs. To meet this challenge, we develop a novel algorithm, image generator for tabular data (IGTD), to transform tabular data into images by assigning features to pixel positions so that similar features are close to each other in the image. The algorithm searches for an optimized assignment by minimizing the difference between the ranking of distances between features and the ranking of distances between their assigned pixels in the image. We apply IGTD to transform gene expression profiles of cancer cell lines (CCLs) and molecular descriptors of drugs into their respective image representations. Compared with existing transformation methods, IGTD generates compact image representations with better preservation of feature neighborhood structure. Evaluated on benchmark drug screening datasets, CNNs trained on IGTD image representations of CCLs and drugs exhibit a better performance of predicting anti-cancer drug response than both CNNs trained on alternative image representations and prediction models trained on the original tabular data.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related as it discusses neural network architectures applied to tabular data, but it focuses on converting tabular data into images for CNNs, which is a zijdelingse benadering voor het subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Scientific Reports",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3165390445",
+      "cited_by_count": 217
+    }
+  },
+  {
+    "title": "The PRISMA Statement for Reporting Systematic Reviews and Meta-Analyses of Studies That Evaluate Health Care Interventions: Explanation and Elaboration",
+    "paper_id": "https://doi.org/10.1371/journal.pmed.1000100",
+    "arxiv_id": "https://doi.org/10.1371/journal.pmed.1000100",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2009,
+    "authors": [
+      "Alessandro Liberati",
+      "Douglas G. Altman",
+      "Jennifer Tetzlaff",
+      "Cynthia D. Mulrow",
+      "Peter Christian Gøtzsche",
+      "John P. A. Ioannidis",
+      "Mike J Clarke",
+      "Philip James Devereaux",
+      "Jos Kleijnen",
+      "David Moher"
+    ],
+    "abstract": "Systematic reviews and meta-analyses are essential to summarize evidence relating to efficacy and safety of health care interventions accurately and reliably. The clarity and transparency of these reports, however, is not optimal. Poor reporting of systematic reviews diminishes their value to clinicians, policy makers, and other users.Since the development of the QUOROM (QUality Of Reporting Of Meta-analysis) Statement--a reporting guideline published in 1999--there have been several conceptual, methodological, and practical advances regarding the conduct and reporting of systematic reviews and meta-analyses. Also, reviews of published systematic reviews have found that key information about these studies is often poorly reported. Realizing these issues, an international group that included experienced authors and methodologists developed PRISMA (Preferred Reporting Items for Systematic reviews and Meta-Analyses) as an evolution of the original QUOROM guideline for systematic reviews and meta-analyses of evaluations of health care interventions.The PRISMA Statement consists of a 27-item checklist and a four-phase flow diagram. The checklist includes items deemed essential for transparent reporting of a systematic review. In this Explanation and Elaboration document, we explain the meaning and rationale for each checklist item. For each item, we include an example of good reporting and, where possible, references to relevant empirical studies and methodological literature. The PRISMA Statement, this document, and the associated Web site (http://www.prisma-statement.org/) should be helpful resources to improve reporting of systematic reviews and meta-analyses.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on systematic reviews and meta-analyses for health care interventions, not on neural network architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "PLoS Medicine",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3022903699",
+      "cited_by_count": 28382
+    }
+  },
+  {
+    "title": "A survey on Image Data Augmentation for Deep Learning",
+    "paper_id": "https://doi.org/10.1186/s40537-019-0197-0",
+    "arxiv_id": "https://doi.org/10.1186/s40537-019-0197-0",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Connor Shorten",
+      "Taghi M. Khoshgoftaar"
+    ],
+    "abstract": "Deep convolutional neural networks have performed remarkably well on many Computer Vision tasks. However, these networks are heavily reliant on big data to avoid overfitting. Overfitting refers to the phenomenon when a network learns a function with very high variance such as to perfectly model the training data. Unfortunately, many application domains do not have access to big data, such as medical image analysis. This survey focuses on Data Augmentation, a data-space solution to the problem of limited data. Data Augmentation encompasses a suite of techniques that enhance the size and quality of training datasets such that better Deep Learning models can be built using them. The image augmentation algorithms discussed in this survey include geometric transformations, color space augmentations, kernel filters, mixing images, random erasing, feature space augmentation, adversarial training, generative adversarial networks, neural style transfer, and meta-learning. The application of augmentation methods based on GANs are heavily covered in this survey. In addition to augmentation techniques, this paper will briefly discuss other characteristics of Data Augmentation such as test-time augmentation, resolution impact, final dataset size, and curriculum learning. This survey will present existing methods for Data Augmentation, promising developments, and meta-level decisions for implementing Data Augmentation. Readers will understand how Data Augmentation can improve the performance of their models and expand limited datasets to take advantage of the capabilities of big data.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on image data augmentation for deep learning, which is unrelated to neural network architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal Of Big Data",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2954996726",
+      "cited_by_count": 13611
+    }
+  },
+  {
+    "title": "PRISMA 2020 explanation and elaboration: updated guidance and exemplars for reporting systematic reviews",
+    "paper_id": "https://doi.org/10.1136/bmj.n160",
+    "arxiv_id": "https://doi.org/10.1136/bmj.n160",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Matthew James Page",
+      "David Moher",
+      "Patrick M. Bossuyt",
+      "Isabelle Boutron",
+      "Tammy Hoffmann",
+      "Cynthia D. Mulrow",
+      "Larissa Shamseer",
+      "Jennifer Tetzlaff",
+      "Elie A. Akl",
+      "Sue Brennan",
+      "Roger Chou",
+      "Julie Glanville",
+      "Jeremy Grimshaw",
+      "Asbjørn Hróbjartsson",
+      "Manoj Mathew Lalu",
+      "Tianjing Li",
+      "Elizabeth Loder",
+      "Evan Mayo‐Wilson",
+      "Steve J McDonald",
+      "Luke A. McGuinness",
+      "Lesley A. Stewart",
+      "James Thomas",
+      "Andrea C. Tricco",
+      "Vivian Andrea Welch",
+      "Penny F. Whiting",
+      "Joanne E. McKenzie"
+    ],
+    "abstract": "The methods and results of systematic reviews should be reported in sufficient detail to allow users to assess the trustworthiness and applicability of the review findings.The Preferred Reporting Items for Systematic reviews and Meta-Analyses (PRISMA) statement was developed to facilitate transparent and complete reporting of systematic reviews and has been updated (to PRISMA 2020) to reflect recent advances in systematic review methodology and terminology.Here, we present the explanation and elaboration paper for PRISMA 2020, where we explain why reporting of each item is recommended, present bullet points that detail the reporting recommendations, and present examples from published reviews.We hope that changes to the content and structure of PRISMA 2020 will facilitate uptake of the guideline and lead to more transparent, complete, and accurate reporting of systematic reviews.Systematic reviews are essential for healthcare providers, policy makers, and other decision makers, who would otherwise be confronted by an overwhelming volume of research on which to base their decisions.To allow decision makers to assess the trustworthiness and applicability of review findings, reports of systematic reviews should be transparent and complete.Furthermore, such reporting should allow others to replicate or update reviews.The Preferred Reporting Items for Systematic reviews and Meta-Analyses (PRISMA) statement published in 2009 (hereafter referred to as PRISMA 2009) 1-12 was designed to help authors prepare transparent accounts of their reviews, and its recommendations have been widely endorsed and adopted.13 We have updated the PRISMA 2009 statement (to PRISMA 2020) to ensure currency and relevance and to reflect advances in systematic review methodology and terminology. Scope of this guidelineThe PRISMA 2020 statement has been designed primarily for systematic reviews of studies that evaluate the effects of health interventions, irrespective of the design of the included studies.However, the checklist items are applicable to reports of systematic reviews evaluating other non-health-related interventions (for example, social or educational interventions), and many items are applicable to systematic reviews with objectives other than evaluating interventions (such as evaluating aetiology, prevalence, or prognosis).PRISMA 2020 is intended for use in systematic reviews that include synthesis (such as pairwise metaanalysis or other statistical synthesis methods) or do not include synthesis (for example, because only one eligible study is identified).The PRISMA 2020 items are relevant for mixed-methods systematic reviews (which include quantitative and qualitative studies), but reporting guidelines addressing the presentation and synthesis of qualitative data should also be consulted.14 15 PRISMA 2020 can be used for original systematic reviews, updated systematic reviews, or continually updated (\"living\") systematic reviews.However, for updated and living systematic reviews, there may be some additional considerations that need to be addressed.Extensions to the PRISMA 2009 statement have been developed to guide reporting of network meta-analyses, 16 meta-analyses of individual participant data, 17 systematic reviews of harms, 18 systematic reviews of diagnostic test accuracy studies, 19 and scoping reviews 20 ; for these types of reviews we recommend authors report their review For numbered affiliations see end of the article.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is about systematic review reporting guidelines, not neural network architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "BMJ",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3123893780",
+      "cited_by_count": 12409
+    }
+  },
+  {
+    "title": "ChatGPT for good? On opportunities and challenges of large language models for education",
+    "paper_id": "https://doi.org/10.1016/j.lindif.2023.102274",
+    "arxiv_id": "https://doi.org/10.1016/j.lindif.2023.102274",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2023,
+    "authors": [
+      "Enkelejda Kasneci",
+      "Kathrin Seßler",
+      "Stefan Küchemann",
+      "Maria Bannert",
+      "Daryna Dementieva",
+      "Frank Fischer",
+      "Urs Gasser",
+      "Georg Groh",
+      "Stephan Günnemann",
+      "Eyke Hüllermeier",
+      "Stephan Krusche",
+      "Gitta Kutyniok B",
+      "Tilman Michaeli",
+      "Claudia Nerdel",
+      "Jürgen Pfeffer",
+      "Oleksandra Poquet",
+      "Michael Sailer",
+      "Albrecht Schmidt",
+      "Tina Seidel",
+      "Matthias J. Stadler",
+      "J. Weller",
+      "Jochen Kühn",
+      "Gjergji Kasneci"
+    ],
+    "abstract": "Large language models represent a significant advancement in the field of AI. The underlying technology is key to further innovations and, despite critical views and even bans within communities and regions, large language models are here to stay. This position paper presents the potential benefits and challenges of educational applications of large language models, from student and teacher perspectives. We briefly discuss the current state of large language models and their applications. We then highlight how these models can be used to create educational content, improve student engagement and interaction, and personalize learning experiences. With regard to challenges, we argue that large language models in education require teachers and learners to develop sets of competencies and literacies necessary to both understand the technology as well as their limitations and unexpected brittleness of such systems. In addition, a clear strategy within educational systems and a clear pedagogical approach with a strong focus on critical thinking and strategies for fact checking are required to integrate and take full advantage of large language models in learning settings and teaching curricula. Other challenges such as the potential bias in the output, the need for continuous human oversight, and the potential for misuse are not unique to the application of AI in education. But we believe that, if handled sensibly, these challenges can offer insights and opportunities in education scenarios to acquaint students early on with potential societal biases, criticalities, and risks of AI applications. We conclude with recommendations for how to address these challenges and ensure that such models are used in a responsible and ethical manner in education.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on educational applications of large language models, not on neural network architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Learning and Individual Differences",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4323655724",
+      "cited_by_count": 10102
+    }
+  },
+  {
+    "title": "mixup: Beyond Empirical Risk Minimization",
+    "paper_id": "https://arxiv.org/abs/1710.09412",
+    "arxiv_id": "https://arxiv.org/abs/1710.09412",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Hongyi Zhang",
+      "Moustapha Cissé",
+      "Yann Dauphin",
+      "David López-Paz"
+    ],
+    "abstract": "Large deep neural networks are powerful, but exhibit undesirable behaviors such as memorization and sensitivity to adversarial examples. In this work, we propose mixup, a simple learning principle to alleviate these issues. In essence, mixup trains a neural network on convex combinations of pairs of examples and their labels. By doing so, mixup regularizes the neural network to favor simple linear behavior in-between training examples. Our experiments on the ImageNet-2012, CIFAR-10, CIFAR-100, Google commands and UCI datasets show that mixup improves the generalization of state-of-the-art neural network architectures. We also find that mixup reduces the memorization of corrupt labels, increases the robustness to adversarial examples, and stabilizes the training of generative adversarial networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a technique applicable to neural networks, relevant to any architecture including those for tabular data, but primarily focuses on improving generalization and robustness rather than specifically discussing architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2765407302",
+      "cited_by_count": 6629
+    }
+  },
+  {
+    "title": "MyoVision: A Mobile Research Tool and NEATBoost-Attention Ensemble Framework for Real Time Chicken Breast Myopathy Detection",
+    "paper_id": "https://arxiv.org/abs/2604.13456",
+    "arxiv_id": "https://arxiv.org/abs/2604.13456",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CV"
+    ],
+    "published_year": 2026,
+    "authors": [
+      "Chaitanya Pallerla",
+      "Siavash Mahmoudi",
+      "Dongyi Wang"
+    ],
+    "abstract": "Woody Breast (WB) and Spaghetti Meat (SM) myopathies significantly impact poultry meat quality, yet current detection methods rely either on subjective manual evaluation or costly laboratory-grade imaging systems. We address the problem of low-cost, non-destructive multi-class myopathy classification using consumer smartphones. MyoVision is introduced as a mobile transillumination imaging framework in which 14-bit RAW images are captured and structural texture descriptors indicative of internal tissue abnormalities are extracted. To classify three categories (Normal, Woody Breast, Spaghetti Meat), we propose a NEATBoost-Attention Ensemble model, which is a neuroevolution-optimized weighted fusion of LightGBM and attention-based MLP models. Hyperparameters are automatically discovered using NeuroEvolution of Augmenting Topologies (NEAT), eliminating manual tuning and enabling architecture diversity for small tabular datasets. On a dataset of 336 fillets collected from a commercial processing facility, our method achieves 82.4% test accuracy (F1 = 0.83), outperforming conventional machine learning and deep learning baselines and matching performance reported by hyperspectral imaging systems costing orders of magnitude more. Beyond classification performance, MyoVision establishes a reproducible mobile RGB-D acquisition pipeline for multimodal meat quality research, demonstrating that consumer-grade imaging can support scalable internal tissue assessment.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper primarily addresses a specific application in poultry meat myopathy detection without a focus on general neural network architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Modern Neural Networks for Small Tabular Datasets: The New Default for Field-Scale Digital Soil Mapping?",
+    "paper_id": "https://arxiv.org/abs/2508.09888",
+    "arxiv_id": "https://arxiv.org/abs/2508.09888",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Viacheslav Barkov",
+      "Jonas Schmidinger",
+      "Robin Gebbers",
+      "Martin Atzmueller"
+    ],
+    "abstract": "In the field of pedometrics, tabular machine learning is the predominant method for soil property prediction from remote and proximal soil sensing data, forming a central component of Digital Soil Mapping (DSM). At the field-scale, this predictive soil modeling (PSM) task is typically constrained by small training sample sizes and high feature-to-sample ratios in soil spectroscopy. Traditionally, these conditions have proven challenging for conventional deep learning methods. Classical machine learning algorithms, particularly tree-based models like Random Forest and linear models such as Partial Least Squares Regression, have long been the default choice for pedometric modeling within DSM. Recent advances in artificial neural networks (ANN) for tabular data challenge this view, yet their suitability for field-scale DSM has not been proven. We introduce a comprehensive benchmark that evaluates state-of-the-art ANN architectures, including the latest multilayer perceptron (MLP)-based models (TabM, RealMLP), attention-based transformer variants (FT-Transformer, ExcelFormer, T2G-Former, AMFormer), retrieval-augmented approaches (TabR, ModernNCA), and an in-context learning foundation model (TabPFN). Our evaluation encompasses 31 field- and farm-scale datasets containing 30-460 soil samples and three critical soil properties: soil organic matter or soil organic carbon, pH, and clay content. Our results reveal that modern ANNs consistently outperform classical methods on the majority of tasks, demonstrating that deep learning has matured sufficiently to overcome the long-standing dominance of classical machine learning in pedometrics. Notably, TabPFN delivers the strongest overall performance, showing robustness across varying conditions. We therefore recommend the adoption of modern ANNs for field-scale DSM and propose TabPFN as the new default choice in the toolkit of every pedometrician.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is about neural network architectures for tabular data but is specific to digital soil mapping, a distinct application domain."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "(GG) MoE vs. MLP on Tabular Data",
+    "paper_id": "https://arxiv.org/abs/2502.03608",
+    "arxiv_id": "https://arxiv.org/abs/2502.03608",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Andrei Chernov"
+    ],
+    "abstract": "In recent years, significant efforts have been directed toward adapting modern neural network architectures for tabular data. However, despite their larger number of parameters and longer training and inference times, these models often fail to consistently outperform vanilla multilayer perceptron (MLP) neural networks. Moreover, MLP-based ensembles have recently demonstrated superior performance and efficiency compared to advanced deep learning methods. Therefore, rather than focusing on building deeper and more complex deep learning models, we propose investigating whether MLP neural networks can be replaced with more efficient architectures without sacrificing performance. In this paper, we first introduce GG MoE, a mixture-of-experts (MoE) model with a Gumbel-Softmax gating function. We then demonstrate that GG MoE with an embedding layer achieves the highest performance across $38$ datasets compared to standard MoE and MLP models. Finally, we show that both MoE and GG MoE utilize significantly fewer parameters than MLPs, making them a promising alternative for scaling and ensemble methods.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper focuses on neural network architectures for tabular data, specifically comparing MoE and MLP models, which is directly relevant to the subonderwerp."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4407244523",
+      "cited_by_count": 4
+    }
+  },
+  {
+    "title": "Benchmarking Optimizers for MLPs in Tabular Deep Learning",
+    "paper_id": "https://arxiv.org/abs/2604.15297",
+    "arxiv_id": "https://arxiv.org/abs/2604.15297",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Yury Gorishniy",
+      "Ivan Rubachev",
+      "Dmitrii Feoktistov",
+      "Artem Babenko"
+    ],
+    "abstract": "MLP is a heavily used backbone in modern deep learning (DL) architectures for supervised learning on tabular data, and AdamW is the go-to optimizer used to train tabular DL models. Unlike architecture design, however, the choice of optimizer for tabular DL has not been examined systematically, despite new optimizers showing promise in other domains. To fill this gap, we benchmark 15 optimizers on 17 tabular datasets for training MLP-based models in the standard supervised learning setting under a shared experiment protocol. Our main finding is that the Muon optimizer consistently outperforms AdamW, and thus should be considered a strong and practical choice for practitioners and researchers, if the associated training efficiency overhead is affordable. Additionally, we find exponential moving average of model weights to be a simple yet effective technique that improves AdamW on vanilla MLPs, though its effect is less consistent across model variants.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is directly related to neural network architectures for tabular data, focusing on the choice of optimizer for MLPs, but does not introduce new architectures."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7154745746",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "Accurate predictions on small data with a tabular foundation model",
+    "paper_id": "https://doi.org/10.1038/s41586-024-08328-6",
+    "arxiv_id": "https://doi.org/10.1038/s41586-024-08328-6",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Noah Hollmann",
+      "Samuel Müller",
+      "Lennart Purucker",
+      "Arjun Krishnakumar",
+      "Max Körfer",
+      "Shi Bin Hoo",
+      "Robin Tibor Schirrmeister",
+      "Frank Hutter"
+    ],
+    "abstract": "Abstract Tabular data, spreadsheets organized in rows and columns, are ubiquitous across scientific fields, from biomedicine to particle physics to economics and climate science 1,2 . The fundamental prediction task of filling in missing values of a label column based on the rest of the columns is essential for various applications as diverse as biomedical risk models, drug discovery and materials science. Although deep learning has revolutionized learning from raw data and led to numerous high-profile success stories 3–5 , gradient-boosted decision trees 6–9 have dominated tabular data for the past 20 years. Here we present the Tabular Prior-data Fitted Network (TabPFN), a tabular foundation model that outperforms all previous methods on datasets with up to 10,000 samples by a wide margin, using substantially less training time. In 2.8 s, TabPFN outperforms an ensemble of the strongest baselines tuned for 4 h in a classification setting. As a generative transformer-based foundation model, this model also allows fine-tuning, data generation, density estimation and learning reusable embeddings. TabPFN is a learning algorithm that is itself learned across millions of synthetic datasets, demonstrating the power of this approach for algorithm development. By improving modelling abilities across diverse fields, TabPFN has the potential to accelerate scientific discovery and enhance important decision-making in various domains.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper covers a neural network architecture for tabular data, but focuses on a specific model (TabPFN) rather than general architectures."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Nature",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4406170795",
+      "cited_by_count": 1132
+    }
+  },
+  {
+    "title": "Profiling Privacy Preservation Against Gradient Inversion Attacks in Tabular Federated Learning",
+    "paper_id": "https://arxiv.org/abs/2606.00986",
+    "arxiv_id": "https://arxiv.org/abs/2606.00986",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Ivo Osterberg Nilsson",
+      "Maximilian Birr Engvall",
+      "Viktor Valadi",
+      "Teddy Lazebnik"
+    ],
+    "abstract": "Federated learning (FL) enables multiple data holders to train machine learning models collaboratively without centralizing raw data, making it useful in privacy sensitive domains such as healthcare and institutional data sharing. FL keeps data local to clients while communicating only model updates, such as gradients or model deltas. Nevertheless, these updates can expose private client data through gradient inversion attacks (GIAs). We study this risk for tabular FL under an honest-but-curious server threat model across FL protocols, client batch sizes, training stages, attacker assumptions, model architectures, and binary classification, multiclass classification, and regression tasks. We use MIMIC-IV and complementary benchmark datasets. Our evaluation distinguishes numerical and categorical recovery, baseline recoverability, feature level recovery, and exact match rate (EMR). We evaluate FedSGD gradients and FedAvg model deltas with an exposure aligned protocol, comparing attacked models after matched client data exposure rather than matched communication rounds. We compare multilayer perceptron (MLP), ResNet, and FT-Transformer models, and isolate architecture effects through an MLP grid over width, depth, activation, normalization, and dropout. The results show that small client batches and updates representing few distinct records are most vulnerable. Larger local batches and stronger aggregation reduce reconstruction but do not eliminate leakage. FT-Transformer is consistently harder to invert than one-hot baselines, while reconstructability also varies substantially within the MLP family. These findings identify architecture as a practical privacy variable in tabular FL. We also show that aggregate reconstruction accuracy can overstate complete record recovery in sparse data, making EMR and baseline comparisons essential.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on privacy in federated learning and not directly on neural network architectures for tabular data."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7163173980",
+      "cited_by_count": 0
+    }
+  }
+]
