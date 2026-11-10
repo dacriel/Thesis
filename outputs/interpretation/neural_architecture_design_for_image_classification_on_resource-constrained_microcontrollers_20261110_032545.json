@@ -1,0 +1,162 @@
+{
+  "topic": "neural architecture design for image classification on resource-constrained microcontrollers",
+  "generated_at": "2026-11-10T03:25:45.800405",
+  "spec": {
+    "topic": "neural architecture design for image classification on resource-constrained microcontrollers",
+    "experiment_type": "EMPIRICAL TESTING: EVALUATION OF PRUNING STRATEGIES",
+    "research_question": "How does adjusting the pruning strategy's strength affect the accuracy-size trade-off on a larger dataset for optimal structuring on microcontrollers?",
+    "rationale": "The experiment is designed to test how varying the pruning strength impacts both the size and accuracy of MobileNet architectures, and whether an optimal balance can be found for deployment on resource-constrained microcontrollers.",
+    "requires_external_dataset": true,
+    "dataset_justification": "The hypothesis relies on understanding behavior on a larger real-world dataset to make claims about resource constraints on microcontrollers, which synthetic data cannot emulate.",
+    "required_tools_or_libraries": [
+      "torch",
+      "torchvision",
+      "torchprune",
+      "numpy",
+      "scipy"
+    ],
+    "steps": [
+      "1. Verifieer dat een Visual Wake Words dataset beschikbaar is op Hugging Face; indien niet gevonden, val terug op een eigen gemaakte subset van COCO die overeenkomt met de Visual Wake Words vereisten.",
+      "2. Laad de Visual Wake Words dataset en splits deze in training-, validatie- en testsets met respectievelijk 70%, 15%, en 15% van de voorbeelden, waarbij de originele klasseverdeling wordt behouden.",
+      "3. Implementeer de standaard MobileNet-architectuur met gebruik van de 'torchvision MobileNetV2' pretrained op ImageNet en fine-tuned end-to-end op onze dataset.",
+      "4. Pas op de standaard MobileNet de standaard pruningstrategie toe met verschillende sterktes (keep ratios van 0.3, 0.5, en 0.7) met behulp van 'torchprune', waarbij per sterkteconditionering de pruning-strategie wordt uitgevoerd.",
+      "5. Train elk gepruned model op de trainingsset met dezelfde instellingen als experiment 1 tot convergentie (bepaald door early stopping op de validatieloss).",
+      "6. Evalueer de geprunde MobileNet-modellen op de testset, waarbij nauwkeurigheid en modelgrootte worden genoteerd.",
+      "7. Herhaal de trainings- en evaluatieprocedure voor alle modellen over 10 verschillende seeds voor robuustheid en variabiliteit in de resultaten.",
+      "8. Bereken de gemiddelde en standaarddeviatie van de modelgrootte en nauwkeurigheid voor elke pruning-strategie over alle trials.",
+      "9. Voer een gepaarde t-test uit met een significatieniveau van 0.05 om te beoordelen of het verschil in modelgrootte en nauwkeurigheid tussen de verschillende pruning-strategieën statistisch significant is, met Bonferroni-correctie.",
+      "10. Controleer dat elk model duidelijk boven kans/prestatie van een triviale baseline scoort, en dat de trainig convergerend was (geen verbetering meer in validatieloss)."
+    ],
+    "expected_output": "De verwachte output is een reeks van modellen geoptimaliseerd met verschillende pruning-strategieën, elk met een gedetailleerd overzicht van modelgrootte en nauwkeurigheid. Statistische analyse zal aantonen of verschillende pruning-strategieën leiden tot significante verschillen in prestaties, waarbij de beste balans tussen modelgrootte en nauwkeurigheid voor microcontrollertoepassingen zichtbaar wordt.",
+    "estimated_feasibility": "Het experiment is uitvoerbaar binnen de CPU-omstandigheden aangezien het gebruikmaakt van MobileNetV2-architectuur en pruningstrategieën die beide schaalbaar zijn voor CPU-gebaseerde verwerking. Het totale aantal trainingsruns (3 pruning niveaus x 10 seeds = 30) blijft binnen beheersbare limieten.",
+    "potential_risks_or_limitations": "De geschiktheid van de pruningstrategie kan afhankelijk zijn van de specifieke implementatie van torchprune en de geselecteerde keep ratios. Daarnaast kan de processing tijd variëren afhankelijk van de resource-limieten van de uitvoeringsomgeving.",
+    "hypothesis": "Adjusting the pruning strategy's strength will elucidate the accuracy-size trade-off behavior on a larger dataset, helping identify optimal structuring for microcontrollers.",
+    "protocol_reference_experiment": 1
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Het aanpassen van de pruning-sterkte veranderde duidelijk de accuracy-size trade-off. Met target keep_ratio 0.3, 0.5 en 0.7 kreeg men respectievelijk gemiddelde test-accuracies van 0.5517, 0.5704 en 0.6759, en gemiddelde sparse-serialized modelgroottes van 13.0424 MB, 20.7087 MB en 27.8323 MB (n=10 seeds per conditie). Dus: sterkere pruning (lagere keep ratio) gaf kleinere modellen maar lagere nauwkeurigheid; zwakkere pruning (hogere keep ratio) gaf grotere modellen met hogere nauwkeurigheid. Statistisch: accuracysverschil 0.3 vs 0.5 was niet significant na Bonferroni (p=0.9516), maar 0.3 vs 0.7 en 0.5 vs 0.7 waren wel significant (beide p=0.0 na correctie). Grootteverschillen waren voor alle paren significant (alle p=0.0 na Bonferroni).",
+    "hypothesis_verdict": {
+      "verdict": "gedeeltelijk_bevestigd",
+      "explanation": "De hypothese dat pruning-sterkte de accuracy-size trade-off zichtbaar maakt, wordt ondersteund door monotone grootteverschillen (13.04 -> 20.71 -> 27.83 MB) en hogere accuracy bij hogere keep ratio (0.5517 -> 0.5704 -> 0.6759). Wel is niet elk accuracysverschil significant (0.3 vs 0.5 niet significant), en de evaluatie voor 'optimale microcontroller-structurering' is beperkt omdat er geen on-device latency/RAM/energie-metingen zijn."
+    },
+    "key_findings": [
+      "Gemiddelde test-accuracy per keep ratio: 0.3=0.5517 (sd 0.0109), 0.5=0.5704 (sd 0.0335), 0.7=0.6759 (sd 0.0202).",
+      "Gemiddelde sparse-serialized grootte per keep ratio: 0.3=13.0424 MB, 0.5=20.7087 MB, 0.7=27.8323 MB; monotone toename bevestigd in sanity check.",
+      "Paired t-tests met Bonferroni (6 vergelijkingen): accuracy significant voor 0.3 vs 0.7 en 0.5 vs 0.7, niet significant voor 0.3 vs 0.5; grootte significant voor alle paren."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code gebruikt `list_datasets` + probeert `load_dataset('mit-han-lab/vww-s256')`; output `hf_vww_usable: false` en fallback naar COCO vermeld in `hf_visual_wake_words_check`."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Code maakt VWW-stijl labels op COCO en doet stratified split met `train_test_split(... test_size=0.30, stratify=labels)` en dan 50/50 naar val/test; output `train_n:3500, val_n:750, test_n:750` en vergelijkbare positive ratios."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "`models.mobilenet_v2(weights=models.MobileNet_V2_Weights.DEFAULT)` en classifier vervangen naar 2 klassen; training update't alle parameters (geen layer freezing)."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Pruning via torchprune UniNet in `apply_torchprune_uninet(... keep_ratio=...)` met `KEEP_RATIOS=[0.3,0.5,0.7]`; output bevat per conditie target en actual keep ratio."
+      },
+      {
+        "step": "5",
+        "status": "gedeeltelijk",
+        "evidence": "Training tot early stopping is geïmplementeerd (`PATIENCE=5`, `MAX_EPOCHS=12`, `bad_epochs>=PATIENCE`), maar 'dezelfde instellingen als experiment 1' is niet te verifiëren uit de beschikbare input (experiment 1-instellingen ontbreken)."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Per conditie worden `test_accuracy`, `test_loss` en grootte-metrics (`sparse_serialized_size_mb`, `nonzero_params`, `dense_state_dict_size_mb`) opgeslagen in `per_seed` en geaggregeerd in `summary`."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "`SEEDS = list(range(10))`; loop over 10 seeds; output `n_runs: 10` voor elke keep ratio."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "`mean_std(...)` gebruikt; output `summary.by_pruning_strength` bevat gemiddelde en standaarddeviatie voor accuracy en size per strategie."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "`ttest_rel` op alle paren + Bonferroni met `num_comparisons=6`; output bevat `p_value_bonferroni` en significantie-vlaggen voor accuracy en modelgrootte."
+      },
+      {
+        "step": "10",
+        "status": "geimplementeerd",
+        "evidence": "Output `sanity_checks` bevat baseline-check boven majority chance (0.504), loss-decrease-check, en convergentiecheck op beste epoch-venster; alle `passes: true`."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [
+      {
+        "gap": "Stap 5 slechts gedeeltelijk: gelijkheid met instellingen van experiment 1 niet verifieerbaar",
+        "affects_conclusion": false,
+        "reason": "De interne vergelijking tussen pruning-condities blijft fair omdat alle drie condities binnen dit experiment dezelfde trainingsprocedure kregen; dit beperkt vooral vergelijkbaarheid met extern experiment 1, niet de richting van de hier gemeten trade-off."
+      }
+    ],
+    "fidelity_to_specification": {
+      "assessment": "gedeeltelijk",
+      "explanation": "9 van de 10 stappen zijn aantoonbaar geïmplementeerd; stap 5 is gedeeltelijk wegens niet-verifieerbare verwijzing naar experiment 1-instellingen. Geen extra niet-gemelde code-afwijkingen vastgesteld."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "Baseline boven kans/triviale baseline",
+          "observed": "Majority baseline op testset = 0.504; mean test accuracy: 0.5517 / 0.5704 / 0.6759; fraction runs above baseline = 1.0 voor alle condities.",
+          "ok": true
+        },
+        {
+          "check": "Echt geleerd/geconvergeerd",
+          "observed": "Early stopping actief; `convergence_not_too_close_to_epoch_limit` passes=true; fractie best_epoch in laatste venster(5) = 0.1 (keep 0.3), 0.0 (0.5), 0.0 (0.7).",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen en spreiding",
+          "observed": "10 seeds per conditie; niet-nul spreiding in accuracy (sd 0.0109, 0.0335, 0.0202).",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "5 sanity checks aanwezig; allemaal `passes: true`.",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting lijkt valide voor het toetsen van de relatie tussen pruning-sterkte en accuracy/size binnen deze setup: prestaties liggen boven baseline, training toont convergentie-indicaties, en er zijn voldoende seeds voor de gebruikte paired tests."
+    },
+    "limitations": [
+      "Niet op de officiële VWW-dataset getraind; gebruikt is een VWW-stijl afleiding uit COCO val2017 met area-threshold labelregel.",
+      "Geen directe microcontroller-metrics (latency, RAM, energie) gemeten; output meldt expliciet CPU-only sandbox.",
+      "Training is begrensd tot max 12 epochs met patience 5; dit kan absolute prestaties beperken.",
+      "Doel keep ratios worden slechts benaderd (gemiddeld actual keep: 0.307, 0.4875, 0.6564), wat de exacte sterkte-instelling imperfect maakt."
+    ],
+    "confidence_caveat": "Deze resultaten hebben goed gewicht voor de specifieke vraag naar accuracy-vs-(sparse)modelgrootte onder drie pruning-sterktes in deze COCO-afgeleide setup, maar beperkt gewicht voor harde claims over optimale microcontroller-deployment zonder on-device metingen.",
+    "suggested_next_steps": [
+      "Voer dezelfde pipeline uit op een echte VWW-distributie (indien beschikbaar) of een COCO-train+val gebaseerde VWW-conforme split voor grotere dekking.",
+      "Voeg een on-geprunde MobileNetV2 baseline toe om relatieve winst/verlies t.o.v. geen pruning expliciet te kwantificeren.",
+      "Meet deployment-relevante metrics op doelhardware of emulator (inference latency, piek-RAM, energie) en gebruik die in de optimaliteitsanalyse.",
+      "Test fijnere keep-ratio grid (bv. 0.2-0.8 in stappen van 0.1) en rapporteer Pareto-front i.p.v. enkel 3 punten."
+    ],
+    "quality_gate": {
+      "passed": true,
+      "reason": "enkel kleine afwijkingen die de conclusie niet raken",
+      "minor_deviations": [
+        "Stap 5 slechts gedeeltelijk: gelijkheid met instellingen van experiment 1 niet verifieerbaar: De interne vergelijking tussen pruning-condities blijft fair omdat alle drie condities binnen dit experiment dezelfde trainingsprocedure kregen; dit beperkt vooral vergelijkbaarheid met extern experiment 1, niet de richting van de hier gemeten trade-off."
+      ]
+    },
+    "duration_seconds": 47.36
+  }
+}

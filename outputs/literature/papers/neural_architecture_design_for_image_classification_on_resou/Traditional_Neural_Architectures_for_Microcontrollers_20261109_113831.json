@@ -1,0 +1,1150 @@
+[
+  {
+    "title": "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications",
+    "paper_id": "https://arxiv.org/abs/1704.04861",
+    "arxiv_id": "https://arxiv.org/abs/1704.04861",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Andrew Howard",
+      "Menglong Zhu",
+      "Bo Chen",
+      "Dmitry Kalenichenko",
+      "Weijun Wang",
+      "Tobias Weyand",
+      "Marco Andreetto",
+      "Hartwig Adam"
+    ],
+    "abstract": "We present a class of efficient models called MobileNets for mobile and embedded vision applications. MobileNets are based on a streamlined architecture that uses depth-wise separable convolutions to build light weight deep neural networks. We introduce two simple global hyper-parameters that efficiently trade off between latency and accuracy. These hyper-parameters allow the model builder to choose the right sized model for their application based on the constraints of the problem. We present extensive experiments on resource and accuracy tradeoffs and show strong performance compared to other popular models on ImageNet classification. We then demonstrate the effectiveness of MobileNets across a wide range of applications and use cases including object detection, finegrain classification, face attributes and large scale geo-localization.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "MobileNets are traditional neural architectures designed for resource-constrained devices, relevant to the subtopic but not specifically for microcontrollers."
+    },
+    "seminal": true,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses how to construct efficient neural network architectures, specifically MobileNets, for mobile and embedded vision applications where computational resources are limited. This is crucial as many applications, such as robotics and augmented reality, require real-time processing on devices with limited computational power. The authors focus on optimizing for latency while maintaining accuracy by using depthwise separable convolutions and introducing two global hyperparameters: width multiplier and resolution multiplier. This allows for flexible design choices based on application-specific constraints.",
+      "methodology": "MobileNets utilize depthwise separable convolutions to create lightweight neural networks. This technique separates the convolution operation into a depthwise convolution (applying a single filter per input channel) and a 1x1 pointwise convolution (combining the outputs of the depthwise convolution). The architecture introduces two hyperparameters, width multiplier and resolution multiplier, to effectively reduce the model size and computational load without significant loss of accuracy. The width multiplier thins the network uniformly at each layer, while the resolution multiplier reduces the input image size and thus the computational requirements across the network.",
+      "experimental_setup": "The MobileNet models are evaluated using the ImageNet dataset, showing the tradeoff between accuracy and computational cost. Comparisons are made with other popular models like GoogleNet, VGG16, Squeezenet, and AlexNet. Metrics include accuracy, Million Mult-Adds (a measure of computational efficiency), and the number of parameters. The experiments include variations of the MobileNet architecture using different width and resolution multipliers. Models are trained in TensorFlow using the RMSprop optimizer with less regularization and data augmentation techniques compared to larger models.",
+      "results": "MobileNet achieves 70.6% accuracy on ImageNet with only 569 million Mult-Adds and 4.2 million parameters, compared to VGG16's 71.5% accuracy with 15.3 billion Mult-Adds and 138 million parameters. A reduced MobileNet (width multiplier of 0.5 and resolution of 160) achieves 60.2% accuracy with 76 million Mult-Adds, while Squeezenet reaches 57.5% with 1700 million Mult-Adds. MobileNet models demonstrate a strong balance of efficiency and performance across a range of applications, including fine-grained recognition and object detection.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "ImageNet Accuracy",
+          "value": "70.6%",
+          "condition": "1.0 MobileNet-224"
+        },
+        {
+          "metric": "Million Mult-Adds",
+          "value": "569",
+          "condition": "1.0 MobileNet-224"
+        },
+        {
+          "metric": "Million Parameters",
+          "value": "4.2",
+          "condition": "1.0 MobileNet-224"
+        },
+        {
+          "metric": "ImageNet Accuracy",
+          "value": "68.4%",
+          "condition": "0.75 MobileNet-224"
+        },
+        {
+          "metric": "Million Mult-Adds",
+          "value": "325",
+          "condition": "0.75 MobileNet-224"
+        },
+        {
+          "metric": "ImageNet Accuracy",
+          "value": "57.2%",
+          "condition": "AlexNet"
+        },
+        {
+          "metric": "Million Mult-Adds",
+          "value": "720",
+          "condition": "AlexNet"
+        },
+        {
+          "metric": "Mean AP",
+          "value": "88.7%",
+          "condition": "1.0 MobileNet-224 (Face attributes)"
+        }
+      ],
+      "quotes": [
+        "\"MobileNets are based on a streamlined architecture that uses depthwise separable convolutions to build light weight deep neural networks.\"",
+        "\"Depthwise separable convolution are made up of two layers: depthwise convolutions and pointwise convolutions.\""
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"The MobileNet model is based on depthwise separable convolutions which is a form of factorized convolutions.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses how to construct efficient neural network architectures, specifically MobileNets, for mobile and embedded vision applications where computational resources are limited. This is crucial as many applications, such as robotics and augmented reality, require real-time processing on devices with limited computational power. The authors focus on optimizing for latency while maintaining accuracy by using depthwise separable convolutions and introducing two global hyperparameters: width multiplier and resolution multiplier. This allows for flexible design choices based on application-specific constraints.\n\nMETHODOLOGY: MobileNets utilize depthwise separable convolutions to create lightweight neural networks. This technique separates the convolution operation into a depthwise convolution (applying a single filter per input channel) and a 1x1 pointwise convolution (combining the outputs of the depthwise convolution). The architecture introduces two hyperparameters, width multiplier and resolution multiplier, to effectively reduce the model size and computational load without significant loss of accuracy. The width multiplier thins the network uniformly at each layer, while the resolution multiplier reduces the input image size and thus the computational requirements across the network.\n\nEXPERIMENTAL SETUP: The MobileNet models are evaluated using the ImageNet dataset, showing the tradeoff between accuracy and computational cost. Comparisons are made with other popular models like GoogleNet, VGG16, Squeezenet, and AlexNet. Metrics include accuracy, Million Mult-Adds (a measure of computational efficiency), and the number of parameters. The experiments include variations of the MobileNet architecture using different width and resolution multipliers. Models are trained in TensorFlow using the RMSprop optimizer with less regularization and data augmentation techniques compared to larger models.\n\nRESULTS: MobileNet achieves 70.6% accuracy on ImageNet with only 569 million Mult-Adds and 4.2 million parameters, compared to VGG16's 71.5% accuracy with 15.3 billion Mult-Adds and 138 million parameters. A reduced MobileNet (width multiplier of 0.5 and resolution of 160) achieves 60.2% accuracy with 76 million Mult-Adds, while Squeezenet reaches 57.5% with 1700 million Mult-Adds. MobileNet models demonstrate a strong balance of efficiency and performance across a range of applications, including fine-grained recognition and object detection.\n\nKEY NUMBERS (verified to appear in the paper):\n- ImageNet Accuracy: 70.6% (1.0 MobileNet-224)\n- Million Mult-Adds: 569 (1.0 MobileNet-224)\n- Million Parameters: 4.2 (1.0 MobileNet-224)\n- ImageNet Accuracy: 68.4% (0.75 MobileNet-224)\n- Million Mult-Adds: 325 (0.75 MobileNet-224)\n- ImageNet Accuracy: 57.2% (AlexNet)\n- Million Mult-Adds: 720 (AlexNet)\n- Mean AP: 88.7% (1.0 MobileNet-224 (Face attributes))\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"\"MobileNets are based on a streamlined architecture that uses depthwise separable convolutions to build light weight deep neural networks.\"\"\n- \"\"Depthwise separable convolution are made up of two layers: depthwise convolutions and pointwise convolutions.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2612445135",
+      "cited_by_count": 27258
+    }
+  },
+  {
+    "title": "Optimizing Convolutional Neural Networks for Image Classification on Resource-Constrained Microcontroller Units",
+    "paper_id": "https://doi.org/10.3390/computers13070173",
+    "arxiv_id": "https://doi.org/10.3390/computers13070173",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Susanne Brockmann",
+      "Tim Schlippe"
+    ],
+    "abstract": "Running machine learning algorithms for image classification locally on small, cheap, and low-power microcontroller units (MCUs) has advantages in terms of bandwidth, inference time, energy, reliability, and privacy for different applications. Therefore, TinyML focuses on deploying neural networks on MCUs with random access memory sizes between 2 KB and 512 KB and read-only memory storage capacities between 32 KB and 2 MB. Models designed for high-end devices are usually ported to MCUs using model scaling factors provided by the model architecture’s designers. However, our analysis shows that this naive approach of substantially scaling down convolutional neural networks (CNNs) for image classification using such default scaling factors results in suboptimal performance. Consequently, in this paper we present a systematic strategy for efficiently scaling down CNN model architectures to run on MCUs. Moreover, we present our CNN Analyzer, a dashboard-based tool for determining optimal CNN model architecture scaling factors for the downscaling strategy by gaining layer-wise insights into the model architecture scaling factors that drive model size, peak memory, and inference time. Using our strategy, we were able to introduce additional new model architecture scaling factors for MobileNet v1, MobileNet v2, MobileNet v3, and ShuffleNet v2 and to optimize these model architectures. Our best model variation outperforms the MobileNet v1 version provided in the MLPerf Tiny Benchmark on the Visual Wake Words image classification task, reducing the model size by 20.5% while increasing the accuracy by 4.0%.",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper discusses the optimization of traditional CNN architectures specifically for image classification on resource-constrained microcontrollers, aligning well with the subtopic."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "How can convolutional neural networks (CNNs) be optimized for image classification tasks on resource-constrained microcontroller units (MCUs)? This question is significant because implementing CNNs on small, low-power MCUs could improve bandwidth, inference time, energy consumption, reliability, and privacy for various applications. The study is motivated by the observation that naive downscaling of CNNs using default model scaling factors leads to suboptimal performance.",
+      "methodology": "The paper introduces a systematic strategy for scaling down CNN model architectures to efficiently operate on MCUs. This method involves using the CNN Analyzer, a dashboard-based tool that provides layer-wise insights on model architecture scaling factors influencing model size, peak memory, and inference time. This tool is used to develop additional scaling factors for model architectures like MobileNet v1, v2, v3, and ShuffleNet v2.",
+      "experimental_setup": "The research primarily uses the Visual Wake Words image classification task as the benchmark for assessing model performance. Comparative analyses are conducted against standard MobileNet versions from the MLPerf Tiny Benchmark. The focus is on managing constraints typical of MCUs, implying assessments of model size, memory usage, and accuracy.",
+      "results": "The optimized versions of the CNN architectures show a reduction in model size by 20.5% while enhancing the accuracy by 4.0% over the MobileNet v1 provided in the MLPerf Tiny Benchmark on the Visual Wake Words task. These outcomes illustrate the feasibility and benefits of the proposed scaling strategy in resource-constrained environments.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "model size reduction",
+          "value": "20.5%",
+          "condition": "Optimized MobileNet v1"
+        },
+        {
+          "metric": "accuracy increase",
+          "value": "4.0%",
+          "condition": "Optimized MobileNet v1"
+        },
+        {
+          "metric": "RAM",
+          "value": "2 KB to 512 KB",
+          "condition": "MCUs constraints"
+        },
+        {
+          "metric": "ROM",
+          "value": "32 KB to 2 MB",
+          "condition": "MCUs constraints"
+        }
+      ],
+      "quotes": [
+        "Reducing the model size by 20.5% while increasing the accuracy by 4.0%."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: How can convolutional neural networks (CNNs) be optimized for image classification tasks on resource-constrained microcontroller units (MCUs)? This question is significant because implementing CNNs on small, low-power MCUs could improve bandwidth, inference time, energy consumption, reliability, and privacy for various applications. The study is motivated by the observation that naive downscaling of CNNs using default model scaling factors leads to suboptimal performance.\n\nMETHODOLOGY: The paper introduces a systematic strategy for scaling down CNN model architectures to efficiently operate on MCUs. This method involves using the CNN Analyzer, a dashboard-based tool that provides layer-wise insights on model architecture scaling factors influencing model size, peak memory, and inference time. This tool is used to develop additional scaling factors for model architectures like MobileNet v1, v2, v3, and ShuffleNet v2.\n\nEXPERIMENTAL SETUP: The research primarily uses the Visual Wake Words image classification task as the benchmark for assessing model performance. Comparative analyses are conducted against standard MobileNet versions from the MLPerf Tiny Benchmark. The focus is on managing constraints typical of MCUs, implying assessments of model size, memory usage, and accuracy.\n\nRESULTS: The optimized versions of the CNN architectures show a reduction in model size by 20.5% while enhancing the accuracy by 4.0% over the MobileNet v1 provided in the MLPerf Tiny Benchmark on the Visual Wake Words task. These outcomes illustrate the feasibility and benefits of the proposed scaling strategy in resource-constrained environments.\n\nKEY NUMBERS (verified to appear in the paper):\n- model size reduction: 20.5% (Optimized MobileNet v1)\n- accuracy increase: 4.0% (Optimized MobileNet v1)\n- RAM: 2 KB to 512 KB (MCUs constraints)\n- ROM: 32 KB to 2 MB (MCUs constraints)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"Reducing the model size by 20.5% while increasing the accuracy by 4.0%.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computers",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4400640658",
+      "cited_by_count": 22
+    }
+  },
+  {
+    "title": "Transforming Traditional Neural Networks into Neuromorphic Quantum-Cognitive Models: A Tutorial with Applications",
+    "paper_id": "https://arxiv.org/abs/2503.07681",
+    "arxiv_id": "https://arxiv.org/abs/2503.07681",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "quant-ph"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Milan Maksimovic",
+      "Ivan S. Maksymov"
+    ],
+    "abstract": "Quantum technologies are increasingly pervasive, underpinning the operation of numerous electronic, optical and medical devices. Today, we are also witnessing rapid advancements in quantum computing and communication. However, access to quantum technologies in computation remains largely limited to professionals in research organisations and high-tech industries. This paper demonstrates how traditional neural networks can be transformed into neuromorphic quantum models, enabling anyone with a basic understanding of undergraduate-level machine learning to create quantum-inspired models that mimic the functioning of the human brain -- all using a standard laptop. We present several examples of these quantum machine learning transformations and explore their potential applications, aiming to make quantum technology more accessible and practical for broader use. The examples discussed in this paper include quantum-inspired analogues of feedforward neural networks, recurrent neural networks, Echo State Network reservoir computing and Bayesian neural networks, demonstrating that a quantum approach can both optimise the training process and equip the models with certain human-like cognitive characteristics.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on transforming neural networks into neuromorphic quantum models, unrelated to microcontrollers or traditional architectures on resource-constrained devices."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Understanding Vector-Valued Neural Networks and Their Relationship with Real and Hypercomplex-Valued Neural Networks",
+    "paper_id": "https://arxiv.org/abs/2309.07716",
+    "arxiv_id": "https://arxiv.org/abs/2309.07716",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.NE"
+    ],
+    "published_year": 2023,
+    "authors": [
+      "Marcos Eduardo Valle"
+    ],
+    "abstract": "Despite the many successful applications of deep learning models for multidimensional signal and image processing, most traditional neural networks process data represented by (multidimensional) arrays of real numbers. The intercorrelation between feature channels is usually expected to be learned from the training data, requiring numerous parameters and careful training. In contrast, vector-valued neural networks are conceived to process arrays of vectors and naturally consider the intercorrelation between feature channels. Consequently, they usually have fewer parameters and often undergo more robust training than traditional neural networks. This paper aims to present a broad framework for vector-valued neural networks, referred to as V-nets. In this context, hypercomplex-valued neural networks are regarded as vector-valued models with additional algebraic properties. Furthermore, this paper explains the relationship between vector-valued and traditional neural networks. Precisely, a vector-valued neural network can be obtained by placing restrictions on a real-valued model to consider the intercorrelation between feature channels. Finally, we show how V-nets, including hypercomplex-valued neural networks, can be implemented in current deep-learning libraries as real-valued networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses vector-valued neural networks, not traditional architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Hyperparameter Optimization in Binary Communication Networks for Neuromorphic Deployment",
+    "paper_id": "https://arxiv.org/abs/2005.04171",
+    "arxiv_id": "https://arxiv.org/abs/2005.04171",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE",
+      "cs.LG"
+    ],
+    "published_year": 2020,
+    "authors": [
+      "Maryam Parsa",
+      "Catherine D. Schuman",
+      "Prasanna Date",
+      "Derek C. Rose",
+      "Bill Kay",
+      "J. Parker Mitchell",
+      "Steven R. Young",
+      "Ryan Dellana",
+      "William Severa",
+      "Thomas E. Potok",
+      "Kaushik Roy"
+    ],
+    "abstract": "Training neural networks for neuromorphic deployment is non-trivial. There have been a variety of approaches proposed to adapt back-propagation or back-propagation-like algorithms appropriate for training. Considering that these networks often have very different performance characteristics than traditional neural networks, it is often unclear how to set either the network topology or the hyperparameters to achieve optimal performance. In this work, we introduce a Bayesian approach for optimizing the hyperparameters of an algorithm for training binary communication networks that can be deployed to neuromorphic hardware. We show that by optimizing the hyperparameters on this algorithm for each dataset, we can achieve improvements in accuracy over the previous state-of-the-art for this algorithm on each dataset (by up to 15 percent). This jump in performance continues to emphasize the potential when converting traditional neural networks to binary communication applicable to neuromorphic hardware.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on hyperparameter optimization for neuromorphic hardware, not on neural architecture design for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Predicting VCSEL Emission Properties Using Transformer Neural Networks",
+    "paper_id": "https://arxiv.org/abs/2407.06039",
+    "arxiv_id": "https://arxiv.org/abs/2407.06039",
+    "source": "arxiv",
+    "categories": [
+      "cond-mat.dis-nn",
+      "cond-mat.mes-hall"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Aleksei V. Belonovskii",
+      "Elizaveta I. Girshova",
+      "Erkki Lähderanta",
+      "Mikhail Kaliteevski"
+    ],
+    "abstract": "This study presents an innovative approach to predicting VCSEL emission characteristics using transformer neural networks. We demonstrate how to modify the transformer neural network for applications in physics. Our model achieved high accuracy in predicting parameters such as VCSEL's eigenenergy, quality factor, and threshold material gain, based on the laser's structure. This model trains faster and predicts more accurately compared to traditional neural networks. The transformer architecture we propose is also suitable for applications in other fields. A demo version is available for testing at https://abelonovskii.github.io/opto-transformer/.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on transformer networks for predicting VCSEL emission properties in physics, unrelated to neural architecture design for image classification on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Obtaining Membership Functions from a Neuron Fuzzy System extended by Kohonen Network",
+    "paper_id": "https://arxiv.org/abs/cs/0503078",
+    "arxiv_id": "https://arxiv.org/abs/cs/0503078",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE"
+    ],
+    "published_year": 2005,
+    "authors": [
+      "Angelo Luis Pagliosa",
+      "Claudio Cesar de Sa",
+      "Fernando D. Sasse"
+    ],
+    "abstract": "  This article presents the Neo-Fuzzy-Neuron Modified by Kohonen Network (NFN-MK), an hybrid computational model that combines fuzzy system technique and artificial neural networks. Its main task consists in the automatic generation of membership functions, in particular, triangle forms, aiming a dynamic modeling of a system. The model is tested by simulating real systems, here represented by a nonlinear mathematical function. Comparison with the results obtained by traditional neural networks, and correlated studies of neurofuzzy systems applied in system identification area, shows that the NFN-MK model has a similar performance, despite its greater simplicity.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on a hybrid computational model using fuzzy systems, unrelated to neural architecture design for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Hybrid deep additive neural networks",
+    "paper_id": "https://arxiv.org/abs/2411.09175",
+    "arxiv_id": "https://arxiv.org/abs/2411.09175",
+    "source": "arxiv",
+    "categories": [
+      "stat.ML",
+      "cs.LG"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Gyu Min Kim",
+      "Jeong Min Jeon"
+    ],
+    "abstract": "Traditional neural networks (multi-layer perceptrons) have become an important tool in data science due to their success across a wide range of tasks. However, their performance is sometimes unsatisfactory, and they often require a large number of parameters, primarily due to their reliance on the linear combination structure. Meanwhile, additive regression has been a popular alternative to linear regression in statistics. In this work, we introduce novel deep neural networks that incorporate the idea of additive regression. Our neural networks share architectural similarities with Kolmogorov-Arnold networks but are based on simpler yet flexible activation and basis functions. Additionally, we introduce several hybrid neural networks that combine this architecture with that of traditional neural networks. We derive their universal approximation properties and demonstrate their effectiveness through simulation studies and a real-data application. The numerical results indicate that our neural networks generally achieve better performance than traditional neural networks while using fewer parameters.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses novel deep additive neural networks rather than traditional architectures and lacks a focus on microcontroller constraints."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "SpikeAtConv: An Integrated Spiking-Convolutional Attention Architecture for Energy-Efficient Neuromorphic Vision Processing",
+    "paper_id": "https://arxiv.org/abs/2411.17439",
+    "arxiv_id": "https://arxiv.org/abs/2411.17439",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Wangdan Liao",
+      "Weidong Wang"
+    ],
+    "abstract": "Spiking Neural Networks (SNNs) offer a biologically inspired alternative to conventional artificial neural networks, with potential advantages in power efficiency due to their event-driven computation. Despite their promise, SNNs have yet to achieve competitive performance on complex visual tasks, such as image classification. This study introduces a novel SNN architecture designed to enhance computational efficacy and task accuracy. The architecture features optimized pulse modules that facilitate the processing of spatio-temporal patterns in visual data, aiming to reconcile the computational demands of high-level vision tasks with the energy-efficient processing of SNNs. Our evaluations on standard image classification benchmarks indicate that the proposed architecture narrows the performance gap with traditional neural networks, providing insights into the design of more efficient and capable neuromorphic computing systems.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on spiking neural networks and neuromorphic computing, which are different from traditional neural architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Exploiting Heterogeneity in Timescales for Sparse Recurrent Spiking Neural Networks for Energy-Efficient Edge Computing",
+    "paper_id": "https://arxiv.org/abs/2407.06452",
+    "arxiv_id": "https://arxiv.org/abs/2407.06452",
+    "source": "arxiv",
+    "categories": [
+      "cs.NE",
+      "cs.AI"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Biswadeep Chakraborty",
+      "Saibal Mukhopadhyay"
+    ],
+    "abstract": "Spiking Neural Networks (SNNs) represent the forefront of neuromorphic computing, promising energy-efficient and biologically plausible models for complex tasks. This paper weaves together three groundbreaking studies that revolutionize SNN performance through the introduction of heterogeneity in neuron and synapse dynamics. We explore the transformative impact of Heterogeneous Recurrent Spiking Neural Networks (HRSNNs), supported by rigorous analytical frameworks and novel pruning methods like Lyapunov Noise Pruning (LNP). Our findings reveal how heterogeneity not only enhances classification performance but also reduces spiking activity, leading to more efficient and robust networks. By bridging theoretical insights with practical applications, this comprehensive summary highlights the potential of SNNs to outperform traditional neural networks while maintaining lower computational costs. Join us on a journey through the cutting-edge advancements that pave the way for the future of intelligent, energy-efficient neural computing.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on spiking neural networks and energy efficiency, which is a different approach than traditional architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Hello Edge: Keyword Spotting on Microcontrollers",
+    "paper_id": "https://arxiv.org/abs/1711.07128",
+    "arxiv_id": "https://arxiv.org/abs/1711.07128",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Yundong Zhang",
+      "Naveen Suda",
+      "Liangzhen Lai",
+      "Vikas Chandra"
+    ],
+    "abstract": "Keyword spotting (KWS) is a critical component for enabling speech based user interactions on smart devices. It requires real-time response and high accuracy for good user experience. Recently, neural networks have become an attractive choice for KWS architecture because of their superior accuracy compared to traditional speech processing algorithms. Due to its always-on nature, KWS application has highly constrained power budget and typically runs on tiny microcontrollers with limited memory and compute capability. The design of neural network architecture for KWS must consider these constraints. In this work, we perform neural network architecture evaluation and exploration for running KWS on resource-constrained microcontrollers. We train various neural network architectures for keyword spotting published in literature to compare their accuracy and memory/compute requirements. We show that it is possible to optimize these neural network architectures to fit within the memory and compute constraints of microcontrollers without sacrificing accuracy. We further explore the depthwise separable convolutional neural network (DS-CNN) and compare it against other neural network architectures. DS-CNN achieves an accuracy of 95.4%, which is ~10% higher than the DNN model with similar number of parameters.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on keyword spotting, not image classification, making it weakly related despite using neural architectures on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2769912137",
+      "cited_by_count": 539
+    }
+  },
+  {
+    "title": "Neural Network Quantization for Microcontrollers: A Comprehensive Survey of Methods, Platforms, and Applications",
+    "paper_id": "https://arxiv.org/abs/2508.15008",
+    "arxiv_id": "https://arxiv.org/abs/2508.15008",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Hamza A. Abushahla",
+      "Dara Varam",
+      "Ariel Justine N. Panopio",
+      "Mohamed I. AlHajri"
+    ],
+    "abstract": "The deployment of Quantized Neural Networks (QNNs) on resource-constrained edge devices, such as microcontrollers (MCUs), introduces fundamental challenges in balancing model performance, computational complexity, and memory constraints. Tiny Machine Learning (TinyML) addresses these issues by jointly advancing machine learning algorithms, hardware architectures, and software optimization techniques to enable deep neural network inference on embedded systems. This survey provides a hardware-oriented perspective on neural network quantization, systematically reviewing the quantization methods most relevant to MCUs and extreme-edge devices. Particular emphasis is placed on the critical trade-offs between model performance and the capabilities of MCU-class hardware, including memory hierarchies, numerical representations, and accelerator support. The survey further reviews contemporary MCU hardware platforms, including ARM-based and RISC-V-based designs, as well as MCUs integrating neural processing units (NPUs) for low-precision inference, together with the supporting software stacks. In addition, we analyze real-world deployments of quantized models on MCUs and consolidate the application domains in which such systems are used. Finally, we discuss open challenges and outline promising future directions toward scalable, energy-efficient, and sustainable AI deployment on edge devices.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on quantization methods for MCUs rather than traditional neural architectures."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4415090260",
+      "cited_by_count": 18
+    }
+  },
+  {
+    "title": "APPLICATION OF NEURAL NETWORKS FOR ROBOTICS CONTROL ON THE RP2040 MICROCONTROLLER USING LITERT",
+    "paper_id": "https://doi.org/10.58225/engineeringmechanics.2025-2-12-16",
+    "arxiv_id": "https://doi.org/10.58225/engineeringmechanics.2025-2-12-16",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 1996,
+    "authors": [
+      "Nuru Dashdamirli"
+    ],
+    "abstract": "Bringing artificial intelligence (AI) to embedded devices is a significant step forward for robotics, as the frontier of AI is moving from large data centers to small everyday devices with TinyML. This study investigates the practical implementation of neural networks for robotics control on the Raspberry Pi RP2040, a popular low-cost microcontroller. The work demonstrates how to bridge the gap between AI model development and on-device execution by using the LiteRT technology, a runtime environment specifically designed for hardware platforms with limited resources. The integration of the LiteRT platform enables embedded systems to achieve real-time inference. The work presents a workflow for successfully running neural networks for a real-time autonomous navigation system in a simple two-wheeled robot with an ultrasonic sensor mounted on a servo. The findings confirm that the RP2040 is a highly effective platform for edge AI applications, providing an excellent balance between computational performance and power usage, making it suitable for battery-powered applications. This work also provides a roadmap for engineers and researchers aiming to build intelligent standalone robotic systems on resource-constrained hardware. The study mainly focuses on deploying neural networks in microcontrollers, using the dual-core architecture of the RP2040 microcontroller to separate robot control from neural inference tasks.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on robotics control with microcontrollers, which differs from image classification, the main subject of the literature review."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Engineering mechanics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7211925611",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Li-Ion Batteries Parameter Estimation With Tiny Neural Networks Embedded on Intelligent IoT Microcontrollers",
+    "paper_id": "https://doi.org/10.1109/access.2020.3007046",
+    "arxiv_id": "https://doi.org/10.1109/access.2020.3007046",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Giulia Crocioni",
+      "Danilo Pietro Pau",
+      "Jean-Michel Delorme",
+      "Giambattista Gruosso"
+    ],
+    "abstract": "Lithium-ion (Li-Ion) batteries are rechargeable batteries which can maximize battery lifespan thanks to their chemical abilities, at the same time increasing power energy density. For these reasons, Li-Ion batteries have earned considerable popularity, and they are widely used both in mobile computing devices (e.g. smartphones and smartwatches) and automotive systems (e.g. hybrid and electric vehicles). A fundamental parameter for battery health monitoring is the State of Health (SoH), which is computed from the maximum releasable capacity, and which represents battery functionality in energy storage and delivery. Among the most used data-driven approaches are Machine Learning (ML) algorithms, such as Support Vector Machines (SVMs), Random Forest (RF) regressions, and Artificial Neural Networks (ANNs). This article presents a comparison of different ML algorithms for estimating maximum releasable capacity of Li-Ion batteries, with a special focus on the implementation of both Forward and Recurrent ANNs (FNNs and RNNs, respectively), using prognostic Li-Ion battery data sets provided by the National Aeronautics and Space Administration (NASA). After an evaluation of models performances in terms of RMSE and MAE, STM32Cube.AI tool was used to convert pre-trained ANNs to optimized ANSI C code for STM32 microcontrollers (MCUs), and to profile their complexity automatically. Finally, in order to decrease models size with minimal accuracy loss, the implemented ANNs were quantized via STM32Cube.AI, converting weights and activations from 32-bit floating-point to 8-bit integer precision. TensorFlow Lite for Microcontrollers (TFLM) was used as benchmark in the analysis and validation of both non-quantized and quantized models, and the performances obtained via STM32Cube.AI and TFLM were compared.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "Focuses on battery parameter estimation in IoT rather than neural architecture design for image classification."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3039184636",
+      "cited_by_count": 103
+    }
+  },
+  {
+    "title": "Characterization of Neural Networks Automatically Mapped on Automotive-grade Microcontrollers",
+    "paper_id": "https://arxiv.org/abs/2103.00201",
+    "arxiv_id": "https://arxiv.org/abs/2103.00201",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Giulia Crocioni",
+      "Giambattista Gruosso",
+      "Danilo Pietro Pau",
+      "Davide Denaro",
+      "Luigi Zambrano",
+      "Giuseppe di Giore"
+    ],
+    "abstract": "Nowadays, Neural Networks represent a major expectation for the realization of powerful Deep Learning algorithms, which can determine several physical systems' behaviors and operations. Computational resources required for model, training, and running are large, especially when related to the amount of data that Neural Networks typically need to generalize. The latest TinyML technologies allow integrating pre-trained models on embedded systems, allowing making computing at the edge faster, cheaper, and safer. Although these technologies originated in the consumer and industrial worlds, many sectors can greatly benefit from them, such as the automotive industry. In this paper, we present a framework for implementing Neural Network-based models on a family of automotive Microcontrollers, showing their efficiency in two case studies applied to vehicles: intrusion detection on the Controller Area Network bus and residual capacity estimation in Lithium-Ion batteries, widely used in Electric Vehicles.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses neural networks on automotive-grade microcontrollers, which is related but focuses on a specific domain rather than general architecture design for image classification."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W3131211197",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Decentralized Distributed Sequential Neural Networks Inference on Low-Power Microcontrollers in Wireless Sensor Networks: A Predictive Maintenance Case Study",
+    "paper_id": "https://doi.org/10.3390/s25154595",
+    "arxiv_id": "https://doi.org/10.3390/s25154595",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Yernazar Bolat",
+      "Iain D. Murray",
+      "Yifei Ren",
+      "Nasim Ferdosian"
+    ],
+    "abstract": "The growing adoption of IoT applications has led to increased use of low-power microcontroller units (MCUs) for energy-efficient, local data processing. However, deploying deep neural networks (DNNs) on these constrained devices is challenging due to limitations in memory, computational power, and energy. Traditional methods like cloud-based inference and model compression often incur bandwidth, privacy, and accuracy trade-offs. This paper introduces a novel Decentralized Distributed Sequential Neural Network (DDSNN) designed for low-power MCUs in Tiny Machine Learning (TinyML) applications. Unlike the existing methods that rely on centralized cluster-based approaches, DDSNN partitions a pre-trained LeNet across multiple MCUs, enabling fully decentralized inference in wireless sensor networks (WSNs). We validate DDSNN in a real-world predictive maintenance scenario, where vibration data from an industrial pump is analyzed in real-time. The experimental results demonstrate that DDSNN achieves 99.01% accuracy, explicitly maintaining the accuracy of the non-distributed baseline model and reducing inference latency by approximately 50%, highlighting its significant enhancement over traditional, non-distributed approaches, demonstrating its practical feasibility under realistic operating conditions.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on a decentralized approach for neural network inference on microcontrollers in IoT and predictive maintenance, not on traditional neural architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Sensors",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4412629217",
+      "cited_by_count": 8
+    }
+  },
+  {
+    "title": "Smart Cognitive IoT Devices Using Multi-Layer Perception Neural Network on Limited Microcontroller",
+    "paper_id": "https://doi.org/10.3390/s22145106",
+    "arxiv_id": "https://doi.org/10.3390/s22145106",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Mahmoud Hussein",
+      "Yehia Sayed Mohammed",
+      "A. I. A. Galal",
+      "Emad Abd-Elrahman",
+      "Mohamed Zorkany"
+    ],
+    "abstract": "The Internet of Things (IoT) era is mainly dependent on the word \"Smart\", such as smart cities, smart homes, and smart cars. This aspect can be achieved through the merging of machine learning algorithms with IoT computing models. By adding the Artificial Intelligence (AI) algorithms to IoT, the result is the Cognitive IoT (CIoT). In the automotive industry, many researchers worked on self-diagnosis systems using deep learning, but most of them performed this process on the cloud due to the hardware limitations of the end-devices, and the devices obtain the decision via the cloud servers. Others worked with simple traditional algorithms of machine learning to solve these limitations of the processing capabilities of the end-devices. In this paper, a self-diagnosis smart device is introduced with fast responses and little overhead using the Multi-Layer Perceptron Neural Network (MLP-NN) as a deep learning technique. The MLP-NN learning stage is performed using a Tensorflow framework to generate an MLP model's parameters. Then, the MLP-NN model is implemented using these model's parameters on a low cost end-device such as ARM Cortex-M Series architecture. After implementing the MLP-NN model, the IoT implementation is built to publish the decision results. With the proposed implemented method for the smart device, the output decision based on sensors values can be taken by the IoT node itself without returning to the cloud. For comparison, another solution is proposed for the cloud-based architecture, where the MLP-NN model is implemented on Cloud. The results clarify a successful implemented MLP-NN model for little capabilities end-devices, where the smart device solution has a lower traffic and latency than the cloud-based solution.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on IoT and self-diagnosis in the automotive industry using MLP-NN, not on general image classification architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Sensors",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4284695659",
+      "cited_by_count": 16
+    }
+  },
+  {
+    "title": "Monocular Depth Perception on Microcontrollers for Edge Applications",
+    "paper_id": "https://doi.org/10.1109/tcsvt.2021.3077395",
+    "arxiv_id": "https://doi.org/10.1109/tcsvt.2021.3077395",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Valentino Peluso",
+      "Antonio Cipolletta",
+      "Andrea Calimera",
+      "Matteo Poggi",
+      "Fabio Tosi",
+      "Filippo Aleotti",
+      "Stefano Mattoccia"
+    ],
+    "abstract": "Depth estimation is crucial in several computer vision applications, and a recent trend in this field aims at inferring such a cue from a single camera. Unfortunately, despite the compelling results achieved, state-of-the-art monocular depth estimation methods are computationally demanding, thus precluding their practical deployment in several application contexts characterized by low-power constraints. Therefore, in this paper, we propose a lightweight Convolutional Neural Network based on a shallow pyramidal architecture, referred to as$\\mu $PyD-Net, enabling monocular depth estimation on microcontrollers. The network is trained in a peculiar self-supervised manner leveraging proxy labels obtained through a traditional stereo algorithm. Moreover, we propose optimization strategies aimed at performing computations with quantized 8-bit data and map the high-level description of the network to low-level layers optimized for the target microcontroller architecture. Exhaustive experimental results on standard datasets and an in-depth evaluation with a device belonging to the popular Arm Cortex-M family confirm that obtaining sufficiently accurate monocular depth estimation on microcontrollers is feasible. To the best of our knowledge, our proposal is the first one enabling such remarkable achievement, paving the way for the deployment of monocular depth cues onto the tiny end-nodes of distributed sensor networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on monocular depth estimation, not image classification, making it weakly related to the main topic."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Circuits and Systems for Video Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3161426305",
+      "cited_by_count": 17
+    }
+  },
+  {
+    "title": "Wireless Communications Through Reconfigurable Intelligent Surfaces",
+    "paper_id": "https://arxiv.org/abs/1906.09490",
+    "arxiv_id": "https://arxiv.org/abs/1906.09490",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Ertuğrul Başar",
+      "Marco Di Renzo",
+      "Julien de Rosny",
+      "Merouane Abdelkader Debbah",
+      "Mohamed‐Slim Alouini",
+      "Rui Zhang"
+    ],
+    "abstract": "The future of mobile communications looks exciting with the potential new use cases and challenging requirements of future 6th generation (6G) and beyond wireless networks. Since the beginning of the modern era of wireless communications, the propagation medium has been perceived as a randomly behaving entity between the transmitter and the receiver, which degrades the quality of the received signal due to the uncontrollable interactions of the transmitted radio waves with the surrounding objects. The recent advent of reconfigurable intelligent surfaces in wireless communications enables, on the other hand, network operators to control the scattering, reflection, and refraction characteristics of the radio waves, by overcoming the negative effects of natural wireless propagation. Recent results have revealed that reconfigurable intelligent surfaces can effectively control the wavefront, e.g., the phase, amplitude, frequency, and even polarization, of the impinging signals without the need of complex decoding, encoding, and radio frequency processing operations. Motivated by the potential of this emerging technology, the present article is aimed to provide the readers with a detailed overview and historical perspective on state-of-the-art solutions, and to elaborate on the fundamental differences with other technologies, the most important open research issues to tackle, and the reasons why the use of reconfigurable intelligent surfaces necessitates to rethink the communication-theoretic models currently employed in wireless networks. This article also explores theoretical performance limits of reconfigurable intelligent surface-assisted communication systems using mathematical techniques and elaborates on the potential use cases of intelligent surfaces in 6G and beyond wireless networks.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on wireless communications and reconfigurable intelligent surfaces, unrelated to neural architecture design for image classification on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2968810373",
+      "cited_by_count": 3495
+    }
+  },
+  {
+    "title": "A review of wearable sensors and systems with application in rehabilitation",
+    "paper_id": "https://doi.org/10.1186/1743-0003-9-21",
+    "arxiv_id": "https://doi.org/10.1186/1743-0003-9-21",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2012,
+    "authors": [
+      "Shyamal Patel",
+      "Hyung Park",
+      "Paolo Bonato",
+      "Leighton E. Chan",
+      "Mary McIntyre Rodgers"
+    ],
+    "abstract": "The aim of this review paper is to summarize recent developments in the field of wearable sensors and systems that are relevant to the field of rehabilitation. The growing body of work focused on the application of wearable technology to monitor older adults and subjects with chronic conditions in the home and community settings justifies the emphasis of this review paper on summarizing clinical applications of wearable technology currently undergoing assessment rather than describing the development of new wearable sensors and systems. A short description of key enabling technologies (i.e. sensor technology, communication technology, and data analysis techniques) that have allowed researchers to implement wearable systems is followed by a detailed description of major areas of application of wearable technology. Applications described in this review paper include those that focus on health and wellness, safety, home rehabilitation, assessment of treatment efficacy, and early detection of disorders. The integration of wearable and ambient sensors is discussed in the context of achieving home monitoring of older adults and subjects with chronic conditions. Future work required to advance the field toward clinical deployment of wearable sensors and systems is discussed.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on wearable sensors for rehabilitation, not neural architecture design for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "review",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of NeuroEngineering and Rehabilitation",
+      "publication_types": [
+        "review"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2131368080",
+      "cited_by_count": 2606
+    }
+  },
+  {
+    "title": "Digital Twin: Values, Challenges and Enablers From a Modeling Perspective",
+    "paper_id": "https://arxiv.org/abs/1910.01719",
+    "arxiv_id": "https://arxiv.org/abs/1910.01719",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Adil Rasheed",
+      "Omer San",
+      "Trond Kvamsdal"
+    ],
+    "abstract": "Digital twin can be defined as a virtual representation of a physical asset enabled through data and simulators for real-time prediction, optimization, monitoring, controlling, and improved decision making. Recent advances in computational pipelines, multiphysics solvers, artificial intelligence, big data cybernetics, data processing and management tools bring the promise of digital twins and their impact on society closer to reality. Digital twinning is now an important and emerging trend in many applications. Also referred to as a computational megamodel, device shadow, mirrored system, avatar or a synchronized virtual prototype, there can be no doubt that a digital twin plays a transformative role not only in how we design and operate cyber-physical intelligent systems, but also in how we advance the modularity of multi-disciplinary systems to tackle fundamental barriers not addressed by the current, evolutionary modeling practices. In this work, we review the recent status of methodologies and techniques related to the construction of digital twins mostly from a modeling perspective. Our aim is to provide a detailed coverage of the current challenges and enabling technologies along with recommendations and reflections for various stakeholders.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper discusses digital twins from a modeling perspective, which is not relevant to neural architecture design for image classification on resource-constrained microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3003667836",
+      "cited_by_count": 2339
+    }
+  },
+  {
+    "title": "Deep Learning for Anomaly Detection: A Survey",
+    "paper_id": "https://arxiv.org/abs/1901.03407",
+    "arxiv_id": "https://arxiv.org/abs/1901.03407",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Raghavendra Chalapathy",
+      "Sanjay Chawla"
+    ],
+    "abstract": "Anomaly detection is an important problem that has been well-studied within diverse research areas and application domains. The aim of this survey is two-fold, firstly we present a structured and comprehensive overview of research methods in deep learning-based anomaly detection. Furthermore, we review the adoption of these methods for anomaly across various application domains and assess their effectiveness. We have grouped state-of-the-art research techniques into different categories based on the underlying assumptions and approach adopted. Within each category we outline the basic anomaly detection technique, along with its variants and present key assumptions, to differentiate between normal and anomalous behavior. For each category, we present we also present the advantages and limitations and discuss the computational complexity of the techniques in real application domains. Finally, we outline open issues in research and challenges faced while adopting these techniques.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on anomaly detection using deep learning, which is not related to neural architecture design for image classification on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2910068345",
+      "cited_by_count": 2033
+    }
+  },
+  {
+    "title": "Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition",
+    "paper_id": "https://arxiv.org/abs/1804.03209",
+    "arxiv_id": "https://arxiv.org/abs/1804.03209",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Warden Pete"
+    ],
+    "abstract": "Describes an audio dataset of spoken words designed to help train and evaluate keyword spotting systems. Discusses why this task is an interesting challenge, and why it requires a specialized dataset that is different from conventional datasets used for automatic speech recognition of full sentences. Suggests a methodology for reproducible and comparable accuracy metrics for this task. Describes how the data was collected and verified, what it contains, previous versions and properties. Concludes by reporting baseline results of models trained on this dataset.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on speech recognition datasets, unrelated to neural architecture design for image classification."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2797583228",
+      "cited_by_count": 1932
+    }
+  },
+  {
+    "title": "Toward Runtime-Throttleable Neural Networks",
+    "paper_id": "https://arxiv.org/abs/1905.13179",
+    "arxiv_id": "https://arxiv.org/abs/1905.13179",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "stat.ML"
+    ],
+    "published_year": 2019,
+    "authors": [
+      "Jesse Hostetler"
+    ],
+    "abstract": "As deep neural network (NN) methods have matured, there has been increasing interest in deploying NN solutions to \"edge computing\" platforms such as mobile phones or embedded controllers. These platforms are often resource-constrained, especially in energy storage and power, but state-of-the-art NN architectures are designed with little regard for resource use. Existing techniques for reducing the resource footprint of NN models produce static models that occupy a single point in the trade-space between performance and resource use. This paper presents an approach to creating runtime-throttleable NNs that can adaptively balance performance and resource use in response to a control signal. Throttleable networks allow intelligent resource management, for example by allocating fewer resources in \"easy\" conditions or when battery power is low. We describe a generic formulation of throttling via block-level gating, apply it to create throttleable versions of several standard CNN architectures, and demonstrate that our approach allows smooth performance throttling over a wide range of operating points in image classification and object detection tasks, with only a small loss in peak accuracy.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses making traditional CNN architectures throttleable on resource-constrained devices, but focuses on a general adaptive technique rather than traditional architectures for microcontrollers specifically."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Compound and Parallel Modes of Tropical Convolutional Neural Networks",
+    "paper_id": "https://arxiv.org/abs/2504.06881",
+    "arxiv_id": "https://arxiv.org/abs/2504.06881",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.AI"
+    ],
+    "published_year": 2025,
+    "authors": [
+      "Mingbo Li",
+      "Liying Liu",
+      "Charles Wiranto",
+      "Ye Luo"
+    ],
+    "abstract": "Convolutional neural networks (CNNs) are foundational to many state-of-the-art computer vision systems, yet their reliance on multiplication-intensive computations poses challenges for deployment on resource-constrained devices. While tropical convolutional neural networks (TCNNs) reduce this computational burden by replacing multiplications with cheaper min/maxplus operations, they often do so at the cost of reduced model accuracy. To address this tradeoff, we introduce two novel extensions of tropical convolution: compound tropical convolution (cTCNN) and parallel tropical convolution (pTCNN). These operators combine minplus and maxplus algebraic operations within a single layer to enhance representational capacity while maintaining low computational cost. We provide an open-source implementation of these operators in a PyTorch-compatible framework, featuring optimized GPU kernels developed with TileLang. Through extensive experiments on image classification and semantic segmentation benchmarks, we demonstrate that our proposed cTCNN and pTCNN layers achieve competitive performance against standard CNNs while significantly reducing the number of multiplications. Moreover, we show that hybrid models, which integrate both tropical and conventional convolutions, can further improve the accuracy-efficiency balance. Our findings suggest that these tropical convolution variants are viable and effective components for building efficient deep learning models",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses variants of convolutional neural networks for efficient computation, relevant to resource constraints but not specifically focused on microcontrollers or traditional architectures."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Multi-Scale Dense Networks for Resource Efficient Image Classification",
+    "paper_id": "https://arxiv.org/abs/1703.09844",
+    "arxiv_id": "https://arxiv.org/abs/1703.09844",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Gao Ming Huang",
+      "Danlu Chen",
+      "Tianhong Li",
+      "Felix Wu",
+      "Laurens J. P. van der Maaten",
+      "Kilian Q. Weinberger"
+    ],
+    "abstract": "In this paper we investigate image classification with computational resource limits at test time. Two such settings are: 1. anytime classification, where the network's prediction for a test example is progressively updated, facilitating the output of a prediction at any time; and 2. budgeted batch classification, where a fixed amount of computation is available to classify a set of examples that can be spent unevenly across \"easier\" and \"harder\" inputs. In contrast to most prior work, such as the popular Viola and Jones algorithm, our approach is based on convolutional neural networks. We train multiple classifiers with varying resource demands, which we adaptively apply during test time. To maximally re-use computation between the classifiers, we incorporate them as early-exits into a single deep convolutional neural network and inter-connect them with dense connectivity. To facilitate high quality classification early on, we use a two-dimensional multi-scale network architecture that maintains coarse and fine level features all-throughout the network. Experiments on three image-classification tasks demonstrate that our framework substantially improves the existing state-of-the-art in both settings.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related to resource-efficient image classification but does not specifically focus on traditional neural architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2767421475",
+      "cited_by_count": 741
+    }
+  },
+  {
+    "title": "UltraMNIST Classification: A Benchmark to Train CNNs for Very Large Images",
+    "paper_id": "https://arxiv.org/abs/2206.12681",
+    "arxiv_id": "https://arxiv.org/abs/2206.12681",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Deepak Kumar Gupta",
+      "Udbhav Bamba",
+      "Abhishek Thakur",
+      "Akash Gupta",
+      "Suraj Sharan",
+      "Ertugrul Demir",
+      "Dilip Kumar Prasad"
+    ],
+    "abstract": "Convolutional neural network (CNN) approaches available in the current literature are designed to work primarily with low-resolution images. When applied on very large images, challenges related to GPU memory, smaller receptive field than needed for semantic correspondence and the need to incorporate multi-scale features arise. The resolution of input images can be reduced, however, with significant loss of critical information. Based on the outlined issues, we introduce a novel research problem of training CNN models for very large images, and present 'UltraMNIST dataset', a simple yet representative benchmark dataset for this task. UltraMNIST has been designed using the popular MNIST digits with additional levels of complexity added to replicate well the challenges of real-world problems. We present two variants of the problem: 'UltraMNIST classification' and 'Budget-aware UltraMNIST classification'. The standard UltraMNIST classification benchmark is intended to facilitate the development of novel CNN training methods that make the effective use of the best available GPU resources. The budget-aware variant is intended to promote development of methods that work under constrained GPU memory. For the development of competitive solutions, we present several baseline models for the standard benchmark and its budget-aware variant. We study the effect of reducing resolution on the performance and present results for baseline models involving pretrained backbones from among the popular state-of-the-art models. Finally, with the presented benchmark dataset and the baselines, we hope to pave the ground for a new generation of CNN methods suitable for handling large images in an efficient and resource-light manner.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on large image classification and GPU constraints, not specifically on traditional architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4283693599",
+      "cited_by_count": 1
+    }
+  },
+  {
+    "title": "A Resource-Efficient Hybrid CNN-LSTM Network for Image-Based Bean Leaf Disease Classification",
+    "paper_id": "https://arxiv.org/abs/2604.13835",
+    "arxiv_id": "https://arxiv.org/abs/2604.13835",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Hye Jin Rhee",
+      "Joseph Damilola Akinyemi"
+    ],
+    "abstract": "Accurate and resource-efficient automated diagnosis is a cornerstone of modern agricultural expert systems. While Convolutional Neural Networks (CNNs) have established benchmarks in plant pathology, their ability to capture long-range spatial dependencies is often limited by standard pooling layers, and their high memory footprint hinders deployment on portable devices. This paper proposes a lightweight hybrid CNN-LSTM system for bean leaf disease classification. By integrating an LSTM layer to model the spatial–sequential relationships within feature maps, our hybrid architecture achieves a 94.36% accuracy and 94.38% F1 score while maintaining an exceptionally small footprint of 1.86 MB, a 70% reduction in size compared to traditional CNN-based systems. Furthermore, we provide a systematic evaluation of image augmentation strategies, demonstrating that tailored transformations are superior to generic combinations for maintaining the integrity of diagnostic patterns. Results on the ibean dataset confirm that the proposed system achieves state-of-the-art F1 scores of 99.22% with EfficientNet-B7+LSTM, providing a potentially robust and scalable framework for real-time agricultural decision support in resource-constrained environments. The code and augmented datasets used in this study are publicly available on GitHub.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on plant pathology with a specific application in agricultural systems, relevant for resource-constrained environments but not directly on traditional neural architectures."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Imaging",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7154572440",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Scalable CNN Synthesis for Resource-Constrained Embedded Platforms",
+    "paper_id": "https://arxiv.org/abs/1901.00738",
+    "arxiv_id": "https://arxiv.org/abs/1901.00738",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2021,
+    "authors": [
+      "Mohammad Motamedi",
+      "Felix Portillo",
+      "Mahya Saffarpour",
+      "Daniel D. Fong",
+      "Soheil Ghiasi"
+    ],
+    "abstract": "State-of-the-art convolutional neural networks are designed to identify numerous object classes. Inference using such complex networks is fairly resource intensive, prohibiting their deployment on resource-constrained edge devices. In this context, we make two observations: First, the ability to classify an exhaustive list of categories is excessive for the demands of most IoT applications. Furthermore, designing a new custom-designed CNN for each new IoT application is inefficient. The observations motivate us to consider if one can utilize an existing optimized CNN model to automatically construct a competitive CNN for a given IoT application whose objects of interest are a fraction of categories that the original CNN was designed to classify, such that the model’s inference resource requirement is proportionally scaled down. We use the termresource scalabilityto refer to this concept, and develop a methodology for automated synthesis of resource scalable CNNs from an optimized baseline CNN. The synthesized CNN has sufficient learning capacity for handling the given IoT application requirements, and yields competitive accuracy. The proposed approach is fast, and unlike the presently common practice of neural network design, does not require iterative rounds of training trial and error to find an optimal architecture. Experimental results showcase the efficacy of the approach, and highlight its complementary nature with respect to existing model compression techniques, such as pruning and quantization.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on making CNNs resource-scalable for IoT applications, which does not directly address traditional neural architectures for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Internet of Things Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3175160518",
+      "cited_by_count": 14
+    }
+  },
+  {
+    "title": "CNN-Based Image Classification for Handwritten Digit Recognition",
+    "paper_id": "https://openalex.org/W7217190557",
+    "arxiv_id": "https://openalex.org/W7217190557",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Kishan Kushwaha",
+      "Sakala Rahul",
+      "Shaik Eliyaz",
+      "Chaitanya Reddy",
+      "Amarendra K."
+    ],
+    "abstract": "In the digital era, handwritten digit recognition (HDR) plays a pivotal role in converting analog information into a digital format. Traditional methods of digitizing handwritten content often come with substantial costs. This essay addresses the issue at hand by putting forth a very effective algorithm designed to accurately recognize handwritten digits from scanned images, thereby significantly reducing expenses. The study focuses on investigating and comparing the way different algorithms perform when categorizing handwritten numbers. The comparison is predicated on varying the number of hidden layers, using various epoch counts, and assessing accuracy. For the experiment, the popular Modified National Institute MNIST (Measurement, Technology, and Standards) dataset for assessment. The results of this study offer insightful information on improving HDR techniques to make handwritten information digitization easier and more affordable. In this study, a systematic exploration of HDR algorithms was conducted, varying key factors such as hidden layers and epochs. The algorithms accuracy in classifying handwritten digits from scanned images was thoroughly evaluated. Leveraging the Comprehensive Modified Nation Institute of Standards and Technology (MNIST) dataset, the research results offer detailed comparative analyses, revealing optimal configurations for HDR algorithms. These findings pave the way for significant advancements in the field, enabling industries reliant on digital conversion to adopt cost-effective, accurate, and efficient HDR methods for processing handwritten information.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on handwritten digit recognition, which is a different application domain than general image classification on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal of Intelligent Systems and Applications in Engineering",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7217190557",
+      "cited_by_count": 0
+    }
+  }
+]

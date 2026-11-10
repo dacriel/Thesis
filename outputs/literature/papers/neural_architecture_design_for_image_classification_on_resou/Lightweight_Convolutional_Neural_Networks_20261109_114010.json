@@ -1,0 +1,1166 @@
+[
+  {
+    "title": "ShuffleNet: An Extremely Efficient Convolutional Neural Network for Mobile Devices",
+    "paper_id": "https://arxiv.org/abs/1707.01083",
+    "arxiv_id": "https://arxiv.org/abs/1707.01083",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Xiangyu Zhang",
+      "Xinyu Zhou",
+      "Mengxiao Lin",
+      "Jian Sun"
+    ],
+    "abstract": "We introduce an extremely computation-efficient CNN architecture named ShuffleNet, which is designed specially for mobile devices with very limited computing power (e.g., 10-150 MFLOPs). The new architecture utilizes two new operations, pointwise group convolution and channel shuffle, to greatly reduce computation cost while maintaining accuracy. Experiments on ImageNet classification and MS COCO object detection demonstrate the superior performance of ShuffleNet over other structures, e.g. lower top-1 error (absolute 7.8%) than recent MobileNet [12] on ImageNet classification task, under the computation budget of 40 MFLOPs. On an ARM-based mobile device, ShuffleNet achieves ~13× actual speedup over AlexNet while maintaining comparable accuracy.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper specifically addresses lightweight CNNs for efficient image classification on resource-constrained devices like mobile devices, aligning perfectly with the subtopic."
+    },
+    "seminal": true,
+    "work_type": "conference-paper",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of designing extremely efficient CNN architectures suitable for mobile devices with limited computational power. It aims to balance between low computational cost and high accuracy, particularly under restricted FLOPs typical of mobile platforms. This question is significant as state-of-the-art CNNs often demand high computational resources, making them impractical for mobile applications that require efficiency without substantial sacrifice in performance.",
+      "methodology": "ShuffleNet introduces two key innovations: pointwise group convolution and channel shuffle, to reduce the computational complexity of standard 1×1 convolutions. Group convolutions lessen the computational load, while channel shuffle ensures information flows across feature channels. The ShuffleNet architecture is constructed using these operations, allowing for more feature map channels given a fixed computational budget, which is crucial for maintaining performance in small networks.",
+      "experimental_setup": "Experiments were conducted on the ImageNet classification and MS COCO object detection datasets. The performance of ShuffleNet was compared against MobileNet and other architectures. The ImageNet dataset was used to benchmark classification performance with top-1 error rates, and the COCO dataset was used to measure mAP for object detection. Hardware tests included ARM-based mobile devices to assess real-world speedup.",
+      "results": "ShuffleNet achieved a top-1 error rate that was 7.8% lower than MobileNet under a 40 MFLOPs constraint on ImageNet. It achieved a 13x speedup over AlexNet on ARM-based devices while maintaining comparable accuracy. The implementation showed that ShuffleNet could outperform other architectures with similar computational budgets.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "ImageNet top-1 error",
+          "value": "32.4%",
+          "condition": "ShuffleNet 1x (g=8) at 140 MFLOPs"
+        },
+        {
+          "metric": "Speedup over AlexNet",
+          "value": "13x",
+          "condition": "ARM-based mobile device actual speedup"
+        },
+        {
+          "metric": "Classification error",
+          "value": "41.6%",
+          "condition": "ShuffleNet 0.5x (g=4) at 38 MFLOPs"
+        },
+        {
+          "metric": "Classification error improvement",
+          "value": "7.8%",
+          "condition": "ShuffleNet vs MobileNet at 40 MFLOPs"
+        },
+        {
+          "metric": "mAP",
+          "value": "18.7%",
+          "condition": "ShuffleNet 2x (g=3, 300× image)"
+        },
+        {
+          "metric": "mAP",
+          "value": "14.5%",
+          "condition": "ShuffleNet 1x (g=3, 300× image)"
+        }
+      ],
+      "quotes": [
+        "\"ShuffleNet achieves ∼13× actual speedup over AlexNet while maintaining comparable accuracy.\""
+      ]
+    },
+    "reliability": {
+      "reliable": false,
+      "initial_issues": 2,
+      "issues_remaining": [
+        {
+          "field": "results",
+          "claim": "ShuffleNet achieved a top-1 error rate that was 7.8% lower than MobileNet under a 40 MFLOPs constraint on ImageNet.",
+          "problem": "The claim is presented as if ShuffleNet always achieves 7.8% lower top-1 error than MobileNet, but the text specifies a specific case where this result is achieved, not as a general rule."
+        },
+        {
+          "field": "key_numbers",
+          "claim": "Classification error improvement - 7.8%, condition: ShuffleNet vs MobileNet at 40 MFLOPs",
+          "problem": "The description should more precisely refer to a specific model comparison or context, as the percentage is derived from a particular comparison in the experiments, rather than a general statement for all settings."
+        }
+      ],
+      "repair_rounds": 0,
+      "quotes_removed": [
+        "\"A straightforward solution is to apply channel sparse connections, for example group convolutions.\"",
+        "\"ShuffleNet architecture is mainly composed of a stack of ShuffleNet units grouped into three stages.\"]}"
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of designing extremely efficient CNN architectures suitable for mobile devices with limited computational power. It aims to balance between low computational cost and high accuracy, particularly under restricted FLOPs typical of mobile platforms. This question is significant as state-of-the-art CNNs often demand high computational resources, making them impractical for mobile applications that require efficiency without substantial sacrifice in performance.\n\nMETHODOLOGY: ShuffleNet introduces two key innovations: pointwise group convolution and channel shuffle, to reduce the computational complexity of standard 1×1 convolutions. Group convolutions lessen the computational load, while channel shuffle ensures information flows across feature channels. The ShuffleNet architecture is constructed using these operations, allowing for more feature map channels given a fixed computational budget, which is crucial for maintaining performance in small networks.\n\nEXPERIMENTAL SETUP: Experiments were conducted on the ImageNet classification and MS COCO object detection datasets. The performance of ShuffleNet was compared against MobileNet and other architectures. The ImageNet dataset was used to benchmark classification performance with top-1 error rates, and the COCO dataset was used to measure mAP for object detection. Hardware tests included ARM-based mobile devices to assess real-world speedup.\n\nRESULTS: ShuffleNet achieved a top-1 error rate that was 7.8% lower than MobileNet under a 40 MFLOPs constraint on ImageNet. It achieved a 13x speedup over AlexNet on ARM-based devices while maintaining comparable accuracy. The implementation showed that ShuffleNet could outperform other architectures with similar computational budgets.\n\nKEY NUMBERS (verified to appear in the paper):\n- ImageNet top-1 error: 32.4% (ShuffleNet 1x (g=8) at 140 MFLOPs)\n- Speedup over AlexNet: 13x (ARM-based mobile device actual speedup)\n- Classification error: 41.6% (ShuffleNet 0.5x (g=4) at 38 MFLOPs)\n- Classification error improvement: 7.8% (ShuffleNet vs MobileNet at 40 MFLOPs)\n- mAP: 18.7% (ShuffleNet 2x (g=3, 300× image))\n- mAP: 14.5% (ShuffleNet 1x (g=3, 300× image))\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"\"ShuffleNet achieves ∼13× actual speedup over AlexNet while maintaining comparable accuracy.\"\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+      "publication_types": [
+        "conference-paper"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2963125010",
+      "cited_by_count": 10272
+    }
+  },
+  {
+    "title": "Optimizing Convolutional Neural Networks for Image Classification on Resource-Constrained Microcontroller Units",
+    "paper_id": "https://doi.org/10.3390/computers13070173",
+    "arxiv_id": "https://doi.org/10.3390/computers13070173",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Susanne Brockmann",
+      "Tim Schlippe"
+    ],
+    "abstract": "Running machine learning algorithms for image classification locally on small, cheap, and low-power microcontroller units (MCUs) has advantages in terms of bandwidth, inference time, energy, reliability, and privacy for different applications. Therefore, TinyML focuses on deploying neural networks on MCUs with random access memory sizes between 2 KB and 512 KB and read-only memory storage capacities between 32 KB and 2 MB. Models designed for high-end devices are usually ported to MCUs using model scaling factors provided by the model architecture’s designers. However, our analysis shows that this naive approach of substantially scaling down convolutional neural networks (CNNs) for image classification using such default scaling factors results in suboptimal performance. Consequently, in this paper we present a systematic strategy for efficiently scaling down CNN model architectures to run on MCUs. Moreover, we present our CNN Analyzer, a dashboard-based tool for determining optimal CNN model architecture scaling factors for the downscaling strategy by gaining layer-wise insights into the model architecture scaling factors that drive model size, peak memory, and inference time. Using our strategy, we were able to introduce additional new model architecture scaling factors for MobileNet v1, MobileNet v2, MobileNet v3, and ShuffleNet v2 and to optimize these model architectures. Our best model variation outperforms the MobileNet v1 version provided in the MLPerf Tiny Benchmark on the Visual Wake Words image classification task, reducing the model size by 20.5% while increasing the accuracy by 4.0%.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper addresses lightweight CNN design specifically for image classification on resource-constrained microcontrollers, matching both the task and the subtopic precisely."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": {
+      "research_question": "How can convolutional neural networks (CNNs) be optimized for image classification tasks on resource-constrained microcontroller units (MCUs)? This question is significant because implementing CNNs on small, low-power MCUs could improve bandwidth, inference time, energy consumption, reliability, and privacy for various applications. The study is motivated by the observation that naive downscaling of CNNs using default model scaling factors leads to suboptimal performance.",
+      "methodology": "The paper introduces a systematic strategy for scaling down CNN model architectures to efficiently operate on MCUs. This method involves using the CNN Analyzer, a dashboard-based tool that provides layer-wise insights on model architecture scaling factors influencing model size, peak memory, and inference time. This tool is used to develop additional scaling factors for model architectures like MobileNet v1, v2, v3, and ShuffleNet v2.",
+      "experimental_setup": "The research primarily uses the Visual Wake Words image classification task as the benchmark for assessing model performance. Comparative analyses are conducted against standard MobileNet versions from the MLPerf Tiny Benchmark. The focus is on managing constraints typical of MCUs, implying assessments of model size, memory usage, and accuracy.",
+      "results": "The optimized versions of the CNN architectures show a reduction in model size by 20.5% while enhancing the accuracy by 4.0% over the MobileNet v1 provided in the MLPerf Tiny Benchmark on the Visual Wake Words task. These outcomes illustrate the feasibility and benefits of the proposed scaling strategy in resource-constrained environments.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "model size reduction",
+          "value": "20.5%",
+          "condition": "Optimized MobileNet v1"
+        },
+        {
+          "metric": "accuracy increase",
+          "value": "4.0%",
+          "condition": "Optimized MobileNet v1"
+        },
+        {
+          "metric": "RAM",
+          "value": "2 KB to 512 KB",
+          "condition": "MCUs constraints"
+        },
+        {
+          "metric": "ROM",
+          "value": "32 KB to 2 MB",
+          "condition": "MCUs constraints"
+        }
+      ],
+      "quotes": [
+        "Reducing the model size by 20.5% while increasing the accuracy by 4.0%."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: How can convolutional neural networks (CNNs) be optimized for image classification tasks on resource-constrained microcontroller units (MCUs)? This question is significant because implementing CNNs on small, low-power MCUs could improve bandwidth, inference time, energy consumption, reliability, and privacy for various applications. The study is motivated by the observation that naive downscaling of CNNs using default model scaling factors leads to suboptimal performance.\n\nMETHODOLOGY: The paper introduces a systematic strategy for scaling down CNN model architectures to efficiently operate on MCUs. This method involves using the CNN Analyzer, a dashboard-based tool that provides layer-wise insights on model architecture scaling factors influencing model size, peak memory, and inference time. This tool is used to develop additional scaling factors for model architectures like MobileNet v1, v2, v3, and ShuffleNet v2.\n\nEXPERIMENTAL SETUP: The research primarily uses the Visual Wake Words image classification task as the benchmark for assessing model performance. Comparative analyses are conducted against standard MobileNet versions from the MLPerf Tiny Benchmark. The focus is on managing constraints typical of MCUs, implying assessments of model size, memory usage, and accuracy.\n\nRESULTS: The optimized versions of the CNN architectures show a reduction in model size by 20.5% while enhancing the accuracy by 4.0% over the MobileNet v1 provided in the MLPerf Tiny Benchmark on the Visual Wake Words task. These outcomes illustrate the feasibility and benefits of the proposed scaling strategy in resource-constrained environments.\n\nKEY NUMBERS (verified to appear in the paper):\n- model size reduction: 20.5% (Optimized MobileNet v1)\n- accuracy increase: 4.0% (Optimized MobileNet v1)\n- RAM: 2 KB to 512 KB (MCUs constraints)\n- ROM: 32 KB to 2 MB (MCUs constraints)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"Reducing the model size by 20.5% while increasing the accuracy by 4.0%.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Computers",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4400640658",
+      "cited_by_count": 22
+    }
+  },
+  {
+    "title": "SpArSe: Sparse Architecture Search for CNNs on Resource-Constrained Microcontrollers",
+    "paper_id": "https://arxiv.org/abs/1905.12107",
+    "arxiv_id": "https://arxiv.org/abs/1905.12107",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Igor Fedorov",
+      "Ryan Prescott Adams",
+      "Matthew Mattina",
+      "Paul N. Whatmough"
+    ],
+    "abstract": "The vast majority of processors in the world are actually microcontroller units (MCUs), which find widespread use performing simple control tasks in applications ranging from automobiles to medical devices and office equipment. The Internet of Things (IoT) promises to inject machine learning into many of these every-day objects via tiny, cheap MCUs. However, these resource-impoverished hardware platforms severely limit the complexity of machine learning models that can be deployed. For example, although convolutional neural networks (CNNs) achieve state-of-the-art results on many visual recognition tasks, CNN inference on MCUs is challenging due to severe finite memory limitations. To circumvent the memory challenge associated with CNNs, various alternatives have been proposed that do fit within the memory budget of an MCU, albeit at the cost of prediction accuracy. This paper challenges the idea that CNNs are not suitable for deployment on MCUs. We demonstrate that it is possible to automatically design CNNs which generalize well, while also being small enough to fit onto memory-limited MCUs. Our Sparse Architecture Search method combines neural architecture search with pruning in a single, unified approach, which learns superior models on four popular IoT datasets. The CNNs we find are more accurate and up to $4.35\\times$ smaller than previous approaches, while meeting the strict MCU working memory constraint.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper directly addresses lightweight CNN design for image classification on resource-constrained microcontrollers, focusing on efficient architecture search."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses the challenge of deploying convolutional neural networks (CNNs) on resource-constrained microcontroller units (MCUs), which are prevalent in Internet of Things (IoT) devices. The research questions whether CNNs can be designed to maintain high accuracy while fitting within the memory constraints of MCUs, typically characterized by limited RAM and ROM capacities. This is crucial as current approaches often result in significant compromises between model size and prediction accuracy.",
+      "methodology": "The proposed Sparse Architecture Search (SpArSe) framework combines neural architecture search with pruning, allowing for the automatic design of CNNs that fit within MCU memory constraints. SpArSe simultaneously optimizes CNN architectures for validation accuracy, model size, and working memory. The method involves a multi-objective Bayesian optimization process that explores a large search space including connectivity, kernel size, number of channels, and training hyperparameters, while leveraging structured and unstructured pruning to satisfy memory constraints.",
+      "experimental_setup": "The experiments were conducted using various datasets: MNIST, CIFAR10-binary, CUReT, and Chars4k, with specific focus on optimizing both model size and working memory. The experiments utilized four NVIDIA RTX 2080 GPUs for neural architecture search. Comparisons were made against state-of-the-art approaches like Bonsai, ProtoNN, and others in terms of accuracy and memory requirements, leveraging unstructured and structured pruning techniques.",
+      "results": "SpArSe was able to produce CNN models that are smaller and more accurate than existing methods on all tested datasets. On the CIFAR10-binary dataset, the method achieved an accuracy of 73.84% with a working memory usage of 1.28 KB and a model size of 0.78 KB, outperforming Bonsai's highest accuracy models within similar memory constraints. The results demonstrate that SpArSe outperforms existing baselines in achieving a balance of accuracy and resource usage.",
+      "limitations": "Not mentioned in the text",
+      "key_numbers": [
+        {
+          "metric": "Accuracy",
+          "value": "73.84%",
+          "condition": "CIFAR10-binary with working memory 1.28 KB"
+        },
+        {
+          "metric": "Model Size",
+          "value": "0.78 KB",
+          "condition": "CIFAR10-binary with high accuracy"
+        }
+      ],
+      "quotes": []
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 4,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "\"The CNNs we find are more accurate and up to 4.35× smaller than previous approaches.\"",
+        "\"SpArSe uses structured pruning and optimizes {fk (Ω)}3 k=1.\"",
+        "\"SpArSe enables future IoT products and usecases.\""
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses the challenge of deploying convolutional neural networks (CNNs) on resource-constrained microcontroller units (MCUs), which are prevalent in Internet of Things (IoT) devices. The research questions whether CNNs can be designed to maintain high accuracy while fitting within the memory constraints of MCUs, typically characterized by limited RAM and ROM capacities. This is crucial as current approaches often result in significant compromises between model size and prediction accuracy.\n\nMETHODOLOGY: The proposed Sparse Architecture Search (SpArSe) framework combines neural architecture search with pruning, allowing for the automatic design of CNNs that fit within MCU memory constraints. SpArSe simultaneously optimizes CNN architectures for validation accuracy, model size, and working memory. The method involves a multi-objective Bayesian optimization process that explores a large search space including connectivity, kernel size, number of channels, and training hyperparameters, while leveraging structured and unstructured pruning to satisfy memory constraints.\n\nEXPERIMENTAL SETUP: The experiments were conducted using various datasets: MNIST, CIFAR10-binary, CUReT, and Chars4k, with specific focus on optimizing both model size and working memory. The experiments utilized four NVIDIA RTX 2080 GPUs for neural architecture search. Comparisons were made against state-of-the-art approaches like Bonsai, ProtoNN, and others in terms of accuracy and memory requirements, leveraging unstructured and structured pruning techniques.\n\nRESULTS: SpArSe was able to produce CNN models that are smaller and more accurate than existing methods on all tested datasets. On the CIFAR10-binary dataset, the method achieved an accuracy of 73.84% with a working memory usage of 1.28 KB and a model size of 0.78 KB, outperforming Bonsai's highest accuracy models within similar memory constraints. The results demonstrate that SpArSe outperforms existing baselines in achieving a balance of accuracy and resource usage.\n\nKEY NUMBERS (verified to appear in the paper):\n- Accuracy: 73.84% (CIFAR10-binary with working memory 1.28 KB)\n- Model Size: 0.78 KB (CIFAR10-binary with high accuracy)\n\nLIMITATIONS: Not mentioned in the text",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2947565354",
+      "cited_by_count": 131
+    }
+  },
+  {
+    "title": "T-RECX: Tiny-Resource Efficient Convolutional neural networks with early-eXit",
+    "paper_id": "https://arxiv.org/abs/2207.06613",
+    "arxiv_id": "https://arxiv.org/abs/2207.06613",
+    "source": "arxiv",
+    "categories": [
+      "cs.LG",
+      "cs.CV",
+      "eess.IV"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Nikhil P Ghanathe",
+      "Steve Wilton"
+    ],
+    "abstract": "Deploying Machine learning (ML) on milliwatt-scale edge devices (tinyML) is gaining popularity due to recent breakthroughs in ML and Internet of Things (IoT). Most tinyML research focuses on model compression techniques that trade accuracy (and model capacity) for compact models to fit into the KB-sized tiny-edge devices. In this paper, we show how such models can be enhanced by the addition of an early exit intermediate classifier. If the intermediate classifier exhibits sufficient confidence in its prediction, the network exits early thereby, resulting in considerable savings in time. Although early exit classifiers have been proposed in previous work, these previous proposals focus on large networks, making their techniques suboptimal/impractical for tinyML applications. Our technique is optimized specifically for tiny-CNN sized models. In addition, we present a method to alleviate the effect of network overthinking by leveraging the representations learned by the early exit. We evaluate T-RecX on three CNNs from the MLPerf tiny benchmark suite for image classification, keyword spotting and visual wake word detection tasks. Our results show that T-RecX 1) improves the accuracy of baseline network, 2) achieves 31.58% average reduction in FLOPS in exchange for one percent accuracy across all evaluated models. Furthermore, we show that our methods consistently outperform popular prior works on the tiny-CNNs we evaluate.",
+    "relevant": true,
+    "relevance": {
+      "score": 5,
+      "reason": "The paper addresses lightweight CNN design specifically for image classification on resource-constrained devices, aligning perfectly with the subtopic."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The paper addresses how to optimize convolutional neural networks for resource-constrained tinyML applications on milliwatt-scale edge devices by incorporating early-exit strategies. The aim is to maintain model accuracy while minimizing inference time and computational requirements, challenging conventional large-model-centric early-exit designs that are impractical for tinyML due to their resource demands.",
+      "methodology": "T-RECX introduces an early-exit architecture tailored for tiny-CNNs, leveraging a single early-exit block composed of pointwise and depthwise convolution layers to manage feature dimensions and extraction. A joint training method with a weighted loss function balances the optimization between early and final exits to mitigate disruptions in neuron co-adaptations. To further enhance final class accuracy, the model uses early-view assisted classification where learned features from early exits support final-layer decisions, minimizing network overthinking.",
+      "experimental_setup": "The study evaluates T-RECX using three models from the MLPerf tiny benchmark: Resnet for CIFAR-10 image classification, DS-CNN for Speech Commands keyword spotting, and MobilenetV1 for COCO visual wake words detection. Models are trained using TensorFlow on a GeForce RTX 2080 GPU with respective hyperparameters and early-exit placements tailored for each network. Baselines include previous models without early-exit modifications, focusing on FLOPS and accuracy metrics.",
+      "results": "T-RECX achieves an average 31.58% FLOPS reduction at the cost of a 1% accuracy trade-off. The early-exit standalone accuracies are 73.3% for Resnet, 88.5% for DS-CNN, and 80.46% for Mobilenet. Significant enhancements in accuracy over non-early-exit baselines are observed, notably up to 8.9% FLOPS reduction for Resnet without compromising baseline accuracy. Early-view assistance improves standalone final-exit accuracy by 0.6% for Resnet and by more for others.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "FLOPS reduction",
+          "value": "31.58%",
+          "condition": "1% accuracy trade-off, average across models"
+        },
+        {
+          "metric": "Standalone Early-exit Accuracy",
+          "value": "73.3%",
+          "condition": "Resnet"
+        },
+        {
+          "metric": "Standalone Early-exit Accuracy",
+          "value": "88.5%",
+          "condition": "DS-CNN"
+        },
+        {
+          "metric": "Standalone Early-exit Accuracy",
+          "value": "80.46%",
+          "condition": "Mobilenet"
+        },
+        {
+          "metric": "Accuracy",
+          "value": "85.81%",
+          "condition": "Mobilenet baseline"
+        },
+        {
+          "metric": "Params",
+          "value": "28.2K",
+          "condition": "DS-CNN with early-exit"
+        },
+        {
+          "metric": "FLOPS",
+          "value": "3.45",
+          "condition": "DS-CNN at 1% accuracy tradeoff"
+        },
+        {
+          "metric": "Accuracy improvement",
+          "value": "up to 0.6%",
+          "condition": "Resnet final-exit with early-view"
+        }
+      ],
+      "quotes": [
+        "The standalone accuracy of the early-exit refers to the accuracy when all samples take the early-exit."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 2,
+      "issues_remaining": [],
+      "repair_rounds": 1,
+      "quotes_removed": [
+        "T-RECX achieves 31.58% average reduction in FLOPS for one percent accuracy trade-off.",
+        "We propose T-RECX, an early-exit architecture specialized for tiny-CNNs."
+      ],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The paper addresses how to optimize convolutional neural networks for resource-constrained tinyML applications on milliwatt-scale edge devices by incorporating early-exit strategies. The aim is to maintain model accuracy while minimizing inference time and computational requirements, challenging conventional large-model-centric early-exit designs that are impractical for tinyML due to their resource demands.\n\nMETHODOLOGY: T-RECX introduces an early-exit architecture tailored for tiny-CNNs, leveraging a single early-exit block composed of pointwise and depthwise convolution layers to manage feature dimensions and extraction. A joint training method with a weighted loss function balances the optimization between early and final exits to mitigate disruptions in neuron co-adaptations. To further enhance final class accuracy, the model uses early-view assisted classification where learned features from early exits support final-layer decisions, minimizing network overthinking.\n\nEXPERIMENTAL SETUP: The study evaluates T-RECX using three models from the MLPerf tiny benchmark: Resnet for CIFAR-10 image classification, DS-CNN for Speech Commands keyword spotting, and MobilenetV1 for COCO visual wake words detection. Models are trained using TensorFlow on a GeForce RTX 2080 GPU with respective hyperparameters and early-exit placements tailored for each network. Baselines include previous models without early-exit modifications, focusing on FLOPS and accuracy metrics.\n\nRESULTS: T-RECX achieves an average 31.58% FLOPS reduction at the cost of a 1% accuracy trade-off. The early-exit standalone accuracies are 73.3% for Resnet, 88.5% for DS-CNN, and 80.46% for Mobilenet. Significant enhancements in accuracy over non-early-exit baselines are observed, notably up to 8.9% FLOPS reduction for Resnet without compromising baseline accuracy. Early-view assistance improves standalone final-exit accuracy by 0.6% for Resnet and by more for others.\n\nKEY NUMBERS (verified to appear in the paper):\n- FLOPS reduction: 31.58% (1% accuracy trade-off, average across models)\n- Standalone Early-exit Accuracy: 73.3% (Resnet)\n- Standalone Early-exit Accuracy: 88.5% (DS-CNN)\n- Standalone Early-exit Accuracy: 80.46% (Mobilenet)\n- Accuracy: 85.81% (Mobilenet baseline)\n- Params: 28.2K (DS-CNN with early-exit)\n- FLOPS: 3.45 (DS-CNN at 1% accuracy tradeoff)\n- Accuracy improvement: up to 0.6% (Resnet final-exit with early-view)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"The standalone accuracy of the early-exit refers to the accuracy when all samples take the early-exit.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4285597832",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "SqueezeNet: AlexNet-level accuracy with 50x fewer parameters and <0.5MB model size",
+    "paper_id": "https://arxiv.org/abs/1602.07360",
+    "arxiv_id": "https://arxiv.org/abs/1602.07360",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2016,
+    "authors": [
+      "Forrest Iandola",
+      "Song Han",
+      "Matthew W. Moskewicz",
+      "Khalid Masood Ashraf",
+      "W.J. Dally",
+      "Kurt Keutzer"
+    ],
+    "abstract": "Recent research on deep neural networks has focused primarily on improving accuracy. For a given accuracy level, it is typically possible to identify multiple DNN architectures that achieve that accuracy level. With equivalent accuracy, smaller DNN architectures offer at least three advantages: (1) Smaller DNNs require less communication across servers during distributed training. (2) Smaller DNNs require less bandwidth to export a new model from the cloud to an autonomous car. (3) Smaller DNNs are more feasible to deploy on FPGAs and other hardware with limited memory. To provide all of these advantages, we propose a small DNN architecture called SqueezeNet. SqueezeNet achieves AlexNet-level accuracy on ImageNet with 50x fewer parameters. Additionally, with model compression techniques we are able to compress SqueezeNet to less than 0.5MB (510x smaller than AlexNet). The SqueezeNet architecture is available for download here: https://github.com/DeepScale/SqueezeNet",
+    "relevant": true,
+    "relevance": {
+      "score": 4,
+      "reason": "SqueezeNet is a lightweight CNN relevant for image classification on resource-constrained devices, though not specifically on microcontrollers."
+    },
+    "seminal": true,
+    "work_type": "preprint",
+    "full_text_extracted": true,
+    "extraction": {
+      "research_question": "The research question addressed in this paper is how to design a convolutional neural network (CNN) with significantly fewer parameters while maintaining the same level of accuracy as AlexNet. This question matters because smaller models have several benefits: they require less communication during distributed training, are easier to update over-the-air for applications like autonomous cars, and are more feasible to deploy on hardware with limited memory such as FPGAs and ASICs. The authors propose SqueezeNet as a solution to achieve these goals.",
+      "methodology": "SqueezeNet is designed using three main strategies: (1) Replace 3x3 filters with 1x1 filters to reduce the number of parameters, (2) Decrease the number of input channels to 3x3 filters using squeeze layers, and (3) Delay downsampling in the network to retain large activation maps, which can lead to higher accuracy. SqueezeNet is built primarily around the 'Fire module', which consists of a squeeze layer with 1x1 filters, followed by an expand layer with a mix of 1x1 and 3x3 filters. The model is evaluated with and without additional model compression techniques such as Deep Compression.",
+      "experimental_setup": "The experimental setup involves using the ImageNet dataset, and comparisons are primarily made against AlexNet. The authors used Deep Compression techniques that include quantization and pruning to further reduce the model size. They trained SqueezeNet using Caffe with a learning rate starting at 0.04. However, specific details on the exact hardware, number of training epochs, or seeds used for experiments are not provided in the provided text.",
+      "results": "SqueezeNet achieves AlexNet-level accuracy with significantly fewer parameters, achieving a 50x reduction in model size compared to AlexNet, from 240MB to 4.8MB initially, and further to 0.47MB using deep compression techniques with 6-bit quantization, achieving compression by 510x with no drop in accuracy. These enhancements make SqueezeNet suitable for deployment in resource-constrained environments without sacrificing performance.",
+      "limitations": "Not mentioned in the text.",
+      "key_numbers": [
+        {
+          "metric": "Model size reduction",
+          "value": "50x",
+          "condition": "Compared to AlexNet"
+        },
+        {
+          "metric": "Model size after compression",
+          "value": "0.47MB",
+          "condition": "Using Deep Compression (6-bit)"
+        },
+        {
+          "metric": "Top-1 ImageNet Accuracy",
+          "value": "57.5%",
+          "condition": "SqueezeNet without compression"
+        },
+        {
+          "metric": "Top-5 ImageNet Accuracy",
+          "value": "80.3%",
+          "condition": "SqueezeNet without compression"
+        },
+        {
+          "metric": "Top-1 Accuracy Increase",
+          "value": "2.9 percentage-points",
+          "condition": "With simple bypass connections"
+        },
+        {
+          "metric": "Top-5 Accuracy Increase",
+          "value": "2.2 percentage-points",
+          "condition": "With simple bypass connections"
+        }
+      ],
+      "quotes": [
+        "SqueezeNet achieves AlexNet-level accuracy on ImageNet with 50x fewer parameters.",
+        "We achieve a 50X reduction in model size compared to AlexNet, while meeting or exceeding the top-1 and top-5 accuracy of AlexNet.",
+        "SqueezeNet has a 1.4× smaller model size than the best efforts from the model compression community while maintaining or exceeding the baseline accuracy."
+      ]
+    },
+    "reliability": {
+      "reliable": true,
+      "initial_issues": 0,
+      "issues_remaining": [],
+      "repair_rounds": 0,
+      "quotes_removed": [],
+      "numbers_removed": [],
+      "fields_completed": []
+    },
+    "summary": "RESEARCH QUESTION: The research question addressed in this paper is how to design a convolutional neural network (CNN) with significantly fewer parameters while maintaining the same level of accuracy as AlexNet. This question matters because smaller models have several benefits: they require less communication during distributed training, are easier to update over-the-air for applications like autonomous cars, and are more feasible to deploy on hardware with limited memory such as FPGAs and ASICs. The authors propose SqueezeNet as a solution to achieve these goals.\n\nMETHODOLOGY: SqueezeNet is designed using three main strategies: (1) Replace 3x3 filters with 1x1 filters to reduce the number of parameters, (2) Decrease the number of input channels to 3x3 filters using squeeze layers, and (3) Delay downsampling in the network to retain large activation maps, which can lead to higher accuracy. SqueezeNet is built primarily around the 'Fire module', which consists of a squeeze layer with 1x1 filters, followed by an expand layer with a mix of 1x1 and 3x3 filters. The model is evaluated with and without additional model compression techniques such as Deep Compression.\n\nEXPERIMENTAL SETUP: The experimental setup involves using the ImageNet dataset, and comparisons are primarily made against AlexNet. The authors used Deep Compression techniques that include quantization and pruning to further reduce the model size. They trained SqueezeNet using Caffe with a learning rate starting at 0.04. However, specific details on the exact hardware, number of training epochs, or seeds used for experiments are not provided in the provided text.\n\nRESULTS: SqueezeNet achieves AlexNet-level accuracy with significantly fewer parameters, achieving a 50x reduction in model size compared to AlexNet, from 240MB to 4.8MB initially, and further to 0.47MB using deep compression techniques with 6-bit quantization, achieving compression by 510x with no drop in accuracy. These enhancements make SqueezeNet suitable for deployment in resource-constrained environments without sacrificing performance.\n\nKEY NUMBERS (verified to appear in the paper):\n- Model size reduction: 50x (Compared to AlexNet)\n- Model size after compression: 0.47MB (Using Deep Compression (6-bit))\n- Top-1 ImageNet Accuracy: 57.5% (SqueezeNet without compression)\n- Top-5 ImageNet Accuracy: 80.3% (SqueezeNet without compression)\n- Top-1 Accuracy Increase: 2.9 percentage-points (With simple bypass connections)\n- Top-5 Accuracy Increase: 2.2 percentage-points (With simple bypass connections)\n\nLIMITATIONS: Not mentioned in the text.\n\nQUOTES (verified verbatim):\n- \"SqueezeNet achieves AlexNet-level accuracy on ImageNet with 50x fewer parameters.\"\n- \"We achieve a 50X reduction in model size compared to AlexNet, while meeting or exceeding the top-1 and top-5 accuracy of AlexNet.\"\n- \"SqueezeNet has a 1.4× smaller model size than the best efforts from the model compression community while maintaining or exceeding the baseline accuracy.\"",
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W4394670654",
+      "cited_by_count": 9052
+    }
+  },
+  {
+    "title": "Person Detection Using an Ultra Low-resolution Thermal Imager on a Low-cost MCU",
+    "paper_id": "https://arxiv.org/abs/2212.08415",
+    "arxiv_id": "https://arxiv.org/abs/2212.08415",
+    "source": "arxiv",
+    "categories": [
+      "cs.CV",
+      "cs.LG"
+    ],
+    "published_year": 2022,
+    "authors": [
+      "Maarten Vandersteegen",
+      "Wouter Reusen",
+      "Kristof Van Beeck",
+      "Toon Goedemé"
+    ],
+    "abstract": "Detecting persons in images or video with neural networks is a well-studied subject in literature. However, such works usually assume the availability of a camera of decent resolution and a high-performance processor or GPU to run the detection algorithm, which significantly increases the cost of a complete detection system. However, many applications require low-cost solutions, composed of cheap sensors and simple microcontrollers. In this paper, we demonstrate that even on such hardware we are not condemned to simple classic image processing techniques. We propose a novel ultra-lightweight CNN-based person detector that processes thermal video from a low-cost 32x24 pixel static imager. Trained and compressed on our own recorded dataset, our model achieves up to 91.62% accuracy (F1-score), has less than 10k parameters, and runs as fast as 87ms and 46ms on low-cost microcontrollers STM32F407 and STM32F746, respectively.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a lightweight CNN on microcontrollers, but focuses on person detection in thermal images, not general image classification."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Towards Scalable Insect Monitoring: Ultra-Lightweight CNNs as On-Device Triggers for Insect Camera Traps",
+    "paper_id": "https://arxiv.org/abs/2411.14467",
+    "arxiv_id": "https://arxiv.org/abs/2411.14467",
+    "source": "arxiv",
+    "categories": [
+      "q-bio.QM",
+      "cs.CV",
+      "cs.LG",
+      "eess.IV"
+    ],
+    "published_year": 2024,
+    "authors": [
+      "Ross Gardiner",
+      "Sareh Rowands",
+      "Benno I. Simmons"
+    ],
+    "abstract": "Camera traps, combined with AI, have emerged as a way to achieve automated, scalable biodiversity monitoring. However, the passive infrared (PIR) sensors that trigger camera traps are poorly suited for detecting small, fast-moving ectotherms such as insects. Insects comprise over half of all animal species and are key components of ecosystems and agriculture. The need for an appropriate and scalable insect camera trap is critical in the wake of concerning reports of declines in insect populations. This study proposes an alternative to the PIR trigger: ultra-lightweight convolutional neural networks running on low-powered hardware to detect insects in a continuous stream of captured images. We train a suite of models to distinguish insect images from backgrounds. Our design achieves zero latency between trigger and image capture. Our models are rigorously tested and achieve high accuracy ranging from 91.8% to 96.4% AUC on validation data and >87% AUC on data from distributions unseen during training. The high specificity of our models ensures minimal saving of false positive images, maximising deployment storage efficiency. High recall scores indicate a minimal false negative rate, maximising insect detection. Further analysis with saliency maps shows the learned representation of our models to be robust, with low reliance on spurious background features. Our system is also shown to operate deployed on off-the-shelf, low-powered microcontroller units, consuming a maximum power draw of less than 300mW. This enables longer deployment times using cheap and readily available battery components. Overall we offer a step change in the cost, efficiency and scope of insect monitoring. Solving the challenging trigger problem, we demonstrate a system which can be deployed for far longer than existing designs and budgets power and bandwidth effectively, moving towards a generic insect camera trap.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses ultra-lightweight CNNs for insect monitoring on low-powered hardware, which relates to the subtopic but focuses on a specific application domain, not general image classification."
+    },
+    "seminal": false,
+    "work_type": null,
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": null
+  },
+  {
+    "title": "Real-time on-device weed identification using a hardware-efficient lightweight CNN",
+    "paper_id": "https://doi.org/10.3389/fpls.2026.1747863",
+    "arxiv_id": "https://doi.org/10.3389/fpls.2026.1747863",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Yuxuan Zhang",
+      "Yuchen Lu",
+      "Luciano Sebastián Martinez-Rau",
+      "Quan Qiu",
+      "Sebastian Bader"
+    ],
+    "abstract": "Accurate and timely weed identification is fundamental to sustainable crop management, particularly for autonomous agricultural systems operating under strict energy and hardware constraints. While deep learning has significantly advanced image-based weed recognition, most existing models rely on GPU-based inference and therefore cannot be deployed directly in low-power field devices. In this study, we propose a hardware-efficient lightweight convolutional neural network (CNN), named TinyWeedNet, designed specifically for real-time on-device weed identification in precision agriculture. The model integrates multi-scale feature extraction, depthwise separable inverted residual blocks, and compact channel attention to enhance discriminative ability while maintaining a minimal computational footprint. To evaluate its suitability for field deployment, TinyWeedNet was trained and tested on the public DeepWeeds dataset and implemented on an STM32H7 microcontroller via the TinyML workflow. Experimental results demonstrate that the model achieves 97.26% classification accuracy with only 0.48 M parameters, supporting sub-90 ms inference and low energy consumption during fully embedded execution. A comprehensive analysis, including benchmark comparisons, hyperparameter sensitivity tests, and ablation studies, demonstrates that TinyWeedNet provides a good balance of accuracy, speed, and energy efficiency for resource-constrained agricultural platforms. Overall, this work demonstrates a practical pathway for integrating real-time, low-power weed identification into field robots, UAVs, and distributed sensing nodes, contributing to more autonomous and energy-aware weed management strategies in precision agriculture.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses a lightweight CNN for weed identification, which is a specific application domain, rather than general image classification on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Frontiers in Plant Science",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7129071780",
+      "cited_by_count": 22
+    }
+  },
+  {
+    "title": "Real-Time Fall Detection in Indoor Environments Using FMCW Radar and Lightweight Ensemble CNN on Edge Devices",
+    "paper_id": "https://doi.org/10.3390/s26196189",
+    "arxiv_id": "https://doi.org/10.3390/s26196189",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Ju-Hong Oh",
+      "Young-Joon Park",
+      "Seon-In Kim",
+      "Ji-Hyeoung Kim",
+      "Jin-Yong Lee",
+      "Yogesh Shankar",
+      "Eui-Jong Kim"
+    ],
+    "abstract": "Falls are a leading cause of injury and mortality among the elderly, particularly indoors where privacy concerns limit real-time monitoring. This study developed a privacy-preserving, real-time fall detection system using a frequency-modulated continuous wave radar sensor and a lightweight convolutional neural network (CNN) architecture deployed on an edge device. To address the limitations of wearable and vision-based methods, the system leverages contactless radar sensing and an ensemble of two independent CNN models, namely, a base model designed to capture the entire fall sequence for high recall and a sub-model aimed at pinpointing the fall moment with high precision. The final decision is executed through a voting mechanism that triggers a fall alert only when both models agree, significantly reducing false positives. On 14 recording sessions withheld from the training of both models, the ensemble detected 13 of 14 falls (recall 92.9%, 95% CI 68.5-98.7%) without false alarms, and in a 24-trial on-device test comprising 4 falls and 20 non-fall activities it detected every fall with no false alarm. Running on a low-power microcontroller, the system indicates the feasibility of privacy-preserving on-device fall detection, while validation with older adults and in real living environments remains necessary.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper discusses fall detection using radar and CNNs, a different application domain than image classification."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Sensors",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7214729889",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Lightweight Voice Authentication for IoT Devices Using MFCC and CNN on Edge Hardware",
+    "paper_id": "https://doi.org/10.22214/ijraset.2025.71643",
+    "arxiv_id": "https://doi.org/10.22214/ijraset.2025.71643",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Mandar Zadpe"
+    ],
+    "abstract": "Abstract: This paper presents a lightweight, real-time voice authentication system designed for IoT devices to enhance security by allowing only authorized voice commands. It utilizes a MEMS-based INMP441 microphone and an ESP32-S3 microcontroller to capture audio, extract features via Mel-Frequency Cepstral Coefficients (MFCC), and classify them using a compact Convolutional Neural Network (CNN). Trained with TensorFlow and deployed with TensorFlowLite, the system supports efficient on-device inference, ideal for resource-limited edge hardware.Combining signal processing with deep learning, the solution ensures low latency, minimal power consumption, and enhanced privacy by performing all processing locally—avoiding cloud dependency. It demonstrates robust performance in diverse acoustic conditions and is well-suited for applications in smart homes, healthcare, and industrial automation.This work highlights the viability of embedded AI for secure, intuitive voice interfaces in IoT. Future improvements may include adaptive learning, multi-user support, and integration with other biometric modalities.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper is focused on voice authentication for IoT devices, which is a different task and domain than image classification, though it does share a general interest in lightweight CNNs for constrained devices."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "International Journal for Research in Applied Science and Engineering Technology",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4410855870",
+      "cited_by_count": 2
+    }
+  },
+  {
+    "title": "Systematic Design of Lightweight CNNs for sEMG Hand Gesture Classification on Embedded Systems",
+    "paper_id": "https://doi.org/10.21203/rs.3.rs-10385815/v1",
+    "arxiv_id": "https://doi.org/10.21203/rs.3.rs-10385815/v1",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Arturo A. Márquez Carranza",
+      "Eduardo Moreno-Barbosa",
+      "Moisés Arredondo-Velázquez"
+    ],
+    "abstract": "Abstract Convolutional neural networks (CNNs) have achieved high accuracy in surface electromyography (sEMG)-based hand gesture recognition. However, designing lightweight architectures suitable for embedded systems remains challenging because structural hyperparameter selection directly affects both classification performance and computational cost. This work proposes a systematic methodology for designing depthwise separable CNNs that balance these conflicting objectives. A D-optimal experimental design was employed to efficiently explore the influence of structural hyperparameters, while Pareto optimization was used to identify architectures that simultaneously maximize classification accuracy and minimize thenumber of parameters and multiply-accumulate operations. The proposed methodology was validated using the public Ninapro DB2 and DB3 databases under a patient-specific protocol. The selected architecture achieved average accuracies of98.41% onDB2 and 93.89% on DB3 using only 67.9K parameters and 55.7 MFLOP. Compared with recent microcontroller-based implementations, the proposed model requires the minimum trainable parameters, instead of the millions reported by comparable models, while achieving the highest computational efficiency (MFLOP/ms). Furthermore, experimentation was carried out on the data of amputee subjects, which highlights the potential applicability to prosthetic control. These results demonstrate that the proposed methodology provides an effective framework for the systematic design of lightweight CNNs suitable for real-time myoelectric applications on resource-constrained embedded platforms",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on sEMG hand gesture classification, a specific domain, while the main topic is general image classification on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W7221143610",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Lightweight Res-CNN-Based Online ESR Estimation Method for Boost Converters",
+    "paper_id": "https://doi.org/10.1109/tim.2026.3738115",
+    "arxiv_id": "https://doi.org/10.1109/tim.2026.3738115",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2026,
+    "authors": [
+      "Eungyu Lee",
+      "Jihwan Kim",
+      "Sangshin Kwak"
+    ],
+    "abstract": "This article proposes a lightweight residual learning-based convolutional neural network (Res-CNN) for online real-time estimation of the equivalent series resistance (ESR) of electrolytic capacitors (ECs) in DC/DC boost converters, implemented on an onboard microcontroller unit (MCU) platform. The developed lightweight Res-CNN, which estimates ESR values based on the regression network, shows strong generalization capability under variations in operating and load conditions, together with lightweight model design. A ghost module-based design presented in this article reduces model complexity, including parameter size, model size, and floating-point operations (FLOPs) while preserving diagnostic accuracy. The main contributions can be summarized as follows: 1) regression-based ESR estimation algorithm with strong generalization performance even under untrained device and operating/load conditions; 2) lightweight model architecture designed with a ghost module, which reduces the model complexity; and 3) deployment of the proposed lightweight Res-CNN on an MCU-based online platform. In this article, online real-time ESR estimation is experimentally performed during boost converter operation, confirming consistency between the offline and online evaluation results. The effectiveness of the proposed method is verified with comparative results of previous methods, from the standpoints of estimation accuracy and model complexity.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper addresses lightweight CNNs for a specific regression task in electrical engineering, not image classification."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Instrumentation and Measurement",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7221179581",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "A Holistic Visual Place Recognition Approach Using Lightweight CNNs for Significant ViewPoint and Appearance Changes",
+    "paper_id": "https://arxiv.org/abs/1811.03032",
+    "arxiv_id": "https://arxiv.org/abs/1811.03032",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Ahmad Khaliq",
+      "Shoaib Ehsan",
+      "Zetao Chen",
+      "Michael John Milford",
+      "Klaus Dieter McDonald-Maier"
+    ],
+    "abstract": "This article presents a lightweight visual place recognition approach, capable of achieving high performance with low computational cost, and feasible for mobile robotics under significant viewpoint and appearance changes. Results on several benchmark datasets confirm an average boost of 13% in accuracy, and 12x average speedup relative to state-of-the-art methods.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses lightweight CNNs, which are relevant, but in the context of visual place recognition in robotics, not image classification on microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Transactions on Robotics",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2899726661",
+      "cited_by_count": 160
+    }
+  },
+  {
+    "title": "EMBEDDED SYSTEMS AI ON MICROCONTROLLERS LIGHTWEIGHT AI MODELS FOR REAL-TIME INFERENCE ON RESOURCE-CONSTRAINED MICROCONTROLLERS IN EMBEDDED SYSTEMS",
+    "paper_id": "https://openalex.org/W7155753232",
+    "arxiv_id": "https://openalex.org/W7155753232",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "I. S. (Ibrahim) Alfarag"
+    ],
+    "abstract": "This paper addresses the efficacy and significance of using bare-bones AI frameworks in the detection of wear, tear and malfunctions that affects the embedded system. By employing pruning, quantum transformation, knowledge extraction mechanisms, we were able to adapt deep learning models to increase the efficiency of peripheral devices, providing high accuracy and low latency, while maintaining small memory and low power consumption. The use of bare-bones AI technologies is not only based on cloud architecture but also supports data privacy, system independence, and operational reliability in industrial systems, respiratory healthcare devices, and measurement devices, the study offers an integrated vision of a real-time fault detection system, and is characterized by being scalable and deployable through a large set of embedded applications. With the large wave in the development of embedded healthcare devices that are linked to artificial intelligence and raise the possibility of building more complex and broader intelligent edge systems, this research also paves the way for discovering fault detection solutions that can be deployed in the embedded system. Edge AI's ability to access data has become evident, reducing latency, enhancing privacy, and consuming less power within the system. This study focuses on the importance of edge AI in embedded systems, the mechanisms of software operation, and how to design a proposal that improves performance, particularly in practical applications such as healthcare devices (Healthcare devices for breathing and heart rate monitoring) the Internet of Things (IoT), and robotics. The XGBOOST, CNN, LSTM, and Random Forest algorithms were trained on the same data for training and testing to ensure neutrality in comparison and evaluation, and normalization processes were performed to measure differences in speed, accuracy, and memory, The experiments performed in the proposed model were conducted using Python 3.10 and the NumPy, Pandas, and Scikit learn libraries. The training was conducted on Linux computers with the use of Intel i7 processor and 16 GB of RAM Deployment was carried out using Arduino Portenta and Raspberry Pi Pico.The 1D-CNN model includes a Conv1D layer with 64 filters and 3 cores, followed by MaxPooling, Flatten, and Dense for classification. The LSTM model uses the Adam model layer as an optimizer and Cross Entropy as a loss, with 50 Epoch and a batch size of 32. In the study model, the models were evaluated using: F1-score m Recall, Precision, Accuracy, and an ambiguity matrix to diagnose classification accuracy and distinguish between normal and abnormal cases. The goal is to enable intelligent decision-making with less time and energy, ensuring the reliability and safety of industrial software and applications. This study also recommends easing the challenges facing modern trends, such as scheduling. The tasks, reliable andsecure reasoning, while working on the need to deepen operational harmony with the open-source system, which relies on peripheral artificial intelligence",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper touches on AI models for microcontrollers but focuses on fault detection and specific domains, not lightweight CNNs for image classification."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Adaptive Learning Technologies",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W7155753232",
+      "cited_by_count": 0
+    }
+  },
+  {
+    "title": "Machine Learning for Microcontroller-Class Hardware: A Review",
+    "paper_id": "https://arxiv.org/abs/2205.14550",
+    "arxiv_id": "https://arxiv.org/abs/2205.14550",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Swapnil Sayan Saha",
+      "Sandeep Singh Sandha",
+      "Mani B. Srivastava"
+    ],
+    "abstract": "The advancements in machine learning opened a new opportunity to bring intelligence to the low-end Internet-of-Things nodes such as microcontrollers. Conventional machine learning deployment has high memory and compute footprint hindering their direct deployment on ultra resource-constrained microcontrollers. This paper highlights the unique requirements of enabling onboard machine learning for microcontroller class devices. Researchers use a specialized model development workflow for resource-limited applications to ensure the compute and latency budget is within the device limits while still maintaining the desired performance. We characterize a closed-loop widely applicable workflow of machine learning model development for microcontroller class devices and show that several classes of applications adopt a specific instance of it. We present both qualitative and numerical insights into different stages of model development by showcasing several use cases. Finally, we identify the open research challenges and unsolved questions demanding careful considerations moving forward.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper discusses machine learning on microcontrollers generally but only indirectly addresses lightweight CNNs."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Sensors Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4309287541",
+      "cited_by_count": 300
+    }
+  },
+  {
+    "title": "Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition",
+    "paper_id": "https://arxiv.org/abs/1804.03209",
+    "arxiv_id": "https://arxiv.org/abs/1804.03209",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2018,
+    "authors": [
+      "Warden Pete"
+    ],
+    "abstract": "Describes an audio dataset of spoken words designed to help train and evaluate keyword spotting systems. Discusses why this task is an interesting challenge, and why it requires a specialized dataset that is different from conventional datasets used for automatic speech recognition of full sentences. Suggests a methodology for reproducible and comparable accuracy metrics for this task. Describes how the data was collected and verified, what it contains, previous versions and properties. Concludes by reporting baseline results of models trained on this dataset.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper is focused on speech recognition, an entirely different task from image classification, making it irrelevant."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2797583228",
+      "cited_by_count": 1932
+    }
+  },
+  {
+    "title": "A Survey of Quantization Methods for Efficient Neural Network Inference",
+    "paper_id": "https://doi.org/10.1201/9781003162810-13",
+    "arxiv_id": "https://doi.org/10.1201/9781003162810-13",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Amir Gholami",
+      "Sehoon Kim",
+      "Zhen Dong",
+      "Zhewei Yao",
+      "Michael W. Mahoney",
+      "Kurt Keutzer"
+    ],
+    "abstract": "This chapter provides approaches to the problem of quantizing the numerical values in deep Neural Network computations, covering the advantages/disadvantages of current methods. Over the past decade, people have observed significant improvements in the accuracy of Neural Networks (NNs) for a wide range of problems, often achieved by highly over-parameterized models. Achieving efficient, real-time NNs with optimal accuracy requires rethinking the design, training, and deployment of NN models. Model distillation involves training a large model and then using it as a teacher to train a more compact model. Loosely related to NN quantization is work in neuroscience that suggests that the human brain stores information in a discrete/quantized form, rather than in a continuous form. Gray and Neuhoff have written a very nice survey of the history of quantization up to 1998.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "While it discusses quantization, which is relevant for resource efficiency, it does not specifically address lightweight CNNs or neural architecture design for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "book-chapter",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Chapman & Hall/CRC eBooks",
+      "publication_types": [
+        "book-chapter"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3137147200",
+      "cited_by_count": 1317
+    }
+  },
+  {
+    "title": "Edge Intelligence: The Confluence of Edge Computing and Artificial Intelligence",
+    "paper_id": "https://arxiv.org/abs/1909.00560",
+    "arxiv_id": "https://arxiv.org/abs/1909.00560",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Shuiguang Deng",
+      "Hailiang Zhao",
+      "Weijia Jia Fang",
+      "Jianwei Yin",
+      "Schahram Dustdar",
+      "Albert Y. Zomaya"
+    ],
+    "abstract": "Along with the rapid developments in communication technologies and the surge in the use of mobile devices, a brand-new computation paradigm, edge computing, is surging in popularity. Meanwhile, the artificial intelligence (AI) applications are thriving with the breakthroughs in deep learning and the many improvements in hardware architectures. Billions of data bytes, generated at the network edge, put massive demands on data processing and structural optimization. Thus, there exists a strong demand to integrate edge computing and AI, which gives birth to edge intelligence. In this article, we divide edge intelligence into AI for edge (intelligence-enabled edge computing) and AI on edge (artificial intelligence on edge). The former focuses on providing more optimal solutions to key problems in edge computing with the help of popular and effective AI technologies while the latter studies how to carry out the entire process of building AI models, i.e., model training and inference, on the edge. This article provides insights into this new interdisciplinary field from a broader perspective. It discusses the core concepts and the research roadmap, which should provide the necessary background for potential future research initiatives in edge intelligence.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on edge intelligence, which shares a general concept with the subtopic but lacks specific emphasis on lightweight CNNs or their application on resource-constrained microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Internet of Things Journal",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W2971544482",
+      "cited_by_count": 1281
+    }
+  },
+  {
+    "title": "A Survey of Multi-Access Edge Computing in 5G and Beyond: Fundamentals, Technology Integration, and State-of-the-Art",
+    "paper_id": "https://arxiv.org/abs/1906.08452",
+    "arxiv_id": "https://arxiv.org/abs/1906.08452",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2020,
+    "authors": [
+      "Quoc‐Viet Pham",
+      "Fang Fang",
+      "Vu Nguyen Ha",
+      "Md. Jalil Piran",
+      "Mai Le",
+      "Long Bao Le",
+      "Won–Joo Hwang",
+      "Zhiguo Ding"
+    ],
+    "abstract": "Driven by the emergence of new compute-intensive applications and the vision of the Internet of Things (IoT), it is foreseen that the emerging 5G network will face an unprecedented increase in traffic volume and computation demands. However, end users mostly have limited storage capacities and finite processing capabilities, thus how to run compute-intensive applications on resource-constrained users has recently become a natural concern. Mobile edge computing (MEC), a key technology in the emerging fifth generation (5G) network, can optimize mobile resources by hosting compute-intensive applications, process large data before sending to the cloud, provide the cloud-computing capabilities within the radio access network (RAN) in close proximity to mobile users, and offer context-aware services with the help of RAN information. Therefore, MEC enables a wide variety of applications, where the real-time response is strictly required, e.g., driverless vehicles, augmented reality, robotics, and immerse media. Indeed, the paradigm shift from 4G to 5G could become a reality with the advent of new technological concepts. The successful realization of MEC in the 5G network is still in its infancy and demands for constant efforts from both academic and industry communities. In this survey, we first provide a holistic overview of MEC technology and its potential use cases and applications. Then, we outline up-to-date researches on the integration of MEC with the new technologies that will be deployed in 5G and beyond. We also summarize testbeds and experimental evaluations, and open source activities, for edge computing. We further summarize lessons learned from state-of-the-art research works as well as discuss challenges and potential future directions for MEC research.",
+    "relevant": false,
+    "relevance": {
+      "score": 1,
+      "reason": "The paper focuses on Multi-Access Edge Computing in 5G networks, not on lightweight CNN design for resource-constrained microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W3034606981",
+      "cited_by_count": 918
+    }
+  },
+  {
+    "title": "Tiny-MobileNet-SE: A Hybrid Lightweight CNN Architecture for Resource-Constrained IoT Devices",
+    "paper_id": "https://doi.org/10.1109/access.2025.3582055",
+    "arxiv_id": "https://doi.org/10.1109/access.2025.3582055",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2025,
+    "authors": [
+      "Jean Pierre Nyakuri",
+      "Célestin Nkundineza",
+      "Omar Gatera",
+      "Kizito N. Nkurikiyeyezu"
+    ],
+    "abstract": "Traditional Convolutional Neural Network (CNN) architectures face challenges in deployment on resource-constrained devices such as Internet of Things (IoT) platforms, mobile applications, and drones due to their computational intensity and memory requirements. This limitation motivates the development of lightweight models that maintain high performance with minimal resource consumption. This paper introduces Tiny MobileNetSE, a novel Hybrid CNN architecture designed for image classification tasks under critical resource constrained environments. This architecture integrates Squeeze-and-Excitation (SE) Blocks for adaptive feature recalibration, Batch Normalization (BN) for accelerated convergence, and applies knowledge distillation techniques from MobileNetV2 for enhanced feature generalization. We employed comprehensive experimentation to validate its performance across various metrics, including accuracy, number of parameters, and model size. Experimental results show that Tiny-MobileNet-SE achieved superior performance with a significantly reduced model size (0.72 MB) and a smaller number of parameters (482 K) compared to conventional lightweight CNNs, reaching up to 98.6% validation accuracy on real-world crop pest and disease datasets. This innovative architecture contributes to bridging the gap between computational efficiency and classification accuracy, enabling deep learning (DL) models to be deployed in small mobile, embedded, and IoT devices with minimized resource consumption.",
+    "relevant": false,
+    "relevance": {
+      "score": 4,
+      "reason": "The paper introduces a lightweight CNN architecture designed for image classification on resource-constrained devices, relevant to the subtopic and the broader topic even though it targets crop pest and disease datasets specifically."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "IEEE Access",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4411550844",
+      "cited_by_count": 10
+    }
+  },
+  {
+    "title": "Multi-Scale Dense Networks for Resource Efficient Image Classification",
+    "paper_id": "https://arxiv.org/abs/1703.09844",
+    "arxiv_id": "https://arxiv.org/abs/1703.09844",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2017,
+    "authors": [
+      "Gao Ming Huang",
+      "Danlu Chen",
+      "Tianhong Li",
+      "Felix Wu",
+      "Laurens J. P. van der Maaten",
+      "Kilian Q. Weinberger"
+    ],
+    "abstract": "In this paper we investigate image classification with computational resource limits at test time. Two such settings are: 1. anytime classification, where the network's prediction for a test example is progressively updated, facilitating the output of a prediction at any time; and 2. budgeted batch classification, where a fixed amount of computation is available to classify a set of examples that can be spent unevenly across \"easier\" and \"harder\" inputs. In contrast to most prior work, such as the popular Viola and Jones algorithm, our approach is based on convolutional neural networks. We train multiple classifiers with varying resource demands, which we adaptively apply during test time. To maximally re-use computation between the classifiers, we incorporate them as early-exits into a single deep convolutional neural network and inter-connect them with dense connectivity. To facilitate high quality classification early on, we use a two-dimensional multi-scale network architecture that maintains coarse and fine level features all-throughout the network. Experiments on three image-classification tasks demonstrate that our framework substantially improves the existing state-of-the-art in both settings.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper addresses a related problem of resource-efficient image classification but not lightweight CNNs specifically for microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2767421475",
+      "cited_by_count": 741
+    }
+  },
+  {
+    "title": "Tiny Machine Learning for Resource-Constrained Microcontrollers",
+    "paper_id": "https://doi.org/10.1155/2022/7437023",
+    "arxiv_id": "https://doi.org/10.1155/2022/7437023",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "Riku Immonen",
+      "Timo Hämäläinen"
+    ],
+    "abstract": "We use 250 billion microcontrollers daily in electronic devices that are capable of running machine learning models inside them. Unfortunately, most of these microcontrollers are highly constrained in terms of computational resources, such as memory usage or clock speed. These are exactly the same resources that play a key role in teaching and running a machine learning model with a basic computer. However, in a microcontroller environment, constrained resources make a critical difference. Therefore, a new paradigm known as tiny machine learning had to be created to meet the constrained requirements of the embedded devices. In this review, we discuss the resource optimization challenges of tiny machine learning and different methods, such as quantization, pruning, and clustering, that can be used to overcome these resource difficulties. Furthermore, we summarize the present state of tiny machine learning frameworks, libraries, development environments, and tools. The benchmarking of tiny machine learning devices is another thing to be concerned about; these same constraints of the microcontrollers and diversity of hardware and software turn to benchmark challenges that must be resolved before it is possible to measure performance differences reliably between embedded devices. We also discuss emerging techniques and approaches to boost and expand the tiny machine learning process and improve data privacy and security. In the end, we form a conclusion about tiny machine learning and its future development.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper is related as it discusses tiny machine learning for microcontrollers, but it is not specifically focused on lightweight CNNs for image classification."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Journal of Sensors",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4308695923",
+      "cited_by_count": 105
+    }
+  },
+  {
+    "title": "TinyCNN: A Tiny Modular CNN Accelerator for Embedded FPGA",
+    "paper_id": "https://arxiv.org/abs/1911.06777",
+    "arxiv_id": "https://arxiv.org/abs/1911.06777",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2019,
+    "authors": [
+      "Ali Jahanshahi"
+    ],
+    "abstract": "In recent years, Convolutional Neural Network (CNN) based methods have achieved great success in a large number of applications and have been among the most powerful and widely used techniques in computer vision. However, CNN-based methods are computational-intensive and resource-consuming, and thus are hard to be integrated into embedded systems such as smart phones, smart glasses, and robots. FPGA is one of the most promising platforms for accelerating CNN, but the limited on-chip memory size limit the performance of FPGA accelerator for CNN. In this paper, we propose a framework for designing CNN accelerator on embedded FPGA for image classification. The proposed framework provides a tool for FPGA resource-aware design space exploration of CNNs and automatically generates the hardware description of the CNN to be programmed on a target FPGA. The framework consists of three main backends; software, hardware generation, and simulation/precision adjustment. The software backend serves as an API to the designer to design the CNN and train it according to the hardware resources that are available. Using the CNN model, hardware backend generates the necessary hardware components and integrates them to generate the hardware description of the CNN. Finaly, Simulation/precision adjustment backend adjusts the inter-layer precision units to minimize the classification error. We used 16-bit fixed-point data in a CNN accelerator (FPGA) and compared it to the exactly similar software version running on an ARM processor (32-bit floating point data). We encounter about 3% accuracy loss in classification of the accelerated (FPGA) version. In return, we got up to 15.75x speedup by classifying with the accelerated version on the FPGA.",
+    "relevant": false,
+    "relevance": {
+      "score": 3,
+      "reason": "The paper focuses on FPGA acceleration for CNNs, which is related to resource constraints, but targets FPGA, not microcontrollers as the primary platform."
+    },
+    "seminal": false,
+    "work_type": "preprint",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": null,
+      "publication_types": [
+        "preprint"
+      ],
+      "is_likely_peer_reviewed": false,
+      "openalex_id": "https://openalex.org/W2988199311",
+      "cited_by_count": 13
+    }
+  },
+  {
+    "title": "BacalhauNet: A tiny CNN for lightning-fast modulation classification",
+    "paper_id": "https://doi.org/10.52953/fywt4006",
+    "arxiv_id": "https://doi.org/10.52953/fywt4006",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2022,
+    "authors": [
+      "José M. de la Rosa",
+      "Daniel Granhão",
+      "Guilherme Carvalho",
+      "Tiago Gonçalves",
+      "Mónica Figueiredo",
+      "Luís Conde Bento",
+      "Nuno Paulino",
+      "Luís M. Pessoa"
+    ],
+    "abstract": "Deep learning methods have been shown to be competitive solutions for modulation classification tasks, but suffer from being computationally expensive, limiting their use on embedded devices. We propose a new deep neural network architecture which employs known structures, depth-wise separable convolution and residual connections, as well as a compression methodology, which combined lead to a tiny and fast algorithm for modulation classification. Our compressed model won the first place in ITU's AI/ML in 5G Challenge 2021, achieving 61.73× compression over the challenge baseline and being over 2.6× better than the second best submission. The source code of this work is publicly available at github.com/ITU-AI- ML-in-5G-Challenge/ITU-ML5G-PS-007-BacalhauNet.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on modulation classification, not image classification, thus sharing only a general term with the subtopic."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "ITU Journal on Future and Evolving Technologies",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4300960336",
+      "cited_by_count": 6
+    }
+  },
+  {
+    "title": "Improving classification accuracy of fine-tuned CNN models: Impact of hyperparameter optimization",
+    "paper_id": "https://doi.org/10.1016/j.heliyon.2024.e26586",
+    "arxiv_id": "https://doi.org/10.1016/j.heliyon.2024.e26586",
+    "source": "openalex",
+    "categories": [],
+    "published_year": 2024,
+    "authors": [
+      "Mikolaj Wojciuk",
+      "Żaneta Świderska-Chadaj",
+      "Krzysztof Siwek",
+      "Arkadiusz Gertych"
+    ],
+    "abstract": "The immense popularity of convolutional neural network (CNN) models has sparked a growing interest in optimizing their hyperparameters. Discovering the ideal values for hyperparameters to achieve optimal CNN training is a complex and time-consuming task, often requiring repetitive numerical experiments. As a result, significant attention is currently being devoted to developing methods aimed at tailoring hyperparameters for specific CNN models and classification tasks. While existing optimization methods often yield favorable image classification results, they do not provide guidance on which hyperparameters are worth optimizing, the appropriate value ranges for those hyperparameters, or whether it is reasonable to use a subset of training data for the optimization process. This work is focused on the optimization of hyperparameters during transfer learning, with the goal of investigating how different optimization methods and hyperparameter selections impact the performance of fine-tuned models. In our experiments, we assessed the importance of various hyperparameters and identified the ranges within which optimal CNN training can be achieved. Additionally, we compared four hyperparameter optimization methods-grid search, random search, Bayesian optimization, and the Asynchronous Successive Halving Algorithm (ASHA). We also explored the feasibility of fine-tuning hyperparameters using a subset of the training data. By optimizing the hyperparameters, we observed an improvement in CNN classification accuracy of up to 6%. Furthermore, we found that achieving a balance in class distribution within the subset of data used for parameter optimization is crucial in establishing the optimal set of hyperparameters for CNN training. The results we obtained demonstrate that hyperparameter optimization is highly dependent on the specific task and dataset at hand.",
+    "relevant": false,
+    "relevance": {
+      "score": 2,
+      "reason": "The paper focuses on hyperparameter optimization for CNNs in general, without specific emphasis on lightweight networks or constraints typical in microcontrollers."
+    },
+    "seminal": false,
+    "work_type": "article",
+    "full_text_extracted": false,
+    "extraction": null,
+    "reliability": null,
+    "summary": null,
+    "hallucination_check": null,
+    "publication_check": {
+      "status": "gevonden",
+      "venue": "Heliyon",
+      "publication_types": [
+        "article"
+      ],
+      "is_likely_peer_reviewed": true,
+      "openalex_id": "https://openalex.org/W4392103637",
+      "cited_by_count": 117
+    }
+  }
+]
