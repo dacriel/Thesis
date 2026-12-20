@@ -1,5 +1,5 @@
-"""Figure 3.1: architecture of the pipeline. Draws pipeline_overview.pdf (for LaTeX) and a .png
-preview. Run from the repo root:  python docs/thesis/figures/make_pipeline_figure.py
+﻿"""Figure 3.1: architecture of the pipeline (frozen version architecture-v1.1). Draws pipeline_overview.pdf
+(for LaTeX) and a .png preview. Run from the repo root:  python docs/thesis/figures/make_pipeline_figure.py
 """
 import os
 
@@ -17,7 +17,7 @@ MAIN, EXP, SUPPORT, IO = "#dbe7f3", "#e3f1e3", "#f4f4f4", "#ffffff"
 EDGE = "#333333"
 TITLE_FS, BODY_FS, NOTE_FS = 8, 6.5, 6.4
 
-W, H = 10, 14.6
+W, H = 10, 15.6
 fig, ax = plt.subplots(figsize=(6.3, 6.3 * H / W))
 ax.set_xlim(0, W)
 ax.set_ylim(0, H)
@@ -52,78 +52,86 @@ SX, SW = 8.15, 2.6          # side column: centre and width (x from 6.85 to 9.45
 L, R = MX + MW / 2, SX - SW / 2  # inner edges of the gap between the columns
 
 # --- input ---------------------------------------------------------------------------------------
-box(MX, 14.05, 4.6, 0.55, "Input: research topic (one string)", fill=IO)
-line([(MX, 13.77), (MX, 13.35)])
+box(MX, 15.05, 4.6, 0.55, "Input: research topic (one string)", fill=IO)
+line([(MX, 14.77), (MX, 14.35)])
 
 # --- literature review ---------------------------------------------------------------------------
-box(MX, 12.625, MW, 1.45, "Literature review",
-    "outline (4–6 subtopics) → arXiv search per subtopic\n"
-    "→ full-text extraction + separate hallucination check\n"
-    "→ publication status (OpenAlex) → chapter in two passes")
-note(6.4, 12.625, "not blocking: if it fails,\nthe run continues\nwithout literature")
-line([(MX, 11.9), (MX, 11.45)])
+box(MX, 13.55, MW, 1.6, "Literature review",
+    "outline + seminal works, verified in OpenAlex\n"
+    "→ arXiv + OpenAlex search, relevance score 1–5\n"
+    "→ extraction, quotes + figures checked against the PDF\n"
+    "→ chapter + evidence table")
+note(6.4, 13.55, "not blocking: if it fails,\nthe run continues\nwithout literature")
+line([(MX, 12.75), (MX, 12.35)])
 
 # --- research programme --------------------------------------------------------------------------
-box(MX, 11.025, MW, 0.85, "Research programme", "one overarching question, 1–3 related sub-hypotheses")
-note(6.4, 11.025, "blocking: no hypothesis\n→ the run stops")
-line([(MX, 10.6), (MX, 9.9)])
+box(MX, 11.9, MW, 0.9, "Research programme", "one overarching question, 3 planned sub-hypotheses")
+note(6.4, 11.9, "blocking: no hypothesis\n→ the run stops")
+line([(MX, 11.45), (MX, 10.72)])
 
-# --- per sub-hypothesis (dashed container) --------------------------------------------------------
-ax.add_patch(FancyBboxPatch((0.25, 4.0), 9.5, 6.35, boxstyle="round,pad=0.02,rounding_size=0.15",
+# --- per experiment (dashed container) -----------------------------------------------------------
+ax.add_patch(FancyBboxPatch((0.25, 3.95), 9.5, 7.2, boxstyle="round,pad=0.02,rounding_size=0.15",
                             fc="none", ec="#777777", lw=0.9, ls=(0, (4, 3))))
-note(3.6, 10.13, "for each sub-hypothesis (a failed one does not stop the others)", fs=6.8)
+note(3.6, 10.95, "for each experiment, one at a time (at most 3)", fs=6.8)
 
 # design <-> validation
-box(MX, 9.325, MW, 1.15, "Experiment design",
+box(MX, 10.15, MW, 1.1, "Experiment design",
     "specification: steps, metrics, seeds,\ndecision rule, dataset choice", fill=EXP)
-box(SX, 9.325, SW, 1.15, "Validation", "9 criteria\n(4 core + 5 quality)", fill=SUPPORT)
-line([(L, 9.45), (R, 9.45)])
-line([(R, 9.2), (L, 9.2)])
-note((L + R) / 2, 8.93, "revise\n≤ 2×", ha="center", fs=6)
+box(SX, 10.15, SW, 1.1, "Validation", "9 criteria\n(4 core + 5 quality)", fill=SUPPORT)
+line([(L, 10.28), (R, 10.28)])
+line([(R, 10.02), (L, 10.02)])
+note((L + R) / 2, 9.75, "revise\n≤ 2×", ha="center", fs=6)
 
-# quality loop
-line([(MX, 8.75), (MX, 7.9)])
-note(MX + 0.12, 8.45, "approved")
-note(3.25, 8.3, "quality loop\n(≤ 2 extra rounds)", ha="right", color="#2f5f2f", weight="bold", style="normal",
-     fs=6.8)
+line([(MX, 9.6), (MX, 8.85)])
+note(MX + 0.12, 9.3, "approved")
 
 # agent <-> sandbox
-box(MX, 7.175, MW, 1.45, "Execution agent (gpt-5.3-codex)",
+box(MX, 8.1, MW, 1.45, "Execution agent (gpt-5.3-codex)",
     "tools: run_python · submit_final · check_job · kill_job\n"
     "no time limit, monitors its own runs; checks every\n"
     "step of the specification after a successful final run", fill=EXP)
-box(SX, 7.175, SW, 1.4, "Docker sandbox", "2 CPU · 2 GB · no GPU\nwrites output.json\n+ plot.png", fill=SUPPORT)
-line([(L, 7.35), (R, 7.35)])
-line([(R, 7.0), (L, 7.0)])
-note((L + R) / 2, 7.55, "code", ha="center", fs=6)
-note((L + R) / 2, 6.8, "result", ha="center", fs=6)
+box(SX, 8.1, SW, 1.4, "Docker sandbox", "2 CPU · 2 GB · no GPU\nwrites output.json\n+ plot.png", fill=SUPPORT)
+line([(L, 8.27), (R, 8.27)])
+line([(R, 7.93), (L, 7.93)])
+note((L + R) / 2, 8.47, "code", ha="center", fs=6)
+note((L + R) / 2, 7.73, "result", ha="center", fs=6)
 
 # judge -> gate
-line([(MX, 6.45), (MX, 6.0)])
-box(MX, 5.45, MW, 1.1, "Judge (gpt-5.3-codex)",
+line([(MX, 7.375), (MX, 6.95)])
+box(MX, 6.4, MW, 1.1, "Judge (gpt-5.3-codex)",
     "step checklist with evidence · undeclared deviations\n"
     "measurement validity · hypothesis verdict", fill=EXP)
-box(SX, 5.4, SW, 1.6, "Quality gate",
-    "fidelity = full and\nverdict ≠ inconclusive\n(never: is the\nhypothesis confirmed?)", fill=SUPPORT)
-line([(L, 5.45), (R, 5.45)])
+box(SX, 6.25, SW, 1.7, "Quality gate",
+    "deterministic rule\n(Figure 3.2), never\nlooks at whether the\nhypothesis held", fill=SUPPORT)
+line([(L, 6.4), (R, 6.4)])
 
 # fail -> back to the agent (around the right side)
-line([(SX + SW / 2, 5.65), (9.62, 5.65), (9.62, 8.2), (L - 0.4, 8.2), (L - 0.4, 7.9)])
-note(SX, 8.38, "fail → retry with feedback", ha="center")
+line([(SX + SW / 2, 6.6), (9.62, 6.6), (9.62, 9.15), (L - 0.4, 9.15), (L - 0.4, 8.85)])
+note(7.95, 9.36, "fail → retry with feedback (≤ 2 extra rounds)", ha="center", fs=6)
 
-# pass (or best round) -> out of the container
-line([(SX, 4.6), (SX, 4.4), (MX, 4.4), (MX, 3.65)])
-note(MX + 0.12, 4.22, "pass, or the best round after the last retry")
+# pass (or best round) -> research director
+line([(SX, 5.4), (SX, 5.25), (MX, 5.25), (MX, 5.07)])
+note(MX + 0.12, 5.42, "pass, or the best round")
+box(MX, 4.6, MW, 0.9, "Research director", "stop · next planned · adapted · redesign")
+
+# loop back to the next design (left side)
+line([(0.6, 4.6), (0.42, 4.6), (0.42, 10.15), (0.6, 10.15)])
+ax.text(0.33, 7.3, "next experiment", rotation=90, ha="center", va="center", fontsize=6, style="italic",
+        color="#444444")
+
+line([(MX, 4.15), (MX, 3.57)])
+note(MX + 0.12, 3.8, "stop, or 3 experiments done")
 
 # --- thesis writing, grading, output ---------------------------------------------------------------
-box(MX, 3.075, MW, 1.15, "Thesis writing",
-    "chapters 1–7, abstracts, appendices (code + raw output),\nLaTeX project on the UGent template")
-line([(MX, 2.5), (MX, 2.1)])
-box(MX, 1.525, MW, 1.15, "Grading",
+box(MX, 2.95, MW, 1.2, "Thesis writing",
+    "fact sheet per experiment → fixed section plans\n"
+    "→ deterministic + LLM checks, ≤ 2 repairs per section")
+line([(MX, 2.35), (MX, 1.97)])
+box(MX, 1.4, MW, 1.1, "Grading",
     "official UGent rubric: 16 applicable criteria,\ntwo passes, no total score")
-line([(MX, 0.95), (MX, 0.6)])
-box(MX, 0.325, MW, 0.55, "Output: thesis + LaTeX project + grading report", fill=IO, title_fs=7)
-note(6.4, 1.2, "every stage is timed,\nfailures are caught,\ncheckpoint for --resume")
+line([(MX, 0.85), (MX, 0.57)])
+box(MX, 0.275, MW, 0.55, "Output: thesis + LaTeX project + grading report", fill=IO, title_fs=7)
+note(6.4, 1.6, "every stage is timed,\nfailures are caught,\ncheckpoint for --resume")
 
 for ext in ("pdf", "png"):
     fig.savefig(os.path.join(OUT_DIR, f"pipeline_overview.{ext}"), bbox_inches="tight", dpi=200)
