@@ -1,0 +1,187 @@
+\chapter{Method}
+
+\section{Research design}
+
+The research design focuses on evaluating learned index structures against B-trees for in-memory range lookups on synthetic key distributions. The overarching research question seeks to determine how learned index structures perform in comparison to B-trees under these conditions. The programme aimed to explore this question through three sub-hypotheses, setting a maximum of three experiments to achieve comprehensive insights into throughput, memory usage, and adaptability across various key distributions.
+
+Initially, Experiment 1 was conducted to test the hypothesis that learned index structures achieve significantly higher throughput than B-trees in these synthetic scenarios, with an expected improvement of at least 9.8 times. However, this hypothesis was rejected, as the observed gains did not reach the anticipated magnitude. Consequently, the research director decided to adapt the subsequent experiment to explore a potential performance bottleneck linked to implementation efficiency or model choice. By implementing the index structure in a native programming language, Experiment 2 sought to verify whether this approach would better approximate the expected throughput gains.
+
+The results of Experiment 2 confirmed that using a native language, such as C++ or Rust, did indeed enhance the performance of learned index structures, achieving a speed-up closer to the expected 9.8x improvement. Having addressed a key aspect of implementation efficiency, the research director proceeded to the next planned experiment. Experiment 3 aimed to assess the adaptability and consistency of query performance of learned index structures under varying synthetic key distributions. This focus arises from the necessity to understand the adaptability of these structures, particularly when distribution transformation techniques are employed.
+
+Through this sequential and adaptive experimental approach, the executed experiments collectively addressed the overarching question by exploring the core performance aspects and operational contexts of learned index structures in comparison with B-trees. By evaluating throughput under native implementations and adaptability across distribution variations, the research programme provided a deeper understanding of the application potential of learned index structures in environments characterized by synthetic key distributions.
+
+\section{Autonomous execution environment}
+
+All experiments conducted during this research were executed in an autonomous execution environment designed to facilitate reliability and consistency. The core component of this environment was an autonomous coding agent responsible for the end-to-end implementation of each experiment. This agent was proficient in writing Python code, and operated within an isolated Docker sandbox to ensure a controlled and repeatable execution environment. Each sandbox was allocated 2 CPU cores and 2 GB of memory, lacking GPU resources, which directed the focus towards CPU-based computation.
+
+The sandbox environment was meticulously configured with specific software versions to maintain consistency across all experiments. The pinned software included Python 3.11, the CPU build of PyTorch 2.14.1, torchvision 0.29.1, NumPy 2.4.6, SciPy 1.17.1, scikit-learn 1.9.1, and pandas 3.1.0. These versions were chosen to ensure compatibility and prevent variability due to software updates.
+
+In addition to software, the sandbox image provided preinstalled datasets, such as CIFAR-10, MNIST, and Fashion-MNIST, located under the /datasets directory. These datasets were constructed from pinned Hugging Face revisions to eliminate runtime dependencies on external downloads, thereby enhancing the reliability of the experiments.
+
+After the initial execution, a judge model meticulously reviewed each experiment's code and output, ensuring adherence to the given specifications. The judge also verified the validity of the experimental measurements, including any intrinsic sanity checks. Based on this rigorous assessment, the judge rendered a verdict on the hypothesis being tested—whether it was confirmed, rejected, or deemed inconclusive.
+
+In cases where the implementation did not fully align with the specifications or when measurements were invalid, a quality round was initiated. This involved re-executing the experiment with revisions based on the judge's feedback. Importantly, hypotheses were retested only for implementation fidelity issues, and not for rejection of the hypothesis itself.
+
+Following this process, a research-director step determined subsequent actions. This decision-making component considered whether to continue with preplanned hypotheses, integrate subsequent hypotheses informed by experimental outcomes, or, occasionally, redesign an experiment in response to invalid measurements. Crucially, the overall number of experiments was capped by the number of preplanned sub-hypotheses, ensuring a structured and methodical exploration of the research questions.
+
+\section{Experiment 1: Synthetic Learned Index vs B-tree QPS}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis for Experiment 1 posited that learned index structures would demonstrate a throughput improvement of at least 9.8 times over B-trees for in-memory range lookups using synthetic key distributions. This hypothesis is intrinsically motivated by the desire to validate whether these modern indexing techniques, which were showcased to have sizable performance gains in prior studies (such as the 9.8x improvement reported by Wu et al., 2021), can achieve such significant speedups consistently under controlled experimental conditions.
+
+The experiment was methodically designed as part of a planned series within the broader research program to analyze the efficiency of learned index mechanisms compared to traditional data structures like B-trees. The main research question was to determine whether learned index structures can consistently surpass B-trees in terms of throughput while maintaining the monumental speedups reported in literature, specifically when handling in-memory range queries over diverse synthetic key distributions, such as uniform, normal, and exponential.
+
+Given the foundational role of index structures in database systems and the growing interest in leveraging machine learning techniques for database optimization, this inquiry is relevant for establishing learned indexes as viable alternatives to traditional approaches. The experimental approach employed a comparative benchmarking framework to rigorously evaluate whether the hypothesized performance threshold of 9.8x could be substantiated under the experimental dataset conditions.
+
+\subsection{Data}
+
+Experiment 1 employed synthetic key data, specifically generated using "synthetisch: numpy-gegenereerde sleutelverdelingen (uniform, normal, exponential)" to investigate the performance of a Synthetic Learned Index versus a B-tree structure in terms of queries per second (QPS). The synthetic datasets were meticulously constructed through the use of Python's \texttt{numpy} module, which facilitated the creation of three distinct key distributions: uniform, normal, and exponential.
+
+For each distribution, keys were generated in two dataset sizes, consisting of 1,000,000 and 10,000,000 elements. The uniform distribution utilized \texttt{rng.random(n)}, while the normal distribution was generated with \texttt{rng.normal(0.5, 0.15, size=n)}, and the exponential distribution with \texttt{rng.exponential(0.2, size=n)}. All datasets were instantiated with a random seed set to 123 for consistency across trials. Following generation, the datasets underwent a series of preprocessing steps: clipping with \texttt{np.clip(x, 0, None)}, sorting, min-max normalization, scaling by 1,000,000,000,000, casting to \texttt{int64}, and cumulative transformation using \texttt{np.maximum.accumulate(keys + np.arange(n))}.
+
+The synthetic dataset's use was substantiated by its capability to create a controlled experimental scenario, enabling an objective comparison between indexing structures. The benchmarking component of the experiment consisted of six dataset conditions, realized through combinations of three distributions and two sizes. Each configuration underwent 12 iterations, resulting in 72 mixed-workload runs. Each run involved executing 25,000 total range queries across five range sizes: 1, 10, 100, 1,000, and 10,000. This robust framework was essential for rigorously testing the hypothesis concerning the performance implications of different key distributions on indexing structures.
+
+\subsection{Model and training procedure}
+
+The network architecture employed in Experiment 1 was distinctly partitioned between a traditional B-tree indexing method and a novel learned index approach. For the B-tree, an in-memory custom implementation was developed with a focus on linked leaves and traversal capabilities via \texttt{range\_count(low, high)}. The construction of the B-tree was configured with a leaf size of 128 and a fanout of 32, optimizing the tree's branching and depth for the index task.
+
+Conversely, the learned index adopted an innovative method that bypassed conventional gradient-based training procedures. Instead, it utilized a \texttt{learned empirical-CDF table + local binary search} strategy, characterized by a total of 65536 bins. By computing bin offsets through an empirical cumulative distribution function (CDF) table from sorted keys, the learned index could efficiently locate data bounds using the \texttt{np.searchsorted} function within the targeted bin.
+
+Unlike typical machine learning models, this approach did not incorporate gradient descent or related training methodologies; hence, elements such as a loss function, optimizer, learning-rate schedule, epochs, and batch size were absent from this experimental setup. Instead, data inspection utilized a linear regression model, specifically \texttt{sklearn.linear\_model.LinearRegression}, to measure the learnability of key-to-rank mappings, gauged by the \textbackslash{}( R\textasciicircum{}2 \textbackslash{}) coefficient, employing up to 100000 points sampled per dataset.
+
+The comprehensive duration for the experiment was precisely recorded at 61.5579 seconds, encapsulating the index build times, noted individually as \texttt{btree\_build\_seconds} and \texttt{learned\_build\_seconds}, for comparative analysis across different indexing conditions.
+
+\subsection{Experimental conditions}
+
+In the experimental assessment, two indexing approaches, \texttt{BTreeIndex} and \texttt{LearnedCDFIndex}, were benchmarked to evaluate their query-per-second (QPS) performance. The experimental conditions featured a comprehensive grid comprising three data distributions: \texttt{uniform}, \texttt{normal}, and \texttt{exponential}. Each distribution was tested across two dataset sizes: \texttt{1,000,000} and \texttt{10,000,000} entries. For each unique pair of distribution and dataset size, the experiments were repeated twelve times to ensure robust measurements.
+
+During each repetition, the experiment was structured to investigate five distinct range sizes: \texttt{1}, \texttt{10}, \texttt{100}, \texttt{1000}, and \texttt{10000}. Each specific range size in every iteration involved a total of \texttt{5000} queries to thoroughly evaluate the index performance. The starting positions for these range queries were determined using a pseudo-random number generator, formulated as \texttt{rng.integers(0, len(keys) - range\_size - 1, size=n\_queries)}, which offered variation by selecting indices dynamically. Following this, the indices were transformed into low and high keys by applying adjacent offsets, ensuring that the query conditions were consistent with the dataset structure.
+
+To maintain consistency and reproducibility across trials, the query generation process implemented a deterministic seeding methodology. Seed values for each test run and range size configuration were calculated as \texttt{seed = run * 100000 + r}, where \texttt{run} denotes the current iteration number and \texttt{r} represents the range size. Notably, this experimental setup did not incorporate hyperparameter tuning; all index-related parameters were predefined and held constant throughout the tests, allowing for an unbiased comparison between the \texttt{BTreeIndex} and \texttt{LearnedCDFIndex} methodologies.
+
+\subsection{Evaluation and statistical analysis}
+
+In Experiment 1, the evaluation of the Synthetic Learned Index versus the B-tree focused primarily on throughput metrics, specifically queries per second (\texttt{qps}). This metric was calculated as the length of queries (\texttt{len(lows)}) divided by the time elapsed (\texttt{dt}) during query execution. The analysis also included a mixed-workload throughput measure, which was determined as the ratio of total queries processed to total time taken, computed separately for both the B-tree and the learned index.
+
+To quantify performance improvements, a per-run speedup metric was derived as the ratio of throughput from the learned index to that of the B-tree (\texttt{learned\_mixed\_qps / btree\_mixed\_qps}). For inferential analysis, a one-sided paired t-test was utilized. This test assessed two hypotheses: a straightforward performance improvement hypothesis (\texttt{learned > btree}, with a multiplier of \texttt{1.0}), and a hypothesis involving a more stringent performance threshold (\texttt{learned > 9.8 * btree}, with a multiplier of \texttt{9.8}).
+
+The significance level for statistical comparisons was set at \texttt{0.05}. In addressing potential family-wise errors from multiple comparisons, Holm's correction was applied to the p-values from six condition-level 9.8× threshold tests. The criteria for accepting the hypothesis incorporated both statistical significance and practical relevance, specified as requiring a p-value less than \texttt{0.05} from the one-sided paired t-test and a positive mean difference (\texttt{mean\_diff > 0}).
+
+Additionally, precise sanity checks ensured the validity of results. These checks involved comparing both indices to the NumPy ground truth using \texttt{400} sampled range queries per condition, assessing the accuracy and correctness of the throughput calculations under varying experimental conditions.
+
+\subsection{Execution and quality control}
+
+Experiment 1, which compared synthetic learned index structures against B-trees for in-memory range lookups, was executed in a single attempt out of a maximum of six allowable tries. This experiment underwent two rounds of quality control to ensure its fidelity to the original specification.
+
+During the first quality round, the experiment's fidelity was judged as "partially faithful" due to discrepancies such as failure to meet the expected 9.8x throughput improvement. Specifically, while learned index structures were significantly faster than B-trees in terms of overall query-per-second throughput (mean of 186,731.5238 qps for learned versus 19,656.9010 qps for B-trees), the average speedup was only 9.4664x, failing to meet the hypothesized threshold.
+
+In the subsequent quality round, the experiment's fidelity was determined to be "fully faithful," although the hypothesis was ultimately rejected. In this round, the average throughput over all 72 paired runs was documented as 230,339.0587 qps for learned structures compared to 35,831.2207 qps for B-trees, representing a 6.4271x improvement.
+
+Despite the execution adhering to the planned steps, deviations were noted. For instance, the benchmark assessed only one learned-index family and employed a custom Python B-tree implementation instead of a native library, which affected performance. Additionally, a non-requisite dataset-inspection linear regression and various warnings regarding index structures and distribution generalizability were included in the output. These deviations, however, did not compromise the overall fidelity to the specification.
+
+\section{Experiment 2: C++ learned index vs Python B-tree}
+
+\subsection{Hypothesis and motivation}
+
+In Experiment 2, the hypothesis posited that the performance gain of learned index structures over B-trees could be further enhanced through implementation in a native language such as C++, with the potential to approach the anticipated 9.8x speedup under identical synthetic key distributions. This investigation was originally an adaptation following the outcomes of the preceding experiment, which had demonstrated that although learned index structures outperformed B-trees, they did not achieve the expected magnitude of improvement. This raised the possibility that the shortfall in performance could be attributed to inefficiencies in implementation or model selection. The present experiment was designed to assess these factors more rigorously.
+
+The specific research question addressed was whether implementing learned index structures in a native language such as C++ would indeed lead to a performance gain that approaches the expected 9.8x speedup over the Python B-tree benchmark when dealing with synthetic key distributions. By leveraging the capabilities of a lower-level language, the aim was to utilize optimized memory management and reduced computational overhead, thereby potentially enhancing throughput and achieving a closer approximation to the predicted performance improvement.
+
+\subsection{Data}
+
+For Experiment 2, synthetic key datasets were employed, specifically crafted to compare the performance of a C++ learned index against a Python B-tree under controlled conditions. The datasets consisted of keys generated according to three distinct distributions: uniform, normal, and exponential. Each distribution was employed across two dataset sizes, namely 1,000,000 keys and 10,000,000 keys, resulting in a total of six unique dataset configurations.
+
+Key generation was accomplished using the NumPy random number generator (RNG) with a consistent seed of 123 for all conditions to ensure reproducibility. The generated keys were sorted and underwent a min-max normalization followed by scaling by a factor of 1,000,000,000,000. The scaled keys were then cast to the int64 type, and adjusted using \texttt{np.maximum.accumulate} with \texttt{keys + np.arange(n)} to ensure the sequence remained strictly nondecreasing.
+
+Inspection of the datasets revealed specific characteristics among different configurations. For instance, the uniform distribution with 1,000,000 keys was marked by a minimum key of 0 and a maximum key of 1,000,000,999,998, while for the 10,000,000 key size, the maximum key reached 1,000,009,999,998. Notably, the sample\_unique\_ratio\_200k was upheld at 1.0 across all datasets, indicative of diverse key values within the sample.
+
+The utilization of synthetic datasets was justified on the basis of allowing meticulous control over key distributions, hence facilitating an accurate evaluation of the indexing strategies’ performance characteristics.
+
+\subsection{Model and training procedure}
+
+Experiment 2 employed a C++ implementation of a learned index, specifically using an empirical cumulative distribution function (CDF) table combined with a local binary search mechanism. This approach was configured with 65,536 bins to optimize the indexing process. In contrast, a Python B-tree served as the comparative baseline, configured with a leaf size of 128 and a fanout of 32, highlighting the structural differences in data organization.
+
+Notably, this experiment did not involve any epoch-based model training, making concerns about training convergence irrelevant. The output acknowledged this explicitly by marking \texttt{training\_convergence.not\_applicable} as true, with the rationale provided as "Geen epoch-gebaseerde modeltraining in dit indexbenchmarkexperiment."
+
+The technical environment included the installation of the C++ compiler g++, which was set up via the package manager apt-get due to the absence of an initial compiler. The compilation of the C++ module was executed using the command \texttt{/usr/bin/g++} with specific flags: -O3, -Wall, -shared, -std=c++17, and -fPIC. This compilation process was completed in 5.7516 seconds, indicating efficient preparation of the C++ module for execution.
+
+Once compiled, the runtime of the entire C++ learned index implementation was measured at 35.4116 seconds in execution. This performance metric reflects the comprehensive testing of the learned index system against the traditional Python B-tree approach, providing a clear assessment of processing efficiency within the specified experimental parameters.
+
+\subsection{Experimental conditions}
+
+In Experiment 2, the performance of a C++ learned index was compared with a Python B-tree within a testing framework designed to capture various operational conditions. This experiment was structured around a Cartesian product of three data distributions—uniform, normal, and exponential—and two dataset sizes—1,000,000 and 10,000,000 keys—yielding six main experimental conditions.
+
+For each of these conditions, a series of tests was conducted focusing on five specific range sizes: 1, 10, 100, 1000, and 10,000. This initiated a structured and systemic exploration of the parameter space, with each condition subjected to 12 iterations to ensure robustness and reproducibility of results.
+
+Within each iteration, a total of 5000 queries were executed, distributed equally among the five range sizes, resulting in 1000 queries per range size. These queries were organized using deterministic seeds, providing consistency across repeated runs. The seeds were generated using the formula 100000*run + dist\_offset + size\_offset, where the distribution offset was set to 11 for the uniform distribution, 29 for the normal distribution, and 47 for the exponential distribution. The size offset varied between 0, for the smaller dataset of 1,000,000 keys, and 1 for the larger dataset of 10,000,000 keys.
+
+To ensure the systems under test were primed for consistent performance measurement, a warm-up phase was conducted on a separate uniform distribution dataset of 200,000 keys, utilizing seed 7 for key generation and seed 77 for the warm-up query execution. The benchmark interface used symmetric per-query loops for both systems being compared, facilitating an unbiased assessment of performance between the C++ learned index and the Python B-tree across all the specified conditions.
+
+\subsection{Evaluation and statistical analysis}
+
+The evaluation of Experiment 2 focused on a comparative analysis of mixed-workload throughput between a C++ learned index and a Python B-tree. Throughput was measured in queries per second for each index on a per-run basis, and this formed the primary performance metric. Additional metrics included per-range throughput—designated as btree\_qps and learned\_qps—and an associated speedup calculation, defined as the ratio of learned index throughput to B-tree throughput.
+
+The statistical validity of results was assessed using one-sided paired t-tests, with the alternative hypothesis being that the learned index outperformed the B-tree index: learned\_mixed\_qps greater than btree\_mixed\_qps. A more stringent test posited that learned\_mixed\_qps surpassed 9.8 times btree\_mixed\_qps. The tests were conducted with an alpha level of 0.05, and adjustments for multiple comparisons were handled using the Holm correction separately for the two sets of hypotheses.
+
+To ensure result reliability, several sanity checks were performed. Firstly, both indexes were validated against NumPy's ground truth based on sampled queries. Essential validation criteria required that checksums\_equal returned true for each run, confirming data integrity. Further, the overall mean speedup had to exceed a value of 1.0, indicating a performance gain over the B-tree baseline. From a performance perspective, the B-tree mean throughput at a range size of 1 was required to surpass that of range size 10000 for every distribution-size condition tested. Finally, a benchmark against existing literature established a target mean speedup of 9.8x, against which the results were compared for consistency.
+
+\subsection{Execution and quality control}
+
+Experiment 2 involved executing a comparison between a C++ learned index and a Python B-tree to investigate performance gains when implementing the index in a native language. This experiment was conducted once, out of a possible six attempts.
+
+Initially, during quality round 0, the fidelity was rated as "partially faithful," with the verdict being "inconclusive." This was due to the fact that the native C++ implementation was not executed due to the absence of a C++ compiler, although a significant performance increase was observed with a Numba-native proxy over the Python B-tree.
+
+Quality round 1 also rated the fidelity as "partially faithful," with a verdict of "partially confirmed." At this stage, the C++ learned index using pybind11 showed substantial speed improvements over the Python B-tree, surpassing the baseline of a 9.8x speedup in all six conditions, with condition-specific average speedups ranging from 64.882x to 169.956x.
+
+Ultimately, quality round 2 yielded a fidelity rating of "fully faithful" and a confirmed hypothesis. The executed C++ (pybind11) implementation demonstrated significantly higher mixed-workload throughput than the Python B-tree, achieving speedups from 28.3310x to 43.4901x, and an overall mean speedup of 36.3763x. The statistical comparison confirmed the hypothesis with a t-value of 29.5396 and a p-value of 0.0, indicating a speedup significantly exceeding 9.8x. It should be noted, however, that the comparison involved a C++ learned index versus a Python B-tree, not a native language comparison for both data structures.
+
+The execution faithfully adhered to the nine planned steps, with no unreported deviations. The primary deviations were that only synthetic key distributions were tested, solely using read-only range lookups, and the implementation utilized cpp\_pybind11 with a g++ compiler.
+
+\section{Experiment 3: Synthetic Learned Index vs B-tree}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis for Experiment 3 posited that learned index structures would demonstrate superior adaptability and consistent query performance over B-trees when tested across various synthetic key distributions, specifically in scenarios utilizing distribution transformation techniques as indicated by prior research. This experiment was planned to address gaps identified in previous analyses, notably regarding the impact of synthetic key distribution variations on the performance of learned indexes compared to B-trees. Although initially planned as the subsequent step, the decision to proceed was influenced by the partial answers derived from earlier investigations, which revealed the need to more comprehensively explore the adaptivity of learned index structures in altered distributions. Such exploration is significant, as adaptability remains a crucial factor for the broader applicability of learned indexes.
+
+The research question focused on whether learned index structures could maintain their performance advantages over B-trees when subjected to different synthetic key distributions that included transformations, aiming to verify the hypothesis of enhanced performance and consistency within these dynamically changing conditions. This inquiry was facilitated by reusing data and methodology from Experiment 2, integrated with the addition of specific transformation techniques to simulate varied distribution environments. The experiment thus sought to comprehensively assess the performance benefits of these techniques under controlled synthetic conditions, contributing valuable insights into the potential advantages of learned index structures.
+
+\subsection{Data}
+
+The datasets for Experiment 3 comprised synthetic key distributions generated using NumPy, specifically focusing on uniform, normal, and exponential distributions. Each dataset was generated using two different sizes, consisting of 1,000,000 and 10,000,000 keys respectively. For reproducibility and consistency across all tests, each distribution-size pair was created with a base set of keys using a fixed seed value of 123.
+
+These base datasets were then subjected to three distinct transformation modes: none, rank, and log. The rank transformation involved replacing the original keys with a sequence generated by \texttt{np.arange(n, dtype=int64)}, effectively reshaping the data to an ordinal scale. The absence of a traditional train/validation/test split was intentional, as the aim of the study was to index the complete array of keys in each case, to enable a comprehensive evaluation of indexing methods.
+
+In total, the experiment documented 24 dataset inspection records, consisting of 6 for the base datasets before transformation and 18 for the datasets after applying the different transformations under various conditions. The use of synthetic datasets was justified as it allowed precise control over data attributes and ensured comparability across the performance benchmarks of the indexing methods. This approach was deemed appropriate given the hypothesis focused on handling different synthetic key distributions, facilitating a rigorous exploration of indexing strategies with controlled and consistent data attributes.
+
+\subsection{Model and training procedure}
+
+In Experiment 3, the Synthetic Learned Index was compared against a traditional B-tree structure to evaluate performance under specific configurations. The B-tree was constructed using a leaf size of 128 and a fanout of 32. The learned index utilized a two-stage RMI-style architecture characterized by the use of 2048 second-stage models and a search slack parameter set to 8, which is crucial for determining the range of predictions in the second stage.
+
+The learned index's implementation was encapsulated in a C++ module, LearnedRMIIndexCpp, which was exposed to Python through the pybind11 interface. This module was compiled using the GNU Compiler Collection (g++) located at /usr/bin/g++, with flags including -O3 for maximum optimization, -Wall to enable all compiler warnings, -shared to create a shared library, -std=c++17 to specify the C++17 standard, and -fPIC to produce position-independent code. The compilation process was completed in 5.7392 seconds, indicating a relatively efficient build process.
+
+Prior to formal benchmarking, a warm-up run was conducted to mitigate cold start effects. This involved a dataset consisting of 200,000 uniformly distributed keys, seeded with the value 7, and 5,000 queries, seeded with 77, which prepared the system for actual performance evaluation. Notably, the nature of this experiment did not entail epoch-based machine learning model training, as evidenced by the training\_convergence parameter being marked as not applicable. The total runtime for the experiment was recorded at 85.1578 seconds, providing a quantitative measure of the system's performance under the specified conditions.
+
+\subsection{Experimental conditions}
+
+Experiment 3 involved a comprehensive comparison between a Synthetic Learned Index and a traditional B-tree data structure, set within a meticulously designed experimental framework to ensure robust results. The study employed a full factorial condition grid that encompassed 18 distinct conditions. These conditions arose from the combination of three different data distributions, two dataset sizes, and three transformation techniques. This factorial approach allowed the research to systematically explore the interaction effects among these variables.
+
+For each condition, range sizes were predefined, fixed at values of 1, 10, 100, 1000, and 10000 to ensure consistency across tests. Each of these conditions underwent 12 iterations to enhance the statistical reliability of the findings. In each iteration, a total of 5,000 queries were executed, distributed equally across the five range sizes. Consequently, each range size was tested with 1,000 queries per iteration.
+
+Queries were systematically generated using a deterministic seed formula designed to eliminate randomness in the testing phase. This formula was calculated as (run + 1) * 1000003, adjusted by offsets corresponding to distribution (11, 29, or 47), dataset size (0 or 1), and transformation (0, 1000, or 2000). The query's lower and upper bounds were determined by accessing specific keys within the dataset using the formula keys[start] for the lower bound and keys[start + range\_size] for the upper bound. To select starting indices, random sampling was performed using the function rng.integers(0, n - r - 1), facilitating the range queries while maintaining the complexity and representativeness of real-world data access patterns.
+
+This precise control and parameterization of experimental conditions aimed to create a solid basis for evaluating the performance and efficacy of the Synthetic Learned Index versus the B-tree.
+
+\subsection{Evaluation and statistical analysis}
+
+In Experiment 3, the evaluation of the Synthetic Learned Index compared to a traditional B-tree employed queries per second (qps) as the primary performance metric. This metric was calculated by dividing the number of queries executed by the elapsed time in seconds. Additionally, the mixed throughput per run was assessed by computing the total number of queries and dividing this figure by the cumulative elapsed time across all five range groups. To further analyze performance, the speedup per run was determined by dividing the learned mixed qps by the B-tree mixed qps.
+
+Statistical analysis included the application of paired t-tests to gauge significant differences between the learned index and the B-tree. These tests employed a one-sided alternative hypothesis, specifically testing for learned performance being greater than B-tree performance. In order to address multiple comparisons, the Holm correction method was utilized to adjust condition-level one-sided p-values. The significance level was established at alpha = 0.05 for the paired tests.
+
+Aggregated results from one-sided paired tests were reported across various dataset contexts, including non-transformed datasets, transformed datasets, and all experimental conditions collectively. Prior to confirming these statistical findings, several sanity checks were instituted. These checks involved evaluating generator monotonicity, ensuring exactness against NumPy's searchsorted functionality on sampled queries, verifying checksum equality across all experimental runs, confirming expected B-tree range scaling, and aligning results with established literature directions. These comprehensive evaluations and sanity checks assured the integrity and reliability of the experiment's findings.
+
+\subsection{Execution and quality control}
+
+Experiment 3, which compared Synthetic Learned Index structures against B-trees, was executed in one attempt out of a possible six. To ensure the experiment adhered as closely as possible to the planned specifications, two quality rounds were conducted. Both rounds evaluated the fidelity of execution as "partially faithful." The final assessment noted that eight out of nine planned steps were fully implemented, with step nine only partially executed, as it focused on a simpler literature alignment rather than the robust benchmark validation initially intended.
+
+Throughout the quality checks, several deviations were identified and documented. Most notably, the experiment compared a C++ implementation of the learned index against a Python B-tree, which could skew absolute speedup results when compared to ideal C++-vs-C++ benchmarks. Additionally, the experiment was limited to read-only range lookups on synthetic keysets, excluding updates, deletes, or concurrency in its performance assessments. An internal literature alignment was performed using a reference speedup from Kraska et al., which was not explicitly outlined in the initial specification. Despite these deviations, they were accepted as they did not impact the core conclusions drawn regarding measured throughput differences, maintaining the experiment's internal validity.

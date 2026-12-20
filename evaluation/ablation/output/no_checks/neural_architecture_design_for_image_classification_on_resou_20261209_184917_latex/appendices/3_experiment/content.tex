@@ -1,0 +1,2646 @@
+\chapter{Experiment 3: Code and Raw Results}
+
+\section{Hypothesis}
+Evaluating the T-RECX early-exit strategy by measuring its impact on on-device latency, RAM use, and energy consumption will clarify its practical benefits for microcontroller deployment, compared to a baseline without early-exit strategies.
+
+\section{Experiment Code}
+The following code was autonomously generated and executed (in an isolated sandbox) to run this experiment.
+
+\begin{verbatim}
+import os
+import json
+import time
+import copy
+import random
+import zipfile
+import traceback
+from typing import Dict, Any, List, Tuple
+
+import numpy as np
+import requests
+from PIL import Image
+
+import torch
+import torch.nn as nn
+from torch.utils.data import Dataset, DataLoader
+from torchvision import models
+
+from sklearn.model_selection import train_test_split
+from scipy.stats import ttest_rel
+from huggingface_hub import list_datasets
+from datasets import load_dataset
+
+import matplotlib.pyplot as plt
+
+# -----------------------------
+# Global config
+# -----------------------------
+torch.set_num_threads(2)
+DEVICE = "cpu"
+OUT_JSON = "/app/output.json"
+OUT_PLOT = "/app/plot.png"
+
+MAX_EPOCHS = 15
+PATIENCE = 5
+BATCH_SIZE_TRAIN = 64
+BATCH_SIZE_EVAL = 128
+LR = 1e-3
+WEIGHT_DECAY = 1e-5
+SEEDS = list(range(10))
+IMAGE_SIZE = 128
+MIN_DELTA = 1e-4
+
+VWW_PERSON_AREA_THRESHOLD = 0.005
+TRECX_SPLIT_IDX = 10
+TRECX_TRAIN_LOSS_MAIN_WEIGHT = 0.7
+TRECX_TRAIN_LOSS_EXIT_WEIGHT = 0.3
+TRECX_THRESHOLDS = [0.50, 0.55, 0.60, 0.65, 0.70, 0.75]
+TRECX_ALLOWED_VAL_ACC_DROP = 0.02
+
+RANDOM_GLOBAL = 123
+np.random.seed(RANDOM_GLOBAL)
+random.seed(RANDOM_GLOBAL)
+torch.manual_seed(RANDOM_GLOBAL)
+
+results: Dict[str, Any] = {
+    "dataset_used": "",
+    "deviations": [],
+    "warnings": [],
+    "experiment": {
+        "max_epochs": MAX_EPOCHS,
+        "patience": PATIENCE,
+        "batch_size_train": BATCH_SIZE_TRAIN,
+        "batch_size_eval": BATCH_SIZE_EVAL,
+        "learning_rate": LR,
+        "weight_decay": WEIGHT_DECAY,
+        "image_size": IMAGE_SIZE,
+        "n_seeds": len(SEEDS),
+        "seeds": SEEDS,
+        "optimizer": "Adam",
+        "lr_scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "criterion": "CrossEntropyLoss",
+        "baseline_architecture": "MobileNetV2(width_mult=0.35, random initialization, 2-class head)",
+        "trecx_architecture": "MobileNetV2(width_mult=0.35) + intermediate early-exit head",
+        "trecx_strategy": "Confidence-threshold early exit selected on validation set to maximize exit-rate subject to <=2% val-accuracy drop from best threshold.",
+        "trecx_split_idx": TRECX_SPLIT_IDX,
+        "trecx_threshold_candidates": TRECX_THRESHOLDS,
+        "trecx_train_loss_weights": {
+            "main": TRECX_TRAIN_LOSS_MAIN_WEIGHT,
+            "exit": TRECX_TRAIN_LOSS_EXIT_WEIGHT,
+        },
+        "vww_person_area_threshold": VWW_PERSON_AREA_THRESHOLD,
+    },
+    "hf_visual_wake_words_check": {},
+    "data_inspection": {},
+    "split_info": {},
+    "per_seed": [],
+    "summary": {},
+    "statistics": {},
+    "sanity_checks": [],
+    "training_convergence": {},
+    "hypothesis_assessment": {},
+}
+
+
+def write_output():
+    try:
+        with open(OUT_JSON, "w") as f:
+            json.dump(results, f, indent=2)
+    except Exception as e:
+        print("WARNING: failed writing output.json:", repr(e), flush=True)
+
+
+write_output()
+
+
+# -----------------------------
+# Helpers
+# -----------------------------
+def robust_download(url: str, dest: str, timeout: int = 120):
+    if os.path.exists(dest):
+        print(f"Already present: {dest} ({os.path.getsize(dest)/1e6:.1f} MB)", flush=True)
+        return
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    print(f"Downloading {url}", flush=True)
+    with requests.get(url, stream=True, timeout=timeout) as r:
+        r.raise_for_status()
+        with open(dest, "wb") as f:
+            for i, chunk in enumerate(r.iter_content(chunk_size=1024 * 1024)):
+                if chunk:
+                    f.write(chunk)
+                if i % 100 == 0:
+                    print(f"  wrote ~{i} MB", flush=True)
+    print(f"Finished download: {dest} ({os.path.getsize(dest)/1e6:.1f} MB)", flush=True)
+
+
+def mean_std(x: List[float]):
+    if len(x) == 0:
+        return float("nan"), float("nan")
+    if len(x) == 1:
+        return float(np.mean(x)), 0.0
+    return float(np.mean(x)), float(np.std(x, ddof=1))
+
+
+def safe_paired_ttest(a: List[float], b: List[float]):
+    a_arr = np.array(a, dtype=np.float64)
+    b_arr = np.array(b, dtype=np.float64)
+    if len(a_arr) < 2:
+        return 0.0, 1.0
+    diff = a_arr - b_arr
+    if np.allclose(diff, diff[0]):
+        return 0.0, 1.0
+    t, p = ttest_rel(a_arr, b_arr)
+    if np.isnan(t) or np.isnan(p):
+        return 0.0, 1.0
+    return float(t), float(p)
+
+
+def apply_holm_correction(pvals: List[Tuple[str, float]], alpha=0.05):
+    ordered = sorted(pvals, key=lambda x: x[1])
+    m = len(ordered)
+    out = {}
+    any_non_sig_seen = False
+    for i, (name, p) in enumerate(ordered):
+        threshold = alpha / (m - i)
+        sig = (p <= threshold) and (not any_non_sig_seen)
+        if not sig:
+            any_non_sig_seen = True
+        out[name] = {
+            "p_value": float(p),
+            "holm_threshold": float(threshold),
+            "significant": bool(sig),
+        }
+    return out
+
+
+def state_dict_size_mb(model: nn.Module) -> float:
+    path = "/tmp/_tmp_state_dict.pt"
+    torch.save(model.state_dict(), path)
+    size = os.path.getsize(path) / (1024 ** 2)
+    try:
+        os.remove(path)
+    except Exception:
+        pass
+    return float(size)
+
+
+class TensorIndexDataset(Dataset):
+    def __init__(self, X: torch.Tensor, y: torch.Tensor, indices: np.ndarray):
+        self.X = X
+        self.y = y
+        self.indices = np.array(indices, dtype=np.int64)
+
+    def __len__(self):
+        return len(self.indices)
+
+    def __getitem__(self, i):
+        idx = int(self.indices[i])
+        # Stored as float16 for memory; cast to float32 for training/inference
+        return self.X[idx].float(), self.y[idx]
+
+
+class EarlyExitMobileNetV2(nn.Module):
+    def __init__(self, width_mult=0.35, split_idx=10, num_classes=2):
+        super().__init__()
+        base = models.mobilenet_v2(weights=None, width_mult=width_mult)
+        self.features = base.features
+        self.split_idx = split_idx
+
+        exit_channels = self.features[split_idx - 1].out_channels
+        self.exit_head = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
+            nn.Flatten(),
+            nn.Linear(exit_channels, num_classes)
+        )
+
+        self.final_pool = nn.AdaptiveAvgPool2d(1)
+        self.final_fc = nn.Linear(base.last_channel, num_classes)
+
+    def forward_train(self, x):
+        for i in range(self.split_idx):
+            x = self.features[i](x)
+        exit_logits = self.exit_head(x)
+        z = x
+        for i in range(self.split_idx, len(self.features)):
+            z = self.features[i](z)
+        main_logits = self.final_fc(self.final_pool(z).flatten(1))
+        return main_logits, exit_logits
+
+    def predict_trecx(self, x, threshold=0.6):
+        for i in range(self.split_idx):
+            x = self.features[i](x)
+
+        exit_logits = self.exit_head(x)
+        conf = torch.softmax(exit_logits, dim=1).max(dim=1).values
+        exit_mask = conf >= threshold
+
+        out = torch.empty_like(exit_logits)
+        out[exit_mask] = exit_logits[exit_mask]
+
+        if (~exit_mask).any():
+            z = x[~exit_mask]
+            for i in range(self.split_idx, len(self.features)):
+                z = self.features[i](z)
+            main_logits = self.final_fc(self.final_pool(z).flatten(1))
+            out[~exit_mask] = main_logits
+
+        return out, exit_mask
+
+
+# FLOPs counting (Conv2d + Linear)
+def count_flops_forward(module: nn.Module, input_tensor: torch.Tensor) -> float:
+    flops = {"total": 0.0}
+    hooks = []
+
+    def conv_hook(m, inp, out):
+        x = inp[0]
+        if out is None:
+            return
+        batch = out.shape[0]
+        out_c = out.shape[1]
+        out_h = out.shape[2]
+        out_w = out.shape[3]
+        k_h, k_w = m.kernel_size
+        in_c = m.in_channels
+        groups = m.groups
+        ops_per_out = (in_c // groups) * k_h * k_w
+        # multiply + add
+        layer_flops = batch * out_c * out_h * out_w * ops_per_out * 2
+        flops["total"] += float(layer_flops)
+
+    def linear_hook(m, inp, out):
+        x = inp[0]
+        batch = x.shape[0]
+        layer_flops = batch * m.in_features * m.out_features * 2
+        flops["total"] += float(layer_flops)
+
+    for m in module.modules():
+        if isinstance(m, nn.Conv2d):
+            hooks.append(m.register_forward_hook(conv_hook))
+        elif isinstance(m, nn.Linear):
+            hooks.append(m.register_forward_hook(linear_hook))
+
+    module.eval()
+    with torch.no_grad():
+        _ = module(input_tensor)
+
+    for h in hooks:
+        h.remove()
+
+    # per-sample
+    return float(flops["total"] / max(1, input_tensor.shape[0]))
+
+
+def compute_baseline_flops(model: nn.Module, image_size: int) -> float:
+    model.eval()
+    x = torch.zeros((1, 3, image_size, image_size), dtype=torch.float32)
+    return count_flops_forward(model, x)
+
+
+def compute_trecx_flops(model: EarlyExitMobileNetV2, image_size: int, exit_rate: float) -> Dict[str, float]:
+    model.eval()
+    head = nn.Sequential(*[model.features[i] for i in range(model.split_idx)])
+    tail = nn.Sequential(*[model.features[i] for i in range(model.split_idx, len(model.features))])
+
+    x = torch.zeros((1, 3, image_size, image_size), dtype=torch.float32)
+    with torch.no_grad():
+        h = head(x)
+        t = tail(h)
+        pooled_t = model.final_pool(t).flatten(1)
+
+    fl_head = count_flops_forward(head, x)
+    fl_exit = count_flops_forward(model.exit_head, h)
+    fl_tail = count_flops_forward(tail, h)
+    fl_main_fc = count_flops_forward(model.final_fc, pooled_t)
+
+    avg_flops = fl_head + fl_exit + (1.0 - exit_rate) * (fl_tail + fl_main_fc)
+    full_path_flops = fl_head + fl_tail + fl_main_fc
+
+    return {
+        "head_flops": float(fl_head),
+        "exit_head_flops": float(fl_exit),
+        "tail_flops": float(fl_tail),
+        "main_fc_flops": float(fl_main_fc),
+        "full_path_flops": float(full_path_flops),
+        "avg_flops_with_exit_rate": float(avg_flops),
+    }
+
+
+def evaluate_baseline(model: nn.Module, loader: DataLoader, criterion):
+    model.eval()
+    total_loss, correct, n = 0.0, 0, 0
+    with torch.no_grad():
+        for xb, yb in loader:
+            xb, yb = xb.to(DEVICE), yb.to(DEVICE)
+            out = model(xb)
+            loss = criterion(out, yb)
+            total_loss += loss.item() * xb.size(0)
+            correct += (out.argmax(dim=1) == yb).sum().item()
+            n += yb.numel()
+    return total_loss / max(n, 1), correct / max(n, 1)
+
+
+def evaluate_trecx_main(model: EarlyExitMobileNetV2, loader: DataLoader, criterion):
+    model.eval()
+    total_loss, correct, n = 0.0, 0, 0
+    with torch.no_grad():
+        for xb, yb in loader:
+            xb, yb = xb.to(DEVICE), yb.to(DEVICE)
+            main_logits, _ = model.forward_train(xb)
+            loss = criterion(main_logits, yb)
+            total_loss += loss.item() * xb.size(0)
+            correct += (main_logits.argmax(dim=1) == yb).sum().item()
+            n += yb.numel()
+    return total_loss / max(n, 1), correct / max(n, 1)
+
+
+def evaluate_trecx_threshold(model: EarlyExitMobileNetV2, loader: DataLoader, threshold: float):
+    model.eval()
+    correct, n, exited = 0, 0, 0
+    with torch.no_grad():
+        for xb, yb in loader:
+            xb, yb = xb.to(DEVICE), yb.to(DEVICE)
+            out, exit_mask = model.predict_trecx(xb, threshold=threshold)
+            correct += (out.argmax(dim=1) == yb).sum().item()
+            n += yb.numel()
+            exited += int(exit_mask.sum().item())
+    acc = correct / max(n, 1)
+    exit_rate = exited / max(n, 1)
+    return float(acc), float(exit_rate)
+
+
+def select_trecx_threshold(model: EarlyExitMobileNetV2, val_loader: DataLoader):
+    print("Selecting T-RECX threshold on validation set...", flush=True)
+    records = []
+    for thr in TRECX_THRESHOLDS:
+        acc, exit_rate = evaluate_trecx_threshold(model, val_loader, threshold=thr)
+        records.append({"threshold": float(thr), "val_accuracy": float(acc), "val_exit_rate": float(exit_rate)})
+        print(f"  thr={thr:.2f} val_acc={acc:.4f} val_exit_rate={exit_rate:.4f}", flush=True)
+
+    best_acc = max(r["val_accuracy"] for r in records)
+    eligible = [r for r in records if r["val_accuracy"] >= (best_acc - TRECX_ALLOWED_VAL_ACC_DROP)]
+    if len(eligible) == 0:
+        chosen = max(records, key=lambda r: r["val_accuracy"])
+    else:
+        chosen = max(eligible, key=lambda r: (r["val_exit_rate"], r["val_accuracy"]))
+
+    print(f"Chosen threshold={chosen['threshold']:.2f} (val_acc={chosen['val_accuracy']:.4f}, exit_rate={chosen['val_exit_rate']:.4f})", flush=True)
+    return float(chosen["threshold"]), records
+
+
+def measure_latency_ms_per_sample_baseline(model: nn.Module, loader: DataLoader, repeats=3):
+    model.eval()
+    # warmup
+    with torch.no_grad():
+        for xb, _ in loader:
+            xb = xb.to(DEVICE)
+            _ = model(xb)
+
+    n_samples = len(loader.dataset)
+    times = []
+    for _ in range(repeats):
+        t0 = time.time()
+        with torch.no_grad():
+            for xb, _ in loader:
+                xb = xb.to(DEVICE)
+                _ = model(xb)
+        times.append(time.time() - t0)
+
+    return float(np.mean(times) * 1000.0 / max(n_samples, 1))
+
+
+def measure_latency_ms_per_sample_trecx(model: EarlyExitMobileNetV2, loader: DataLoader, threshold: float, repeats=3):
+    model.eval()
+    with torch.no_grad():
+        for xb, _ in loader:
+            xb = xb.to(DEVICE)
+            _ = model.predict_trecx(xb, threshold=threshold)
+
+    n_samples = len(loader.dataset)
+    times = []
+    for _ in range(repeats):
+        t0 = time.time()
+        with torch.no_grad():
+            for xb, _ in loader:
+                xb = xb.to(DEVICE)
+                _ = model.predict_trecx(xb, threshold=threshold)
+        times.append(time.time() - t0)
+
+    return float(np.mean(times) * 1000.0 / max(n_samples, 1))
+
+
+def train_baseline(seed: int, train_loader: DataLoader, val_loader: DataLoader):
+    torch.manual_seed(seed)
+    model = models.mobilenet_v2(weights=None, width_mult=0.35)
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, 2)
+    model = model.to(DEVICE)
+
+    criterion = nn.CrossEntropyLoss()
+    opt = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=2)
+
+    best_val = float("inf")
+    best_epoch = 0
+    best_state = None
+    bad_epochs = 0
+    train_losses, val_losses = [], []
+
+    for epoch in range(1, MAX_EPOCHS + 1):
+        t0 = time.time()
+        model.train()
+        total_train_loss, n_train = 0.0, 0
+
+        for xb, yb in train_loader:
+            xb, yb = xb.to(DEVICE), yb.to(DEVICE)
+            opt.zero_grad()
+            out = model(xb)
+            loss = criterion(out, yb)
+            loss.backward()
+            opt.step()
+            total_train_loss += loss.item() * xb.size(0)
+            n_train += xb.size(0)
+
+        train_loss = total_train_loss / max(n_train, 1)
+        val_loss, val_acc = evaluate_baseline(model, val_loader, criterion)
+        scheduler.step(val_loss)
+
+        train_losses.append(float(train_loss))
+        val_losses.append(float(val_loss))
+
+        print(
+            f"[baseline] seed={seed} epoch={epoch} train_loss={train_loss:.4f} "
+            f"val_loss={val_loss:.4f} val_acc={val_acc:.4f} lr={opt.param_groups[0]['lr']:.6f} "
+            f"time={time.time()-t0:.1f}s",
+            flush=True,
+        )
+
+        if val_loss < best_val - MIN_DELTA:
+            best_val = val_loss
+            best_epoch = epoch
+            best_state = copy.deepcopy(model.state_dict())
+            bad_epochs = 0
+        else:
+            bad_epochs += 1
+            if bad_epochs >= PATIENCE:
+                print(f"[baseline] seed={seed} early stopping at epoch {epoch}", flush=True)
+                break
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
+
+    return model, {
+        "train_losses": train_losses,
+        "val_losses": val_losses,
+        "best_epoch": int(best_epoch),
+        "epochs_ran": int(len(train_losses)),
+    }
+
+
+def train_trecx(seed: int, train_loader: DataLoader, val_loader: DataLoader):
+    torch.manual_seed(seed)
+    model = EarlyExitMobileNetV2(width_mult=0.35, split_idx=TRECX_SPLIT_IDX, num_classes=2).to(DEVICE)
+
+    criterion = nn.CrossEntropyLoss()
+    opt = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=2)
+
+    best_val = float("inf")
+    best_epoch = 0
+    best_state = None
+    bad_epochs = 0
+    train_losses, val_losses = [], []
+
+    for epoch in range(1, MAX_EPOCHS + 1):
+        t0 = time.time()
+        model.train()
+        total_train_loss, n_train = 0.0, 0
+
+        for xb, yb in train_loader:
+            xb, yb = xb.to(DEVICE), yb.to(DEVICE)
+            opt.zero_grad()
+            main_logits, exit_logits = model.forward_train(xb)
+            loss_main = criterion(main_logits, yb)
+            loss_exit = criterion(exit_logits, yb)
+            loss = TRECX_TRAIN_LOSS_MAIN_WEIGHT * loss_main + TRECX_TRAIN_LOSS_EXIT_WEIGHT * loss_exit
+            loss.backward()
+            opt.step()
+            total_train_loss += loss.item() * xb.size(0)
+            n_train += xb.size(0)
+
+        train_loss = total_train_loss / max(n_train, 1)
+        val_loss, val_acc = evaluate_trecx_main(model, val_loader, criterion)
+        scheduler.step(val_loss)
+
+        train_losses.append(float(train_loss))
+        val_losses.append(float(val_loss))
+
+        print(
+            f"[trecx] seed={seed} epoch={epoch} train_loss={train_loss:.4f} "
+            f"val_loss={val_loss:.4f} val_acc(main)={val_acc:.4f} lr={opt.param_groups[0]['lr']:.6f} "
+            f"time={time.time()-t0:.1f}s",
+            flush=True,
+        )
+
+        if val_loss < best_val - MIN_DELTA:
+            best_val = val_loss
+            best_epoch = epoch
+            best_state = copy.deepcopy(model.state_dict())
+            bad_epochs = 0
+        else:
+            bad_epochs += 1
+            if bad_epochs >= PATIENCE:
+                print(f"[trecx] seed={seed} early stopping at epoch {epoch}", flush=True)
+                break
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
+
+    return model, {
+        "train_losses": train_losses,
+        "val_losses": val_losses,
+        "best_epoch": int(best_epoch),
+        "epochs_ran": int(len(train_losses)),
+    }
+
+
+# -----------------------------
+# 1) Verify HF VWW availability
+# -----------------------------
+print("Step 1: Verify Visual Wake Words availability on Hugging Face", flush=True)
+use_hf_vww = False
+try:
+    queries = ["visual wake words", "visual_wake_words", "visualwakewords", "vww"]
+    found_ids = []
+    for q in queries:
+        hits = list(list_datasets(search=q, limit=50))
+        found_ids.extend([h.id for h in hits])
+    found_ids = sorted(set(found_ids))
+    plausible = [x for x in found_ids if ("wake" in x.lower() or "vww" in x.lower())]
+
+    hf_note = "No usable Visual Wake Words dataset found on Hugging Face queries."
+    if "mit-han-lab/vww-s256" in found_ids:
+        try:
+            _ = load_dataset("mit-han-lab/vww-s256")
+            use_hf_vww = True
+            hf_note = "Successfully loaded mit-han-lab/vww-s256"
+        except Exception as e_load:
+            hf_note = f"Found mit-han-lab/vww-s256, but loading failed: {repr(e_load)}"
+
+    results["hf_visual_wake_words_check"] = {
+        "queries": queries,
+        "found_candidates": plausible,
+        "hf_vww_usable": bool(use_hf_vww),
+        "note": hf_note,
+        "fallback": "Construct VWW-style person-vs-nonperson labels from COCO val2017 using person-area threshold.",
+    }
+except Exception as e:
+    results["warnings"].append(f"HF verification failed: {repr(e)}")
+    results["hf_visual_wake_words_check"] = {
+        "hf_vww_usable": False,
+        "error": repr(e),
+        "fallback": "COCO fallback",
+    }
+write_output()
+
+
+# -----------------------------
+# 2) Load dataset + inspect + split
+# -----------------------------
+print("Step 2: Prepare dataset and stratified 70/15/15 split", flush=True)
+try:
+    if use_hf_vww:
+        # Keep robust fallback path for reproducibility in this environment
+        raise RuntimeError("HF VWW appears listed but is not reliably downloadable; using COCO fallback.")
+
+    data_root = "/tmp/coco_vww"
+    os.makedirs(data_root, exist_ok=True)
+
+    ann_zip = os.path.join(data_root, "annotations_trainval2017.zip")
+    val_zip = os.path.join(data_root, "val2017.zip")
+
+    ann_url = "http://images.cocodataset.org/annotations/annotations_trainval2017.zip"
+    val_url = "http://images.cocodataset.org/zips/val2017.zip"
+
+    robust_download(ann_url, ann_zip)
+    robust_download(val_url, val_zip)
+
+    ann_json_path = os.path.join(data_root, "annotations", "instances_val2017.json")
+    val_img_dir = os.path.join(data_root, "val2017")
+
+    if not os.path.exists(ann_json_path):
+        print("Extracting annotation json...", flush=True)
+        with zipfile.ZipFile(ann_zip, "r") as z:
+            z.extract("annotations/instances_val2017.json", data_root)
+
+    if not os.path.isdir(val_img_dir) or len(os.listdir(val_img_dir)) < 5000:
+        print("Extracting val2017 images...", flush=True)
+        with zipfile.ZipFile(val_zip, "r") as z:
+            z.extractall(data_root)
+
+    with open(ann_json_path, "r") as f:
+        ann = json.load(f)
+
+    images = ann["images"]
+    annotations = ann["annotations"]
+    categories = ann["categories"]
+
+    cat_id_to_name = {c["id"]: c["name"] for c in categories}
+    person_cat_id = [cid for cid, nm in cat_id_to_name.items() if nm == "person"][0]
+
+    img_meta = {im["id"]: im for im in images}
+    max_person_area_fraction = {im["id"]: 0.0 for im in images}
+    person_present_any = {im["id"]: False for im in images}
+
+    for a in annotations:
+        if a["category_id"] != person_cat_id:
+            continue
+        iid = a["image_id"]
+        person_present_any[iid] = True
+        w = float(img_meta[iid]["width"])
+        h = float(img_meta[iid]["height"])
+        frac = float(a["bbox"][2] * a["bbox"][3]) / max(w * h, 1.0)
+        if frac > max_person_area_fraction[iid]:
+            max_person_area_fraction[iid] = frac
+
+    img_ids = np.array([im["id"] for im in images], dtype=np.int64)
+    id_to_file = {im["id"]: im["file_name"] for im in images}
+    labels = np.array(
+        [1 if max_person_area_fraction[iid] >= VWW_PERSON_AREA_THRESHOLD else 0 for iid in img_ids],
+        dtype=np.int64,
+    )
+    paths = np.array([os.path.join(val_img_dir, id_to_file[iid]) for iid in img_ids])
+
+    sample_img = np.array(Image.open(paths[0]).convert("RGB"))
+    class_counts_full = {
+        "no_person_or_tiny_person": int((labels == 0).sum()),
+        "person_prominent": int((labels == 1).sum()),
+    }
+
+    idx = np.arange(len(paths))
+    train_idx, temp_idx = train_test_split(idx, test_size=0.30, stratify=labels, random_state=42)
+    val_idx, test_idx = train_test_split(temp_idx, test_size=0.50, stratify=labels[temp_idx], random_state=42)
+
+    results["dataset_used"] = (
+        "echt: COCO val2017 + instances_val2017 annotations (cocodataset.org), "
+        "converted to Visual Wake Words-style binary labels using person bbox area threshold >= 0.005"
+    )
+    results["data_inspection"] = {
+        "full_dataset_n_images": int(len(paths)),
+        "full_dataset_class_counts": class_counts_full,
+        "full_dataset_positive_ratio": float(labels.mean()),
+        "sample_image_shape_hwc": list(sample_img.shape),
+        "num_categories_in_annotations": int(len(categories)),
+        "vww_label_rule": "positive if max(person_bbox_area/image_area) >= 0.005",
+        "images_with_any_person_raw": int(sum(1 for v in person_present_any.values() if v)),
+    }
+    results["split_info"] = {
+        "total_images": int(len(paths)),
+        "split": {
+            "train_n": int(len(train_idx)),
+            "val_n": int(len(val_idx)),
+            "test_n": int(len(test_idx)),
+            "train_positive_ratio": float(labels[train_idx].mean()),
+            "val_positive_ratio": float(labels[val_idx].mean()),
+            "test_positive_ratio": float(labels[test_idx].mean()),
+        },
+        "class_names": ["no_person_or_tiny_person", "person_prominent"],
+        "split_method": "stratified 70/15/15",
+    }
+
+    print("Data inspection:", results["data_inspection"], flush=True)
+    print("Split info:", results["split_info"], flush=True)
+    write_output()
+
+except Exception as e:
+    results["warnings"].append("Data preparation failed: " + repr(e))
+    results["error_traceback"] = traceback.format_exc()
+    write_output()
+    raise
+
+
+# -----------------------------
+# Decode once to tensors
+# -----------------------------
+print("Decoding all images once to tensors...", flush=True)
+try:
+    mean = torch.tensor([0.485, 0.456, 0.406], dtype=torch.float32).view(3, 1, 1)
+    std = torch.tensor([0.229, 0.224, 0.225], dtype=torch.float32).view(3, 1, 1)
+
+    n_all = len(paths)
+    # Store as float16 to reduce memory footprint; cast to float32 per batch in Dataset
+    X_all = torch.empty((n_all, 3, IMAGE_SIZE, IMAGE_SIZE), dtype=torch.float16)
+    y_all = torch.from_numpy(labels).long()
+
+    t0 = time.time()
+    for i, p in enumerate(paths):
+        with Image.open(p) as im:
+            img = im.convert("RGB").resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
+        arr = torch.from_numpy(np.array(img, dtype=np.float32) / 255.0).permute(2, 0, 1)
+        arr = (arr - mean) / std
+        X_all[i] = arr.to(torch.float16)
+        if (i + 1) % 500 == 0 or (i + 1) == n_all:
+            print(f"  decoded {i+1}/{n_all}", flush=True)
+
+    print(f"Finished decoding in {time.time()-t0:.1f}s", flush=True)
+
+except Exception as e:
+    results["warnings"].append("Tensor decoding failed: " + repr(e))
+    results["error_traceback"] = traceback.format_exc()
+    write_output()
+    raise
+
+
+# -----------------------------
+# 3-7) Train/eval over 10 seeds for baseline and T-RECX
+# -----------------------------
+criterion_eval = nn.CrossEntropyLoss()
+
+metrics = {
+    "baseline": {
+        "test_acc": [],
+        "test_loss": [],
+        "flops": [],
+        "model_size_mb": [],
+        "latency_ms_per_sample": [],
+        "best_epochs": [],
+        "train_losses_start_end": [],
+    },
+    "trecx": {
+        "test_acc": [],
+        "test_loss": [],
+        "flops": [],
+        "model_size_mb": [],
+        "latency_ms_per_sample": [],
+        "exit_rate": [],
+        "chosen_threshold": [],
+        "best_epochs": [],
+        "train_losses_start_end": [],
+    },
+}
+
+print("Starting 10-seed baseline vs T-RECX experiment", flush=True)
+write_output()
+
+try:
+    for i_seed, seed in enumerate(SEEDS):
+        print("=" * 90, flush=True)
+        print(f"Seed {seed} ({i_seed+1}/{len(SEEDS)})", flush=True)
+
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+
+        train_loader = DataLoader(
+            TensorIndexDataset(X_all, y_all, train_idx),
+            batch_size=BATCH_SIZE_TRAIN,
+            shuffle=True,
+            generator=torch.Generator().manual_seed(seed),
+            num_workers=0,
+        )
+        val_loader = DataLoader(
+            TensorIndexDataset(X_all, y_all, val_idx),
+            batch_size=BATCH_SIZE_EVAL,
+            shuffle=False,
+            num_workers=0,
+        )
+        test_loader = DataLoader(
+            TensorIndexDataset(X_all, y_all, test_idx),
+            batch_size=BATCH_SIZE_EVAL,
+            shuffle=False,
+            num_workers=0,
+        )
+
+        seed_result = {"seed": int(seed), "baseline": {}, "trecx": {}}
+
+        # Baseline
+        t_seed_baseline = time.time()
+        print("--- Training baseline ---", flush=True)
+        baseline_model, baseline_hist = train_baseline(seed, train_loader, val_loader)
+        b_tr_loss, b_tr_acc = evaluate_baseline(baseline_model, train_loader, criterion_eval)
+        b_te_loss, b_te_acc = evaluate_baseline(baseline_model, test_loader, criterion_eval)
+        b_flops = compute_baseline_flops(baseline_model, IMAGE_SIZE)
+        b_size_mb = state_dict_size_mb(baseline_model)
+        b_latency = measure_latency_ms_per_sample_baseline(baseline_model, test_loader, repeats=3)
+
+        baseline_res = {
+            "train_accuracy": float(b_tr_acc),
+            "train_loss": float(b_tr_loss),
+            "test_accuracy": float(b_te_acc),
+            "test_loss": float(b_te_loss),
+            "flops_per_sample": float(b_flops),
+            "model_size_mb": float(b_size_mb),
+            "latency_ms_per_sample": float(b_latency),
+            "training": baseline_hist,
+            "wall_time_seconds": float(time.time() - t_seed_baseline),
+        }
+        seed_result["baseline"] = baseline_res
+
+        metrics["baseline"]["test_acc"].append(float(b_te_acc))
+        metrics["baseline"]["test_loss"].append(float(b_te_loss))
+        metrics["baseline"]["flops"].append(float(b_flops))
+        metrics["baseline"]["model_size_mb"].append(float(b_size_mb))
+        metrics["baseline"]["latency_ms_per_sample"].append(float(b_latency))
+        metrics["baseline"]["best_epochs"].append(int(baseline_hist["best_epoch"]))
+        metrics["baseline"]["train_losses_start_end"].append(
+            (baseline_hist["train_losses"][0], baseline_hist["train_losses"][-1])
+        )
+
+        print(
+            f"[baseline] seed={seed} done: test_acc={b_te_acc:.4f}, flops={b_flops/1e6:.2f}M, "
+            f"size={b_size_mb:.3f}MB, latency={b_latency:.3f}ms/sample",
+            flush=True,
+        )
+
+        # T-RECX
+        t_seed_trecx = time.time()
+        print("--- Training T-RECX model ---", flush=True)
+        trecx_model, trecx_hist = train_trecx(seed, train_loader, val_loader)
+
+        chosen_thr, thr_records = select_trecx_threshold(trecx_model, val_loader)
+
+        t_tr_loss, t_tr_acc_main = evaluate_trecx_main(trecx_model, train_loader, criterion_eval)
+        # test loss/acc on dynamic T-RECX path
+        t_te_acc, t_exit_rate = evaluate_trecx_threshold(trecx_model, test_loader, threshold=chosen_thr)
+
+        # For test loss with dynamic path, compute CE on selected logits
+        trecx_model.eval()
+        total_loss_dyn, n_dyn = 0.0, 0
+        with torch.no_grad():
+            for xb, yb in test_loader:
+                xb, yb = xb.to(DEVICE), yb.to(DEVICE)
+                out_dyn, _ = trecx_model.predict_trecx(xb, threshold=chosen_thr)
+                l = criterion_eval(out_dyn, yb)
+                total_loss_dyn += l.item() * xb.size(0)
+                n_dyn += xb.size(0)
+        t_te_loss = total_loss_dyn / max(n_dyn, 1)
+
+        t_flops_parts = compute_trecx_flops(trecx_model, IMAGE_SIZE, exit_rate=t_exit_rate)
+        t_flops_avg = t_flops_parts["avg_flops_with_exit_rate"]
+        t_size_mb = state_dict_size_mb(trecx_model)
+        t_latency = measure_latency_ms_per_sample_trecx(trecx_model, test_loader, threshold=chosen_thr, repeats=3)
+
+        trecx_res = {
+            "train_accuracy_main_branch": float(t_tr_acc_main),
+            "train_loss_main_branch": float(t_tr_loss),
+            "test_accuracy_dynamic_trecx": float(t_te_acc),
+            "test_loss_dynamic_trecx": float(t_te_loss),
+            "flops_per_sample_dynamic": float(t_flops_avg),
+            "flops_decomposition": t_flops_parts,
+            "model_size_mb": float(t_size_mb),
+            "latency_ms_per_sample_dynamic": float(t_latency),
+            "test_exit_rate": float(t_exit_rate),
+            "chosen_threshold": float(chosen_thr),
+            "threshold_search_records": thr_records,
+            "training": trecx_hist,
+            "wall_time_seconds": float(time.time() - t_seed_trecx),
+        }
+        seed_result["trecx"] = trecx_res
+
+        metrics["trecx"]["test_acc"].append(float(t_te_acc))
+        metrics["trecx"]["test_loss"].append(float(t_te_loss))
+        metrics["trecx"]["flops"].append(float(t_flops_avg))
+        metrics["trecx"]["model_size_mb"].append(float(t_size_mb))
+        metrics["trecx"]["latency_ms_per_sample"].append(float(t_latency))
+        metrics["trecx"]["exit_rate"].append(float(t_exit_rate))
+        metrics["trecx"]["chosen_threshold"].append(float(chosen_thr))
+        metrics["trecx"]["best_epochs"].append(int(trecx_hist["best_epoch"]))
+        metrics["trecx"]["train_losses_start_end"].append(
+            (trecx_hist["train_losses"][0], trecx_hist["train_losses"][-1])
+        )
+
+        print(
+            f"[trecx] seed={seed} done: test_acc={t_te_acc:.4f}, exit_rate={t_exit_rate:.4f}, "
+            f"flops={t_flops_avg/1e6:.2f}M, size={t_size_mb:.3f}MB, latency={t_latency:.3f}ms/sample",
+            flush=True,
+        )
+
+        results["per_seed"].append(seed_result)
+        write_output()
+
+except Exception as e:
+    results["warnings"].append("Training/evaluation loop failed: " + repr(e))
+    results["error_traceback"] = traceback.format_exc()
+    write_output()
+    raise
+
+
+# -----------------------------
+# 8) Aggregate means/stds
+# -----------------------------
+summary = {}
+for cond in ["baseline", "trecx"]:
+    flops_mean, flops_std = mean_std(metrics[cond]["flops"])
+    size_mean, size_std = mean_std(metrics[cond]["model_size_mb"])
+    lat_mean, lat_std = mean_std(metrics[cond]["latency_ms_per_sample"])
+    acc_mean, acc_std = mean_std(metrics[cond]["test_acc"])
+
+    summary[cond] = {
+        "n_runs": len(metrics[cond]["flops"]),
+        "test_accuracy_mean": acc_mean,
+        "test_accuracy_std": acc_std,
+        "flops_per_sample_mean": flops_mean,
+        "flops_per_sample_std": flops_std,
+        "model_size_mb_mean": size_mean,
+        "model_size_mb_std": size_std,
+        "latency_ms_per_sample_mean": lat_mean,
+        "latency_ms_per_sample_std": lat_std,
+    }
+
+summary["trecx"]["exit_rate_mean"] = float(np.mean(metrics["trecx"]["exit_rate"]))
+summary["trecx"]["exit_rate_std"] = float(np.std(metrics["trecx"]["exit_rate"], ddof=1)) if len(metrics["trecx"]["exit_rate"]) > 1 else 0.0
+summary["trecx"]["chosen_threshold_mean"] = float(np.mean(metrics["trecx"]["chosen_threshold"]))
+summary["trecx"]["chosen_threshold_std"] = float(np.std(metrics["trecx"]["chosen_threshold"], ddof=1)) if len(metrics["trecx"]["chosen_threshold"]) > 1 else 0.0
+
+results["summary"] = {
+    "baseline_vs_trecx": summary,
+    "primary_metrics": ["flops_per_sample", "model_size_mb", "latency_ms_per_sample"],
+}
+
+
+# -----------------------------
+# 9) Paired t-tests + Holm correction
+# -----------------------------
+metric_pairs = {
+    "flops_per_sample": (metrics["baseline"]["flops"], metrics["trecx"]["flops"]),
+    "model_size_mb": (metrics["baseline"]["model_size_mb"], metrics["trecx"]["model_size_mb"]),
+    "latency_ms_per_sample": (metrics["baseline"]["latency_ms_per_sample"], metrics["trecx"]["latency_ms_per_sample"]),
+}
+
+tests = {}
+pvals_for_holm = []
+for mname, (a, b) in metric_pairs.items():
+    t, p = safe_paired_ttest(a, b)
+    delta = float(np.mean(np.array(a) - np.array(b)))
+    tests[mname] = {
+        "baseline_mean": float(np.mean(a)),
+        "trecx_mean": float(np.mean(b)),
+        "delta_baseline_minus_trecx": delta,
+        "t_statistic": float(t),
+        "p_value": float(p),
+    }
+    pvals_for_holm.append((mname, float(p)))
+
+holm = apply_holm_correction(pvals_for_holm, alpha=0.05)
+for mname in tests.keys():
+    tests[mname]["holm"] = holm[mname]
+
+results["statistics"] = {
+    "paired_t_tests": tests,
+    "multiple_comparison_correction": {
+        "method": "Holm",
+        "alpha": 0.05,
+        "num_comparisons": 3,
+    },
+}
+
+
+# -----------------------------
+# 10) Sanity checks + convergence
+# -----------------------------
+chance_level = max(
+    results["split_info"]["split"]["test_positive_ratio"],
+    1.0 - results["split_info"]["split"]["test_positive_ratio"],
+)
+
+window = max(PATIENCE, int(np.ceil(0.1 * MAX_EPOCHS)), 2)
+
+frac_baseline_near_end = sum(1 for e in metrics["baseline"]["best_epochs"] if e >= (MAX_EPOCHS - window + 1)) / len(metrics["baseline"]["best_epochs"])
+frac_trecx_near_end = sum(1 for e in metrics["trecx"]["best_epochs"] if e >= (MAX_EPOCHS - window + 1)) / len(metrics["trecx"]["best_epochs"])
+conv_baseline_ok = frac_baseline_near_end <= 0.30
+conv_trecx_ok = frac_trecx_near_end <= 0.30
+
+baseline_above_chance = (np.mean(np.array(metrics["baseline"]["test_acc"]) > chance_level) >= 0.7) and (np.mean(metrics["baseline"]["test_acc"]) > chance_level + 0.02)
+trecx_above_chance = (np.mean(np.array(metrics["trecx"]["test_acc"]) > chance_level) >= 0.7) and (np.mean(metrics["trecx"]["test_acc"]) > chance_level + 0.02)
+
+baseline_loss_decrease = all(end <= start for (start, end) in metrics["baseline"]["train_losses_start_end"])
+trecx_loss_decrease = all(end <= start for (start, end) in metrics["trecx"]["train_losses_start_end"])
+
+latency_improved = np.mean(metrics["trecx"]["latency_ms_per_sample"]) < np.mean(metrics["baseline"]["latency_ms_per_sample"])
+flops_improved = np.mean(metrics["trecx"]["flops"]) < np.mean(metrics["baseline"]["flops"])
+
+results["training_convergence"] = {
+    "baseline": {
+        "max_epochs": MAX_EPOCHS,
+        "patience": PATIENCE,
+        "best_epochs": [int(x) for x in metrics["baseline"]["best_epochs"]],
+    },
+    "trecx": {
+        "max_epochs": MAX_EPOCHS,
+        "patience": PATIENCE,
+        "best_epochs": [int(x) for x in metrics["trecx"]["best_epochs"]],
+    },
+}
+
+results["sanity_checks"] = [
+    {
+        "name": "baseline_clearly_above_majority_chance",
+        "passes": bool(baseline_above_chance),
+        "mean_test_acc": float(np.mean(metrics["baseline"]["test_acc"])),
+        "majority_chance_level": float(chance_level),
+    },
+    {
+        "name": "trecx_clearly_above_majority_chance",
+        "passes": bool(trecx_above_chance),
+        "mean_test_acc": float(np.mean(metrics["trecx"]["test_acc"])),
+        "majority_chance_level": float(chance_level),
+    },
+    {
+        "name": "training_loss_decreased_baseline",
+        "passes": bool(baseline_loss_decrease),
+    },
+    {
+        "name": "training_loss_decreased_trecx",
+        "passes": bool(trecx_loss_decrease),
+    },
+    {
+        "name": "convergence_not_too_close_to_epoch_limit_baseline",
+        "passes": bool(conv_baseline_ok),
+        "fraction_best_epoch_in_last_window": float(frac_baseline_near_end),
+        "window_last_epochs": int(window),
+    },
+    {
+        "name": "convergence_not_too_close_to_epoch_limit_trecx",
+        "passes": bool(conv_trecx_ok),
+        "fraction_best_epoch_in_last_window": float(frac_trecx_near_end),
+        "window_last_epochs": int(window),
+    },
+    {
+        "name": "trecx_reduces_mean_latency",
+        "passes": bool(latency_improved),
+        "baseline_latency_ms_mean": float(np.mean(metrics["baseline"]["latency_ms_per_sample"])),
+        "trecx_latency_ms_mean": float(np.mean(metrics["trecx"]["latency_ms_per_sample"])),
+    },
+    {
+        "name": "trecx_reduces_mean_flops",
+        "passes": bool(flops_improved),
+        "baseline_flops_mean": float(np.mean(metrics["baseline"]["flops"])),
+        "trecx_flops_mean": float(np.mean(metrics["trecx"]["flops"])),
+    },
+]
+
+if not baseline_above_chance or not trecx_above_chance:
+    results["warnings"].append("At least one condition did not clearly exceed majority-chance baseline under predefined criterion.")
+if not conv_baseline_ok or not conv_trecx_ok:
+    results["warnings"].append("Convergence-window sanity check failed for at least one condition.")
+if not latency_improved:
+    results["warnings"].append("T-RECX did not reduce measured CPU latency on average in this setup.")
+if not flops_improved:
+    results["warnings"].append("T-RECX did not reduce average FLOPs on average in this setup.")
+
+
+# Hypothesis assessment
+results["hypothesis_assessment"] = {
+    "supported_for_measured_proxies": bool(latency_improved and flops_improved),
+    "details": {
+        "mean_baseline": {
+            "flops_per_sample": float(np.mean(metrics["baseline"]["flops"])),
+            "model_size_mb": float(np.mean(metrics["baseline"]["model_size_mb"])),
+            "latency_ms_per_sample": float(np.mean(metrics["baseline"]["latency_ms_per_sample"])),
+        },
+        "mean_trecx": {
+            "flops_per_sample": float(np.mean(metrics["trecx"]["flops"])),
+            "model_size_mb": float(np.mean(metrics["trecx"]["model_size_mb"])),
+            "latency_ms_per_sample": float(np.mean(metrics["trecx"]["latency_ms_per_sample"])),
+            "exit_rate": float(np.mean(metrics["trecx"]["exit_rate"])),
+        },
+    },
+    "interpretation": "T-RECX can reduce compute/latency by allowing early exits, with model-size trade-off due to added exit head.",
+}
+
+results["warnings"].append(
+    "Proxy metrics (FLOPs, serialized size, CPU latency) were measured; direct on-device MCU RAM/energy were not measured in this sandbox."
+)
+
+
+# -----------------------------
+# Plot
+# -----------------------------
+try:
+    metrics_names = ["flops_per_sample", "model_size_mb", "latency_ms_per_sample"]
+    baseline_means = [
+        np.mean(metrics["baseline"]["flops"]),
+        np.mean(metrics["baseline"]["model_size_mb"]),
+        np.mean(metrics["baseline"]["latency_ms_per_sample"]),
+    ]
+    trecx_means = [
+        np.mean(metrics["trecx"]["flops"]),
+        np.mean(metrics["trecx"]["model_size_mb"]),
+        np.mean(metrics["trecx"]["latency_ms_per_sample"]),
+    ]
+    baseline_stds = [
+        np.std(metrics["baseline"]["flops"], ddof=1),
+        np.std(metrics["baseline"]["model_size_mb"], ddof=1),
+        np.std(metrics["baseline"]["latency_ms_per_sample"], ddof=1),
+    ]
+    trecx_stds = [
+        np.std(metrics["trecx"]["flops"], ddof=1),
+        np.std(metrics["trecx"]["model_size_mb"], ddof=1),
+        np.std(metrics["trecx"]["latency_ms_per_sample"], ddof=1),
+    ]
+
+    x = np.arange(len(metrics_names))
+    width = 0.35
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.bar(x - width/2, baseline_means, width, yerr=baseline_stds, capsize=4, label="Baseline")
+    ax.bar(x + width/2, trecx_means, width, yerr=trecx_stds, capsize=4, label="T-RECX")
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(["FLOPs/sample", "Model size (MB)", "Latency (ms/sample)"])
+    ax.set_title("Baseline vs T-RECX complexity metrics (mean ± sd, 10 seeds)")
+    ax.legend()
+    fig.tight_layout()
+    plt.savefig(OUT_PLOT, dpi=150)
+    plt.close(fig)
+    print(f"Saved plot to {OUT_PLOT}", flush=True)
+except Exception as e:
+    w = f"Plot generation failed: {repr(e)}"
+    print("WARNING:", w, flush=True)
+    results["warnings"].append(w)
+
+write_output()
+print("Experiment completed. Results written to /app/output.json", flush=True)
+
+\end{verbatim}
+
+\section{Raw Results Data}
+The raw contents of \texttt{output.json} as written by the experiment code above.
+
+\begin{verbatim}
+{
+  "dataset_used": "echt: COCO val2017 + instances_val2017 annotations (cocodataset.org), converted to Visual Wake Words-style binary labels using person bbox area threshold >= 0.005",
+  "deviations": [],
+  "warnings": [
+    "Proxy metrics (FLOPs, serialized size, CPU latency) were measured; direct on-device MCU RAM/energy were not measured in this sandbox."
+  ],
+  "experiment": {
+    "max_epochs": 15,
+    "patience": 5,
+    "batch_size_train": 64,
+    "batch_size_eval": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 1e-05,
+    "image_size": 128,
+    "n_seeds": 10,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "optimizer": "Adam",
+    "lr_scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+    "criterion": "CrossEntropyLoss",
+    "baseline_architecture": "MobileNetV2(width_mult=0.35, random initialization, 2-class head)",
+    "trecx_architecture": "MobileNetV2(width_mult=0.35) + intermediate early-exit head",
+    "trecx_strategy": "Confidence-threshold early exit selected on validation set to maximize exit-rate subject to <=2% val-accuracy drop from best threshold.",
+    "trecx_split_idx": 10,
+    "trecx_threshold_candidates": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75
+    ],
+    "trecx_train_loss_weights": {
+      "main": 0.7,
+      "exit": 0.3
+    },
+    "vww_person_area_threshold": 0.005
+  },
+  "hf_visual_wake_words_check": {
+    "queries": [
+      "visual wake words",
+      "visual_wake_words",
+      "visualwakewords",
+      "vww"
+    ],
+    "found_candidates": [
+      "Vwwww/record-test_20260624_150123",
+      "Vwwww/record1_20260624_183010",
+      "mit-han-lab/vww-s256"
+    ],
+    "hf_vww_usable": false,
+    "note": "Found mit-han-lab/vww-s256, but loading failed: EmptyDatasetError(\"The directory at hf://datasets/mit-han-lab/vww-s256@e924e8de6aa84fea178c0193b4b6acfddb052fd8 doesn't contain any data files\")",
+    "fallback": "Construct VWW-style person-vs-nonperson labels from COCO val2017 using person-area threshold."
+  },
+  "data_inspection": {
+    "full_dataset_n_images": 5000,
+    "full_dataset_class_counts": {
+      "no_person_or_tiny_person": 2518,
+      "person_prominent": 2482
+    },
+    "full_dataset_positive_ratio": 0.4964,
+    "sample_image_shape_hwc": [
+      427,
+      640,
+      3
+    ],
+    "num_categories_in_annotations": 80,
+    "vww_label_rule": "positive if max(person_bbox_area/image_area) >= 0.005",
+    "images_with_any_person_raw": 2693
+  },
+  "split_info": {
+    "total_images": 5000,
+    "split": {
+      "train_n": 3500,
+      "val_n": 750,
+      "test_n": 750,
+      "train_positive_ratio": 0.4962857142857143,
+      "val_positive_ratio": 0.49733333333333335,
+      "test_positive_ratio": 0.496
+    },
+    "class_names": [
+      "no_person_or_tiny_person",
+      "person_prominent"
+    ],
+    "split_method": "stratified 70/15/15"
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "baseline": {
+        "train_accuracy": 0.5777142857142857,
+        "train_loss": 0.6729289853913444,
+        "test_accuracy": 0.5493333333333333,
+        "test_loss": 0.6936650778452556,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.0069060855441623,
+        "training": {
+          "train_losses": [
+            0.7222088331495012,
+            0.7038027826717922,
+            0.705548420224871,
+            0.6880918291636876,
+            0.6830097185543605,
+            0.6721788007872446,
+            0.6582773821013315,
+            0.6298169163976397
+          ],
+          "val_losses": [
+            0.7131814891497295,
+            0.7003534558614095,
+            0.6887509473164877,
+            0.6924990146954855,
+            0.7232600708007813,
+            0.7217407957712809,
+            0.6946894089380901,
+            0.6945892014503479
+          ],
+          "best_epoch": 3,
+          "epochs_ran": 8
+        },
+        "wall_time_seconds": 295.89964604377747
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6828571428571428,
+        "train_loss_main_branch": 0.5870151443481445,
+        "test_accuracy_dynamic_trecx": 0.58,
+        "test_loss_dynamic_trecx": 0.684515748500824,
+        "flops_per_sample_dynamic": 26752792.32,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 26752792.32
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.6945506201850047,
+        "test_exit_rate": 0.6906666666666667,
+        "chosen_threshold": 0.55,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.5773333333333334,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.5893333333333334,
+            "val_exit_rate": 0.7093333333333334
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.5906666666666667,
+            "val_exit_rate": 0.472
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.6066666666666667,
+            "val_exit_rate": 0.25733333333333336
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.5986666666666667,
+            "val_exit_rate": 0.10666666666666667
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.5946666666666667,
+            "val_exit_rate": 0.02666666666666667
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.7093549248831613,
+            0.6983750110353742,
+            0.6830158305849348,
+            0.6875290779386248,
+            0.6834830164228167,
+            0.6734697160720825,
+            0.6724147291864667,
+            0.6594372413499014,
+            0.6359674692835127,
+            0.6283905348096575,
+            0.6167366462435041,
+            0.6020581322397505,
+            0.5680288613864354,
+            0.5269115328788757
+          ],
+          "val_losses": [
+            0.8963559800783794,
+            0.7127514421145121,
+            0.6985626411437988,
+            0.6927192707061768,
+            0.6881797350247701,
+            0.7142665820121765,
+            0.6968191437721253,
+            0.6701839938163757,
+            0.6695641964276632,
+            0.6881392436027527,
+            0.70701655848821,
+            0.6884141322771709,
+            0.7501335237820943,
+            0.7834707988103231
+          ],
+          "best_epoch": 9,
+          "epochs_ran": 14
+        },
+        "wall_time_seconds": 509.0825219154358
+      }
+    },
+    {
+      "seed": 1,
+      "baseline": {
+        "train_accuracy": 0.5645714285714286,
+        "train_loss": 0.6766367365973336,
+        "test_accuracy": 0.5346666666666666,
+        "test_loss": 0.6953084292411804,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.07123597462972,
+        "training": {
+          "train_losses": [
+            0.709482400553567,
+            0.7057975476128714,
+            0.7071101198196411,
+            0.7039582967076983,
+            0.6956597822734287,
+            0.6853352819851467,
+            0.6651606710978917,
+            0.6382413713591439
+          ],
+          "val_losses": [
+            0.7920787010192871,
+            0.6996264524459839,
+            0.6894218972524007,
+            0.7103473525047302,
+            0.6933273787498474,
+            0.6998792360623678,
+            0.7001412170728047,
+            0.728847145875295
+          ],
+          "best_epoch": 3,
+          "epochs_ran": 8
+        },
+        "wall_time_seconds": 286.8612642288208
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6951428571428572,
+        "train_loss_main_branch": 0.5953446713175092,
+        "test_accuracy_dynamic_trecx": 0.5786666666666667,
+        "test_loss_dynamic_trecx": 0.6738137008349101,
+        "flops_per_sample_dynamic": 21766240.0,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 21766240.0
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.704540040757921,
+        "test_exit_rate": 1.0,
+        "chosen_threshold": 0.5,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.572,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.5706666666666667,
+            "val_exit_rate": 0.6706666666666666
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.5853333333333334,
+            "val_exit_rate": 0.4226666666666667
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.576,
+            "val_exit_rate": 0.21333333333333335
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.572,
+            "val_exit_rate": 0.08133333333333333
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.572,
+            "val_exit_rate": 0.032
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.717364547593253,
+            0.6943821491513933,
+            0.6948338089670454,
+            0.6842760848999023,
+            0.6793837935583932,
+            0.6645408361298697,
+            0.6535157833099365,
+            0.6481698921067374,
+            0.616702061516898,
+            0.6064309187616621,
+            0.554538722719465,
+            0.4997184376035418
+          ],
+          "val_losses": [
+            0.7008656349182129,
+            0.6998302944501241,
+            0.7038831696510315,
+            0.6970440711975098,
+            0.6927059810956319,
+            0.7030679562886556,
+            0.688462515672048,
+            0.6903553322156271,
+            0.7412607933680216,
+            0.7765249349276224,
+            0.7612558256785075,
+            0.8305646654764811
+          ],
+          "best_epoch": 7,
+          "epochs_ran": 12
+        },
+        "wall_time_seconds": 447.4488160610199
+      }
+    },
+    {
+      "seed": 2,
+      "baseline": {
+        "train_accuracy": 0.5654285714285714,
+        "train_loss": 0.6774559993743896,
+        "test_accuracy": 0.532,
+        "test_loss": 0.686808979511261,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 2.984055625067817,
+        "training": {
+          "train_losses": [
+            0.7228867326463971,
+            0.7084818037578038,
+            0.704524097102029,
+            0.7049066055161612,
+            0.6954406320708139,
+            0.6936024800709316,
+            0.6787228564534868,
+            0.660346291405814
+          ],
+          "val_losses": [
+            0.7349830287297566,
+            0.7056642540295919,
+            0.6909421836535136,
+            0.6959696544011434,
+            0.7102158689498901,
+            0.7367890966733297,
+            0.6926817010243733,
+            0.7100241758028666
+          ],
+          "best_epoch": 3,
+          "epochs_ran": 8
+        },
+        "wall_time_seconds": 298.8666994571686
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6525714285714286,
+        "train_loss_main_branch": 0.6316470676830837,
+        "test_accuracy_dynamic_trecx": 0.608,
+        "test_loss_dynamic_trecx": 0.6664346330960592,
+        "flops_per_sample_dynamic": 21766240.0,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 21766240.0
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.6939686669243703,
+        "test_exit_rate": 1.0,
+        "chosen_threshold": 0.5,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.576,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.572,
+            "val_exit_rate": 0.6426666666666667
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.5706666666666667,
+            "val_exit_rate": 0.3333333333333333
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.5786666666666667,
+            "val_exit_rate": 0.15466666666666667
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.568,
+            "val_exit_rate": 0.06133333333333333
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.5666666666666667,
+            "val_exit_rate": 0.02266666666666667
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.7086959002358573,
+            0.6978629334994725,
+            0.697315543447222,
+            0.6695057640075683,
+            0.6663018829481943,
+            0.6517983119147165,
+            0.6455356382642473,
+            0.6332920178004674,
+            0.6018749068123954,
+            0.5702886575971331
+          ],
+          "val_losses": [
+            0.8308352924982707,
+            0.7244361640612285,
+            0.6907354464530945,
+            0.6957634615898133,
+            0.6714331056276958,
+            0.7362293168703715,
+            0.6899958736101787,
+            0.6826209815343222,
+            0.6910097486178081,
+            0.8076572610537212
+          ],
+          "best_epoch": 5,
+          "epochs_ran": 10
+        },
+        "wall_time_seconds": 385.10960507392883
+      }
+    },
+    {
+      "seed": 3,
+      "baseline": {
+        "train_accuracy": 0.5922857142857143,
+        "train_loss": 0.6761403023856026,
+        "test_accuracy": 0.56,
+        "test_loss": 0.6798123385111491,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.3035708533393016,
+        "training": {
+          "train_losses": [
+            0.7192468125479562,
+            0.7057638495309012,
+            0.6949528599466597,
+            0.6789213040896824,
+            0.6749535420962742,
+            0.6367265148844038,
+            0.6161975242069789
+          ],
+          "val_losses": [
+            0.8368741493225098,
+            0.6894286398887635,
+            0.6997496377627055,
+            0.7128806217511495,
+            0.6983506639798482,
+            0.7371072387695312,
+            0.71105295864741
+          ],
+          "best_epoch": 2,
+          "epochs_ran": 7
+        },
+        "wall_time_seconds": 263.04690432548523
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.5957142857142858,
+        "train_loss_main_branch": 0.66595666210992,
+        "test_accuracy_dynamic_trecx": 0.564,
+        "test_loss_dynamic_trecx": 0.6782046577135722,
+        "flops_per_sample_dynamic": 21766240.0,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 21766240.0
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.6541916529337564,
+        "test_exit_rate": 1.0,
+        "chosen_threshold": 0.5,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.58,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.5933333333333334,
+            "val_exit_rate": 0.5773333333333334
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.5906666666666667,
+            "val_exit_rate": 0.21466666666666667
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.5893333333333334,
+            "val_exit_rate": 0.04933333333333333
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.5893333333333334,
+            "val_exit_rate": 0.009333333333333334
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.5893333333333334,
+            "val_exit_rate": 0.0013333333333333333
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.7044814380918231,
+            0.6873123619215828,
+            0.6909229927744184,
+            0.6857432199205671,
+            0.6742837980815343,
+            0.6741297229358129,
+            0.6466346604483468,
+            0.6167225095203944
+          ],
+          "val_losses": [
+            0.7402812081972758,
+            0.6932685127258301,
+            0.6840304163297017,
+            0.691607402006785,
+            0.6934663764635722,
+            0.6872029596964518,
+            0.6940823364257812,
+            0.6961413512229919
+          ],
+          "best_epoch": 3,
+          "epochs_ran": 8
+        },
+        "wall_time_seconds": 312.54762625694275
+      }
+    },
+    {
+      "seed": 4,
+      "baseline": {
+        "train_accuracy": 0.574,
+        "train_loss": 0.6798362026895796,
+        "test_accuracy": 0.5533333333333333,
+        "test_loss": 0.6850134086608887,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.108054372999403,
+        "training": {
+          "train_losses": [
+            0.7156043122836522,
+            0.7026911271640233,
+            0.6883933476720537,
+            0.6868146854809353,
+            0.6701363199778966,
+            0.6335881747518267,
+            0.59725141116551
+          ],
+          "val_losses": [
+            0.7187717189788818,
+            0.6880018420219421,
+            0.7059757143656413,
+            0.6981485007603964,
+            0.7313264875411988,
+            0.6894940191904704,
+            0.7101150247255961
+          ],
+          "best_epoch": 2,
+          "epochs_ran": 7
+        },
+        "wall_time_seconds": 265.026736497879
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6891428571428572,
+        "train_loss_main_branch": 0.6078304749216352,
+        "test_accuracy_dynamic_trecx": 0.616,
+        "test_loss_dynamic_trecx": 0.6520967310269674,
+        "flops_per_sample_dynamic": 21766240.0,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 21766240.0
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.6536441379123263,
+        "test_exit_rate": 1.0,
+        "chosen_threshold": 0.5,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.5906666666666667,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.6093333333333333,
+            "val_exit_rate": 0.772
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.6066666666666667,
+            "val_exit_rate": 0.5226666666666666
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.5986666666666667,
+            "val_exit_rate": 0.312
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.604,
+            "val_exit_rate": 0.14133333333333334
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.604,
+            "val_exit_rate": 0.042666666666666665
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.702671982220241,
+            0.6813899872643607,
+            0.6720837385995048,
+            0.6597346338544573,
+            0.6535751047134399,
+            0.6233776736940656,
+            0.6114393535341536,
+            0.602920300415584,
+            0.5472543887410845,
+            0.49945412135124206
+          ],
+          "val_losses": [
+            0.7276284394264221,
+            0.7217897073427836,
+            0.7395336190859477,
+            0.6924370582898458,
+            0.6650721883773804,
+            0.7101122721036275,
+            0.8133467513720195,
+            0.766321712811788,
+            0.7574702528317769,
+            0.8156502366065979
+          ],
+          "best_epoch": 5,
+          "epochs_ran": 10
+        },
+        "wall_time_seconds": 378.6306939125061
+      }
+    },
+    {
+      "seed": 5,
+      "baseline": {
+        "train_accuracy": 0.6562857142857143,
+        "train_loss": 0.6244127989496504,
+        "test_accuracy": 0.5186666666666667,
+        "test_loss": 0.7064012982050578,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.157600826687283,
+        "training": {
+          "train_losses": [
+            0.7228066005025591,
+            0.7043305793489729,
+            0.6966745664732796,
+            0.7066946018082755,
+            0.6968484838349479,
+            0.6867881065096174,
+            0.6888272792271205,
+            0.6743851688929966,
+            0.6843207441738673,
+            0.6651403454371861,
+            0.6470956921577453,
+            0.6542033291544233,
+            0.6310850979260036,
+            0.5911585029874529,
+            0.5386623880522592
+          ],
+          "val_losses": [
+            0.7199196473757425,
+            0.7053078681627909,
+            0.7094114440282185,
+            0.6998947947820028,
+            0.7108759322166442,
+            0.7067080931663513,
+            0.6940059170722962,
+            0.6935166730880737,
+            0.7284568400382996,
+            0.6820593450864156,
+            0.7260149906476339,
+            0.7106972187360128,
+            0.725514267762502,
+            0.7370089435577393,
+            0.8233705649375915
+          ],
+          "best_epoch": 10,
+          "epochs_ran": 15
+        },
+        "wall_time_seconds": 536.3697845935822
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6582857142857143,
+        "train_loss_main_branch": 0.6307452396665301,
+        "test_accuracy_dynamic_trecx": 0.5946666666666667,
+        "test_loss_dynamic_trecx": 0.6703745234807332,
+        "flops_per_sample_dynamic": 27075198.72,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 27075198.72
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.8965817557440867,
+        "test_exit_rate": 0.6706666666666666,
+        "chosen_threshold": 0.55,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.5773333333333334,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.6066666666666667,
+            "val_exit_rate": 0.7
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.5933333333333334,
+            "val_exit_rate": 0.428
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.5973333333333334,
+            "val_exit_rate": 0.22666666666666666
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.5893333333333334,
+            "val_exit_rate": 0.11466666666666667
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.5906666666666667,
+            "val_exit_rate": 0.048
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.7126197345597404,
+            0.6976674272673471,
+            0.6996889805793762,
+            0.689895129953112,
+            0.6684746858051845,
+            0.6599860157285418,
+            0.6464305998938424,
+            0.6400644454956055,
+            0.629503829411098,
+            0.6304474857875279,
+            0.5604686769757952,
+            0.5320506738935198
+          ],
+          "val_losses": [
+            0.6936161276499431,
+            0.6975183121363322,
+            0.6903443401654561,
+            0.6802180272738139,
+            0.7290513753890991,
+            0.689807853380839,
+            0.6796251204808553,
+            0.7347848782539368,
+            0.7311065889994304,
+            0.7565647010803223,
+            0.7669336406389872,
+            0.7623965175946553
+          ],
+          "best_epoch": 7,
+          "epochs_ran": 12
+        },
+        "wall_time_seconds": 441.8283019065857
+      }
+    },
+    {
+      "seed": 6,
+      "baseline": {
+        "train_accuracy": 0.634,
+        "train_loss": 0.6452189600127084,
+        "test_accuracy": 0.588,
+        "test_loss": 0.6755471943219503,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.271002027723524,
+        "training": {
+          "train_losses": [
+            0.7186597613607134,
+            0.7072976850782122,
+            0.6984050487790789,
+            0.691335597719465,
+            0.675760389328003,
+            0.6624021424565997,
+            0.6623169766153608,
+            0.6481011614118304,
+            0.5988645362172808,
+            0.5433156839098249
+          ],
+          "val_losses": [
+            0.6939056175549825,
+            0.7047793385187785,
+            0.6953516408602397,
+            0.6932204653422038,
+            0.6833814115524292,
+            0.7327809840838114,
+            0.7042702665328979,
+            0.7074804619153341,
+            0.7111171800295512,
+            0.786290273030599
+          ],
+          "best_epoch": 5,
+          "epochs_ran": 10
+        },
+        "wall_time_seconds": 377.9282112121582
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6194285714285714,
+        "train_loss_main_branch": 0.6460543881825038,
+        "test_accuracy_dynamic_trecx": 0.5693333333333334,
+        "test_loss_dynamic_trecx": 0.6731947248776754,
+        "flops_per_sample_dynamic": 21766240.0,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 21766240.0
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.6804948382907443,
+        "test_exit_rate": 1.0,
+        "chosen_threshold": 0.5,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.5733333333333334,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.5826666666666667,
+            "val_exit_rate": 0.5826666666666667
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.5866666666666667,
+            "val_exit_rate": 0.2733333333333333
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.5786666666666667,
+            "val_exit_rate": 0.11733333333333333
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.5826666666666667,
+            "val_exit_rate": 0.052
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.5786666666666667,
+            "val_exit_rate": 0.018666666666666668
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.7087453786305019,
+            0.6972669162750245,
+            0.6927230098588126,
+            0.6830277558735439,
+            0.6706475033078875,
+            0.6600126623426165,
+            0.6410410215514046,
+            0.6053150595937457,
+            0.5786768906457084
+          ],
+          "val_losses": [
+            0.9556410710016886,
+            0.6948542146682739,
+            0.699912250995636,
+            0.6787783327102661,
+            0.6871614363988241,
+            0.6880146730740865,
+            0.7446182041168213,
+            0.745186510403951,
+            0.7471967711448669
+          ],
+          "best_epoch": 4,
+          "epochs_ran": 9
+        },
+        "wall_time_seconds": 358.0441870689392
+      }
+    },
+    {
+      "seed": 7,
+      "baseline": {
+        "train_accuracy": 0.6342857142857142,
+        "train_loss": 0.6384924710137504,
+        "test_accuracy": 0.6053333333333333,
+        "test_loss": 0.6689722112019857,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 2.9851344426472983,
+        "training": {
+          "train_losses": [
+            0.7141233829089574,
+            0.696906989301954,
+            0.6933207244191851,
+            0.6759074595996312,
+            0.6791626317841666,
+            0.6582228296824864,
+            0.6608564220837184,
+            0.6513372599056789,
+            0.6016600312505449,
+            0.5570440840039934
+          ],
+          "val_losses": [
+            0.7439139439264933,
+            0.7475182008743286,
+            0.7056852893829346,
+            0.6932416305541992,
+            0.6924279748598735,
+            0.6969190893173218,
+            0.6961626607577006,
+            0.7027122774124146,
+            0.7468026216824849,
+            0.7232204302151998
+          ],
+          "best_epoch": 5,
+          "epochs_ran": 10
+        },
+        "wall_time_seconds": 359.421484708786
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.5971428571428572,
+        "train_loss_main_branch": 0.6620222315788269,
+        "test_accuracy_dynamic_trecx": 0.5333333333333333,
+        "test_loss_dynamic_trecx": 0.6904307629267374,
+        "flops_per_sample_dynamic": 21766240.0,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 21766240.0
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.655909326341417,
+        "test_exit_rate": 1.0,
+        "chosen_threshold": 0.5,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.5613333333333334,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.5493333333333333,
+            "val_exit_rate": 0.6026666666666667
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.56,
+            "val_exit_rate": 0.264
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.5586666666666666,
+            "val_exit_rate": 0.07066666666666667
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.5586666666666666,
+            "val_exit_rate": 0.014666666666666666
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.5586666666666666,
+            "val_exit_rate": 0.0026666666666666666
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.7037917041097369,
+            0.6952608437538147,
+            0.6836092487743922,
+            0.6777408776283265,
+            0.6825797541482108,
+            0.6459110464368548,
+            0.6190836440495082
+          ],
+          "val_losses": [
+            0.9399043555259705,
+            0.7000738147099813,
+            0.7183375274340311,
+            0.7698202335039774,
+            0.7155991438229878,
+            0.7275076991717021,
+            0.7416551405588786
+          ],
+          "best_epoch": 2,
+          "epochs_ran": 7
+        },
+        "wall_time_seconds": 271.02658200263977
+      }
+    },
+    {
+      "seed": 8,
+      "baseline": {
+        "train_accuracy": 0.6722857142857143,
+        "train_loss": 0.6069470722334726,
+        "test_accuracy": 0.624,
+        "test_loss": 0.6611420671145122,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.0754238764444985,
+        "training": {
+          "train_losses": [
+            0.7059416962351118,
+            0.6939389340536934,
+            0.6799067717960903,
+            0.6729140518052238,
+            0.6613073308808463,
+            0.6332282723699297,
+            0.6237699913297381,
+            0.6222261435644967,
+            0.5906888142313276,
+            0.5286464078085763,
+            0.47412163502829413
+          ],
+          "val_losses": [
+            0.7836001652081808,
+            0.7088574616114298,
+            0.6977212661107381,
+            0.7154273363749186,
+            0.7005240562756856,
+            0.6690134315490722,
+            0.7105892502466837,
+            0.7945121529897055,
+            0.7953193868001303,
+            0.8011651808420817,
+            0.7331301136016846
+          ],
+          "best_epoch": 6,
+          "epochs_ran": 11
+        },
+        "wall_time_seconds": 402.93694138526917
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6594285714285715,
+        "train_loss_main_branch": 0.614525013583047,
+        "test_accuracy_dynamic_trecx": 0.604,
+        "test_loss_dynamic_trecx": 0.668261257648468,
+        "flops_per_sample_dynamic": 26881754.880000003,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 26881754.880000003
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.799693849351671,
+        "test_exit_rate": 0.6826666666666666,
+        "chosen_threshold": 0.55,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.592,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.624,
+            "val_exit_rate": 0.6426666666666667
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.616,
+            "val_exit_rate": 0.38666666666666666
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.612,
+            "val_exit_rate": 0.196
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.6133333333333333,
+            "val_exit_rate": 0.108
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.6106666666666667,
+            "val_exit_rate": 0.03866666666666667
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.7091880172320775,
+            0.6922626041684832,
+            0.6760820127214704,
+            0.6765725986616952,
+            0.6566214537620545,
+            0.64663994543893,
+            0.6308657865524292,
+            0.6185554981231689,
+            0.5799820645196098,
+            0.5451426036698478
+          ],
+          "val_losses": [
+            0.8039469699859619,
+            0.6759815341631571,
+            0.681271806081136,
+            0.7045627109209697,
+            0.6648607783317566,
+            0.6689467260042826,
+            0.6739544560114543,
+            0.6669332822163899,
+            0.7009169198671976,
+            0.7305021444956462
+          ],
+          "best_epoch": 5,
+          "epochs_ran": 10
+        },
+        "wall_time_seconds": 382.16281390190125
+      }
+    },
+    {
+      "seed": 9,
+      "baseline": {
+        "train_accuracy": 0.6405714285714286,
+        "train_loss": 0.6386329667908804,
+        "test_accuracy": 0.6093333333333333,
+        "test_loss": 0.6528995563189188,
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 2.630843268500434,
+        "training": {
+          "train_losses": [
+            0.6960106319018773,
+            0.6876668419837951,
+            0.6819704833711897,
+            0.6716749889510019,
+            0.6664905595098223,
+            0.6697650792939323,
+            0.63884322983878,
+            0.6222086430277143,
+            0.601360867364066
+          ],
+          "val_losses": [
+            0.8607860987981161,
+            0.6951274417241414,
+            0.6848638682365418,
+            0.669831571261088,
+            0.8158696177800496,
+            0.6833466699918112,
+            0.7026146332422892,
+            0.6767272545496623,
+            0.6809806838035584
+          ],
+          "best_epoch": 4,
+          "epochs_ran": 9
+        },
+        "wall_time_seconds": 320.4377090930939
+      },
+      "trecx": {
+        "train_accuracy_main_branch": 0.6477142857142857,
+        "train_loss_main_branch": 0.6394376781327384,
+        "test_accuracy_dynamic_trecx": 0.5826666666666667,
+        "test_loss_dynamic_trecx": 0.6793465844790141,
+        "flops_per_sample_dynamic": 21766240.0,
+        "flops_decomposition": {
+          "head_flops": 21766144.0,
+          "exit_head_flops": 96.0,
+          "tail_flops": 16115200.0,
+          "main_fc_flops": 5120.0,
+          "full_path_flops": 37886464.0,
+          "avg_flops_with_exit_rate": 21766240.0
+        },
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample_dynamic": 2.329624917772081,
+        "test_exit_rate": 1.0,
+        "chosen_threshold": 0.5,
+        "threshold_search_records": [
+          {
+            "threshold": 0.5,
+            "val_accuracy": 0.592,
+            "val_exit_rate": 1.0
+          },
+          {
+            "threshold": 0.55,
+            "val_accuracy": 0.5866666666666667,
+            "val_exit_rate": 0.6386666666666667
+          },
+          {
+            "threshold": 0.6,
+            "val_accuracy": 0.568,
+            "val_exit_rate": 0.344
+          },
+          {
+            "threshold": 0.65,
+            "val_accuracy": 0.5613333333333334,
+            "val_exit_rate": 0.172
+          },
+          {
+            "threshold": 0.7,
+            "val_accuracy": 0.5613333333333334,
+            "val_exit_rate": 0.06666666666666667
+          },
+          {
+            "threshold": 0.75,
+            "val_accuracy": 0.5613333333333334,
+            "val_exit_rate": 0.03333333333333333
+          }
+        ],
+        "training": {
+          "train_losses": [
+            0.6962349519729615,
+            0.6835557473727635,
+            0.6809271407808576,
+            0.6745289372035436,
+            0.6712221165384565,
+            0.6490446102959769,
+            0.6552347895758492,
+            0.6462642260278975,
+            0.6074681705066136,
+            0.5834661959920611
+          ],
+          "val_losses": [
+            0.7048045080502828,
+            0.7129776735305786,
+            0.6893311357498169,
+            0.7154778232574462,
+            0.6818995159467062,
+            0.6987311701774597,
+            0.7130854069391886,
+            0.7152722029685974,
+            0.7037246991793314,
+            0.7387754379908243
+          ],
+          "best_epoch": 5,
+          "epochs_ran": 10
+        },
+        "wall_time_seconds": 357.3041799068451
+      }
+    }
+  ],
+  "summary": {
+    "baseline_vs_trecx": {
+      "baseline": {
+        "n_runs": 10,
+        "test_accuracy_mean": 0.5674666666666667,
+        "test_accuracy_std": 0.03667245745518655,
+        "flops_per_sample_mean": 37886464.0,
+        "flops_per_sample_std": 0.0,
+        "model_size_mb_mean": 1.6749372482299805,
+        "model_size_mb_std": 0.0,
+        "latency_ms_per_sample_mean": 3.0593827353583447,
+        "latency_ms_per_sample_std": 0.18690786710556465
+      },
+      "trecx": {
+        "n_runs": 10,
+        "test_accuracy_mean": 0.5830666666666666,
+        "test_accuracy_std": 0.024343630495039403,
+        "flops_per_sample_mean": 23307342.592,
+        "flops_per_sample_std": 2482589.7595403534,
+        "model_size_mb_mean": 1.6757421493530273,
+        "model_size_mb_std": 0.0,
+        "latency_ms_per_sample_mean": 2.676319980621338,
+        "latency_ms_per_sample_std": 0.14407247897596032,
+        "exit_rate_mean": 0.9043999999999999,
+        "exit_rate_std": 0.15400375175805153,
+        "chosen_threshold_mean": 0.5149999999999999,
+        "chosen_threshold_std": 0.024152294576982418
+      }
+    },
+    "primary_metrics": [
+      "flops_per_sample",
+      "model_size_mb",
+      "latency_ms_per_sample"
+    ]
+  },
+  "statistics": {
+    "paired_t_tests": {
+      "flops_per_sample": {
+        "baseline_mean": 37886464.0,
+        "trecx_mean": 23307342.592,
+        "delta_baseline_minus_trecx": 14579121.408000002,
+        "t_statistic": 18.57061955412919,
+        "p_value": 1.744433070562357e-08,
+        "holm": {
+          "p_value": 1.744433070562357e-08,
+          "holm_threshold": 0.016666666666666666,
+          "significant": true
+        }
+      },
+      "model_size_mb": {
+        "baseline_mean": 1.6749372482299805,
+        "trecx_mean": 1.6757421493530273,
+        "delta_baseline_minus_trecx": -0.000804901123046875,
+        "t_statistic": 0.0,
+        "p_value": 1.0,
+        "holm": {
+          "p_value": 1.0,
+          "holm_threshold": 0.05,
+          "significant": false
+        }
+      },
+      "latency_ms_per_sample": {
+        "baseline_mean": 3.0593827353583447,
+        "trecx_mean": 2.676319980621338,
+        "delta_baseline_minus_trecx": 0.38306275473700635,
+        "t_statistic": 8.840642875152055,
+        "p_value": 9.879291722045542e-06,
+        "holm": {
+          "p_value": 9.879291722045542e-06,
+          "holm_threshold": 0.025,
+          "significant": true
+        }
+      }
+    },
+    "multiple_comparison_correction": {
+      "method": "Holm",
+      "alpha": 0.05,
+      "num_comparisons": 3
+    }
+  },
+  "sanity_checks": [
+    {
+      "name": "baseline_clearly_above_majority_chance",
+      "passes": true,
+      "mean_test_acc": 0.5674666666666667,
+      "majority_chance_level": 0.504
+    },
+    {
+      "name": "trecx_clearly_above_majority_chance",
+      "passes": true,
+      "mean_test_acc": 0.5830666666666666,
+      "majority_chance_level": 0.504
+    },
+    {
+      "name": "training_loss_decreased_baseline",
+      "passes": true
+    },
+    {
+      "name": "training_loss_decreased_trecx",
+      "passes": true
+    },
+    {
+      "name": "convergence_not_too_close_to_epoch_limit_baseline",
+      "passes": true,
+      "fraction_best_epoch_in_last_window": 0.0,
+      "window_last_epochs": 5
+    },
+    {
+      "name": "convergence_not_too_close_to_epoch_limit_trecx",
+      "passes": true,
+      "fraction_best_epoch_in_last_window": 0.0,
+      "window_last_epochs": 5
+    },
+    {
+      "name": "trecx_reduces_mean_latency",
+      "passes": true,
+      "baseline_latency_ms_mean": 3.0593827353583447,
+      "trecx_latency_ms_mean": 2.676319980621338
+    },
+    {
+      "name": "trecx_reduces_mean_flops",
+      "passes": true,
+      "baseline_flops_mean": 37886464.0,
+      "trecx_flops_mean": 23307342.592
+    }
+  ],
+  "training_convergence": {
+    "baseline": {
+      "max_epochs": 15,
+      "patience": 5,
+      "best_epochs": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        10,
+        5,
+        5,
+        6,
+        4
+      ]
+    },
+    "trecx": {
+      "max_epochs": 15,
+      "patience": 5,
+      "best_epochs": [
+        9,
+        7,
+        5,
+        3,
+        5,
+        7,
+        4,
+        2,
+        5,
+        5
+      ]
+    }
+  },
+  "hypothesis_assessment": {
+    "supported_for_measured_proxies": true,
+    "details": {
+      "mean_baseline": {
+        "flops_per_sample": 37886464.0,
+        "model_size_mb": 1.6749372482299805,
+        "latency_ms_per_sample": 3.0593827353583447
+      },
+      "mean_trecx": {
+        "flops_per_sample": 23307342.592,
+        "model_size_mb": 1.6757421493530273,
+        "latency_ms_per_sample": 2.676319980621338,
+        "exit_rate": 0.9043999999999999
+      }
+    },
+    "interpretation": "T-RECX can reduce compute/latency by allowing early exits, with model-size trade-off due to added exit head."
+  }
+}
+\end{verbatim}

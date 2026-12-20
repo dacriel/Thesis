@@ -1,0 +1,166 @@
+\chapter{Results}
+
+This chapter reports the outcomes of the 3 experiments in the order in which they were executed; their interpretation follows in the Discussion.
+
+\section{Experiment 1: ns-3 TCP CC comparison}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{lllllllll}
+\hline
+Condition & Mean Throughput (Mbps) & Std Dev Throughput (Mbps) & Mean Latency (ms) & Std Dev Latency (ms) & Difference in Throughput vs Reference (Mbps) & p-value & Adjusted p-value & Effect size (t-value) \\
+\hline
+BBR & 46.0689 & 38.0267 & 214.1286 & 102.2769 & - & - & - & - \\
+CUBIC & 17.3810 & 28.4973 & 129.0628 & 75.2820 & BBR vs CUBIC: 28.6880 & 9.6687e-20 & 2.9006e-19 & 10.4333 \\
+Reno & 14.7852 & 28.0516 & 114.2253 & 59.3668 & BBR vs Reno: 31.2837 & 2.4632e-21 & 9.8528e-21 & 11.0182 \\
+Latency BBR vs CUBIC & - & - & BBR vs CUBIC: 85.0658 & - & - & 5.4692e-16 & 1.0938e-15 & 9.0296 \\
+Latency BBR vs Reno & - & - & BBR vs Reno: 99.9033 & - & - & 4.3433e-23 & 2.6060e-22 & 11.6575 \\
+\hline
+\end{tabular}
+\end{center}
+
+In Experiment 1, the primary objective was to compare the throughput and latency performance of the BBR, CUBIC, and Reno TCP congestion control algorithms within a simulated ns-3 environment. The simulation used a synthetic dataset with a single bottleneck point-to-point topology, focusing on controlled bandwidth-delay conditions.
+
+BBR demonstrated a mean throughput of 46.0689 Mbps, with a standard deviation of 38.0267 Mbps, and a mean latency of 214.1286 ms, exhibiting the highest throughput amongst the three algorithms. In comparison, CUBIC achieved a mean throughput of 17.3810 Mbps with a standard deviation of 28.4973 Mbps, and a mean latency of 129.0628 ms. Reno registered a mean throughput of 14.7852 Mbps with a standard deviation of 28.0516 Mbps, and a latency of 114.2253 ms.
+
+The pairwise comparisons revealed statistically significant differences in performance. BBR's throughput was significantly higher than CUBIC, with a mean difference of 28.6880 Mbps (t=10.4333; adjusted p-value=2.9006e-19), and higher than Reno, with a mean difference of 31.2837 Mbps (t=11.0182; adjusted p-value=9.8528e-21). Similarly, BBR's latency was markedly higher than that of CUBIC and Reno, with differences of 85.0658 ms (t=9.0296; adjusted p-value=1.0938e-15) and 99.9033 ms (t=11.6575; adjusted p-value=2.6060e-22), respectively.
+
+These results extensively highlight the distinct performance profiles of the algorithms in terms of both throughput and latency under the given test conditions.
+
+\subsection{Statistical tests and sanity checks}
+
+During Experiment 1, a comparative analysis was conducted on the throughput and latency performance metrics of three congestion control algorithms—BBR, CUBIC, and Reno—within a simulated environment using the ns-3 discrete-event network simulator. The primary aim was to evaluate performance differences under predefined bandwidth-delay conditions, specifically assessing whether BBR achieved higher throughput at the cost of increased latency compared to the other algorithms.
+
+The analysis involved several statistical tests, yielding statistically significant results under paired t-tests with Holm correction. For throughput, BBR was observed to significantly outperform CUBIC and Reno. Specifically, the paired test between BBR and CUBIC reported a t-value of 10.43 with a Holm-corrected p-value of 2.90e-19, while BBR versus Reno yielded a t-value of 11.02 with a Holm-corrected p-value of 9.85e-21. In terms of latency, BBR also exhibited increased delay compared to both CUBIC (t=9.03, Holm p=1.09e-15) and Reno.
+
+Despite these statistically significant results, the hypothesis was judged inconclusive due to a failed sanity check on tail throughput stability. This check required certain stability thresholds, which were not met; the stable fraction and low drift fraction were 0.79 and 0.52, respectively, both failing to reach the required threshold of 0.8. Conversely, other sanity checks on throughput at varying loss rates and seed-consistency throughput CV were successful, with 100\% of conditions passing the latter.
+
+Overall, despite partial global hypothesis support, the failed stability sanity check rendered the measurements invalid for a conclusive hypothesis test.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis posited that the BBR, CUBIC, and Reno congestion control algorithms have distinct throughput and latency performance metrics, with BBR expected to achieve higher throughput at the cost of increased latency, under controlled conditions. The judge's verdict on this hypothesis was inconclusive. Although the simulation showed significant differences in performance, such as BBR's mean throughput of 46.0689 Mbps compared to CUBIC's 17.3809 Mbps and Reno's 14.7852 Mbps, with BBR also exhibiting higher latency, the overall results could not conclusively confirm the hypothesis due to a failed sanity check. Specifically, the 'tail\_throughput\_stability' check reported a stable fraction of 0.7917 and a low drift fraction of 0.5229, both below the required threshold of 0.8. This failure rendered the measurement invalid for a definitive hypothesis test.
+
+\section{Experiment 2: TCP CC discrete-event comparison}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllllll}
+\hline
+Condition & Mean Throughput (Mbps) & Throughput Std (Mbps) & Mean Latency (ms) & Latency Std (ms) & Throughput Difference to Reference (Mbps) & p-value Bonferroni (Throughput) & p-value Bonferroni (Latency) \\
+\hline
+Reno & 7.5 & 0.0 & 20.0004 & 0.0008 & -2.4748 & 0.0 & 0.2904 \\
+CUBIC & 9.9748 & 0.0223 & 20.0311 & 0.0456 & -0.0367 & 0.0115 & - \\
+BBR & 10.0116 & 0.0363 & 230.0784 & 0.6510 & - & - & - \\
+\hline
+\end{tabular}
+\end{center}
+
+The primary goal of Experiment 2 was to compare the performance of three congestion-control algorithms—Reno, CUBIC, and BBR—under a zero-loss condition in a controlled environment. The table above details the results obtained under low bandwidth-delay product (BDP) conditions with 0.0\% loss, providing insights into both throughput and latency metrics.
+
+For the Reno algorithm, the mean throughput was recorded at 7.5 Mbps with a standard deviation of 0.0 Mbps, and the mean latency was observed at 20.0004 ms with a standard deviation of 0.0008 ms. Notably, the Bonferroni-adjusted p-value for the difference in throughput between Reno and CUBIC was 0.0, indicating a significant difference, while the adjusted p-value for the latency comparison was 0.2904, suggesting no significant difference.
+
+CUBIC achieved a higher mean throughput of 9.9748 Mbps with a standard deviation of 0.0223 Mbps. The mean latency was noted at 20.0311 ms and exhibited a higher standard deviation of 0.0456 ms compared to Reno. The Bonferroni-adjusted p-value of 0.0115 for the throughput comparison between CUBIC and BBR represents statistical significance.
+
+BBR demonstrated the highest mean throughput at 10.0116 Mbps, along with a standard deviation of 0.0363 Mbps. However, this was accompanied by a considerably higher mean latency of 230.0784 ms with a standard deviation of 0.6510 ms. The data confirmed BBR's superior throughput performance but also indicated a trade-off with elevated latency. No Bonferroni-adjusted p-values were reported for BBR's comparisons, likely reflecting the completion logic of the study's hypothesis assessment.
+
+Overall, the outcomes confirmed part of the hypothesis, with BBR showing the highest throughput at a cost of increased latency.
+
+\subsection{Statistical tests and sanity checks}
+
+Experiment 2 aimed to evaluate throughput and latency performance metrics for the BBR, CUBIC, and Reno congestion control algorithms under controlled bandwidth-delay conditions. The hypothesis posited that BBR would achieve higher throughput compared to CUBIC and Reno, albeit with increased latency. The experiment used a synthetic, discrete-event network simulation to assess the performance of the algorithms.
+
+The experiment's results indicated that Reno, CUBIC, and BBR displayed distinct throughput and latency characteristics, particularly under zero-loss conditions across three bandwidth-delay product (BDP) levels. The average throughput values recorded for zero-loss conditions were 38.848 Mbps for Reno, 53.2424 Mbps for CUBIC, and 53.395 Mbps for BBR. Correspondingly, the average latency values were 46.6671 ms for Reno, 46.7035 ms for CUBIC, and 536.5343 ms for BBR.
+
+The experiment used paired t-tests for statistical analysis, with Bonferroni correction applied across three pairwise algorithm comparisons for each condition and metric. One such comparison for throughput under low condition and zero loss reported a p-value\_bonferroni of 0.0115 for the CUBIC vs. BBR pair, confirming significance with this correction. This substantiated the hypothesis that BBR achieves higher throughput yet incurs increased latency.
+
+All four established sanity checks, including the zero-loss baseline throughput hierarchy and the exclusion enforcement for stability, were successfully passed. During the 216 runs conducted, throughput stability was verified with no runs excluded due to instability.
+
+While the key performance metrics supported the hypothesis of BBR's superior throughput and elevated latency, deviations from the original protocol specifications were noted, resulting in a "partially faithful" execution verdict. Nevertheless, this did not detract from the core findings, which confirmed the hypothesis.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis postulated that BBR would achieve higher throughput compared to CUBIC and Reno, albeit at the expense of increased latency, under controlled bandwidth-delay conditions in a simulated environment. The judge partially confirmed the hypothesis. The reported data supported the core claim, with BBR exhibiting the highest throughput at an average of 53.395 Mbps and a markedly higher latency of 536.5343 ms, compared to CUBIC's throughput of 53.2424 Mbps and latency of 46.7035 ms, and Reno's throughput of 38.848 Mbps and latency of 46.6671 ms in zero-loss conditions. However, deviations from the original methodology rendered this conclusion not fully substantiated in the intended realistic emulation context. The deviation occurred due to the substitution of the planned environment with a proxy-simulator for steps 1-4, restricting the confirmation to a partially faithful execution.
+
+\section{Experiment 3: TCP CC simulation under loss}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllllllllllll}
+\hline
+Condition & Mean Throughput (Mbps) & Mean Latency (ms) & Throughput vs Reno Ratio & Throughput vs CUBIC Ratio & ANOVA F (Throughput) & ANOVA p-value (Throughput) & ANOVA F (Latency) & ANOVA p-value (Latency) & BBR vs Reno Mean Diff (Throughput) & BBR vs Reno Mean Diff (Latency) & BBR vs CUBIC Mean Diff (Throughput) & BBR vs Reno Bonferroni p-value (Throughput) & BBR vs CUBIC Bonferroni p-value (Throughput) \\
+\hline
+Low/0.0/Reno & 7.5 & 20.0003 & - & - & - & - & - & - & - & - & - & - & - \\
+Low/0.0/CUBIC & 9.9746 & 20.0315 & - & - & - & - & - & - & - & - & - & - & - \\
+Low/0.0/BBR & 10.0116 & 230.0778 & 1.3349 & 1.0037 & 26899.4803 & 0.0 & 793521.5462 & 0.0 & 2.5116 & 210.0775 & 0.0369 & 0.0 & 0.0076 \\
+Low/0.01/Reno & 7.425 & 20.0003 & - & - & - & - & - & - & - & - & - & - & - \\
+Low/0.01/CUBIC & 9.8749 & 20.0315 & - & - & - & - & - & - & - & - & - & - & - \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 3 was designed to assess the performance of the TCP BBR algorithm in random loss conditions compared to Reno and CUBIC, focusing on mean throughput and latency. The presented table summarizes the key results for the low BDP/0.0\% loss scenario.
+
+BBR achieved a mean throughput of 10.0116 Mbps and a latency of 230.0778 ms. It maintained a throughput ratio relative to Reno of 1.3349 and a throughput ratio relative to CUBIC of 1.0037. Statistically, the ANOVA F-tests for throughput and latency were significant, with p-values of 0.0, indicating a difference among the algorithms. For the BBR versus Reno throughput paired test, the mean difference was 2.5116 Mbps with a Bonferroni-adjusted p-value of 0.0. In terms of latency, BBR's mean difference from Reno was 210.0775 ms, with an adjusted p-value of 0.0. The comparison between BBR and CUBIC showed a smaller throughput mean difference of 0.0369 Mbps, with an adjusted p-value of 0.0076.
+
+The zero-loss scenario established a throughput hierarchy with BBR performing superior to both Reno and CUBIC, fulfilling the precondition checks for this experiment.
+
+\subsection{Statistical tests and sanity checks}
+
+In Experiment 3, the investigation focused on the performance of TCP BBR under random loss conditions compared to CUBIC and Reno, utilizing a discrete-event network simulation. The simulation aimed to assess throughput stability and fairness with standard MSS/MTU sizes over an extended period to ensure stabilization.
+
+The experiment's throughput stability was robust, with a pass rate of 1.0, as all 216 runs met the stability criterion. The hypothesis that TCP BBR maintains stable throughput was partially confirmed, noting that while throughput stability was achieved, fairness was mixed due to higher latency associated with BBR.
+
+Statistical analysis included one-way ANOVA and paired t-tests. In the zero-loss condition, the throughput ANOVA yielded F = 26899.4803 and a p-value of 0.0, highlighting significant differences. For latency, the ANOVA result was F = 793521.5462 with a p-value of 0.0. In paired comparisons, the BBR vs. Reno test revealed a mean throughput difference of 2.5116, with a t-statistic of 194.882 and both raw and Bonferroni-adjusted p-values of 0.0. The BBR vs. CUBIC throughput test showed a mean difference of 0.0369, t-statistic 4.2489, and Bonferroni p-value of 0.0076.
+
+Sanity checks confirmed the expected throughput hierarchy of Reno < CUBIC < BBR across conditions and verified minimum sample requirements for all runs. The reported zero-loss average throughput was 39.424 Mbps for Reno, 53.2421 Mbps for CUBIC, and 53.3951 Mbps for BBR, with latency values of 46.667 ms for Reno, 46.7038 ms for CUBIC, and 536.446 ms for BBR, underscoring the trade-off in latency performance for BBR.
+
+\subsection{Outcome for the hypothesis}
+
+In Experiment 3, the hypothesis posited that TCP BBR would maintain stable throughput and fair performance compared to CUBIC and Reno under random loss conditions, using standard MSS/MTU sizes with an extended simulation duration. The judge's verdict was 'gedeeltelijk\_bevestigd', meaning partially confirmed. While the simulations showed BBR achieving stable throughput (216 out of 216 runs, pass rate 1.0) and higher throughput than CUBIC and Reno (average BBR/CUBIC ratio of 1.0031 and BBR/Reno ratio of 1.3454), fairness in performance was lacking. Specifically, BBR's latency was significantly higher than both Reno and CUBIC—in zero-loss conditions, BBR's latency was 536.446 ms compared to Reno's and CUBIC's \textasciitilde{}46.7 ms—indicating a notable throughput-latency trade-off.
+
+\section{Overview across experiments}
+
+\begin{center}
+\begin{tabular}{lllll}
+\hline
+Experiment & Hypothesis & Data Setup & Main Outcome & Verdict \\
+\hline
+Experiment 1 & Distinct throughput and latency metrics, BBR highest & ns-3 simulation with 480 runs & Significant differences; BBR higher throughput and latency & Inconclusive \\
+Experiment 2 & Distinct metrics, BBR highest throughput and latency & Discrete-event simulation & BBR highest throughput and significantly higher latency & Partially confirmed \\
+Experiment 3 & BBR maintains stable throughput in random loss conditions & Discrete-event simulation & Stability confirmed; BBR higher throughput and latency trade-off & Partially confirmed \\
+\hline
+\end{tabular}
+\end{center}
+
+In Experiment 1, conducted with an ns-3 discrete-event network simulation setup, the hypothesis testing for distinct throughput and latency metrics among BBR, CUBIC, and Reno was declared inconclusive. While reported differences in average throughput and latency were statistically significant—BBR exceeded CUBIC and Reno in both aspects—the legitimacy of the results was undermined by a failed sanity check for throughput stability.
+
+Experiment 2, involving a discrete-event proxy-simulation, partially confirmed the hypothesis. Here, the BBR protocol again demonstrated the highest throughput and a notably increased latency compared to the other protocols. Despite the deviated execution from the original real-world emulation intent, the main claim was supported by the reported data, particularly under zero-loss conditions.
+
+Lastly, Experiment 3, also employing a discrete-event simulation comparable in setup to Experiment 2, further reinforced BBR's stability and superiority in throughput. However, considerations of fairness were mixed, as the higher latency associated with BBR introduces a trade-off between throughput and latency. This setup definitively confirmed throughput stability, validating that BBR consistently maintains a higher throughput across varying conditions.
+
+The data setups in Experiments 2 and 3, being identical in terms of BDP and loss conditions and the number of seeds, allow for direct numerical comparisons between these experiments. However, due to the different parameters and execution contexts, results from Experiment 1 are not directly comparable with those from Experiments 2 and 3.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp1.png}
+\caption{Experiment 1: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp2.png}
+\caption{Experiment 2: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:2}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp3.png}
+\caption{Experiment 3: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:3}
+\end{figure}

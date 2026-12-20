@@ -1,0 +1,90 @@
+\chapter{Results}
+
+\section{Results of Experiment 1}
+
+The first experiment aimed to assess the standard HyperLogLog algorithm's performance regarding its accuracy-memory trade-offs. Specifically, the study measured the relative standard error (RSE) and memory usage for different configurations as outlined by the theoretical formula 1.04/√m.
+
+\begin{itemize}
+\item \textbf{RSE Measurements}: For a cardinality of 1.2 billion, the observed RSE closely followed the theoretical expectation across different m configurations. At m=1024, the RSE was measured at 0.03190 compared to the theoretical 0.03250, resulting in a ratio of 0.981. For m=4096, the RSE was 0.01337 compared to 0.01625 (ratio 0.823), and for m=16384, the RSE was 0.00586 against 0.00813 (ratio 0.721).
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{Memory Measurements}: The memory usage goal of approximately 1.5 KB was reached only for m=1024, with a reported usage of 1216 bytes. However, for m=4096 and m=16384, the memory consumptions were 4288 and 16576 bytes, respectively, suggesting that the memory goal was not consistently met across all configurations.
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{Statistical Tests}: T-tests were conducted for the observed errors versus theoretical RSE. For m=1024, the p-value was 0.946, indicating alignment with the theoretical model. At m=16384, a significant variance reduction was noted, with a p-value of 0.0107.
+\end{itemize}
+
+Overall, the hypothesis was partially confirmed. While the accuracy component (RSE) adhered to the expected trend, the memory usage claim of \textasciitilde{}1.5 KB was valid only for specific configurations (m=1024).
+
+\section{Results of Experiment 2}
+
+In this second experiment, a 6-bit packed-register version of HyperLogLog was implemented to explore memory usage claims further.
+
+\begin{itemize}
+\item \textbf{Memory Usage}: The average payload memory was exact and linear at 6*m bits. Configurations with m=2048, 4096, 8192, 16384, and 32768 used 1536, 3072, 6144, 12288, and 24576 bytes, respectively. Thus, only m=2048 fits within the 1.5 KB target, while for m>2048, 1.5 KB is exceeded.
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{RSE Measurements and Consistency}: The accuracy trend again aligned reasonably with theoretical expectations for all m values tested, with RSE ratios ranging from 0.9999 for m=2048 to 0.6728 for m=32768. The implementation showed zero variance in payload per m, providing an exact memory measurement.
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{Hypotheses Evaluation}: The hypothesis that a 6-bit implementation yields more precise memory testing was supported by exact and consistent measurements. The initial expectation that \textasciitilde{}1.5 KB would be broadly applicable was unfounded, given only m=2048 met this target.
+\end{itemize}
+
+This experiment partially confirmed the hypothesis by providing accurate memory measures for high m configurations, though 1.5 KB was not maintained universally.
+
+\section{Results of Experiment 3}
+
+The third experiment evaluated a combined approach using Autoscaling Bloom Filters (ABF) and standard HyperLogLog.
+
+\begin{itemize}
+\item \textbf{False Positive Rate (FPR)}: Combined ABF+HLL significantly improved FPR compared to standalone ABF, lowering it from \textasciitilde{}0.0199–0.0202 to \textasciitilde{}0.0100–0.0101 across most checkpoints. The difference was statistically significant (Holm-corrected p=0.0). At the 1M checkpoint, both approaches yielded an FPR of \textasciitilde{}0.0 with no significant difference (p\_holm=1.0).
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{Cardinality Estimates}: Combined ABF+HLL and standalone HLL delivered identical cardinality estimation errors at all checkpoints, with average absolute relative errors of 0.0067, 0.0039, 0.0050, 0.0064. Paired differences were zero, with p\_holm=1.0.
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{Memory Usage}: The combined system's peak memory use was 8,404,992 bytes, remaining under the 10,737,418-byte target (0.5\% system memory).
+\end{itemize}
+
+The hypothesis was partially confirmed. While the combined approach effectively decreased FPR versus standalone ABF, it did not improve cardinality accuracy compared to standalone HLL, as values were identical across the checkpoints.
+
+\section{Cross-Experiment Comparison}
+
+\begin{itemize}
+\item \textbf{RSE Across Experiments}: Both Experiment 1 and Experiment 2 showed RSE alignment with the theoretical model, but the packed-register implementation provided more precise memory reporting.
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{Memory Usage}: In Experiment 1, only m=1024 achieved the memory target, whereas Experiment 2's configuration achieved target memory for m=2048, with memory increasing linearly thereafter. Experiment 3 operated within its memory constraints.
+\end{itemize}
+
+\begin{itemize}
+\item \textbf{Performance Improvement}: Experiment 3 demonstrated the combined ABF+HLL approach effectively reduced FPR compared to standalone ABF, mirroring the accuracy results against HLL from previous experiments.
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp1.png}
+\caption{Experiment 1: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp2.png}
+\caption{Experiment 2: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:2}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp3.png}
+\caption{Experiment 3: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:3}
+\end{figure}

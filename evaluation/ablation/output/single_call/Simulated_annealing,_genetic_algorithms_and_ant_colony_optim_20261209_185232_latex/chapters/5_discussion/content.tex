@@ -1,0 +1,21 @@
+\chapter{Discussion}
+
+\section{Synthesis of Experiment Findings}
+
+Across the three experiments conducted, the results provide a nuanced understanding of the efficacy and potential of simulated annealing (SA), genetic algorithms (GA), and ant colony optimization (ACO) for solving the Traveling Salesman Problem (TSP) under uniform computational budgets. The first experiment rejected the hypothesis that genetic algorithms outperform both SA and ACO, revealing GA's inferior performance in terms of solution quality, which was significant when compared to both ACO and SA. Subsequently, the second experiment demonstrated that systematic hyperparameter tuning of GA can bring its performance closer to SA and ACO, with no significant difference in the solution quality under similar computational constraints, thus confirming the hypothesis. Lastly, the third experiment partially supported the hypothesis that incorporating local search techniques in ACO (ACO-LS) results in superior solution quality; however, the improvement was statistically significant only when compared to GA and SA, but not standalone ACO. The speed element of convergence was mixed, indicating nuanced performance dependent on specific metrics used.
+
+\section{Integration with Literature}
+
+The experiments collectively offer a platform to reevaluate existing literature. For instance, studies like those by Adewole et al. (2012) and Hasegawa (2011) articulate the benefits of SA’s efficiency in time-bound contexts, complementing our findings of SA's competitive performance on immediate results, albeit with minor improvements under extended computational periods. The systematic approach of hyperparameter tuning for GA aligns with Razali and Geraghty (2011) who explored the significance of robust parameter settings, reiterating the enhanced solution quality through careful configuration of crossover techniques and parent selection processes.
+
+In Experiment 3, while ACO-LS's integration of local search echoes insights from Dorigo et al. (1997) and Tuba and Jovanović (2013), about pheromone-focused refinements and hybrid techniques, the limitations disclosed resemble the scalability issues previously noted by Skinderowicz (2022). Furthermore, the inclusion of advanced local search strategies supports findings by Wigney et al. (2026) and Al-Arbo et al. (2025), which emphasize the necessity of balancing solution quality with convergence speed under fixed budgets.
+
+\section{Limitations}
+
+Several limitations pervade the experiments: firstly, the reliance on a single, 52-city TSPLIB instance (berlin52), which circumscribes the generalizability of findings across larger and structurally diverse instances. Furthermore, while the methodological rigor adhered to equal compute budgets, the confined absolute trial durations (8 seconds) limit efficacy detection for algorithms inherently designed for longer computation cycles. The hyperparameter tuning in Experiment 2 and the local search enhancement in ACO-LS demand caution, as these optimizations hinge significantly on the defined search space and budget boundaries, which may not fully uncover potential modifications in broader settings.
+
+\section{Recommendations for Future Research}
+
+The convergence of findings necessitates several pathways for future research. Extending trials to encompass a diverse array of TSPLIB instances of varying dimensions and complexities is pivotal to yield more robust conclusions. Additionally, the exploration of extended compute budgets—aligning with diverse duration regimes—can illuminate regime-specific performances not captured within the current short-time constraints. Broadening hyperparameter tuning with a greater search space, potentially through adaptive methods like Bayesian optimization, could refine GA's competitiveness further. Lastly, increased sampling through more test seeds, coupled with inferential statistical tests for speed metrics, driven by Holm-corrected comparisons, would enhance confidence in nuanced algorithmic convergence assessments and performance stability.
+
+In conclusion, while the study establishes valuable insights into the comparative performance of SA, GA, and ACO under uniform budgets, the insights encourage a more intricate exploration of adaptive and hybrid algorithmic designs suited for real-world TSP challenges.

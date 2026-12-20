@@ -1,0 +1,195 @@
+\chapter{Method}
+
+\section{Research design}
+
+The overarching research question centered on understanding the comparative effectiveness of coverage-guided input generation versus random input generation in detecting seeded faults, or mutants, in Python functions. To probe this question, the research program planned a sequence of experiments addressing three sub-hypotheses. Each sub-hypothesis was aimed at elucidating distinct aspects of input generation strategies, with the overarching aim of providing a comprehensive analysis.
+
+Experiment 1 was designed to test the first planned hypothesis, which posited that coverage-guided input generation would detect a significantly higher number of seeded faults in Python functions in comparison to random input generation, when both approaches were applied to a standardized dataset with consistent function complexity. The confirmation of this hypothesis indicated that coverage-guided methods had a definitive advantage over random input generation in fault detection. With this outcome establishing a clear baseline, the research director decided to proceed with the next planned hypothesis.
+
+Following the successful conclusion of Experiment 1, Experiment 2 investigated whether employing multiple coverage-guided input generation strategies in conjunction could achieve a higher fault detection rate than utilizing a single strategy alone. This progression was predicated on the logical extension that method diversity in coverage-guided approaches might enhance detection capabilities beyond what a single method could accomplish. The hypothesis was partially confirmed, indicating some potential for improvement when combining strategies and highlighting avenues for further investigation.
+
+The subsequent execution of Experiment 3 aimed to test the final planned hypothesis, which considered the influence of mutation complexity on fault detection effectiveness using coverage-guided input generation as opposed to random input generation. The rationale for this experiment derived from the need to elucidate whether the effectiveness of test generation strategies varies with the complexity of the faults in question. The hypothesis was ultimately rejected, suggesting that increasing mutation complexity did not enhance the fault detection effectiveness of coverage-guided methods as anticipated.
+
+Together, these sequentially executed experiments addressed the overarching research question by progressively unpacking the various dimensions of coverage-guided versus random input generation methodologies. Experiment 1 confirmed the superiority of coverage-guided methods, Experiment 2 explored the potential benefit of method diversity, and Experiment 3 provided insights into the interaction between strategy effectiveness and fault complexity. Despite the rejection of the third hypothesis, the research program succeeded in delivering a nuanced understanding of the relative merits of input generation strategies in the given context.
+
+\section{Autonomous execution environment}
+
+The experiments were conducted in an autonomous execution environment designed to ensure accuracy and reproducibility. At the core of this setup was a coding agent responsible for implementing each experiment. This agent autonomously wrote Python code, executed it, analyzed the resulting outputs, and corrected any detected errors. All activities took place within an isolated Docker sandbox environment, equipped with 2 CPU cores and 2 GB of memory, while notably excluding GPU capabilities.
+
+The sandbox employed a specific set of pinned software versions to maintain consistency across experiments. Python 3.11 served as the foundation, complemented by libraries essential to machine learning and statistical analysis: PyTorch 2.14.1 CPU build, torchvision 0.29.1, NumPy 2.4.6, SciPy 1.17.1, scikit-learn 1.9.1, and pandas 3.1.0. To further streamline the process, CIFAR-10, MNIST, and Fashion-MNIST datasets were preinstalled and accessible under the /datasets directory. These datasets were constructed from firmly pinned Hugging Face revisions, negating the need for runtime downloading.
+
+Upon completion of each experiment, a distinct judge model evaluated the implemented code against the experiments' predefined specifications. This model systematically identified any discrepancies, scrutinized the validity of the measurements, and rendered a verdict on the hypothesis — whether it was confirmed, rejected, or found inconclusive.
+
+Sometimes, if an experiment's implementation was not entirely faithful to its specification or an invalid measurement was identified, the experiment could undergo a quality round. Here, feedback from the judge informed targeted corrections. A rejection of a hypothesis never triggered such a round. Subsequently, the research director assessed results from each experiment to determine the appropriate next step. This could involve proceeding to the next planned hypothesis, replacing it with a follow-up hypothesis, or, in cases of invalid measurement, redesigning the experiment from scratch. Nevertheless, the total number of experiments never exceeded those initially mapped to planned sub-hypotheses.
+
+\section{Experiment 1: Coverage vs Random Mutant Detection}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis for Experiment 1 posited that coverage-guided input generation would identify a significantly greater number of seeded faults in Python functions when compared to random input generation. This hypothesis was grounded in the expectation that leveraging execution coverage would enhance fault detection efficacy. The experiment was executed as a planned analysis, designed to evaluate the relative performance of these two input generation methodologies.
+
+The underlying research question was whether coverage-guided input generation could outperform random input generation in terms of detecting faults in Python functions, specifically when applied to a standardized dataset characterized by consistent function complexity. By setting up a comparative benchmark with Python functions from a specific dataset, the goal was to discern whether the hypothesized advantage of coverage-guided input generation was substantiated under controlled empirical conditions.
+
+The motivation for this investigation stemmed from the hypothesis-driven assumption that coverage-guided strategies, which focus on maximizing the range and diversity of executed code paths, could inherently lead to the identification of more faults than could be discovered through random input methodologies. The study aimed to provide empirical evidence supporting this assumption through rigorous benchmarking, thereby contributing to the understanding of fault detection strategies in software engineering. The results of the experiment confirmed the hypothesis, demonstrating that coverage-guided input generation detected an average of 0.5219 more faults per function than the random method, with statistically significant results observed both at the observation and function levels.
+
+\subsection{Data}
+
+The dataset used in Experiment 1, titled "Coverage vs Random Mutant Detection," was sourced from the external Hugging Face repository "nuprl-staging/humaneval-py-mutants" and designated under the label "echt." This dataset originally comprised 141 total rows organized into columns such as "name," "language," "tests," "prompt," "stop\_tokens," "correct," "mutants," and "errors." Out of these, 140 functions featured at least one mutant.
+
+The experiment applied a complexity filter based on Abstract Syntax Tree (AST) control-flow constructs, targeting a complexity level defined as complexity bucket 4. This filtering mechanism was essential in aligning the dataset's complexity with the benchmark requirements. As a result, 32 rows were selected, each matching the designated complexity criteria. Notably, this filtered subset circumvented any train/validation/test split typical in machine learning tasks, allowing benchmarks to be executed directly on the chosen 32 functions.
+
+Preprocessing of the dataset involved parsing and executing source strings into callable entities. However, no numerical normalization or feature scaling was executed, reflecting the dataset's nature which focused on handling source code rather than numerical data.
+
+The decision to utilize this particular dataset was driven by the need to test hypotheses using authentic Python functions with predefined complexities and seeded faults. Such an approach facilitated consistency and reliability in testing, factors that synthetic datasets would lack regarding complexity and fault standardization.
+
+\subsection{Model and training procedure}
+
+Experiment 1 utilized a unique approach devoid of traditional machine-learning model training paradigms. Specifically, there was no implementation or use of any trainable machine-learning models in this experiment. Consequently, the procedures that typically accompany machine-learning training processes—such as the specifications of a loss function, selection of an optimizer, adjustments through learning-rate schedules, or iterations through an epoch loop and batch sizes—were entirely absent from this study.
+
+Instead, the experiment operated within the parameters set by a series of pre-defined constraints. Each function call was subjected to a stringent timeout limit of 0.05 seconds, ensuring rapid execution and response. The experiment's configuration included a setting where each function was repeated 10 times to enhance the reliability of results. In conjunction with this, an input budget of 20 was allocated per method for each repeat, dictating the quantity of inputs processed during each function evaluation.
+
+The experiment also incorporated a deterministic element through the specification of a global seed base, which was fixed at 20261104. This measure likely facilitated the replication of results across different runs and contributed to the stability of the experiment's outcomes. Notably, information relating to hardware specifics or the overall runtime of the experiment was not provided in the output, which limits insights into possible performance or computational resource considerations.
+
+\subsection{Experimental conditions}
+
+In Experiment 1, the study aimed to evaluate the effectiveness of coverage-guided input generation versus random input generation in detecting software mutants. To achieve this, the experimental conditions comprised two distinct arms: one utilizing a coverage-guided approach and the other employing random input generation.
+
+For the coverage-guided input generation, the arm was implemented using the Hypothesis library. This implementation adhered to specific configurations, namely setting \texttt{max\_examples} to 20, and phases were limited to \texttt{[generate, target]}. The Hypothesis configuration did not use any persistent input \texttt{database} (\texttt{database=None}), and derandomization was disabled (\texttt{derandomize=False}). The input generation process was steered by a target function, specifically \texttt{target(float(len(seen\_lines)))}, which aimed to maximize the number of executed lines of code.
+
+Contrastingly, the random input generation arm leveraged Python's built-in random library. This methodology involved generating 20 input tuples per repeat, driven by parameter annotations. A key aspect of this random input generation was the use of a seeded random.Random instance, ensuring reproducibility across different runs. The seed employed for each repeat was calculated using the formula \texttt{run\_seed = 20261104 + f\_idx * 1000 + rep}, which ensured consistent conditions in each repetition.
+
+For convergence assessment, a convergence proxy was employed with the parameter \texttt{half\_budget\_for\_convergence\_check} set to 10 inputs, indicating the use of half of the generation budget to monitor the convergence rate. The consistency across both experimental arms was stringently maintained, given the enforcement of a rule for exact complexity matching across all benchmark functions examined in the study. Additionally, the required libraries check confirmed that both \texttt{pytest} and \texttt{pynguin} were imported successfully, ensuring compatibility and functionality in the experimental setup.
+
+\subsection{Evaluation and statistical analysis}
+
+Experiment 1 was conducted to evaluate the efficacy of the Coverage method in mutant detection compared to a Random strategy. The primary metric of evaluation was the number of mutants killed by each method. A mutant was deemed killed if the original and its mutant produced differing tuples comprising a status and a value-or-exception type on at least one input. The experimental design followed a paired comparison approach, ensuring that both methods were applied to the same function and repeat index using identical run seeds. This resulted in 10 repetitions for each function per method, and an aggregate analysis utilizing 320 paired observations.
+
+The statistical tests employed included a paired t-test conducted both at the observation level and on the function means. These tests aimed to determine any statistically significant differences in mutant kill counts between the methods. The significance level for these analyses was set at an alpha of 0.05. For measuring the effect size, paired Cohen's d was calculated for both the observation level and function-level comparisons.
+
+Sanity checks were implemented to ensure the reliability of the Random method as a baseline. The results were considered non-trivial if the mean number of mutants killed by the Random method exceeded 0.1, and the ratio of this mean to the total number of mutants was greater than 0.15. Additionally, convergence and consistency were verified with thresholds requiring a median absolute shift between the first and second halves of each function to be less than or equal to 1.0, and a mean gain from half to full repetitions to be less than or equal to 1.5. Multiple-comparison corrections were not applied in this experimental setup.
+
+\subsection{Execution and quality control}
+
+Experiment 1, aimed at comparing coverage-guided versus random input generation for fault detection in Python functions, was executed in a single attempt out of a planned maximum of six. The execution adhered stringently to the intended specification, engaging all predefined procedural steps which encompassed dataset verification, loading, employment of both input generation methods, and fault detection measurement.
+
+The experiment underwent three quality control rounds. At quality round 0, results were deemed 'partially faithful,' with performance slightly favoring coverage-guided input generation. At quality round 1, the findings were still 'partially faithful,' though the difference in average mutant detection between the two methods was specified more distinctly. It was in quality round 2 that the experiment achieved 'fully faithful' status, confirming greater efficacy of the coverage-guided approach with fidelity in all planned tasks and no deviations from the specification confirmed.
+
+The experiment's final fidelity assessment was fully in line with the specification. There were no deviations affecting the execution, except for negligible issues such as the synthetic fallback dataset not being required because the external dataset was loaded without issue. Additionally, any potential behavior influenced by specific configurations, like the 0.05-second timeout per function call, was systematically accounted for without disrupting adherence to the primary objectives. A library essential for execution was imported, though alternative implementations fulfilling the same purpose were used, confirming the hypothesis of the study.
+
+\section{Experiment 2: Coverage-guided mutant detection ablation}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis in Experiment 2 proposed that employing multiple coverage-guided input generation strategies collectively would result in a higher fault detection rate when compared to using a single strategy alone on the same dataset. This hypothesis was rooted in prior confirmation from Experiment 1, where coverage-guided input generation proved superior to random input generation in identifying faults. Motivated by these findings, Experiment 2 was planned to investigate if employing a combination of coverage-guided strategies could further enhance fault detection, thereby testing whether methodological diversity provides additional benefits.
+
+The research question aimed to determine if the combination of multiple coverage-guided input generation strategies indeed leads to a more effective fault detection rate compared to their individual use. This examination of synergy effects could offer insights into the potential advantage of using diverse input generation strategies in unison. Therefore, the experiment sought to validate if integrating differing strategies could outperform the singular application of the most effective individual approach, as indicated by preceding results. This initiative represented a critical step in evaluating the potential for compounded strategic inputs to advance the state of fault detection methodologies.
+
+\subsection{Data}
+
+In Experiment 2, the dataset utilized was sourced from Hugging Face, specifically the \texttt{nuprl-staging/humaneval-py-mutants} dataset. The total dataset comprised 141 entries, each associated with a function, and 140 of these functions had at least one synthetic mutant variant. This dataset was chosen to evaluate a hypothesis focused on the identification of seeded faults within predefined Python functions, a task for which synthetic datasets often lack the complexity found in real-world data.
+
+All functions in the dataset underwent a selection process that applied a filter based on complexity, retaining only those functions with an \texttt{approx\_complexity} of exactly 4. This filtering narrowed the dataset down to 32 suitable functions. Consequently, 32 functions were included in the subsequent benchmarks, and all were subjected to evaluation due to the absence of a train/validation/test data split. Instead, repeated runs were executed directly on these functions.
+
+During preprocessing, the source code strings for these functions, along with their mutants, were parsed and executed using the \texttt{exec} function in Python. This step was essential to construct callable versions of both the original and mutant functions, which were then subjected to evaluation in the experiments.
+
+The dataset's justification stemmed from the need to examine complex, realistic fault patterns that are better represented in data sourced from external repositories rather than synthesized datasets.
+
+\subsection{Model and training procedure}
+
+The network architecture and training procedure for Experiment 2, entitled "Coverage-guided mutant detection ablation," deviated from traditional machine learning paradigms. In this experiment, no machine-learning model was trained. Instead, the experiment's primary focus was on executing Python functions alongside their mutant variants under specifically generated inputs.
+
+The performance metric for this investigation was fault detection ability, measured by the count of "killed mutants." A mutant was considered "killed" if the outcome differed between the mutant and the original function in terms of \texttt{(status, value\_or\_exception\_name)} for at least one of the inputs evaluated.
+
+Utilizing \texttt{signal.setitimer}, a timeout constraint of 0.05 seconds was imposed on each function call to ensure prompt execution. The experimentation involved 10 repeats per function, achieving thoroughness in mutant detection across multiple trials. The input budget was set to 20 for each method per repeat, with a half-budget allocation of 10 reserved for convergence checks.
+
+Regarding randomness constraints, a base seed of 20261104 was used from which per-repeat seeds were derived based on the combination of function index and repeat index. This method assured reproducibility and controlled random input generation throughout the experiment.
+
+Absent from this experiment were any traditional machine learning components such as optimizers, learning rate schedules, epochs, batch sizes, or early stopping mechanisms. The absence of these elements highlights a distinct approach focusing solely on input-driven mutation detection rather than iterative model optimization.
+
+\subsection{Experimental conditions}
+
+In Experiment 2, the focus was on evaluating different strategies for coverage-guided mutant detection under specific experimental conditions. The strategies assessed included \texttt{hypothesis\_coverage\_guided}, \texttt{pynguin\_coverage\_guided}, \texttt{combined\_hypothesis\_pynguin}, and \texttt{random\_baseline}.
+
+The \texttt{hypothesis\_coverage\_guided} strategy employed a Hypothesis generator with parameters set to \texttt{max\_examples=20} and phases defined as \texttt{[Phase.generate, Phase.target]}. This was used in conjunction with a target defined by \texttt{target(float(len(seen\_lines)))} to direct coverage guidance. The Hypothesis driver configuration included \texttt{database=None}, \texttt{derandomize=False}, \texttt{deadline=None}, while disabling \texttt{HealthCheck.too\_slow} and \texttt{HealthCheck.filter\_too\_much} warnings.
+
+For the \texttt{pynguin\_coverage\_guided} approach, the Pynguin-based generator performed seeding using \texttt{pynguin\_randomness.RNG}. It deployed a strategy to sample up to \texttt{budget * 8} candidates, applying a 0.7 probability of mutating an elite input when such inputs were available. To manage resources, the Pynguin-based generator maintained a maximum of 30 elite inputs, applying a selection criteria of \texttt{if len(elite) > 30: elite = elite[-30:]}.
+
+The \texttt{combined\_hypothesis\_pynguin} strategy initiated with a warm-start approach from both the Hypothesis and Pynguin pools, calculating the warm start as \texttt{warm = max(2, budget // 4)} and adjusting to \texttt{warm = min(warm, budget // 2)}. The strategy then dynamically allocated the remaining budget by employing novelty fractions derived from the number of uncovered lines in the Hypothesis and Pynguin pools.
+
+The \texttt{random\_baseline} strategy involved producing random outcomes by generating 20 typed random tuples for each repeat using \texttt{random.Random(run\_seed)}.
+
+No hyperparameter search or tuning procedures were applied during this experiment, focusing solely on the parameters explicitly outlined for each strategy.
+
+\subsection{Evaluation and statistical analysis}
+
+Experiment 2 on coverage-guided mutant detection ablation involved a comprehensive evaluation and statistical analysis to assess the detection of faults per run, quantified by the number of killed mutants. The experiment comprised 320 paired observations, with each observation being carefully paired for comparison. Various pairings were tested against different configurations, including the combination, hypothesis, pynguin, and random configurations.
+
+The statistical analysis included paired t-tests, which were conducted using \texttt{scipy.stats.ttest\_rel}. The tests evaluated the null hypothesis of no difference in the means of paired observations. The significance level was set at 0.05, and to account for multiple comparisons across the three sets of observation-level p-values, the Holm correction method was applied.
+
+The effect size, a critical component of the analysis, was expressed through paired Cohen's d. This was calculated using the formula mean(delta) divided by the standard deviation of delta, with degrees of freedom set to 1 (\texttt{ddof=1}). In addition to these, function-level paired t-tests were conducted to analyze per-function means, involving 32 distinct functions.
+
+An array of sanity checks further validated the experiment. The baseline random fault detection check ensured that \texttt{random\_mean\_kills} exceeded 0.1 and the ratio of \texttt{random\_mean\_kills} to \texttt{mutants\_mean\_kills} surpassed 0.10. Repeat-consistency was confirmed if the median absolute first-vs-second-half mean shift did not exceed 1.0. Convergence related to input budget was satisfactory when the \texttt{half\_to\_full\_gain\_mean} was 1.5 or less. Lastly, the combination-use check verified that the mean hypothesis share and mean pynguin share each surpassed a threshold of 0.10 within the combined inputs.
+
+\subsection{Execution and quality control}
+
+Experiment 2, titled "Coverage-guided mutant detection ablation," was designed to assess whether utilizing multiple coverage-guided input generation strategies would result in a higher fault detection rate than using a single strategy on the same dataset. Execution of the experiment was attempted twice out of a maximum of six possible attempts. Across the three quality control rounds, fidelity to the specification was deemed "partially faithful" due to one primary deviation: step 3 of the specification was only partially executed, employing a Pynguin-based per-call coverage-guided generator with mutational search instead of a full Pynguin testsuite generation. Other noted deviations included the use of complexity filters which were not initially disclosed and per-call timeouts potentially influencing the behavior in rare cases.
+
+Throughout the quality assessments, results remained somewhat consistent; however, each round rendered the outcome more limited. Initially, in quality round 0, the experiment returned a partially confirmed verdict based on the average number of mutants detected. By quality round 1, although results suggested the combination strategy appeared superior, these findings were termed "inconclusive," which continued into quality round 2 due to further simplifications leading to the experiment's failure. Thus, the final verdict rendered by the judge concluded that the experiment was only partially faithful, affirming that the combination significantly outperformed Pynguin alone but not the hypothesis alone, in accordance with statistical significance tests, notably with p-values of 0.1255 and 0.4527 at various levels. Ultimately, this section reports the fidelity assessment as indicated in the final quality round due to the ongoing simplifications and adjustments noted throughout the process.
+
+\section{Experiment 3: Mutant fault detection strategy benchmark}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis for Experiment 3 posited that as mutation complexity increases, the effectiveness of coverage-guided input generation in detecting faults would rise more sharply than that of random input generation. This experiment was the next logical step in a planned research sequence, devised to further scrutinize the role of mutation complexity in fault detection. Following the results from previous experiments, it was established that coverage-guided input generation generally exhibited greater fault detection efficacy compared to random generation. Furthermore, partially confirmed findings suggested that a combination of methods might enhance this efficacy even further, pointing to promising avenues for further investigation.
+
+The directors, having identified the effect of mutation complexity as a research gap, deemed it necessary to explore this aspect. Therefore, this experiment aimed to specifically address whether coverage-guided methods indeed possess a superior performance trajectory as mutation complexity escalates. The research question was defined to investigate the comparative fault detection effectiveness of these input generation techniques across a spectrum of mutation complexities, thereby contributing to a broader understanding of their capabilities.
+
+\subsection{Data}
+
+Experiment 3 utilized the "nuprl-staging/humaneval-py-mutants" dataset sourced from Hugging Face, specifically using the training split. This Hugging Face mutant dataset, as recorded by the code, served as the primary data source. It initially comprised 141 rows with various columns, including "name", "language", "tests", "prompt", "stop\_tokens", "correct", "mutants", and "errors". A detailed inspection revealed that it contained 140 functions that had at least one mutant. Among these, the quantity of mutants per function varied, with a minimum of 0, a mean of approximately 4.10, a maximum of 8, and a standard deviation of approximately 1.94.
+
+For the purposes of this experiment, a preparation step was executed, which resulted in 140 prepared functions with no compile errors reported. Notably, the benchmark itself utilized a subset of 10 functions, as substantiated by the reported aggregate value of benchmarked functions.
+
+During preprocessing, stringent sanitization measures were applied. Container lengths were truncated to 8, string and byte lengths were limited to 40, and non-finite floats were replaced by the value 0.0, thus ensuring data consistency and eliminating sources of computational errors. The dataset was chosen to provide a realistic and complex environment for the detection of faults in Python functions, aligning with the experiment's hypothesis of employing real-world mutant datasets to simulate authentic scenarios.
+
+\subsection{Model and training procedure}
+
+Experiment 3 employed a mutant fault detection strategy benchmark, which was distinct in that it did not involve the training of a neural network or any parametric machine learning model. Consequently, no loss function, optimizer, learning rate schedule, batch size, or training epochs were specified or applicable in this context.
+
+In place of traditional model training, the experiment focused on fault detection through differential execution. This approach involved comparing the execution results between original functions and their mutant counterparts on inputs that were systematically generated. The strategy aimed to expose faults by identifying discrepancies in behavior between the original and mutated code.
+
+Execution control was stringently maintained through the use of timed function calls, each regulated by a timeout of 0.02 seconds. This was achieved using the signal.setitimer functionality within the timed\_call mechanism, ensuring that functions did not exceed the predefined execution window, thereby preventing excessive computation time and potential system hang-ups.
+
+Coverage feedback, a significant metric in the fault detection process, was quantified by tallying the number of source lines executed within the target functions. This measurement was facilitated by employing the sys.settrace tool, which enabled real-time tracking of line execution, providing immediate and precise insights into the extent of code coverage achieved during differential execution testing scenarios.
+
+Through these methods, the experiment aimed to evaluate the effectiveness of the mutant fault detection strategy without engaging in traditional neural network training processes.
+
+\subsection{Experimental conditions}
+
+In Experiment 3, a benchmarking process was established to evaluate mutant fault detection strategies. Four distinct strategies were benchmarked: "hypothesis\_coverage\_guided," "pynguin\_coverage\_guided," "random\_baseline," and "coverage\_guided\_mean." Each of these strategies was assessed across multiple configurations, utilizing a baseline of ten repetitions for each subject function. For each method within these functions, an input budget of 20 was allocated per repeat, with half of this budget, i.e., 10, reserved for convergence evaluations.
+
+The experiment utilized a base seed value of 20261104 to initialize random seed configurations. These seeds were incremented by a specific formula that added 1000 times the index of the function plus the current repeat, thereby ensuring robust seed variation across the experiment.
+
+Hypothesis generation was guided by specific configurations, utilizing a maximum number of examples equal to the budget, and limited to the phases "generate" and "target." This process was undertaken without employing a database and without derandomization, aiming to maximize the number of unique sanitized argument tuples identified during testing.
+
+For strategy comparison, Pynguin's generation was conducted with Algorithm.DYNAMOSA, constrained by a maximum search time of 0.4 seconds and allowing a maximum of three attempts per repeat. Pynguin's operations adhered to specific timeout settings, with a maximum allowable test execution time of 1 second and a module execution time limit of 2 seconds. Its operation did not use master-worker configurations or subprocesses.
+
+Additionally, complexity scores for mutants were categorized using global quantiles, where mutants were defined as simple if their score was less than or equal to 3.7329, medium if less than or equal to 5.7971, and complex for scores beyond these thresholds. This stratification facilitated nuanced analysis of the fault detection capabilities across varying levels of complexity.
+
+\subsection{Evaluation and statistical analysis}
+
+Experiment 3 focused on evaluating a mutant fault detection strategy benchmark. The primary metric of interest was the mutant kill-rate, which was calculated by dividing the number of killed mutants by the total mutants for each strategy and complexity category. A mutant was considered killed if the result of the function \texttt{timed\_call} applied to the mutant differed from the original in terms of status or return/exception value.
+
+Experiments assessed the kill rates at both full and half budget capacities by determining the first detection index against a scaled half number of attempts. For paired statistical analysis, \texttt{scipy.stats.ttest\_rel} was utilized to compare specific strategies (hypothesis, pynguin, and coverage\_mean) with the random strategy, within each complexity bucket. The number of pairs used in these tests was 70 for simple complexity, 100 for medium complexity, and 60 for complex complexity.
+
+A Holm correction was applied across all nine calculated p-values to address the risk of Type I errors, setting the significance level at alpha = 0.05. The effect size was quantified by calculating the paired Cohen's d, defined as the mean of differences divided by the standard deviation of differences, with consideration for degenerate cases where it returned 0.0.
+
+Additionally, trend analysis examining associations between variables employed \texttt{scipy.stats.linregress}, focusing on a defined trend where x equals [1.0, 2.0, 3.0] and y represents the uplift in mean coverage minus random by complexity. To ensure robustness, sanity checks were established: the random-baseline sanity check confirmed validity with a mean random kill-rate threshold of over 0.01, while the pynguin success sanity check validated performance with criteria set at a success fraction of at least 0.7, indicating pass or fail.
+
+\subsection{Execution and quality control}
+
+Experiment 3, titled "Mutant Fault Detection Strategy Benchmark," involved three execution attempts out of a maximum of six. The purpose of these attempts was to investigate the influence of mutation complexity on the effectiveness of coverage-guided input generation compared to random input generation. The experiments underwent three quality control rounds, all of which reported fidelity to the specification as "partially faithful." The final verdict, as determined by the judge, rejected the hypothesis, indicating that although coverage-guided methods scored higher than random methods across all complexity levels, the relative advantage decreased as mutation complexity increased.
+
+Throughout the quality control process, there were several notable deviations from the original experimental specifications. Only the first 10 compileable functions out of the 140 prepared were benchmarked, due to non-deterministic timeouts or hangs in later functions. Mutation complexity was assessed via a proxy score derived from code differences, rather than using an externally validated taxonomy. Additionally, complexity categories were assigned using global score quantiles (q33 and q66) rather than following the conceptual description in the specification. There was also a divergence in dataset handling, as the experiment directly loaded the "nuprl-staging/humaneval-py-mutants" dataset instead of implementing the specified dataset availability check and fallback synthesis. Furthermore, an extra strategy, "coverage\_guided\_mean," was tested alongside the specified random, Hypothesis-guided, and Pynguin-guided strategies.
+
+Each round of quality control consistently indicated that, although implementation followed the core methodology, such as dataset usage, complexity classification, and statistical testing, the deviations remained unresolved. The report incorporates the findings from the final quality round, which provides a comprehensive picture of the experiment’s overall execution and fidelity.

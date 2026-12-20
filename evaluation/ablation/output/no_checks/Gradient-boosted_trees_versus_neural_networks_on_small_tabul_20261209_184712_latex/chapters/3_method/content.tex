@@ -1,0 +1,193 @@
+\chapter{Method}
+
+\section{Research design}
+
+The overarching objective of this research was to assess the comparative performance and computational efficiency of gradient-boosted trees against neural networks when applied to small tabular datasets. The research was specifically structured to explore differences in accuracy, computational efficiency, and interpretability between these two methodologies. The programme employed a structured approach with three sub-hypotheses, setting an upper limit on the number of experiments.
+
+Initially, the research aimed to establish a fundamental comparison between gradient-boosted trees and neural networks. As a starting point, Experiment 1, aligned with the first sub-hypothesis, evaluated whether CatBoost would achieve a lower logloss compared to well-tuned Multilayer Perceptrons (MLPs) on the Ionosphere dataset. The result was inconclusive, prompting a decision by the research director to adapt the approach. To address concerns about statistical power and effect size revealed in Experiment 1, Experiment 2 was devised. This adaptation involved increasing the number of seeds from 5 to 30 in efforts to strengthen the statistical power of the comparison. This experiment confirmed that with sufficient power, CatBoost generally outperformed MLPs.
+
+Following the confirmation in Experiment 2, the focus shifted to investigating advanced methodologies. Consequently, Experiment 3 was conducted to test a hybrid model, specifically Neural Oblivious Decision Ensembles (NODE), hypothesized to outperform both CatBoost and MLPs in accuracy with optimized settings. This third experiment confirmed that NODE could indeed deliver superior performance, highlighting the potential benefits of hybrid modeling approaches.
+
+In summary, the sequential execution of these experiments systematically addressed the overarching research question. Experiment 1 established a preliminary foundation despite yielding an inconclusive result, which led to a more rigorous assessment in Experiment 2 verified by increasing analytical power. Lastly, Experiment 3 illuminated the comparative advantages of integrating methodologies for enhanced performance, specifically emphasizing the effectiveness of NODE. Collectively, these experiments provided valuable insights into how gradient-boosted trees and neural networks could be optimally utilized on small tabular datasets, particularly regarding model choice and configuration for achieving superior performance and computational efficiency.
+
+\section{Autonomous execution environment}
+
+The experimental methodology leveraged an autonomous coding agent specifically designed to implement, execute, and troubleshoot experiments within a controlled environment. This agent was responsible for writing Python code, executing the code, inspecting the outputs, and autonomously correcting any detected errors. To ensure the reproducibility and consistency of the results, the experiments were executed within an isolated Docker sandbox environment.
+
+The sandbox was characterized by limited computational resources, comprising 2 CPU cores and 2 GB of memory, and did not include a GPU. To provide a stable development environment, the sandbox was configured with pinned versions of essential software: Python 3.11, PyTorch 2.14.1 (CPU build), torchvision 0.29.1, NumPy 2.4.6, SciPy 1.17.1, scikit-learn 1.9.1, and pandas 3.1.0. These version constraints ensured that all experiments were conducted under the same conditions, eliminating variability due to software updates.
+
+Additionally, the sandbox included the CIFAR-10, MNIST, and Fashion-MNIST datasets as preinstalled files located under /datasets. These datasets were incorporated from specific Hugging Face revisions to prevent runtime dependencies on external downloads, thus streamlining experiment execution.
+
+Post-execution, a distinct judge model scrutinized the code and output by comparing them with the experimental specifications. This review included a detailed assessment of the measurement's validity, aided by the experiment's embedded sanity checks. The judge subsequently provided a verdict on the hypothesis, categorizing it as confirmed, rejected, or inconclusive.
+
+In instances where the implementation was not aligned with the specifications or if the measurements were invalid, quality rounds were initiated with feedback from the judge. However, a hypothesis rejected upon initial judgment did not prompt further rounds. Upon completion of each experiment, a research-director step was initiated to determine the subsequent actions. This entailed choosing either to proceed with the next planned hypothesis, introduce a follow-up hypothesis based on the findings, or, in cases of invalid measurements, redesigning the experiment. The implementation ensured that the number of experiments conducted never surpassed the number of planned sub-hypotheses.
+
+\section{Experiment 1: CatBoost vs MLP on Ionosphere}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis under investigation was that CatBoost achieves a lower logloss compared to well-tuned Multilayer Perceptrons (MLPs) on small tabular datasets. The experiment was preplanned with the specific aim of empirically assessing the predictive performance of the CatBoost model, which is a gradient-boosting library, against that of MLPs, focusing on logloss as the evaluation metric. The investigation was carried out on the small, well-known, OpenML ionosphere dataset.
+
+The motivation for this examination stems from the need to identify whether CatBoost's sophisticated gradient-boosting techniques can indeed outperform traditional neural network models, such as MLPs, particularly when dealing with datasets characterized by relatively small sample sizes and multiple features. Given that neural networks traditionally require large amounts of data to generalize effectively, while gradient-boosting algorithms like CatBoost may inherently benefit from their model ensembling technique, a comparative study on their performances on smaller datasets is valuable.
+
+The research question driving this study was: "Does CatBoost achieve a lower logloss compared to well-tuned Multilayer Perceptrons (MLPs) on small tabular datasets?" The specific choice of the ionosphere dataset, with its 351 samples and 34 features, provided a practical scenario for this evaluation, serving as a representative small tabular dataset for the comparative benchmarking of these algorithms.
+
+\subsection{Data}
+
+The dataset employed for Experiment 1 was the "ionosphere" dataset obtained from OpenML, version 1, under the designation "echt: OpenML ionosphere (version 1)." This dataset comprised 351 samples, featuring 34 numerical attributes, which were utilized as predictors in the experiment. The objective was to evaluate the performance of CatBoost and Multi-Layer Perceptrons (MLP) on small, real-world tabular datasets characterized by subtle relationships and variances absent in synthetic datasets.
+
+The dataset's class distribution included 126 samples labeled "0" and 225 samples labeled "1." This class distribution was maintained through a stratified data split, divided into training, validation, and testing subsets. The proportions allocated were 70\% for training, and both validation and testing subsets received 15\% each. The splits were executed with a \texttt{random\_state} of 42 to ensure reproducibility.
+
+For preprocessing, features were converted into NumPy float32 arrays to be compatible with model training processes. Additionally, class labels sourced from OpenML were label-encoded following their conversion to string format. The MLP model required further preprocessing involving standardization; hence, a StandardScaler was fitted to the training data and subsequently applied to both validation and test features, ensuring data consistency across phases. This meticulous approach facilitated a robust evaluation of the models' performances on the ionosphere dataset.
+
+\subsection{Model and training procedure}
+
+The network architecture and training procedures utilized in Experiment 1 contrasted the performance of CatBoost and a Multi-layer Perceptron (MLP) on the Ionosphere dataset. For the CatBoost model, a decision-tree based algorithm, the Logloss function was employed as both the loss and evaluation metric. Training was conducted for a maximum of 2000 iterations, with an early stopping criterion allowing up to 40 iterations without improvement before halting training. The setting \texttt{use\_best\_model=True} was enabled to ensure the training would retain the best performing model weights based on evaluation metrics during the training process.
+
+In the case of the MLP, the architecture comprised of fully connected Linear layers interspersed with ReLU activation functions. The network terminated with a Linear layer yielding one output logit, appropriate for binary classification tasks. Optimization was performed using the Adam optimizer in conjunction with the BCEWithLogitsLoss function, which is designed for binary classification tasks involving logits. Training was run for a maximum of 300 epochs, incorporating an early stopping mechanism with a patience of 30 epochs to prevent overfitting and reduce computational load.
+
+To maintain computational efficiency, PyTorch was configured to utilize two threads with \texttt{torch.set\_num\_threads(2)}. Over the course of the experiments, the total runtime recorded was approximately 335.52 seconds. The best performing epochs varied between the models, with CatBoost achieving its best results at iterations [172, 73, 46, 48, 30] across different seeds, while the MLP achieved its optimum performance at epochs [4, 17, 4, 11, 6].
+
+\subsection{Experimental conditions}
+
+The experimental conditions were meticulously designed to facilitate a fair comparison between the CatBoost and Multi-Layer Perceptron (MLP) models when applied to the Ionosphere dataset in Experiment 1. For CatBoost, a comprehensive hyperparameter search was conducted using a grid search method, which explored a total of 8 combinations. The grid comprised two values for the depth parameter (4 and 6), two values for the learning\_rate (0.03 and 0.1), and two values for the l2\_leaf\_reg (1 and 3).
+
+Similarly, the MLP model underwent a hyperparameter search, involving 12 distinct combinations. This search encompassed different configurations for hidden layer dimensions [(64,), (128,), (64, 32)], two learning rate values [0.001, 0.003], and two batch sizes [16, 32]. Notably, dropout was consistently set to 0.0 across all MLP grid configurations.
+
+The hyperparameter tuning for both models employed StratifiedKFold cross-validation, utilizing 5 splits to ensure a representative assessment of model performance. The cross-validation was configured with shuffling enabled, and a consistent random state was maintained using a predefined seed to enhance reproducibility.
+
+The optimal hyperparameters for each model family were determined by identifying the configuration that resulted in the lowest mean validation logloss across all cross-validation folds, thus ensuring that the evaluation of model performance was both rigorous and reliable. These carefully structured experimental conditions provided a robust framework for comparing the performance of CatBoost and MLP within the context of the Ionosphere dataset.
+
+\subsection{Evaluation and statistical analysis}
+
+In Experiment 1, the comparative performance of the CatBoost and MLP models was evaluated using the logloss metric, which was computed using the \texttt{sklearn.metrics.log\_loss} function. The evaluation focused on the test logloss, recorded for each of the five seeds utilized in the experiment. The statistical comparison of the models involved a paired t-test, which focused on the test logloss values for the MLP and CatBoost models, using seeds as the pairing unit. The Bonferroni correction was employed with a factor of 1, rendering corrected p-values identical to the raw p-values. The significance level for statistical testing was set to alpha=0.05. Additionally, a 95\% confidence interval was provided for the mean difference in logloss between the MLP and CatBoost models.
+
+To ensure validity of the results, several sanity checks were conducted. This included train-versus-trivial-guessing checks for both models, verifying that no model erroneously outperformed trivial guessing on the training data. Furthermore, an overfitting guard was in place, which stipulated that the mean test logloss should not be better than the mean train logloss, thereby ensuring that the models did not overfit the training data at the expense of generalization performance. These measures were integral to affirming the reliability of the evaluation and the subsequent statistical analysis.
+
+\subsection{Execution and quality control}
+
+Experiment 1, investigating the performance of CatBoost versus Multilayer Perceptrons (MLPs) on the OpenML Ionosphere dataset, was executed with a single attempt out of a permitted six. The experiment aimed to adhere strictly to the provided specifications, which encompassed several core steps. These included a 5-fold cross-validation, early stopping, testing across 5 seeds, and application of a paired t-test, all of which were successfully conducted.
+
+Despite this rigor, three quality control rounds were implemented to ensure fidelity to the specifications. In each round, the execution was deemed "fully faithful" with the judge consistently rendering the hypothesis verdict as "inconclusive". The consistency of this verdict across rounds highlights the robustness of the execution fidelity. Furthermore, the final quality round is reported in this thesis given its comprehensive nature and adherence to the experimental design.
+
+However, two deviations from the original specification were identified. First, while the specifications advised the use of commonly used platforms like UCI or OpenML, only OpenML's \texttt{fetch\_openml} was utilized, neglecting UCI queries. Second, despite referring to multiple small tabular datasets in plural, the experiment was executed solely on the OpenML Ionosphere dataset. Additionally, a warning arose during execution: "Plot generation failed: TypeError('Axes.boxplot() got an unexpected keyword argument 'labels')".
+
+Ultimately, the experiment was concluded with all processes executed as specified, and no unreported deviations in the code or output were evidenced, aside from those mentioned.
+
+\section{Experiment 2: CatBoost vs MLP seed power}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis for Experiment 2 posited that on small tabular datasets, expanding the number of seeds from 5 to 30 would bolster the statistical power of the comparative analysis between CatBoost and Multi-Layer Perceptrons (MLP). This could potentially unearth significant differences in logloss that a smaller seed count might obscure. This experiment originated as an adaptation following a prior analysis, which yielded directionally interesting outcomes but fell short of statistical significance attributable to small effect size and limited power. Recognizing the constraint of a restricted dataset size and the low count of seeds, a decision was made to evaluate the effect of increasing the number of seeds on the reliability of the results.
+
+The central research question guiding this experiment was: "Does increasing the number of seeds from 5 to 30 enhance the statistical power of the comparison between CatBoost and MLP in terms of logloss on small tabular datasets?" The rationale was to scrutinize the impact of a larger number of random seeds on the statistical power of the performance comparison between the two models, specifically focusing on logloss. Through this methodology, the experiment aimed to ascertain whether an augmented seed count could highlight statistically significant performance disparities, previously unnoticed with fewer seeds.
+
+\subsection{Data}
+
+In Experiment 2, a synthetic binary classification dataset was utilized to compare the seed power of CatBoost and MLP models. The dataset was generated using the \texttt{sklearn.make\_classification} function, configured for 1500 samples, 20 features, 10 informative features, 5 redundant features, and 2 classes. The class separation was set to 1.0, with a flip probability of 0.03 for label noise, and a \texttt{random\_state} of 123 ensured reproducibility.
+
+This dataset was divided into three parts through a stratified 60/20/20 split, resulting in 900 training samples, 300 validation samples, and 300 test samples. The initial split employed \texttt{train\_test\_split} with a \texttt{test\_size} of 0.4 to create a temporary set, followed by a second split on this temporary set using a \texttt{test\_size} of 0.5 to finalize the validation and test sets. Both splits respected class stratification using the targets \texttt{y} and \texttt{y\_tmp}, respectively, with a consistent \texttt{random\_state}.
+
+In terms of preprocessing, the Multilayer Perceptron (MLP) model involved scaling the features. A \texttt{StandardScaler} was fitted to the training feature set (\texttt{X\_train}) and then applied to the validation (\texttt{X\_val}) and test (\texttt{X\_test}) sets. The features for MLP were subsequently cast to \texttt{float32}. Conversely, CatBoost was evaluated without feature scaling, maintaining the original tabular data format.
+
+The synthetic dataset was deemed appropriate for this experiment, as it facilitated a focus on examining the variability and statistical power of the models across different seed settings, without the complexity introduced by real-world datasets.
+
+\subsection{Model and training procedure}
+
+The neural network architecture employed in Experiment 2 was a Multi-Layer Perceptron (MLP) composed of three linear layers. The configuration consisted of a Linear layer with 20 input features and 32 output features, followed by a ReLU activation function. This was succeeded by another Linear layer that took 32 input features and produced 16 output features, again followed by a ReLU activation. The final layer was a Linear layer that transformed the 16 input features into 2 output features.
+
+The training procedure for the MLP utilized the CrossEntropyLoss as the loss function and the Adam optimizer with a learning rate of 0.001 and a weight decay of 0.0001. The data were fed into the model in mini-batches with a batch size of 64, and the order of these mini-batches was randomized using a TensorDataset. The training loop was constrained to a maximum of 120 epochs, with an early stopping mechanism that activated if there were no significant improvements (greater than 1e-7 in logloss) on the validation set for 15 consecutive epochs. Upon meeting early stopping criteria, the model reverted to the best-performing checkpoint for the validation phase before computing final train and test logloss figures.
+
+For the CatBoost model, a CatBoostClassifier was configured with a Logloss function and Logloss evaluation metric, alongside 500 boosting iterations and a learning rate of 0.05. A tree depth of 6, L2 leaf regularization coefficient of 3.0, and silent mode during fitting were specified. During training, it incorporated an evaluation set for early stopping, ceasing training upon 40 rounds without improvement. The 'use\_best\_model' option was enabled to ensure the most effective version of the model was retained.
+
+Training was executed with PyTorch utilizing only 2 CPU threads, as determined by setting \texttt{torch.set\_num\_threads(2)}. The cumulative execution time for these procedures was recorded at approximately 81.62 seconds.
+
+\subsection{Experimental conditions}
+
+In Experiment 2, the performance and consistency of CatBoost and Multi-Layer Perceptron (MLP) models were compared under different seed-count conditions. Two distinct scenarios were evaluated: one utilizing 5 seeds and another employing 30 seeds. In both scenarios, the sequence of seeds was generated systematically, with the 5-seed scenario using 1000, 1001, 1002, 1003, and 1004, and the 30-seed scenario extending this list sequentially from 1000 to 1029.
+
+For each seed in both scenarios, both the MLP and CatBoost models were trained, ensuring direct comparability of results as each model was exposed to the same seed conditions. This paired run approach helped examine the stability and reliability of the models under varied seed conditions.
+
+The MLP's hyperparameter configuration remained constant across scenarios, with a two-layer architecture consisting of 32 and 16 neurons, respectively, and activation through the ReLU function. Training employed the Adam optimizer with a learning rate of 0.001, incorporating a weight decay of 0.0001. Models were trained with a batch size of 64, and training could extend to a maximum of 120 epochs, though early stopping was enacted if performance did not improve for 15 epochs.
+
+Similarly, the CatBoost's hyperparameters were fixed, adopting the Logloss objective, running for up to 500 iterations with a learning rate of 0.05 and a tree depth of 6. Regularization was applied with an L2 leaf regularization term of 3.0, and early stopping occurred after 40 rounds of non-improvement.
+
+No hyperparameter searches were conducted to alter these settings, ensuring that any variation in model performance was attributable solely to the seed conditions rather than changes in model configuration.
+
+\subsection{Evaluation and statistical analysis}
+
+In Experiment 2, the evaluation strategy involved rigorous statistical analysis to compare the performance of the CatBoost and MLP models. The primary metric used for this purpose was the test logloss, computed utilizing the \texttt{sklearn.metrics.log\_loss} function. To compare the models under each scenario, per-seed paired differences were calculated as the difference between CatBoost test logloss and MLP test logloss, leading to a robust measure for paired t-testing.
+
+For statistical testing, a paired t-test was performed using \texttt{scipy.stats.ttest\_rel}, assessing the significance of the paired differences across the two models. Due to the presence of multiple comparisons—specifically, the execution of two scenario-level t-tests—a Holm correction for multiple comparisons was applied. The family-wide significance level for these tests was set at alpha 0.05, ensuring controlled type I error.
+
+The effect size of the comparisons was quantified using the paired Cohen's dz. This was calculated by dividing the mean of the differences by the standard deviation of the differences (with degrees of freedom adjusted by setting \texttt{ddof=1}), providing a standardized measure of the impact of any observed differences between the models.
+
+Moreover, the power analysis was conducted at an alpha level of 0.05, leveraging a noncentral-t-based \texttt{paired\_t\_power} function. This analysis offered an estimation of the test's power based on the observed paired differences, facilitating a deeper understanding of the test's sensitivity to detect true effects.
+
+To validate the results' legitimacy, several sanity checks were conducted. These checks involved ensuring that each model's mean logloss was below a computed chance baseline, which was 0.6931, confirmed that median validation-logloss improvement was greater than zero, and verified that the mean train logloss did not exceed the mean test logloss plus a threshold of 1e-6. These checks provided necessary constraints aligning practical outcomes with theoretical assumptions.
+
+\subsection{Execution and quality control}
+
+Experiment 2 aimed to evaluate the impact of increasing the number of seeds from 5 to 30 on the statistical power of the comparison between CatBoost and a Multilayer Perceptron (MLP) model in the context of small tabular datasets. This experiment was conducted with a single execution attempt out of a possible six attempts, and it underwent one quality round, labeled as quality round 0. This quality round assessed the experiment as "fully faithful" in terms of its fidelity to the specified execution plan. The verdict from this quality round was "confirmed", with the successful outcome reported succinctly as "Ja."
+
+The consistent application of the experimental protocol was noted, with all ten planned core steps completed and verified within the code and output, affirming the experiment's integrity. No deviations from the specified protocol were recorded, ensuring the results were derived under conditions faithfully mirroring the proposed experiment setup. The final assessment found the experiment fully complied with the design specifications and provided confirmation of the hypothesis. Despite achieving these methodological successes, a caution was issued regarding the generalizability of conclusions drawn from synthetic data to real-world contexts. Nonetheless, the experiment demonstrated the hypothesized increase in statistical power, with significant differences in logloss detectable at 30 seeds that were previously not significant at 5 seeds.
+
+\section{Experiment 3: NODE vs CatBoost vs MLP benchmark}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis for Experiment 3 posited that a hybrid model employing Neural Oblivious Decision Ensembles (NODE) would surpass the accuracy of CatBoost and Multi-Layer Perceptrons (MLPs) when applied to small tabular datasets under optimized conditions. This experiment was part of a planned sequence within the research program. It followed Experiment 2, where CatBoost had demonstrated superior performance over MLP on similar data conditions, given adequate computational power. The positive outcome for CatBoost invited the investigation of NODE's potential to offer even greater advantages, particularly as a hybrid model, which could provide critical insights into the leverage offered by such architectures.
+
+The specific research question addressed whether NODE could statistically and practically outperform the established models, CatBoost and MLP, in terms of accuracy, thereby confirming the hypothesis. The rationale behind introducing NODE into this comparative benchmarking was to challenge the baseline performances of CatBoost and MLP by leveraging NODE's capabilities. This exploration was rigorously executed by ensuring all models, including NODE, were evaluated under equivalent conditions, utilizing thoroughly optimized parameters. As such, it aimed to derive a comprehensive benchmark that would definitively assess the accuracy enhancements afforded by NODE on small tabular datasets.
+
+\subsection{Data}
+
+Experiment 3 utilized a synthetically generated dataset to benchmark the NODE, CatBoost, and MLP models. The dataset, created with the \texttt{sklearn.make\_classification} function, comprised 1,500 samples with 20 features, of which 10 were informative and 5 redundant. These parameters provided clear separability with two classes, each containing equal samples, as indicated by the \texttt{class\_sep=1.0} and \texttt{weights=[0.5, 0.5]}. The choice of \texttt{flip\_y=0.03} introduced a small noise level to ensure a realistic challenge while maintaining control over the data.
+
+The dataset was initially divided using a stratified \texttt{train\_test\_split} approach with a \texttt{random\_state} of 123 to maintain consistent data structure across splits. The test split was configured with a size of 0.4, followed by a further split of the temporary set into validation and test subsets, each representing 20\% of the total data.
+
+For preprocessing, neural model inputs were standardized by fitting a \texttt{StandardScaler} to \texttt{X\_train} and subsequently transforming \texttt{X\_val} and \texttt{X\_test}. These standardized inputs were cast to \texttt{float32} and labels to \texttt{int64} for compatibility with PyTorch, while CatBoost operated on the original unscaled tabular arrays.
+
+Seed management involved two scenarios: scenario 5 utilized seeds 1000 to 1004, whereas scenario 30 employed seeds 2000 to 2029, ensuring no overlap in seed usage. The dataset served as a controlled environment to highlight model performance variances on small tabular data, aligning with the hypothesis centering on performance evaluation.
+
+\subsection{Model and training procedure}
+
+The network architectures and training procedures for Experiment 3, which benchmarked NODE, CatBoost, and MLP models, were meticulously structured to ensure robust evaluation. The MLP model was designed using a sequential architecture comprising three linear layers. The first layer was a Linear(20,32) followed by a ReLU activation, the second layer was Linear(32,16) with another ReLU activation, and the final layer was Linear(16,2). This configuration facilitated the transformation of input data through progressively abstract feature representations, concluding with a binary classification output.
+
+The NODE model employed in the experiment featured a DenseODSTBlock architecture with parameters set as follows: num\_trees=32, num\_layers=1, and depth=4. The tree\_output\_dim was 5, with no input dropout applied (input\_dropout=0.0). The choice function was set to entmax15, and the bin function used was entmoid15. The output head of the NODE model involved taking the first two channels and averaging them across the tree dimension to yield binary logits.
+
+The training of the PyTorch models, including MLP and NODE, utilized the Adam optimizer coupled with CrossEntropyLoss. Early stopping was integrated into the training procedure, halting when the validation logloss did not exhibit improvement as defined by the threshold of 1e-7 over the designated patience period. Specifically, MLP training incorporated a learning rate of 0.001, weight decay of 0.0001, a batch size of 64, a maximum of 120 epochs, and a patience value of 15.
+
+CatBoost was configured with 'Logloss' as both the loss function and evaluation metric. Additional parameters included 500 iterations, a learning rate of 0.05, tree depth of 6, and an L2 leaf regularization of 3.0. Early stopping was triggered after 40 rounds without improvement with the use\_best\_model option enabled.
+
+To optimize runtime efficiency, the PyTorch models executed with two threads, as specified by torch.set\_num\_threads(2), contributing to the total recorded experiment runtime of 612.0572 seconds.
+
+\subsection{Experimental conditions}
+
+Experiment 3 focused on benchmarking the performance of three models: Multilayer Perceptron (MLP), CatBoost, and Neural Oblivious Decision Ensembles (NODE) under various experimental conditions. For each scenario, each model was trained using a set of different random seeds, and the NODE model underwent hyperparameter tuning to optimize its performance.
+
+The tuning process for the NODE model involved evaluating nine different hyperparameter configurations. This was achieved by varying two primary parameters: the learning rate and the patience value. The learning rates considered were 0.001, 0.003, and 0.01, while the patience values evaluated were 10, 15, and 20. The objective was to determine the combination that would deliver the best mean validation logloss. All other NODE hyperparameters were held constant during the tuning process. Specifically, the tuning fixed the weight decay at 0.0001, the batch size at 64, the maximum epochs at 120, the number of trees at 32, the number of layers at 1, the depth at 4, the tree dimension at 5, and the input dropout at 0.0.
+
+In scenarios with sequence number 5 and 30, the hyperparameter tuning of NODE produced distinct optimal configurations. In scenario 5, the best configuration was determined with a learning rate of 0.01 and a patience value of 20, achieving a mean validation logloss of 0.2388. Conversely, in scenario 30, a learning rate of 0.01 combined with a patience value of 15 was identified as optimal, yielding a mean validation logloss of 0.2402.
+
+The NODE model relied on the first five seeds of each scenario, referred to as tuning seeds, for the hyperparameter optimization. This systematic approach ensured the robustness of the results by evaluating consistent conditions across different scenarios and model types.
+
+\subsection{Evaluation and statistical analysis}
+
+Experiment 3 sought to evaluate and compare the performance of NODE, CatBoost, and MLP models using several statistical analyses. The primary assessment metric was the test log-loss (test\_logloss), which was supplemented with per-model summaries of mean log-loss (mean\_logloss) and its standard deviation (std\_logloss), mean accuracy (mean\_accuracy), standard deviation of accuracy (std\_accuracy), and mean training log-loss (mean\_train\_logloss).
+
+To analyze differences in log-loss between models, paired two-sided t-tests were conducted for the following comparisons: CatBoost versus MLP (CatBoost\_minus\_MLP), NODE versus MLP (NODE\_minus\_MLP), and NODE versus CatBoost (NODE\_minus\_CatBoost). To address the issue of multiple comparisons, the Holm correction was applied with a significance level (alpha) set at 0.05.
+
+Additionally, one-sided paired t-tests were employed to evaluate test accuracy for the NODE\_minus\_MLP and NODE\_minus\_CatBoost pairs. These tests also utilized the Holm correction for controlling Type I error rates associated with multiple hypotheses testing.
+
+A series of sanity checks ensured the validity of the results. The tests confirmed that both log-loss and accuracy metrics were significantly better than chance. The chance log-loss was estimated based on a constant probability equal to the mean of the training target variable (mean(y\_train)), while the chance accuracy derived from the majority class rate in the test data (y\_test). Further sanity checks required that the median improvement in validation log-loss be greater than zero, and that the mean train\_logloss should not exceed mean test\_logloss by more than an infinitesimal margin (1e-6) for each model in every scenario.
+
+Convergence checks employed a tail rule, where the tail window size was determined as the maximum value among patience, the ceiling of 10\% of the maximum epochs (max\_epochs), or 2. Models passed this sanity check when the criterion fraction\_best\_in\_tail did not surpass 0.30.
+
+\subsection{Execution and quality control}
+
+Experiment 3 involved comparing the performance of a hybrid model, Neural Oblivious Decision Ensembles (NODE), against CatBoost and Multi-Layer Perceptrons (MLPs) on a small, synthetic tabular dataset. The dataset was created using \texttt{sklearn.make\_classification} and consisted of 1,500 samples, 20 features, with 10 informative and 5 redundant ones. Only a single execution attempt was conducted out of a maximum of six allowed attempts.
+
+Three quality rounds of review were necessary to achieve full fidelity to the experiment's specification. Both the first and second quality rounds returned a 'partially faithful' result with the verdict of 'gedeeltelijk\_bevestigd', indicating the NODE model's superior accuracy, but not with the full confidence required. By the third quality round, results were deemed 'fully faithful', with a 'confirmed' verdict explicitly acknowledging NODE's higher accuracy over the other models. Specifically, after pooling results over 35 runs, NODE demonstrated a mean test accuracy of 0.9211, superior to both CatBoost and MLP.
+
+The experiment adhered to all nine planned steps without deviations from the specification. However, there was a noted discrepancy where the implemented NODE model incorporated \texttt{pytorch\_tabular} rather than the 'node' library listed in the specification. Additionally, the analysis included explicit one-sided paired t-tests on accuracy for NODE's superiority, complementing the pairwise logloss tests. Although the synthetic data controlled for certain conditions, the generalizability to real-world datasets remains limited.

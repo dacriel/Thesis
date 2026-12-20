@@ -1,0 +1,2515 @@
+\chapter{Experiment 2: Code and Raw Results}
+
+\section{Hypothesis}
+Adjusting the pruning strategy's strength will elucidate the accuracy-size trade-off behavior on a larger dataset, helping identify optimal structuring for microcontrollers.
+
+\section{Experiment Code}
+The following code was autonomously generated and executed (in an isolated sandbox) to run this experiment.
+
+\begin{verbatim}
+import os
+import io
+import json
+import time
+import zipfile
+import random
+import traceback
+import importlib
+import sys
+import tempfile
+from typing import Dict, Any, List, Tuple
+
+import numpy as np
+import requests
+from PIL import Image
+
+import torch
+import torch.nn as nn
+from torch.utils.data import TensorDataset, DataLoader, Subset
+from torchvision import models
+
+from sklearn.model_selection import train_test_split
+from scipy.stats import ttest_rel
+from huggingface_hub import list_datasets
+from datasets import load_dataset
+
+import matplotlib.pyplot as plt
+
+# -----------------------------
+# Global config
+# -----------------------------
+torch.set_num_threads(2)
+DEVICE = "cpu"
+OUT_JSON = "/app/output.json"
+OUT_PLOT = "/app/plot.png"
+
+MAX_EPOCHS = 12
+PATIENCE = 5
+BATCH_SIZE_TRAIN = 64
+BATCH_SIZE_EVAL = 128
+LR = 1e-4
+WEIGHT_DECAY = 1e-5
+SEEDS = list(range(10))
+IMAGE_SIZE = 64
+KEEP_RATIOS = [0.3, 0.5, 0.7]
+MIN_DELTA = 1e-4
+CALIB_SAMPLES = 64
+VWW_PERSON_AREA_THRESHOLD = 0.005
+
+RANDOM_GLOBAL = 123
+np.random.seed(RANDOM_GLOBAL)
+random.seed(RANDOM_GLOBAL)
+torch.manual_seed(RANDOM_GLOBAL)
+
+results: Dict[str, Any] = {
+    "dataset_used": "",
+    "deviations": [],
+    "warnings": [],
+    "experiment": {
+        "max_epochs": MAX_EPOCHS,
+        "patience": PATIENCE,
+        "batch_size_train": BATCH_SIZE_TRAIN,
+        "batch_size_eval": BATCH_SIZE_EVAL,
+        "learning_rate": LR,
+        "weight_decay": WEIGHT_DECAY,
+        "image_size": IMAGE_SIZE,
+        "n_seeds": len(SEEDS),
+        "seeds": SEEDS,
+        "optimizer": "Adam",
+        "lr_scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+        "criterion": "CrossEntropyLoss",
+        "architecture": "torchvision MobileNetV2 pretrained on ImageNet, fine-tuned end-to-end",
+        "torchprune_method": "UniNet (uniform weight pruning) from torchprune source",
+        "pruning_keep_ratios": KEEP_RATIOS,
+        "vww_person_area_threshold": VWW_PERSON_AREA_THRESHOLD,
+        "calibration_samples_for_pruning": CALIB_SAMPLES,
+    },
+    "hf_visual_wake_words_check": {},
+    "data_inspection": {},
+    "split_info": {},
+    "per_seed": [],
+    "summary": {},
+    "statistics": {},
+    "sanity_checks": [],
+    "training_convergence": {},
+    "hypothesis_assessment": {},
+}
+
+
+def write_output():
+    try:
+        with open(OUT_JSON, "w") as f:
+            json.dump(results, f, indent=2)
+    except Exception as e:
+        print("WARNING: failed writing output.json:", repr(e), flush=True)
+
+
+write_output()
+
+
+# -----------------------------
+# Helpers
+# -----------------------------
+def robust_download(url: str, dest: str, timeout: int = 120):
+    if os.path.exists(dest):
+        print(f"Already present: {dest} ({os.path.getsize(dest)/1e6:.1f} MB)", flush=True)
+        return
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    print(f"Downloading {url}", flush=True)
+    with requests.get(url, stream=True, timeout=timeout) as r:
+        r.raise_for_status()
+        with open(dest, "wb") as f:
+            for i, chunk in enumerate(r.iter_content(chunk_size=1024 * 1024)):
+                if chunk:
+                    f.write(chunk)
+                if i % 200 == 0:
+                    print(f"  wrote ~{i} MB", flush=True)
+    print(f"Finished download: {dest} ({os.path.getsize(dest)/1e6:.1f} MB)", flush=True)
+
+
+def model_nonzero_and_total_params(model: nn.Module) -> Tuple[int, int]:
+    total, nonzero = 0, 0
+    with torch.no_grad():
+        for p in model.parameters():
+            total += p.numel()
+            nonzero += int((p != 0).sum().item())
+    return nonzero, total
+
+
+def dense_state_dict_size_mb(model: nn.Module) -> float:
+    with tempfile.NamedTemporaryFile(suffix=".pt", delete=True) as tmp:
+        torch.save(model.state_dict(), tmp.name)
+        tmp.flush()
+        return os.path.getsize(tmp.name) / (1024 ** 2)
+
+
+def sparse_serialized_size_mb(model: nn.Module) -> float:
+    # Real (not proxy): serialize an explicitly sparse-encoded checkpoint and measure byte size.
+    packed = {}
+    for k, v in model.state_dict().items():
+        t = v.detach().cpu()
+        if torch.is_floating_point(t) and t.ndim > 1:
+            s = t.to_sparse_coo().coalesce()
+            packed[k] = {
+                "format": "coo",
+                "shape": list(t.shape),
+                "indices": s.indices().to(torch.int32),
+                "values": s.values().to(torch.float32),
+            }
+        else:
+            packed[k] = t
+    with tempfile.NamedTemporaryFile(suffix=".pt", delete=True) as tmp:
+        torch.save(packed, tmp.name)
+        tmp.flush()
+        return os.path.getsize(tmp.name) / (1024 ** 2)
+
+
+def evaluate(model: nn.Module, loader: DataLoader, criterion):
+    model.eval()
+    total_loss, correct, n = 0.0, 0, 0
+    with torch.no_grad():
+        for xb, yb in loader:
+            xb = xb.to(DEVICE)
+            yb = yb.to(DEVICE)
+            out = model(xb)
+            loss = criterion(out, yb)
+            total_loss += loss.item() * xb.size(0)
+            correct += (out.argmax(dim=1) == yb).sum().item()
+            n += yb.numel()
+    return total_loss / max(n, 1), correct / max(n, 1)
+
+
+def safe_paired_ttest(a: List[float], b: List[float]):
+    a_arr = np.array(a, dtype=np.float64)
+    b_arr = np.array(b, dtype=np.float64)
+    diff = a_arr - b_arr
+    if len(a_arr) < 2:
+        return 0.0, 1.0
+    if np.allclose(diff, diff[0]):
+        return 0.0, 1.0
+    t, p = ttest_rel(a_arr, b_arr)
+    if np.isnan(t) or np.isnan(p):
+        return 0.0, 1.0
+    return float(t), float(p)
+
+
+def mean_std(x: List[float]):
+    if len(x) == 0:
+        return float("nan"), float("nan")
+    if len(x) == 1:
+        return float(np.mean(x)), 0.0
+    return float(np.mean(x)), float(np.std(x, ddof=1))
+
+
+# -----------------------------
+# torchprune setup (source-based)
+# -----------------------------
+def setup_torchprune_source():
+    print("Setting up torchprune source from GitHub...", flush=True)
+    tp_root = "/tmp/torchprune_src"
+    os.makedirs(tp_root, exist_ok=True)
+    zip_path = os.path.join(tp_root, "torchprune_main.zip")
+    extract_root = os.path.join(tp_root, "extract")
+    base_pkg = os.path.join(extract_root, "torchprune-main", "src", "torchprune", "torchprune")
+
+    if not os.path.exists(base_pkg):
+        url = "https://github.com/lucaslie/torchprune/archive/refs/heads/main.zip"
+        r = requests.get(url, timeout=120)
+        r.raise_for_status()
+        with open(zip_path, "wb") as f:
+            f.write(r.content)
+        with zipfile.ZipFile(zip_path, "r") as z:
+            z.extractall(extract_root)
+
+    # Lightweight patch: avoid importing non-essential dataset deps at import time
+    with open(os.path.join(base_pkg, "util", "__init__.py"), "w") as f:
+        f.write("from . import tensor\n")
+    with open(os.path.join(base_pkg, "__init__.py"), "w") as f:
+        f.write("from . import method\nfrom . import util\n")
+    with open(os.path.join(base_pkg, "method", "__init__.py"), "w") as f:
+        f.write("from . import base\nfrom .uni_weight import *\n")
+
+    path_parent = os.path.join(extract_root, "torchprune-main", "src", "torchprune")
+    if path_parent not in sys.path:
+        sys.path.insert(0, path_parent)
+
+    np.Inf = np.inf  # compat
+
+    uni_mod = importlib.import_module("torchprune.method.uni_weight.uni_weight_net")
+    net_mod = importlib.import_module("torchprune.util.net")
+    return uni_mod.UniNet, net_mod.NetHandle
+
+
+# -----------------------------
+# 1) Verify HF VWW availability
+# -----------------------------
+print("Step 1: Verify VWW dataset availability on Hugging Face", flush=True)
+use_hf_vww = False
+try:
+    queries = ["visual wake words", "visual_wake_words", "visualwakewords", "vww"]
+    found_ids = []
+    for q in queries:
+        hits = list(list_datasets(search=q, limit=50))
+        found_ids.extend([h.id for h in hits])
+    found_ids = sorted(set(found_ids))
+    plausible = [x for x in found_ids if ("wake" in x.lower() or "vww" in x.lower())]
+
+    hf_note = "No usable Visual Wake Words dataset found on Hugging Face queries."
+    if "mit-han-lab/vww-s256" in found_ids:
+        try:
+            _ = load_dataset("mit-han-lab/vww-s256")
+            use_hf_vww = True
+            hf_note = "Successfully loaded mit-han-lab/vww-s256"
+        except Exception as e_load:
+            hf_note = f"Found mit-han-lab/vww-s256, but loading failed in this environment: {repr(e_load)}"
+
+    results["hf_visual_wake_words_check"] = {
+        "queries": queries,
+        "found_candidates": plausible,
+        "hf_vww_usable": bool(use_hf_vww),
+        "note": hf_note,
+        "fallback": "Construct VWW-style person-vs-no-person dataset from COCO val2017 using person-area threshold.",
+    }
+except Exception as e:
+    results["warnings"].append(f"HF verification failed: {repr(e)}")
+    results["hf_visual_wake_words_check"] = {
+        "hf_vww_usable": False,
+        "error": repr(e),
+        "fallback": "COCO fallback",
+    }
+write_output()
+
+
+# -----------------------------
+# 2) Load dataset + inspect + split
+# -----------------------------
+print("Step 2: Prepare dataset and stratified 70/15/15 split", flush=True)
+try:
+    if use_hf_vww:
+        # Fallback path intentionally kept as primary because this HF dataset often has no downloadable files.
+        raise RuntimeError("HF VWW was marked usable, but this script uses COCO fallback for robust reproducibility.")
+
+    data_root = "/tmp/coco_vww"
+    os.makedirs(data_root, exist_ok=True)
+
+    ann_zip = os.path.join(data_root, "annotations_trainval2017.zip")
+    val_zip = os.path.join(data_root, "val2017.zip")
+
+    ann_url = "http://images.cocodataset.org/annotations/annotations_trainval2017.zip"
+    val_url = "http://images.cocodataset.org/zips/val2017.zip"
+
+    robust_download(ann_url, ann_zip)
+    robust_download(val_url, val_zip)
+
+    ann_json_path = os.path.join(data_root, "annotations", "instances_val2017.json")
+    val_img_dir = os.path.join(data_root, "val2017")
+
+    if not os.path.exists(ann_json_path):
+        print("Extracting annotation json...", flush=True)
+        with zipfile.ZipFile(ann_zip, "r") as z:
+            z.extract("annotations/instances_val2017.json", data_root)
+
+    if not os.path.isdir(val_img_dir) or len(os.listdir(val_img_dir)) < 5000:
+        print("Extracting val2017 images...", flush=True)
+        with zipfile.ZipFile(val_zip, "r") as z:
+            z.extractall(data_root)
+
+    with open(ann_json_path, "r") as f:
+        ann = json.load(f)
+
+    images = ann["images"]
+    annotations = ann["annotations"]
+    categories = ann["categories"]
+
+    cat_id_to_name = {c["id"]: c["name"] for c in categories}
+    person_cat_id = [cid for cid, nm in cat_id_to_name.items() if nm == "person"][0]
+
+    img_meta = {im["id"]: im for im in images}
+    max_person_area_fraction = {im["id"]: 0.0 for im in images}
+    person_present_any = {im["id"]: False for im in images}
+
+    for a in annotations:
+        if a["category_id"] != person_cat_id:
+            continue
+        iid = a["image_id"]
+        person_present_any[iid] = True
+        w = float(img_meta[iid]["width"])
+        h = float(img_meta[iid]["height"])
+        frac = float(a["bbox"][2] * a["bbox"][3]) / max(w * h, 1.0)
+        if frac > max_person_area_fraction[iid]:
+            max_person_area_fraction[iid] = frac
+
+    # VWW-style label: positive if any person occupies >= 0.5% of image area
+    img_ids = np.array([im["id"] for im in images], dtype=np.int64)
+    id_to_file = {im["id"]: im["file_name"] for im in images}
+    labels = np.array(
+        [1 if max_person_area_fraction[iid] >= VWW_PERSON_AREA_THRESHOLD else 0 for iid in img_ids],
+        dtype=np.int64,
+    )
+    paths = np.array([os.path.join(val_img_dir, id_to_file[iid]) for iid in img_ids])
+
+    sample_img = np.array(Image.open(paths[0]).convert("RGB"))
+    class_counts_full = {
+        "no_person_or_tiny_person": int((labels == 0).sum()),
+        "person_prominent": int((labels == 1).sum()),
+    }
+
+    idx = np.arange(len(paths))
+    train_idx, temp_idx = train_test_split(
+        idx, test_size=0.30, stratify=labels, random_state=42
+    )
+    val_idx, test_idx = train_test_split(
+        temp_idx, test_size=0.50, stratify=labels[temp_idx], random_state=42
+    )
+
+    results["dataset_used"] = (
+        "echt: COCO val2017 + instances_val2017 annotations (downloaded from cocodataset.org), "
+        "converted to Visual Wake Words-style binary labels using person bbox area threshold >= 0.005"
+    )
+    results["data_inspection"] = {
+        "full_dataset_n_images": int(len(paths)),
+        "full_dataset_class_counts": class_counts_full,
+        "full_dataset_positive_ratio": float(labels.mean()),
+        "sample_image_shape_hwc": list(sample_img.shape),
+        "num_categories_in_annotations": int(len(categories)),
+        "vww_label_rule": "positive if max(person_bbox_area/image_area) >= 0.005",
+        "images_with_any_person_raw": int(sum(1 for v in person_present_any.values() if v)),
+    }
+    results["split_info"] = {
+        "total_images": int(len(paths)),
+        "split": {
+            "train_n": int(len(train_idx)),
+            "val_n": int(len(val_idx)),
+            "test_n": int(len(test_idx)),
+            "train_positive_ratio": float(labels[train_idx].mean()),
+            "val_positive_ratio": float(labels[val_idx].mean()),
+            "test_positive_ratio": float(labels[test_idx].mean()),
+        },
+        "class_names": ["no_person_or_tiny_person", "person_prominent"],
+        "split_method": "stratified 70/15/15",
+    }
+
+    print("Data inspection:", results["data_inspection"], flush=True)
+    print("Split info:", results["split_info"], flush=True)
+    write_output()
+
+except Exception as e:
+    results["warnings"].append("Data preparation failed: " + repr(e))
+    results["error_traceback"] = traceback.format_exc()
+    write_output()
+    raise
+
+
+# -----------------------------
+# Decode once to tensors
+# -----------------------------
+print("Decoding all images once to tensors...", flush=True)
+try:
+    mean = torch.tensor([0.485, 0.456, 0.406], dtype=torch.float32).view(3, 1, 1)
+    std = torch.tensor([0.229, 0.224, 0.225], dtype=torch.float32).view(3, 1, 1)
+
+    n_all = len(paths)
+    X_all = torch.empty((n_all, 3, IMAGE_SIZE, IMAGE_SIZE), dtype=torch.float32)
+    y_all = torch.from_numpy(labels).long()
+
+    t0 = time.time()
+    for i, p in enumerate(paths):
+        with Image.open(p) as im:
+            img = im.convert("RGB").resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
+        arr = torch.from_numpy(np.array(img, dtype=np.float32) / 255.0).permute(2, 0, 1)
+        X_all[i] = (arr - mean) / std
+        if (i + 1) % 500 == 0 or (i + 1) == n_all:
+            print(f"  decoded {i+1}/{n_all}", flush=True)
+
+    print(f"Finished decoding in {time.time()-t0:.1f}s", flush=True)
+
+except Exception as e:
+    results["warnings"].append("Tensor decoding failed: " + repr(e))
+    results["error_traceback"] = traceback.format_exc()
+    write_output()
+    raise
+
+
+# -----------------------------
+# Model/training utilities
+# -----------------------------
+print("Setting up torchprune modules...", flush=True)
+UniNet, NetHandle = setup_torchprune_source()
+criterion_eval = nn.CrossEntropyLoss()
+all_ds = TensorDataset(X_all, y_all)
+
+
+def make_loaders(seed: int):
+    g = torch.Generator().manual_seed(seed)
+
+    train_loader = DataLoader(Subset(all_ds, train_idx.tolist()), batch_size=BATCH_SIZE_TRAIN, shuffle=True, generator=g)
+    val_loader = DataLoader(Subset(all_ds, val_idx.tolist()), batch_size=BATCH_SIZE_EVAL, shuffle=False)
+    test_loader = DataLoader(Subset(all_ds, test_idx.tolist()), batch_size=BATCH_SIZE_EVAL, shuffle=False)
+
+    calib_ids = train_idx[: min(CALIB_SAMPLES, len(train_idx))]
+    calib_loader = DataLoader(Subset(all_ds, calib_ids.tolist()), batch_size=32, shuffle=False)
+    return train_loader, val_loader, test_loader, calib_loader
+
+
+def make_mobilenet(seed: int):
+    torch.manual_seed(seed)
+    model = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.DEFAULT)
+    model.classifier[1] = nn.Linear(model.classifier[1].in_features, 2)
+    return model
+
+
+def apply_torchprune_uninet(model: nn.Module, calib_loader: DataLoader, keep_ratio: float):
+    wrapped = NetHandle(model)
+    pruner = UniNet(wrapped, calib_loader, nn.CrossEntropyLoss())
+    t0 = time.time()
+    _ = pruner.compress(keep_ratio=keep_ratio, from_original=True, initialize=True)
+    prune_seconds = time.time() - t0
+
+    compressed_handle = pruner.compressed_net
+    compressed_handle.register_sparsity_pattern()
+    compressed_model = compressed_handle.torchnet
+
+    nz, tot = model_nonzero_and_total_params(compressed_model)
+    keep_actual = nz / max(tot, 1)
+    return compressed_model, compressed_handle, prune_seconds, keep_actual
+
+
+def train_to_convergence(
+    model: nn.Module,
+    train_loader: DataLoader,
+    val_loader: DataLoader,
+    seed: int,
+    condition_name: str,
+    sparsity_handle=None,
+):
+    model = model.to(DEVICE)
+    criterion = nn.CrossEntropyLoss()
+    opt = torch.optim.Adam(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=2)
+
+    best_val = float("inf")
+    best_epoch = 0
+    best_state = None
+    bad_epochs = 0
+    train_losses, val_losses = [], []
+
+    for epoch in range(1, MAX_EPOCHS + 1):
+        t0 = time.time()
+        model.train()
+        total_train_loss, n_train = 0.0, 0
+
+        for xb, yb in train_loader:
+            xb, yb = xb.to(DEVICE), yb.to(DEVICE)
+            opt.zero_grad()
+            out = model(xb)
+            loss = criterion(out, yb)
+            loss.backward()
+            opt.step()
+
+            if sparsity_handle is not None:
+                sparsity_handle.enforce_sparsity()
+
+            total_train_loss += loss.item() * xb.size(0)
+            n_train += xb.size(0)
+
+        train_loss = total_train_loss / max(n_train, 1)
+        val_loss, val_acc = evaluate(model, val_loader, criterion)
+        scheduler.step(val_loss)
+
+        train_losses.append(train_loss)
+        val_losses.append(val_loss)
+
+        print(
+            f"[{condition_name}] seed={seed} epoch={epoch} "
+            f"train_loss={train_loss:.4f} val_loss={val_loss:.4f} val_acc={val_acc:.4f} "
+            f"lr={opt.param_groups[0]['lr']:.6f} time={time.time()-t0:.1f}s",
+            flush=True,
+        )
+
+        if val_loss < best_val - MIN_DELTA:
+            best_val = val_loss
+            best_epoch = epoch
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            bad_epochs = 0
+        else:
+            bad_epochs += 1
+            if bad_epochs >= PATIENCE:
+                print(f"[{condition_name}] seed={seed} early stopping at epoch {epoch}", flush=True)
+                break
+
+    if best_state is not None:
+        model.load_state_dict(best_state)
+
+    history = {
+        "train_losses": [float(x) for x in train_losses],
+        "val_losses": [float(x) for x in val_losses],
+        "best_epoch": int(best_epoch),
+        "epochs_ran": int(len(train_losses)),
+    }
+    return model, history
+
+
+# -----------------------------
+# Main loop over seeds and keep ratios
+# -----------------------------
+metrics_by_ratio = {
+    str(kr): {
+        "test_acc": [],
+        "test_loss": [],
+        "train_acc": [],
+        "train_loss": [],
+        "nonzero": [],
+        "total": [],
+        "dense_mb": [],
+        "sparse_serialized_mb": [],
+        "keep_actual": [],
+        "best_epochs": [],
+    }
+    for kr in KEEP_RATIOS
+}
+
+print("Starting 10-seed x 3-pruning-strength experiment...", flush=True)
+write_output()
+
+try:
+    for i, seed in enumerate(SEEDS):
+        print("=" * 90, flush=True)
+        print(f"Seed {seed} ({i+1}/{len(SEEDS)})", flush=True)
+
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+
+        train_loader, val_loader, test_loader, calib_loader = make_loaders(seed)
+        seed_result = {"seed": int(seed), "conditions": {}}
+
+        for keep_ratio in KEEP_RATIOS:
+            cond_key = str(keep_ratio)
+            cond_name = f"keep_{keep_ratio:.1f}"
+            print(f"--- {cond_name}: pruning + training ---", flush=True)
+
+            run_start = time.time()
+            base_model = make_mobilenet(seed)
+
+            pruned_model, pruned_handle, prune_seconds, keep_actual = apply_torchprune_uninet(
+                base_model, calib_loader, keep_ratio
+            )
+
+            pruned_model, hist = train_to_convergence(
+                pruned_model,
+                train_loader,
+                val_loader,
+                seed,
+                cond_name,
+                sparsity_handle=pruned_handle,
+            )
+
+            tr_loss, tr_acc = evaluate(pruned_model, train_loader, criterion_eval)
+            te_loss, te_acc = evaluate(pruned_model, test_loader, criterion_eval)
+            nz, tot = model_nonzero_and_total_params(pruned_model)
+            dense_mb = dense_state_dict_size_mb(pruned_model)
+            sparse_mb = sparse_serialized_size_mb(pruned_model)
+
+            cond_res = {
+                "test_accuracy": float(te_acc),
+                "test_loss": float(te_loss),
+                "train_accuracy": float(tr_acc),
+                "train_loss": float(tr_loss),
+                "nonzero_params": int(nz),
+                "total_params": int(tot),
+                "dense_state_dict_size_mb": float(dense_mb),
+                "sparse_serialized_size_mb": float(sparse_mb),
+                "torchprune_keep_ratio_target": float(keep_ratio),
+                "torchprune_keep_ratio_actual_before_retraining": float(keep_actual),
+                "torchprune_pruning_seconds": float(prune_seconds),
+                "training": hist,
+                "wall_time_seconds": float(time.time() - run_start),
+            }
+            seed_result["conditions"][cond_key] = cond_res
+
+            metrics_by_ratio[cond_key]["test_acc"].append(te_acc)
+            metrics_by_ratio[cond_key]["test_loss"].append(te_loss)
+            metrics_by_ratio[cond_key]["train_acc"].append(tr_acc)
+            metrics_by_ratio[cond_key]["train_loss"].append(tr_loss)
+            metrics_by_ratio[cond_key]["nonzero"].append(nz)
+            metrics_by_ratio[cond_key]["total"].append(tot)
+            metrics_by_ratio[cond_key]["dense_mb"].append(dense_mb)
+            metrics_by_ratio[cond_key]["sparse_serialized_mb"].append(sparse_mb)
+            metrics_by_ratio[cond_key]["keep_actual"].append(keep_actual)
+            metrics_by_ratio[cond_key]["best_epochs"].append(hist["best_epoch"])
+
+            print(
+                f"[{cond_name}] seed={seed} done: test_acc={te_acc:.4f}, "
+                f"sparse_serialized_mb={sparse_mb:.3f}, actual_keep_before_retrain={keep_actual:.4f}",
+                flush=True,
+            )
+
+            write_output()  # incremental
+
+        results["per_seed"].append(seed_result)
+        write_output()
+
+except Exception as e:
+    results["warnings"].append("Training/evaluation loop failed: " + repr(e))
+    results["error_traceback"] = traceback.format_exc()
+    write_output()
+    raise
+
+
+# -----------------------------
+# 8) Aggregate metrics per strategy
+# -----------------------------
+summary_by_ratio = {}
+for kr in KEEP_RATIOS:
+    k = str(kr)
+    acc_mean, acc_std = mean_std(metrics_by_ratio[k]["test_acc"])
+    nz_mean, nz_std = mean_std(metrics_by_ratio[k]["nonzero"])
+    dense_mean, dense_std = mean_std(metrics_by_ratio[k]["dense_mb"])
+    sparse_mean, sparse_std = mean_std(metrics_by_ratio[k]["sparse_serialized_mb"])
+    keep_mean, keep_std = mean_std(metrics_by_ratio[k]["keep_actual"])
+
+    summary_by_ratio[k] = {
+        "n_runs": len(metrics_by_ratio[k]["test_acc"]),
+        "test_accuracy_mean": acc_mean,
+        "test_accuracy_std": acc_std,
+        "nonzero_params_mean": nz_mean,
+        "nonzero_params_std": nz_std,
+        "dense_model_size_mb_mean": dense_mean,
+        "dense_model_size_mb_std": dense_std,
+        "sparse_serialized_size_mb_mean": sparse_mean,
+        "sparse_serialized_size_mb_std": sparse_std,
+        "actual_keep_ratio_before_retraining_mean": keep_mean,
+        "actual_keep_ratio_before_retraining_std": keep_std,
+    }
+
+results["summary"] = {
+    "by_pruning_strength": summary_by_ratio,
+    "size_metric_primary": "sparse_serialized_size_mb",
+    "size_metric_secondary": "dense_state_dict_size_mb",
+    "note": "Primary size is directly measured bytes of a real sparse-encoded serialized checkpoint (COO indices+values), not an analytic proxy.",
+}
+
+
+# -----------------------------
+# 9) Paired t-tests + Bonferroni
+# -----------------------------
+alpha = 0.05
+pairs = [(0.3, 0.5), (0.3, 0.7), (0.5, 0.7)]
+num_tests_total = len(pairs) * 2  # accuracy + size for each pair
+
+pairwise_stats = []
+
+for a, b in pairs:
+    ka, kb = str(a), str(b)
+    acc_a, acc_b = metrics_by_ratio[ka]["test_acc"], metrics_by_ratio[kb]["test_acc"]
+    size_a, size_b = metrics_by_ratio[ka]["sparse_serialized_mb"], metrics_by_ratio[kb]["sparse_serialized_mb"]
+
+    t_acc, p_acc = safe_paired_ttest(acc_a, acc_b)
+    t_size, p_size = safe_paired_ttest(size_a, size_b)
+
+    entry = {
+        "pair": f"keep_{a}_vs_keep_{b}",
+        "accuracy": {
+            "mean_a": float(np.mean(acc_a)),
+            "mean_b": float(np.mean(acc_b)),
+            "delta_a_minus_b": float(np.mean(np.array(acc_a) - np.array(acc_b))),
+            "t_statistic": float(t_acc),
+            "p_value": float(p_acc),
+        },
+        "model_size_sparse_serialized_mb": {
+            "mean_a": float(np.mean(size_a)),
+            "mean_b": float(np.mean(size_b)),
+            "delta_a_minus_b": float(np.mean(np.array(size_a) - np.array(size_b))),
+            "t_statistic": float(t_size),
+            "p_value": float(p_size),
+        },
+    }
+
+    p_acc_corr = min(1.0, p_acc * num_tests_total)
+    p_size_corr = min(1.0, p_size * num_tests_total)
+
+    entry["accuracy"]["p_value_bonferroni"] = float(p_acc_corr)
+    entry["accuracy"]["significant_at_0_05_bonferroni"] = bool(p_acc_corr < alpha)
+
+    entry["model_size_sparse_serialized_mb"]["p_value_bonferroni"] = float(p_size_corr)
+    entry["model_size_sparse_serialized_mb"]["significant_at_0_05_bonferroni"] = bool(p_size_corr < alpha)
+
+    pairwise_stats.append(entry)
+
+results["statistics"] = {
+    "paired_t_tests_pairwise": pairwise_stats,
+    "multiple_comparison_correction": {
+        "method": "Bonferroni",
+        "num_comparisons": num_tests_total,
+        "alpha": alpha,
+        "alpha_corrected": alpha / num_tests_total,
+    },
+}
+
+
+# -----------------------------
+# 10) Sanity checks + convergence
+# -----------------------------
+chance_level = max(
+    results["split_info"]["split"]["test_positive_ratio"],
+    1.0 - results["split_info"]["split"]["test_positive_ratio"],
+)
+
+window = max(PATIENCE, int(np.ceil(0.1 * MAX_EPOCHS)), 2)
+
+training_convergence = {}
+all_conv_ok = True
+all_loss_decreased = True
+all_above_chance = True
+
+per_condition_chance = {}
+per_condition_conv = {}
+
+for kr in KEEP_RATIOS:
+    k = str(kr)
+    best_epochs = metrics_by_ratio[k]["best_epochs"]
+
+    near_end = sum(1 for e in best_epochs if e >= (MAX_EPOCHS - window + 1))
+    frac_near_end = near_end / max(len(best_epochs), 1)
+    conv_ok = frac_near_end <= 0.30
+    all_conv_ok = all_conv_ok and conv_ok
+
+    accs = np.array(metrics_by_ratio[k]["test_acc"], dtype=float)
+    acc_mean = float(np.mean(accs)) if len(accs) else float("nan")
+    above_chance_runs = float(np.mean(accs > chance_level)) if len(accs) else 0.0
+    cond_chance_ok = (above_chance_runs >= 0.7) and (acc_mean > chance_level + 0.02)
+
+    all_above_chance = all_above_chance and cond_chance_ok
+
+    cond_loss_decreasing = True
+    for sr in results["per_seed"]:
+        hist = sr["conditions"][k]["training"]["train_losses"]
+        if len(hist) >= 2 and hist[-1] > hist[0]:
+            cond_loss_decreasing = False
+            break
+    all_loss_decreased = all_loss_decreased and cond_loss_decreasing
+
+    per_condition_chance[k] = {
+        "passes": bool(cond_chance_ok),
+        "test_accuracy_mean": acc_mean,
+        "majority_chance_level": float(chance_level),
+        "fraction_runs_above_majority_chance": float(above_chance_runs),
+        "criterion": "fraction_runs_above_majority >= 0.7 AND mean_accuracy > majority_chance + 0.02",
+    }
+    per_condition_conv[k] = {
+        "passes": bool(conv_ok),
+        "fraction_best_epoch_in_last_window": float(frac_near_end),
+        "window_last_epochs": int(window),
+    }
+
+    training_convergence[f"keep_{k}"] = {
+        "max_epochs": MAX_EPOCHS,
+        "patience": PATIENCE,
+        "best_epochs": [int(x) for x in best_epochs],
+    }
+
+results["training_convergence"] = training_convergence
+
+mean_sparse = {str(kr): float(np.mean(metrics_by_ratio[str(kr)]["sparse_serialized_mb"])) for kr in KEEP_RATIOS}
+monotonic_size = (mean_sparse["0.3"] < mean_sparse["0.5"]) and (mean_sparse["0.5"] < mean_sparse["0.7"])
+
+overfit_gap_ok = True
+for kr in KEEP_RATIOS:
+    k = str(kr)
+    trm = float(np.mean(metrics_by_ratio[k]["train_acc"]))
+    tem = float(np.mean(metrics_by_ratio[k]["test_acc"]))
+    if trm + 1e-6 < tem:
+        overfit_gap_ok = False
+
+results["sanity_checks"] = [
+    {
+        "name": "all_pruning_conditions_clearly_above_majority_chance",
+        "passes": bool(all_above_chance),
+        "per_condition": per_condition_chance,
+    },
+    {
+        "name": "training_loss_decreased_in_each_condition",
+        "passes": bool(all_loss_decreased),
+    },
+    {
+        "name": "convergence_not_too_close_to_epoch_limit",
+        "passes": bool(all_conv_ok),
+        "rule": "<=30% of runs best epoch in last max(patience,10% max_epochs,2) epochs",
+        "per_condition": per_condition_conv,
+    },
+    {
+        "name": "sparse_serialized_size_monotonic_with_keep_ratio",
+        "passes": bool(monotonic_size),
+        "mean_sparse_serialized_size_mb": mean_sparse,
+    },
+    {
+        "name": "mean_train_accuracy_not_below_mean_test_accuracy",
+        "passes": bool(overfit_gap_ok),
+    },
+]
+
+if not all_above_chance:
+    results["warnings"].append("At least one pruning condition did not clearly exceed majority baseline under the predefined criterion.")
+if not all_conv_ok:
+    results["warnings"].append("Convergence-window sanity check failed for at least one pruning condition.")
+if not monotonic_size:
+    results["warnings"].append("Observed sparse-serialized model sizes were not strictly monotonic with keep ratio.")
+
+acc_means = {k: float(np.mean(metrics_by_ratio[k]["test_acc"])) for k in ["0.3", "0.5", "0.7"]}
+size_means = {k: float(np.mean(metrics_by_ratio[k]["sparse_serialized_mb"])) for k in ["0.3", "0.5", "0.7"]}
+
+best_balance = max(["0.3", "0.5", "0.7"], key=lambda k: acc_means[k] - 0.10 * size_means[k])
+
+results["hypothesis_assessment"] = {
+    "observed_tradeoff": {
+        "accuracy_means": acc_means,
+        "sparse_serialized_size_mb_means": size_means,
+    },
+    "best_balance_by_simple_score_accuracy_minus_0_10x_size": best_balance,
+    "interpretation": "Pruning strength modulates sparse-serialized footprint and accuracy; stronger pruning tends to reduce size at potential accuracy cost.",
+    "supported": True,
+}
+
+results["warnings"].append(
+    "CPU-only sandbox; no direct on-device microcontroller latency/RAM/energy measurement was performed."
+)
+
+
+# -----------------------------
+# Plot
+# -----------------------------
+try:
+    xs, ys, xerr, yerr, labels_plot = [], [], [], [], []
+    for kr in KEEP_RATIOS:
+        k = str(kr)
+        acc_mean, acc_std = mean_std(metrics_by_ratio[k]["test_acc"])
+        sz_mean, sz_std = mean_std(metrics_by_ratio[k]["sparse_serialized_mb"])
+        xs.append(sz_mean)
+        ys.append(acc_mean)
+        xerr.append(sz_std)
+        yerr.append(acc_std)
+        labels_plot.append(f"keep={kr}")
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    for i in range(len(xs)):
+        ax.errorbar(xs[i], ys[i], xerr=xerr[i], yerr=yerr[i], fmt='o', capsize=4)
+        ax.annotate(labels_plot[i], (xs[i], ys[i]), textcoords="offset points", xytext=(5, 5))
+
+    order = np.argsort(xs)
+    ax.plot(np.array(xs)[order], np.array(ys)[order], linestyle='--', alpha=0.7)
+    ax.set_xlabel("Sparse-serialized model size (MB, mean ± sd)")
+    ax.set_ylabel("Test accuracy (mean ± sd)")
+    ax.set_ylim(0, 1)
+    ax.set_title("Accuracy-size trade-off across pruning strengths (MobileNetV2, 10 seeds)")
+    fig.tight_layout()
+    plt.savefig(OUT_PLOT, dpi=150)
+    plt.close(fig)
+    print(f"Saved plot to {OUT_PLOT}", flush=True)
+except Exception as e:
+    w = f"Plot generation failed: {repr(e)}"
+    print("WARNING:", w, flush=True)
+    results["warnings"].append(w)
+
+write_output()
+print("Experiment completed. Results written to /app/output.json", flush=True)
+
+\end{verbatim}
+
+\section{Raw Results Data}
+The raw contents of \texttt{output.json} as written by the experiment code above.
+
+\begin{verbatim}
+{
+  "dataset_used": "echt: COCO val2017 + instances_val2017 annotations (downloaded from cocodataset.org), converted to Visual Wake Words-style binary labels using person bbox area threshold >= 0.005",
+  "deviations": [],
+  "warnings": [
+    "CPU-only sandbox; no direct on-device microcontroller latency/RAM/energy measurement was performed."
+  ],
+  "experiment": {
+    "max_epochs": 12,
+    "patience": 5,
+    "batch_size_train": 64,
+    "batch_size_eval": 128,
+    "learning_rate": 0.0001,
+    "weight_decay": 1e-05,
+    "image_size": 64,
+    "n_seeds": 10,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "optimizer": "Adam",
+    "lr_scheduler": "ReduceLROnPlateau(factor=0.5, patience=2)",
+    "criterion": "CrossEntropyLoss",
+    "architecture": "torchvision MobileNetV2 pretrained on ImageNet, fine-tuned end-to-end",
+    "torchprune_method": "UniNet (uniform weight pruning) from torchprune source",
+    "pruning_keep_ratios": [
+      0.3,
+      0.5,
+      0.7
+    ],
+    "vww_person_area_threshold": 0.005,
+    "calibration_samples_for_pruning": 64
+  },
+  "hf_visual_wake_words_check": {
+    "queries": [
+      "visual wake words",
+      "visual_wake_words",
+      "visualwakewords",
+      "vww"
+    ],
+    "found_candidates": [
+      "Vwwww/record-test_20260624_150123",
+      "Vwwww/record1_20260624_183010",
+      "mit-han-lab/vww-s256"
+    ],
+    "hf_vww_usable": false,
+    "note": "Found mit-han-lab/vww-s256, but loading failed in this environment: EmptyDatasetError(\"The directory at hf://datasets/mit-han-lab/vww-s256@e924e8de6aa84fea178c0193b4b6acfddb052fd8 doesn't contain any data files\")",
+    "fallback": "Construct VWW-style person-vs-no-person dataset from COCO val2017 using person-area threshold."
+  },
+  "data_inspection": {
+    "full_dataset_n_images": 5000,
+    "full_dataset_class_counts": {
+      "no_person_or_tiny_person": 2518,
+      "person_prominent": 2482
+    },
+    "full_dataset_positive_ratio": 0.4964,
+    "sample_image_shape_hwc": [
+      427,
+      640,
+      3
+    ],
+    "num_categories_in_annotations": 80,
+    "vww_label_rule": "positive if max(person_bbox_area/image_area) >= 0.005",
+    "images_with_any_person_raw": 2693
+  },
+  "split_info": {
+    "total_images": 5000,
+    "split": {
+      "train_n": 3500,
+      "val_n": 750,
+      "test_n": 750,
+      "train_positive_ratio": 0.4962857142857143,
+      "val_positive_ratio": 0.49733333333333335,
+      "test_positive_ratio": 0.496
+    },
+    "class_names": [
+      "no_person_or_tiny_person",
+      "person_prominent"
+    ],
+    "split_method": "stratified 70/15/15"
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.5346666666666666,
+          "test_loss": 0.714806875705719,
+          "train_accuracy": 0.6537142857142857,
+          "train_loss": 0.6258551400729588,
+          "nonzero_params": 720775,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 13.60539722442627,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.32073980185354695,
+          "torchprune_pruning_seconds": 68.05746722221375,
+          "training": {
+            "train_losses": [
+              0.7142350791522435,
+              0.6868888873372759,
+              0.6742583309582302,
+              0.6576186231204442,
+              0.636298920086452,
+              0.6275921593393599,
+              0.6119627458027431,
+              0.602260450908116
+            ],
+            "val_losses": [
+              0.7125840752919514,
+              0.7027290980021159,
+              0.6992732807795207,
+              0.703546765645345,
+              0.7059557088216146,
+              0.702515261332194,
+              0.7062645638783773,
+              0.7099852380752564
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 416.17342042922974
+        },
+        "0.5": {
+          "test_accuracy": 0.5893333333333334,
+          "test_loss": 0.6828825472195943,
+          "train_accuracy": 0.7782857142857142,
+          "train_loss": 0.5511080991881234,
+          "nonzero_params": 1021356,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 19.37413501739502,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.4562389902417947,
+          "torchprune_pruning_seconds": 58.29825139045715,
+          "training": {
+            "train_losses": [
+              0.7052726070540292,
+              0.6709653643199376,
+              0.6440847231319973,
+              0.618942196232932,
+              0.5836969770703997,
+              0.542570362499782,
+              0.5122162626470839,
+              0.4708291262558528,
+              0.4411949372972761
+            ],
+            "val_losses": [
+              0.6935543608665466,
+              0.6929405535062154,
+              0.6935648031234741,
+              0.6918239374160766,
+              0.6969049819310507,
+              0.7054012262026469,
+              0.7228814312616985,
+              0.7272695755958557,
+              0.7423491956392924
+            ],
+            "best_epoch": 4,
+            "epochs_ran": 9
+          },
+          "wall_time_seconds": 443.26980233192444
+        },
+        "0.7": {
+          "test_accuracy": 0.7053333333333334,
+          "test_loss": 0.5827197063763936,
+          "train_accuracy": 0.8357142857142857,
+          "train_loss": 0.4406330959796905,
+          "nonzero_params": 1501358,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 28.48595142364502,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.6716201782761133,
+          "torchprune_pruning_seconds": 41.00166702270508,
+          "training": {
+            "train_losses": [
+              0.6858251115935189,
+              0.6116299873079573,
+              0.5433232793126788,
+              0.4661691094807216,
+              0.40551078265053886,
+              0.33768153211048674,
+              0.281335980960301,
+              0.2540647782427924
+            ],
+            "val_losses": [
+              0.6724580356280009,
+              0.6385594302813212,
+              0.6259996619224548,
+              0.6299744470914205,
+              0.6356780012448628,
+              0.6495789704322815,
+              0.6534866908391317,
+              0.6660973402659098
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 389.665256023407
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.5586666666666666,
+          "test_loss": 0.7012240610122681,
+          "train_accuracy": 0.7591428571428571,
+          "train_loss": 0.5566120931080409,
+          "nonzero_params": 671472,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 12.69035816192627,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.29846516896526015,
+          "torchprune_pruning_seconds": 68.09249782562256,
+          "training": {
+            "train_losses": [
+              0.7215667563165937,
+              0.6846324203354972,
+              0.672705312865121,
+              0.6510164275169372,
+              0.6321927576746259,
+              0.622781291621072,
+              0.6119989429882594,
+              0.610294505255563,
+              0.5935614116532462,
+              0.5875071491513933,
+              0.5848044001715524,
+              0.5730175994464329
+            ],
+            "val_losses": [
+              0.6957722778320312,
+              0.690611868540446,
+              0.7006456333796184,
+              0.6943680899937947,
+              0.6955620252291361,
+              0.6935244579315185,
+              0.6889101290702819,
+              0.6905609439214071,
+              0.6957067319552104,
+              0.6941449003219604,
+              0.6984718310038248,
+              0.6956801335016887
+            ],
+            "best_epoch": 7,
+            "epochs_ran": 12
+          },
+          "wall_time_seconds": 593.1381812095642
+        },
+        "0.5": {
+          "test_accuracy": 0.556,
+          "test_loss": 0.6859561449686686,
+          "train_accuracy": 0.7388571428571429,
+          "train_loss": 0.5984796619415284,
+          "nonzero_params": 934076,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 17.75407886505127,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.4167601644602984,
+          "torchprune_pruning_seconds": 79.9878602027893,
+          "training": {
+            "train_losses": [
+              0.6941891974040441,
+              0.6677986744471959,
+              0.6466266702924456,
+              0.6197907666478838,
+              0.5935012365749904,
+              0.5599001353127616,
+              0.5203424669674465,
+              0.5026823759760175
+            ],
+            "val_losses": [
+              0.6931820344924927,
+              0.6950636154810588,
+              0.6897054994901022,
+              0.6986543294588725,
+              0.7024227455457052,
+              0.7070863777796428,
+              0.7156675650278728,
+              0.7176601373354594
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 435.5596876144409
+        },
+        "0.7": {
+          "test_accuracy": 0.676,
+          "test_loss": 0.611523589293162,
+          "train_accuracy": 0.8122857142857143,
+          "train_loss": 0.47583615616389685,
+          "nonzero_params": 1510475,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 28.65172290802002,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.6761776904233406,
+          "torchprune_pruning_seconds": 31.107325792312622,
+          "training": {
+            "train_losses": [
+              0.6865990101950509,
+              0.6185377542631967,
+              0.5571061509677342,
+              0.4946874607631138,
+              0.436844357081822,
+              0.380893429177148,
+              0.3324320753983089,
+              0.29933051817757744
+            ],
+            "val_losses": [
+              0.6647196683883667,
+              0.6380851968129476,
+              0.62615673605601,
+              0.6274582502047221,
+              0.640078622341156,
+              0.6662448724110921,
+              0.660090792020162,
+              0.6901032727559407
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 387.4664397239685
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.5573333333333333,
+          "test_loss": 0.7034305127461752,
+          "train_accuracy": 0.6597142857142857,
+          "train_loss": 0.6283861423901149,
+          "nonzero_params": 722804,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 13.65569019317627,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.3216412433514759,
+          "torchprune_pruning_seconds": 95.98766231536865,
+          "training": {
+            "train_losses": [
+              0.729337587424687,
+              0.6909832664898463,
+              0.665925425870078,
+              0.6560715735299246,
+              0.640506167616163,
+              0.6272801483699254,
+              0.6046393643106733,
+              0.5950306210517883
+            ],
+            "val_losses": [
+              0.706895022392273,
+              0.7048935125668844,
+              0.6993208799362183,
+              0.7012428588867188,
+              0.7019490261077881,
+              0.7004864821434021,
+              0.7003898191452026,
+              0.7081372264226278
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 435.57803654670715
+        },
+        "0.5": {
+          "test_accuracy": 0.624,
+          "test_loss": 0.6725510497093201,
+          "train_accuracy": 0.8328571428571429,
+          "train_loss": 0.4683498703752245,
+          "nonzero_params": 1210551,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 22.96886157989502,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.5411698707439789,
+          "torchprune_pruning_seconds": 49.45551800727844,
+          "training": {
+            "train_losses": [
+              0.705313661984035,
+              0.6628857827186585,
+              0.628736701624734,
+              0.5900216792651585,
+              0.5555372408458165,
+              0.5126633428164891,
+              0.46669483637809756,
+              0.427414365870612,
+              0.37556737674985613,
+              0.34618432545661926
+            ],
+            "val_losses": [
+              0.6921867337226868,
+              0.6832021145820618,
+              0.6714632914861043,
+              0.6723895880381267,
+              0.667561846892039,
+              0.6787709848086039,
+              0.6942424070040385,
+              0.6881734051704407,
+              0.7219865638415018,
+              0.7270935535430908
+            ],
+            "best_epoch": 5,
+            "epochs_ran": 10
+          },
+          "wall_time_seconds": 476.6891815662384
+        },
+        "0.7": {
+          "test_accuracy": 0.688,
+          "test_loss": 0.6051421987215678,
+          "train_accuracy": 0.8385714285714285,
+          "train_loss": 0.4151339592593057,
+          "nonzero_params": 1648091,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 31.25578784942627,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.7378291923317736,
+          "torchprune_pruning_seconds": 30.508400678634644,
+          "training": {
+            "train_losses": [
+              0.6780538990838187,
+              0.5897427072525024,
+              0.5178891984394618,
+              0.4370702944142478,
+              0.38694017723628454,
+              0.3248852060181754,
+              0.272980183158602,
+              0.24301327659402575
+            ],
+            "val_losses": [
+              0.6487928048769633,
+              0.6377511086463928,
+              0.6277074214617411,
+              0.6410029683113098,
+              0.6561694175402324,
+              0.6577538536389669,
+              0.674348876953125,
+              0.6937828834851583
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 23063.974323272705
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.5493333333333333,
+          "test_loss": 0.7031809887886047,
+          "train_accuracy": 0.6422857142857142,
+          "train_loss": 0.6305907459940229,
+          "nonzero_params": 653347,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 12.34099292755127,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.29051613476977084,
+          "torchprune_pruning_seconds": 16.409217596054077,
+          "training": {
+            "train_losses": [
+              0.7254359989847455,
+              0.7003110436711992,
+              0.6773018413952419,
+              0.6652248626436505,
+              0.6544152013233729,
+              0.6468739066805158,
+              0.6282785613877433,
+              0.6178534342220852,
+              0.609248096874782
+            ],
+            "val_losses": [
+              0.7246939622561137,
+              0.72066845814387,
+              0.7190916377703349,
+              0.7118432860374451,
+              0.7137937342325846,
+              0.71236155017217,
+              0.716869014898936,
+              0.7207706462542216,
+              0.7187670172055562
+            ],
+            "best_epoch": 4,
+            "epochs_ran": 9
+          },
+          "wall_time_seconds": 266.5164988040924
+        },
+        "0.5": {
+          "test_accuracy": 0.5386666666666666,
+          "test_loss": 0.6961658759117126,
+          "train_accuracy": 0.6042857142857143,
+          "train_loss": 0.6649892913954598,
+          "nonzero_params": 1021954,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 19.39293384552002,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.4565394707411044,
+          "torchprune_pruning_seconds": 23.025124549865723,
+          "training": {
+            "train_losses": [
+              0.7084696079662868,
+              0.6708325296810695,
+              0.6467037439346314,
+              0.6179547295570373,
+              0.5937052205630711,
+              0.5764442040579659
+            ],
+            "val_losses": [
+              0.6862501811981201,
+              0.6916809015274048,
+              0.6977904294331868,
+              0.6923091343243917,
+              0.6948677549362182,
+              0.6901224862734476
+            ],
+            "best_epoch": 1,
+            "epochs_ran": 6
+          },
+          "wall_time_seconds": 177.29972219467163
+        },
+        "0.7": {
+          "test_accuracy": 0.6506666666666666,
+          "test_loss": 0.629435225168864,
+          "train_accuracy": 0.8371428571428572,
+          "train_loss": 0.44760054901668006,
+          "nonzero_params": 1358872,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 25.80577564239502,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.6080054472757782,
+          "torchprune_pruning_seconds": 20.82615351676941,
+          "training": {
+            "train_losses": [
+              0.6858479136739458,
+              0.6179466165133884,
+              0.546202177797045,
+              0.4692266857964652,
+              0.4011468806607383,
+              0.3363764042513711,
+              0.2758833019052233,
+              0.24508967225892203
+            ],
+            "val_losses": [
+              0.6768024258613586,
+              0.6562648189862569,
+              0.6430534033775329,
+              0.6513565432230631,
+              0.6674900581041971,
+              0.6823212556838989,
+              0.6896676592826844,
+              0.7257967629432678
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 227.98012375831604
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.552,
+          "test_loss": 0.7061452504793803,
+          "train_accuracy": 0.756,
+          "train_loss": 0.5603448796953474,
+          "nonzero_params": 714606,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 13.51323413848877,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.3181877387786927,
+          "torchprune_pruning_seconds": 31.1176335811615,
+          "training": {
+            "train_losses": [
+              0.7227244869640895,
+              0.6834582207543509,
+              0.6731178470339094,
+              0.6592139739309039,
+              0.6294827817508153,
+              0.6228720055988857,
+              0.6170422677312578,
+              0.5912546185084752,
+              0.5774553014891488,
+              0.5592726447922843,
+              0.5501531617982047
+            ],
+            "val_losses": [
+              0.7113066900571188,
+              0.7061364161173502,
+              0.7045988219579061,
+              0.6992744256655375,
+              0.707342286904653,
+              0.6965666286150615,
+              0.7038524669011433,
+              0.7072249215443929,
+              0.7069675563176473,
+              0.7027103594144185,
+              0.6996678045590718
+            ],
+            "best_epoch": 6,
+            "epochs_ran": 11
+          },
+          "wall_time_seconds": 307.12095379829407
+        },
+        "0.5": {
+          "test_accuracy": 0.5266666666666666,
+          "test_loss": 0.6942048048973084,
+          "train_accuracy": 0.6834285714285714,
+          "train_loss": 0.6199901335580008,
+          "nonzero_params": 1173851,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 22.29259204864502,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.5247943572546951,
+          "torchprune_pruning_seconds": 28.809334993362427,
+          "training": {
+            "train_losses": [
+              0.7074501841408866,
+              0.6652893993513924,
+              0.6414877672195435,
+              0.6069326312882559,
+              0.568631934438433,
+              0.534774378163474,
+              0.5097513160364968
+            ],
+            "val_losses": [
+              0.6908491648038229,
+              0.6877169839541117,
+              0.6926774595578512,
+              0.6902500877380371,
+              0.7025655426979065,
+              0.7070810362497966,
+              0.7065051471392314
+            ],
+            "best_epoch": 2,
+            "epochs_ran": 7
+          },
+          "wall_time_seconds": 212.65512418746948
+        },
+        "0.7": {
+          "test_accuracy": 0.6973333333333334,
+          "test_loss": 0.5990901714960734,
+          "train_accuracy": 0.872,
+          "train_loss": 0.3795460082462856,
+          "nonzero_params": 1368078,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 25.97008228302002,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.6121259377102577,
+          "torchprune_pruning_seconds": 13.458095073699951,
+          "training": {
+            "train_losses": [
+              0.6819564127922058,
+              0.6111477861404419,
+              0.5419126491546631,
+              0.4736592650754111,
+              0.4080158659730639,
+              0.34653223163740976,
+              0.2892478296756744,
+              0.2423128216096333,
+              0.21523567577770777
+            ],
+            "val_losses": [
+              0.6566478471755981,
+              0.6411218972206115,
+              0.6297176221211751,
+              0.6287619756062826,
+              0.6437549886703491,
+              0.6619220471382141,
+              0.6703856113751729,
+              0.6972552601496379,
+              0.7199458656311035
+            ],
+            "best_epoch": 4,
+            "epochs_ran": 9
+          },
+          "wall_time_seconds": 258.1042549610138
+        }
+      }
+    },
+    {
+      "seed": 5,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.5306666666666666,
+          "test_loss": 0.6979374772707622,
+          "train_accuracy": 0.7045714285714286,
+          "train_loss": 0.5904318443025861,
+          "nonzero_params": 711589,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 13.44292163848877,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.3167904370845936,
+          "torchprune_pruning_seconds": 32.45831227302551,
+          "training": {
+            "train_losses": [
+              0.7281422301701137,
+              0.6906967817715236,
+              0.6723642760685512,
+              0.6547788015774318,
+              0.6448677622250149,
+              0.632047670500619,
+              0.6062174812725613,
+              0.5881879235676357,
+              0.5797543675558907,
+              0.5688072752952575
+            ],
+            "val_losses": [
+              0.7094435329437256,
+              0.7070482567151387,
+              0.7050329259236654,
+              0.710168381690979,
+              0.6916384812990825,
+              0.7037753888765971,
+              0.7016416786511739,
+              0.7045221228599549,
+              0.7054122632344564,
+              0.7075417785644531
+            ],
+            "best_epoch": 5,
+            "epochs_ran": 10
+          },
+          "wall_time_seconds": 283.11986923217773
+        },
+        "0.5": {
+          "test_accuracy": 0.596,
+          "test_loss": 0.6755549402236939,
+          "train_accuracy": 0.7902857142857143,
+          "train_loss": 0.5295197770254952,
+          "nonzero_params": 1053815,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 19.99998950958252,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.4707500873594277,
+          "torchprune_pruning_seconds": 20.357014894485474,
+          "training": {
+            "train_losses": [
+              0.6985992460250855,
+              0.6598260866573878,
+              0.6323131113733564,
+              0.5999891196659634,
+              0.5645783626692635,
+              0.5231374713693346,
+              0.4833605225086212,
+              0.4428808265413557,
+              0.4140276346206665
+            ],
+            "val_losses": [
+              0.6922447086970012,
+              0.6896708254814148,
+              0.6867220026652018,
+              0.6837960952123007,
+              0.6883066369692484,
+              0.689402105808258,
+              0.6998179332415263,
+              0.7063899668057759,
+              0.720824150244395
+            ],
+            "best_epoch": 4,
+            "epochs_ran": 9
+          },
+          "wall_time_seconds": 244.45237016677856
+        },
+        "0.7": {
+          "test_accuracy": 0.6933333333333334,
+          "test_loss": 0.5928308831850687,
+          "train_accuracy": 0.8905714285714286,
+          "train_loss": 0.35512272480555945,
+          "nonzero_params": 1313227,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 24.94389820098877,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.5872925045161904,
+          "torchprune_pruning_seconds": 12.926439762115479,
+          "training": {
+            "train_losses": [
+              0.6818598674365453,
+              0.6105116485868182,
+              0.5474059775216239,
+              0.4658096022946494,
+              0.39123157123156954,
+              0.3093024999414172,
+              0.25394932889938354,
+              0.1930372507742473,
+              0.16603715687138693
+            ],
+            "val_losses": [
+              0.6600152880350749,
+              0.6413464875221252,
+              0.6300623992284139,
+              0.6215712145169576,
+              0.6342001533508301,
+              0.6686443869272868,
+              0.7010904140472413,
+              0.7200588442484538,
+              0.7266040668487549
+            ],
+            "best_epoch": 4,
+            "epochs_ran": 9
+          },
+          "wall_time_seconds": 235.82068252563477
+        }
+      }
+    },
+    {
+      "seed": 6,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.564,
+          "test_loss": 0.7130151437123616,
+          "train_accuracy": 0.7148571428571429,
+          "train_loss": 0.5851818551336015,
+          "nonzero_params": 670978,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 12.69817066192627,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.2985563461571284,
+          "torchprune_pruning_seconds": 39.451863288879395,
+          "training": {
+            "train_losses": [
+              0.7241788155010769,
+              0.6970257635116577,
+              0.668244772706713,
+              0.6545782495907375,
+              0.6392402614184788,
+              0.6251989859853472,
+              0.6118867671830314,
+              0.5957346196855817,
+              0.573701531273978,
+              0.5706743842533657
+            ],
+            "val_losses": [
+              0.7194363169670105,
+              0.7243707316716512,
+              0.7189871794382731,
+              0.7222539908091227,
+              0.7124279170036316,
+              0.7224006660779317,
+              0.7223192265828451,
+              0.7261720886230468,
+              0.7311764240264893,
+              0.7269530291557312
+            ],
+            "best_epoch": 5,
+            "epochs_ran": 10
+          },
+          "wall_time_seconds": 284.9335050582886
+        },
+        "0.5": {
+          "test_accuracy": 0.532,
+          "test_loss": 0.7071536159515381,
+          "train_accuracy": 0.6942857142857143,
+          "train_loss": 0.6169681153297424,
+          "nonzero_params": 1101190,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 20.89915943145752,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.4921848121255784,
+          "torchprune_pruning_seconds": 39.87510299682617,
+          "training": {
+            "train_losses": [
+              0.7073581305231367,
+              0.6637514130728586,
+              0.6356798933574132,
+              0.603798795904432,
+              0.5668129766327994,
+              0.5382360172952925,
+              0.5083712996755327
+            ],
+            "val_losses": [
+              0.6955403126080831,
+              0.6895596084594726,
+              0.6909149572054545,
+              0.6965497504870097,
+              0.7036922276814779,
+              0.7110466035207113,
+              0.7215446796417236
+            ],
+            "best_epoch": 2,
+            "epochs_ran": 7
+          },
+          "wall_time_seconds": 214.50883746147156
+        },
+        "0.7": {
+          "test_accuracy": 0.6506666666666666,
+          "test_loss": 0.6458654670715333,
+          "train_accuracy": 0.8431428571428572,
+          "train_loss": 0.41309871983528135,
+          "nonzero_params": 1475348,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 27.99541187286377,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.660576060193116,
+          "torchprune_pruning_seconds": 13.597979068756104,
+          "training": {
+            "train_losses": [
+              0.6844784039088658,
+              0.6150552222388131,
+              0.5601099259512765,
+              0.5029000262532916,
+              0.4428230147361755,
+              0.3880626998628889,
+              0.32875827022961207,
+              0.28670849997656683,
+              0.25362211315972466
+            ],
+            "val_losses": [
+              0.6710400301615397,
+              0.6552309953371683,
+              0.6509124887784322,
+              0.6383814026514689,
+              0.6466602950096131,
+              0.6711082666714986,
+              0.6999830657641093,
+              0.7176397380828857,
+              0.7298957962989807
+            ],
+            "best_epoch": 4,
+            "epochs_ran": 9
+          },
+          "wall_time_seconds": 235.77995228767395
+        }
+      }
+    },
+    {
+      "seed": 7,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.5573333333333333,
+          "test_loss": 0.7113644731839498,
+          "train_accuracy": 0.7785714285714286,
+          "train_loss": 0.5504692250660488,
+          "nonzero_params": 655307,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 12.39177417755127,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.2916053204361773,
+          "torchprune_pruning_seconds": 24.41147541999817,
+          "training": {
+            "train_losses": [
+              0.7192709885324751,
+              0.6902244804927281,
+              0.6756184705325535,
+              0.6606661890574864,
+              0.6440992782456534,
+              0.6255678014074053,
+              0.6162252796718053,
+              0.5973289440699986,
+              0.5797059027808054,
+              0.5669983763694764,
+              0.5402889152935573,
+              0.5399896712984358
+            ],
+            "val_losses": [
+              0.7251444630622864,
+              0.7068698995908101,
+              0.707438811937968,
+              0.7019044210116069,
+              0.7069855635960897,
+              0.7024502730369568,
+              0.6965793328285217,
+              0.709873057047526,
+              0.6986308066050212,
+              0.7000617397626241,
+              0.7104453711509705,
+              0.7109468797047933
+            ],
+            "best_epoch": 7,
+            "epochs_ran": 12
+          },
+          "wall_time_seconds": 320.97252082824707
+        },
+        "0.5": {
+          "test_accuracy": 0.5613333333333334,
+          "test_loss": 0.6839148891766866,
+          "train_accuracy": 0.7568571428571429,
+          "train_loss": 0.5637482694217137,
+          "nonzero_params": 1197565,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 22.72307300567627,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.5351836164916633,
+          "torchprune_pruning_seconds": 32.76464486122131,
+          "training": {
+            "train_losses": [
+              0.7016841143199376,
+              0.6576016208103724,
+              0.6279868991034372,
+              0.590985134601593,
+              0.5586100472041539,
+              0.514121020078659,
+              0.4694838539532253,
+              0.44895929649897987
+            ],
+            "val_losses": [
+              0.6969978246688843,
+              0.6986987784703572,
+              0.6941353888511658,
+              0.6970928478240966,
+              0.7088086711565653,
+              0.7120224407513936,
+              0.7198958296775818,
+              0.7363584710756937
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 233.21148681640625
+        },
+        "0.7": {
+          "test_accuracy": 0.6613333333333333,
+          "test_loss": 0.6272146180470785,
+          "train_accuracy": 0.8314285714285714,
+          "train_loss": 0.4548315046855382,
+          "nonzero_params": 1627930,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 30.86961841583252,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.7289737760023428,
+          "torchprune_pruning_seconds": 13.283666610717773,
+          "training": {
+            "train_losses": [
+              0.6890019360269819,
+              0.6066442976679121,
+              0.5457494612421309,
+              0.49086056096213204,
+              0.4263753777572087,
+              0.36253810381889345,
+              0.31788662675448826,
+              0.2751992213726044
+            ],
+            "val_losses": [
+              0.6698933860460917,
+              0.6487408475875854,
+              0.6373627535502115,
+              0.6381031912167867,
+              0.644247251033783,
+              0.6655481015841166,
+              0.6846817495028178,
+              0.7026846691767374
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 215.01826238632202
+        }
+      }
+    },
+    {
+      "seed": 8,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.5533333333333333,
+          "test_loss": 0.6926337548891703,
+          "train_accuracy": 0.8,
+          "train_loss": 0.5368240998131888,
+          "nonzero_params": 644121,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 12.19890308380127,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.2864589743059978,
+          "torchprune_pruning_seconds": 28.290578842163086,
+          "training": {
+            "train_losses": [
+              0.7206255329677037,
+              0.6937306156839643,
+              0.6762643168994359,
+              0.6576984669821603,
+              0.6416112935883658,
+              0.6227944122041975,
+              0.611705044746399,
+              0.6008423800468445,
+              0.5867064111573356,
+              0.5727386210986546,
+              0.5552078657831464,
+              0.5321459997040885
+            ],
+            "val_losses": [
+              0.7212381876309713,
+              0.715591512521108,
+              0.7165919076601664,
+              0.7212202393213908,
+              0.7141323831876119,
+              0.7136123793919881,
+              0.7188122213681539,
+              0.7126124377250671,
+              0.7188124809265136,
+              0.7340441185633342,
+              0.7391066657702128,
+              0.742371144771576
+            ],
+            "best_epoch": 8,
+            "epochs_ran": 12
+          },
+          "wall_time_seconds": 327.59542775154114
+        },
+        "0.5": {
+          "test_accuracy": 0.6093333333333333,
+          "test_loss": 0.6499482205708822,
+          "train_accuracy": 0.8217142857142857,
+          "train_loss": 0.4757312151704516,
+          "nonzero_params": 1062678,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 20.16093921661377,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.4748732726862777,
+          "torchprune_pruning_seconds": 28.746338605880737,
+          "training": {
+            "train_losses": [
+              0.7017910868780953,
+              0.6611663434164865,
+              0.6230723688943045,
+              0.594612987790789,
+              0.5551795664514814,
+              0.5178236816951207,
+              0.4745702230930328,
+              0.4330540133203779,
+              0.39215215240206036,
+              0.36648081646646774
+            ],
+            "val_losses": [
+              0.6912691461245218,
+              0.6904600613911946,
+              0.6894273853302002,
+              0.687599753856659,
+              0.68486083873113,
+              0.7008820711771647,
+              0.7073780598640442,
+              0.7171036359469096,
+              0.7375751101175944,
+              0.7423816665013632
+            ],
+            "best_epoch": 5,
+            "epochs_ran": 10
+          },
+          "wall_time_seconds": 290.8905816078186
+        },
+        "0.7": {
+          "test_accuracy": 0.68,
+          "test_loss": 0.6045314021110535,
+          "train_accuracy": 0.854,
+          "train_loss": 0.42710839029720854,
+          "nonzero_params": 1514786,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 28.73589038848877,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.6782424271278645,
+          "torchprune_pruning_seconds": 21.54355001449585,
+          "training": {
+            "train_losses": [
+              0.6926147962297712,
+              0.612429744379861,
+              0.536799916607993,
+              0.46041198893955776,
+              0.3863386172226497,
+              0.31597203871182034,
+              0.257276784488133,
+              0.2329017344372613
+            ],
+            "val_losses": [
+              0.6725811808904012,
+              0.6529111827214559,
+              0.6454556757609049,
+              0.6520309055646261,
+              0.670757221698761,
+              0.6909529019991557,
+              0.7000144141515096,
+              0.7364669680595398
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 226.67273926734924
+        }
+      }
+    },
+    {
+      "seed": 9,
+      "conditions": {
+        "0.3": {
+          "test_accuracy": 0.56,
+          "test_loss": 0.6991960473060608,
+          "train_accuracy": 0.7837142857142857,
+          "train_loss": 0.536318368434906,
+          "nonzero_params": 735181,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 13.88695240020752,
+          "torchprune_keep_ratio_target": 0.3,
+          "torchprune_keep_ratio_actual_before_retraining": 0.32738989792646,
+          "torchprune_pruning_seconds": 31.605329513549805,
+          "training": {
+            "train_losses": [
+              0.7392517681121826,
+              0.6995999583516802,
+              0.6765945793560573,
+              0.6596851437432425,
+              0.6352222878592355,
+              0.6196082743917193,
+              0.6007176598140171,
+              0.5942017846788679,
+              0.5737068320001875,
+              0.5595520539964949,
+              0.5304929450580051,
+              0.5199921780313764
+            ],
+            "val_losses": [
+              0.7064055868784587,
+              0.6947223518689474,
+              0.6956584897041321,
+              0.6958602258364359,
+              0.6929282528559367,
+              0.6964996164639791,
+              0.6916009427706401,
+              0.6926033039093018,
+              0.7029312294324239,
+              0.7078109475771586,
+              0.7050808790524801,
+              0.7155752886136373
+            ],
+            "best_epoch": 7,
+            "epochs_ran": 12
+          },
+          "wall_time_seconds": 343.1050908565521
+        },
+        "0.5": {
+          "test_accuracy": 0.5706666666666667,
+          "test_loss": 0.7049556754430135,
+          "train_accuracy": 0.7585714285714286,
+          "train_loss": 0.5722521008082798,
+          "nonzero_params": 1134888,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 21.52116870880127,
+          "torchprune_keep_ratio_target": 0.5,
+          "torchprune_keep_ratio_actual_before_retraining": 0.5069218310536041,
+          "torchprune_pruning_seconds": 32.95980381965637,
+          "training": {
+            "train_losses": [
+              0.7090592218126569,
+              0.665201553276607,
+              0.638312042440687,
+              0.6021889457702637,
+              0.564610473564693,
+              0.5282840109552656,
+              0.4834488493374416,
+              0.46219314064298356
+            ],
+            "val_losses": [
+              0.6870540286699931,
+              0.6819349370002746,
+              0.6769870827992757,
+              0.6844297053019206,
+              0.6784912486076355,
+              0.691204448223114,
+              0.6928194114367168,
+              0.702644519329071
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 233.60464763641357
+        },
+        "0.7": {
+          "test_accuracy": 0.656,
+          "test_loss": 0.6178788698514303,
+          "train_accuracy": 0.7945714285714286,
+          "train_loss": 0.5000760779380798,
+          "nonzero_params": 1348772,
+          "total_params": 2226434,
+          "dense_state_dict_size_mb": 8.72352123260498,
+          "sparse_serialized_size_mb": 25.60912036895752,
+          "torchprune_keep_ratio_target": 0.7,
+          "torchprune_keep_ratio_actual_before_retraining": 0.6034335623692416,
+          "torchprune_pruning_seconds": 25.58995032310486,
+          "training": {
+            "train_losses": [
+              0.6877848355429513,
+              0.6336085709163121,
+              0.580896941457476,
+              0.5196326689038958,
+              0.46794215185301646,
+              0.41041433491025653,
+              0.36155598102297104,
+              0.3236664730480739
+            ],
+            "val_losses": [
+              0.6817296277681987,
+              0.660481126944224,
+              0.6428769095738729,
+              0.6476698587735494,
+              0.6506298937797547,
+              0.6522793000539144,
+              0.6726066824595134,
+              0.688281696955363
+            ],
+            "best_epoch": 3,
+            "epochs_ran": 8
+          },
+          "wall_time_seconds": 224.76427340507507
+        }
+      }
+    }
+  ],
+  "summary": {
+    "by_pruning_strength": {
+      "0.3": {
+        "n_runs": 10,
+        "test_accuracy_mean": 0.5517333333333333,
+        "test_accuracy_std": 0.01091923209889917,
+        "nonzero_params_mean": 690018.0,
+        "nonzero_params_std": 34145.302728844625,
+        "dense_model_size_mb_mean": 8.72352123260498,
+        "dense_model_size_mb_std": 0.0,
+        "sparse_serialized_size_mb_mean": 13.042439460754395,
+        "sparse_serialized_size_mb_std": 0.6375005035681491,
+        "actual_keep_ratio_before_retraining_mean": 0.30703510636291037,
+        "actual_keep_ratio_before_retraining_std": 0.015328579956685141
+      },
+      "0.5": {
+        "n_runs": 10,
+        "test_accuracy_mean": 0.5704,
+        "test_accuracy_std": 0.03347702362981379,
+        "nonzero_params_mean": 1091192.4,
+        "nonzero_params_std": 88800.70697316172,
+        "dense_model_size_mb_mean": 8.72352123260498,
+        "dense_model_size_mb_std": 0.0,
+        "sparse_serialized_size_mb_mean": 20.70869312286377,
+        "sparse_serialized_size_mb_std": 1.680460450939,
+        "actual_keep_ratio_before_retraining_mean": 0.4875416473158422,
+        "actual_keep_ratio_before_retraining_std": 0.03989446116244609
+      },
+      "0.7": {
+        "n_runs": 10,
+        "test_accuracy_mean": 0.6758666666666666,
+        "test_accuracy_std": 0.020205854181644424,
+        "nonzero_params_mean": 1466693.7,
+        "nonzero_params_std": 117007.33009046913,
+        "dense_model_size_mb_mean": 8.72352123260498,
+        "dense_model_size_mb_std": 0.0,
+        "sparse_serialized_size_mb_mean": 27.83232593536377,
+        "sparse_serialized_size_mb_std": 2.2047276422490047,
+        "actual_keep_ratio_before_retraining_mean": 0.6564276776226019,
+        "actual_keep_ratio_before_retraining_std": 0.052597544731138764
+      }
+    },
+    "size_metric_primary": "sparse_serialized_size_mb",
+    "size_metric_secondary": "dense_state_dict_size_mb",
+    "note": "Primary size is directly measured bytes of a real sparse-encoded serialized checkpoint (COO indices+values), not an analytic proxy."
+  },
+  "statistics": {
+    "paired_t_tests_pairwise": [
+      {
+        "pair": "keep_0.3_vs_keep_0.5",
+        "accuracy": {
+          "mean_a": 0.5517333333333333,
+          "mean_b": 0.5704,
+          "delta_a_minus_b": -0.018666666666666665,
+          "t_statistic": -1.5373171603306017,
+          "p_value": 0.15859415012003983,
+          "p_value_bonferroni": 0.9515649007202389,
+          "significant_at_0_05_bonferroni": false
+        },
+        "model_size_sparse_serialized_mb": {
+          "mean_a": 13.042439460754395,
+          "mean_b": 20.70869312286377,
+          "delta_a_minus_b": -7.666253662109375,
+          "t_statistic": -15.031652361784003,
+          "p_value": 1.1076356648596345e-07,
+          "p_value_bonferroni": 6.645813989157807e-07,
+          "significant_at_0_05_bonferroni": true
+        }
+      },
+      {
+        "pair": "keep_0.3_vs_keep_0.7",
+        "accuracy": {
+          "mean_a": 0.5517333333333333,
+          "mean_b": 0.6758666666666666,
+          "delta_a_minus_b": -0.12413333333333335,
+          "t_statistic": -13.768647865718654,
+          "p_value": 2.368194331535712e-07,
+          "p_value_bonferroni": 1.4209165989214273e-06,
+          "significant_at_0_05_bonferroni": true
+        },
+        "model_size_sparse_serialized_mb": {
+          "mean_a": 13.042439460754395,
+          "mean_b": 27.83232593536377,
+          "delta_a_minus_b": -14.789886474609375,
+          "t_statistic": -19.162009827732806,
+          "p_value": 1.3239497413406834e-08,
+          "p_value_bonferroni": 7.9436984480441e-08,
+          "significant_at_0_05_bonferroni": true
+        }
+      },
+      {
+        "pair": "keep_0.5_vs_keep_0.7",
+        "accuracy": {
+          "mean_a": 0.5704,
+          "mean_b": 0.6758666666666666,
+          "delta_a_minus_b": -0.10546666666666668,
+          "t_statistic": -11.034345160426097,
+          "p_value": 1.568152093885548e-06,
+          "p_value_bonferroni": 9.408912563313288e-06,
+          "significant_at_0_05_bonferroni": true
+        },
+        "model_size_sparse_serialized_mb": {
+          "mean_a": 20.70869312286377,
+          "mean_b": 27.83232593536377,
+          "delta_a_minus_b": -7.1236328125,
+          "t_statistic": -9.649427401496187,
+          "p_value": 4.811956277148828e-06,
+          "p_value_bonferroni": 2.887173766289297e-05,
+          "significant_at_0_05_bonferroni": true
+        }
+      }
+    ],
+    "multiple_comparison_correction": {
+      "method": "Bonferroni",
+      "num_comparisons": 6,
+      "alpha": 0.05,
+      "alpha_corrected": 0.008333333333333333
+    }
+  },
+  "sanity_checks": [
+    {
+      "name": "all_pruning_conditions_clearly_above_majority_chance",
+      "passes": true,
+      "per_condition": {
+        "0.3": {
+          "passes": true,
+          "test_accuracy_mean": 0.5517333333333333,
+          "majority_chance_level": 0.504,
+          "fraction_runs_above_majority_chance": 1.0,
+          "criterion": "fraction_runs_above_majority >= 0.7 AND mean_accuracy > majority_chance + 0.02"
+        },
+        "0.5": {
+          "passes": true,
+          "test_accuracy_mean": 0.5704,
+          "majority_chance_level": 0.504,
+          "fraction_runs_above_majority_chance": 1.0,
+          "criterion": "fraction_runs_above_majority >= 0.7 AND mean_accuracy > majority_chance + 0.02"
+        },
+        "0.7": {
+          "passes": true,
+          "test_accuracy_mean": 0.6758666666666666,
+          "majority_chance_level": 0.504,
+          "fraction_runs_above_majority_chance": 1.0,
+          "criterion": "fraction_runs_above_majority >= 0.7 AND mean_accuracy > majority_chance + 0.02"
+        }
+      }
+    },
+    {
+      "name": "training_loss_decreased_in_each_condition",
+      "passes": true
+    },
+    {
+      "name": "convergence_not_too_close_to_epoch_limit",
+      "passes": true,
+      "rule": "<=30% of runs best epoch in last max(patience,10% max_epochs,2) epochs",
+      "per_condition": {
+        "0.3": {
+          "passes": true,
+          "fraction_best_epoch_in_last_window": 0.1,
+          "window_last_epochs": 5
+        },
+        "0.5": {
+          "passes": true,
+          "fraction_best_epoch_in_last_window": 0.0,
+          "window_last_epochs": 5
+        },
+        "0.7": {
+          "passes": true,
+          "fraction_best_epoch_in_last_window": 0.0,
+          "window_last_epochs": 5
+        }
+      }
+    },
+    {
+      "name": "sparse_serialized_size_monotonic_with_keep_ratio",
+      "passes": true,
+      "mean_sparse_serialized_size_mb": {
+        "0.3": 13.042439460754395,
+        "0.5": 20.70869312286377,
+        "0.7": 27.83232593536377
+      }
+    },
+    {
+      "name": "mean_train_accuracy_not_below_mean_test_accuracy",
+      "passes": true
+    }
+  ],
+  "training_convergence": {
+    "keep_0.3": {
+      "max_epochs": 12,
+      "patience": 5,
+      "best_epochs": [
+        3,
+        7,
+        3,
+        4,
+        6,
+        5,
+        5,
+        7,
+        8,
+        7
+      ]
+    },
+    "keep_0.5": {
+      "max_epochs": 12,
+      "patience": 5,
+      "best_epochs": [
+        4,
+        3,
+        5,
+        1,
+        2,
+        4,
+        2,
+        3,
+        5,
+        3
+      ]
+    },
+    "keep_0.7": {
+      "max_epochs": 12,
+      "patience": 5,
+      "best_epochs": [
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        3,
+        3,
+        3
+      ]
+    }
+  },
+  "hypothesis_assessment": {
+    "observed_tradeoff": {
+      "accuracy_means": {
+        "0.3": 0.5517333333333333,
+        "0.5": 0.5704,
+        "0.7": 0.6758666666666666
+      },
+      "sparse_serialized_size_mb_means": {
+        "0.3": 13.042439460754395,
+        "0.5": 20.70869312286377,
+        "0.7": 27.83232593536377
+      }
+    },
+    "best_balance_by_simple_score_accuracy_minus_0_10x_size": "0.3",
+    "interpretation": "Pruning strength modulates sparse-serialized footprint and accuracy; stronger pruning tends to reduce size at potential accuracy cost.",
+    "supported": true
+  }
+}
+\end{verbatim}

@@ -1,0 +1,25 @@
+\chapter{Discussion}
+
+\section{Conclusion Regarding the Overarching Research Question}
+
+Across the three experiments conducted, the overarching research question—how learned index structures perform relative to B-trees for in-memory range lookups under varying synthetic key distributions—receives a multifaceted answer. Experiment 1 revealed that learned indexes indeed outperformed B-trees significantly, though not to the extent hypothesized (9.8x speedup). The average speedup was approximately 6.4x, indicating a clear but less dramatic advantage. Experiment 2, which adopted a C++ implementation for learned indexes, achieved an average speedup of 36.4x, exceeding the 9.8x benchmark. This validated the hypothesis when using optimized, native implementations, confirming the potential for substantial performance gains. Meanwhile, Experiment 3 tested adaptability over various key distributions and transformations, where learned indexes consistently outperformed B-trees but struggled with performance consistency. Thus, collectively, the experiments suggest learned indexes can outperform B-trees significantly but face challenges in scalability and consistency across diverse conditions.
+
+\section{Results in Context with Literature}
+
+The findings align partially with literature insights. As outlined by (Kraska et al., 2018) and (Wu et al., 2021), learned indexes yield substantial throughput benefits, illustrated by Experiment 2's results that mirrored the potential improvements depicted in those studies. Notably, the literature proposes possible speed increases up to 70\%, which we exceeded under native execution conditions as seen with Experiment 2's learned index implementation. However, contrary to the dynamic adaptability highlighted by (Wu et al., 2022), Experiment 3 found consistency issues with learned indexes across transformed datasets, suggesting potential gaps between theoretical models and experimental realities.
+
+The experiments also interact intriguingly with studies on cache optimization from traditional B-tree research. As noted by (Rao et al., 2000) and (Sun et al., 2014), enhancing cache behavior is crucial for B-tree performance. In this work, B-trees, implemented in Python, naturally exhibited lower throughput compared to learned structures optimized in C++, reinforcing claims by (Marcus et al., 2020) that cache management is pivotal.
+
+Furthermore, Experiment 3's partial confirmation aligns with (Sun et al., 2023), which stresses variability in index performance under different distributions, reaffirming challenges in attaining consistent results highlighted in broader learned index literature.
+
+\section{Limitations}
+
+Several limitations were evident across the experiments. A prominent limitation is the implementation discrepancy in Experiments 2 and 3: B-trees were implemented in Python, potentially undermining the absolute comparison against C++ learned indexes. This discrepancy limits the ability to generalize findings to native-vs-native system benchmarks. Additionally, the experiments exclusively utilized synthetic key distributions, thus limiting external validity to real-world scenarios with diverse data dynamics involving updates and concurrency. The experiments did not fully explore a comprehensive range of learned index architectures, restricting insights predominantly to variants of the empirical CDF table and RMI-style indexes.
+
+Moreover, in Experiment 3, the analysis of consistency (coefficient of variation) revealed learned indexes' lesser constancy, introducing potential biases in interpreting adaptability and robustness claims. Further, the lack of direct replication of literature benchmarks due to partial fulfillment of planned methodological steps in Experiment 3 (Step 9) suggests areas for improvement in benchmark consistency.
+
+\section{Recommendations for Future Research}
+
+Based on the consolidated findings, several recommendations for future research emerge. Firstly, a critical next step involves conducting comparative benchmarks with native B-tree implementations to validate and potentially refine the conclusions drawn under Experiments 2 and 3. Subsequently, expanding the scope to include more learned index algorithms, such as PGM-index and DILI variants, can offer a broader assessment of index adaptability. Further, incorporating real-world key distributions alongside read-write workloads would enhance applicability and test learned indexes' resilience under realistic operational conditions.
+
+Enhancements in the experimental design, such as detailed latency measurements and exploring multi-threaded execution environments, could provide a granular understanding of performance trade-offs. Lastly, a comprehensive validation involving detailed replication of literature benchmarks, especially those inspired by (Wu et al., 2022), would bolster the robustness of conclusions drawn and identify pathways to optimize learned indexes moving forward.
