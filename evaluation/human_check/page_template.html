@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind labelling</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1b2430;--mut:#5b6675;--line:#dde2e8;--acc:#1e64c8;--accsoft:#e6eefb;--ok:#1d7a46;--okbg:#e4f4ea;--bad:#b3372b;--badbg:#fbe9e7;--warn:#8a5a00;--warnbg:#fdf2dc;--code:#f3f5f8}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b2129;--ink:#e6eaf0;--mut:#9aa6b5;--line:#313a46;--acc:#7fb0ff;--accsoft:#21314a;--ok:#74d39b;--okbg:#17352a;--bad:#ff9b8f;--badbg:#40211e;--warn:#f0c36a;--warnbg:#3a2e14;--code:#151a21}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px 16px;flex-wrap:wrap}
+header .sp{flex:1}
+.tab{border:1px solid transparent;background:none;border-radius:6px;padding:6px 12px;cursor:pointer}
+.tab[aria-current=true]{background:var(--accsoft);color:var(--acc);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0e1726}}
+.btn[aria-pressed=true]{border-color:var(--acc);background:var(--accsoft);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.wrap.one{grid-template-columns:minmax(0,820px);justify-content:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+.wrap>*{min-width:0}.card{overflow-wrap:anywhere}.card table{overflow-wrap:normal}
+.side{position:sticky;top:62px;max-height:calc(100vh - 74px);overflow:auto}
+h1{font-size:22px;margin:0 0 8px;line-height:1.3}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}
+p{margin:0 0 10px}.mut{color:var(--mut)}.small{font-size:13px}
+.plain{background:var(--accsoft);border-radius:6px;padding:10px 12px;margin:10px 0}
+ol.steps{padding-left:22px;margin:0}ol.steps li{margin:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--code);border-radius:4px;padding:1px 7px;font:12px/1.6 Consolas,monospace;cursor:pointer;margin:2px 4px 0 0}
+.chip:hover{border-color:var(--acc)}
+.tw{overflow-x:auto;margin:4px 0 10px}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top;max-width:420px}
+th{background:var(--code);font-weight:600}
+details{border:1px solid var(--line);border-radius:6px;margin:6px 0;background:var(--card)}
+summary{cursor:pointer;padding:6px 10px;font-weight:600}details>div{padding:4px 12px 10px}
+details.seg>summary{font:13px/1.5 Consolas,monospace;font-weight:600}
+pre{margin:0;overflow:auto;background:var(--code);border-radius:6px;padding:10px;font:12.5px/1.5 Consolas,monospace;max-height:560px}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:600}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.warn{background:var(--warnbg);color:var(--warn)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}
+.big .btn{padding:11px 8px}
+.opt{display:block;width:100%;text-align:left;margin:0 0 5px;padding:6px 10px}
+.opt span{display:block;font-size:12.5px;color:var(--mut);font-weight:400;line-height:1.4}
+.kbd{display:inline-block;min-width:18px;text-align:center;border:1px solid var(--line);border-radius:3px;font:11px/16px Consolas,monospace;color:var(--mut);margin-right:6px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.dot{width:34px;height:26px;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:12px;cursor:pointer;padding:0}
+.dot.done{background:var(--okbg);color:var(--ok)}.dot[aria-current=true]{border:2px solid var(--acc);font-weight:700}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--bg)}
+blockquote{margin:10px 0;padding:12px 14px;border-left:4px solid var(--acc);background:var(--accsoft);border-radius:0 6px 6px 0;font-size:16.5px}
+a{color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="tab" data-v="start"></button><button class="tab" data-v="exp"></button><button class="tab" data-v="claim"></button>
+  <span class="sp"></span><span id="saved" class="small mut" role="status"></span>
+  <button class="btn" id="lang"></button><button class="btn pri" id="dl"></button>
+</header>
+<main id="app"></main>
+<script>
+const DATA = /*DATA*/null;
+const T = {
+nl:{start:"Uitleg",exp:"Experimenten",claim:"Claims",dl:"Labels downloaden",saved:"Automatisch bewaard in deze browser",
+ h:"Blind labelen: wat je moet doen",
+ intro:"Je beoordeelt twee dingen. Je hoeft niets op te zoeken: alles staat op deze pagina. Je antwoorden worden vanzelf bewaard, dus stoppen en later verder doen kan.",
+ p1h:"Deel 1: 20 experimenten",p1:"Het systeem heeft experimenten uitgevoerd. Jij beslist per experiment of je het resultaat zou aanvaarden als basis voor een conclusie over de hypothese.",
+ p2h:"Deel 2: 30 claims",p2:"Het systeem schreef zinnen met een bronvermelding. Jij beslist of het abstract van die bron de zin ondersteunt.",
+ ruleh:"Wanneer aanvaard je een experiment?",
+ rule:["<b>Er zijn echte resultaten.</b> Kijk bij Resultaten.","<b>Het plan is gevolgd.</b> Geen stap is weggelaten of vereenvoudigd zonder dat het gemeld is. Kijk bij Plan en bij Gemelde afwijkingen. Een gemelde afwijking is geen probleem zolang het experiment de hypothese nog echt test.","<b>De meting deugt.</b> Een model heeft echt iets geleerd (duidelijk beter dan gokken), de vergelijking is eerlijk en er zit geen testdata in de training. Kijk bij Resultaten en Controles.","<b>Er zijn genoeg herhalingen</b> voor de gebruikte statistiek. Kijk bij Instellingen (seeds, runs) en Resultaten."],
+ rule2:"Of de hypothese klopt, speelt <b>geen</b> rol. Een goed uitgevoerd experiment dat de hypothese verwerpt, aanvaard je gewoon. Een klein gebrek mag ook, als het de conclusie niet verandert: kies dan Ja en duid het gebrek aan.",
+ howh:"Aanpak per experiment",
+ how:["Lees de uitleg in gewone taal en de hypothese.","Overloop het plan en de gemelde afwijkingen.","Bekijk de resultaten en de controles.","Twijfel je aan een stap? Klik op een functienaam onder die stap, dan springt de pagina naar de code. Je hoeft niet alle code te lezen.","Kies Ja of Nee en het grootste probleem."],
+ blindh:"Belangrijk",blind:"Open <code>_key.json</code> en de map <code>gate_agreement</code> niet voor je klaar bent, en overleg niet met de andere beoordelaar. Weet je het niet zeker? Kies wat je het waarschijnlijkst vindt en zet je twijfel in de notitie. Er is geen goed of fout antwoord. De uitleg 'In gewone taal' is door Claude geschreven en bevat bewust geen oordeel.",
+ second:"Ben je de tweede beoordelaar? Dan volstaan E01 tot E10 en C01 tot C15. De volgorde is willekeurig, dus dat is een eerlijke steekproef.",
+ name:"Je naam of initialen",seen:"Heb je voor deze experimenten of claims al eerder een beslissing of label gezien, van het systeem of van Claude?",seenopt:["Nee","Een deel","Ja"],go:"Beginnen",need:"Vul eerst je naam in en beantwoord de vraag.",
+ plain:"In gewone taal",hyp:"Hypothese",plan:"Plan",planhint:"De knoppen onder een stap zijn functies in de code die qua woorden het best bij die stap passen. Dat is een automatische zoekhulp en geen oordeel.",
+ dev:"Gemelde afwijkingen",devno:"Het systeem meldt geen afwijkingen van het plan.",warn:"Waarschuwingen van het systeem zelf",data:"Gebruikte data",
+ res:"Resultaten",resno:"Er is geen output.",chk:"Controles die het experiment zelf deed",conv:"Training: stopte elk model op tijd?",convhint:"Ligt de beste ronde bij veel runs vlak voor het maximum, dan was het model misschien nog aan het leren.",
+ convh:["Conditie","Maximum","Wachttijd early stopping","Beste ronde per run"],set:"Instellingen",std:"Einde van de console-uitvoer",code:"Code",main:"hoofdprogramma en instellingen",lines:"regel",
+ q:"Aanvaard je dit resultaat?",yes:"Ja",no:"Nee",flaw:"Grootste probleem",note:"Notitie (mag leeg)",prev:"Vorige",next:"Volgende",
+ flaws:{none:["Geen",""],did_not_run:["Niet uitgevoerd","Geen of onvolledige resultaten"],not_faithful_to_spec:["Wijkt af van het plan","Stap weg of vereenvoudigd"],leakage:["Testdata gelekt","Testdata gebruikt bij training of keuzes"],too_few_seeds:["Te weinig herhalingen",""],undertrained:["Te kort getraind","Model was nog aan het leren"],wrong_statistics:["Verkeerde statistiek","Toets of conclusie klopt niet"],below_chance_or_broken:["Meting werkt niet","Niet beter dan gokken, of meet iets anders"],other:["Iets anders","Zet het kort in de notitie"]},
+ nflaw:"Je koos Nee: duid ook het grootste probleem aan.",
+ cq:"Ondersteunt het abstract deze zin?",cs:"Zin uit de gegenereerde thesis",ca:"Abstract van de bron",cx:"Wat het systeem zelf uit de paper haalde",cm:"Methode",cr:"Resultaten",open:"Bron openen",
+ clab:{supported:["Ondersteund","Dit staat in het abstract of het uittreksel"],partly:["Deels","De kern klopt, maar een detail staat er niet in of is overdreven"],not_supported:["Niet ondersteund","De bron zegt iets anders of zegt hier niets over"],cannot_tell:["Kan ik niet beoordelen","Te weinig informatie"]},
+ donee:"Alle experimenten gelabeld. Ga verder met de claims.",donec:"Alle claims gelabeld.",alldone:"Alles is klaar. Download je labels.",dlnote:"Je bestand is gedownload:",left:"nog te doen"},
+en:{start:"Instructions",exp:"Experiments",claim:"Claims",dl:"Download labels",saved:"Saved automatically in this browser",
+ h:"Blind labelling: what to do",
+ intro:"You judge two things. You do not need to look anything up: everything is on this page. Your answers are saved automatically, so you can stop and continue later.",
+ p1h:"Part 1: 20 experiments",p1:"The system carried out experiments. For each one, you decide whether you would accept the result as a basis for a conclusion about the hypothesis.",
+ p2h:"Part 2: 30 claims",p2:"The system wrote sentences that cite a source. You decide whether the abstract of that source supports the sentence.",
+ ruleh:"When do you accept an experiment?",
+ rule:["<b>There are real results.</b> See Results.","<b>The plan was followed.</b> No step was left out or simplified without saying so. See Plan and Reported deviations. A reported deviation is not a problem as long as the experiment still tests the hypothesis.","<b>The measurement is sound.</b> A model really learned something (clearly better than guessing), the comparison is fair and no test data was used in training. See Results and Checks.","<b>There are enough repetitions</b> for the statistics that were used. See Settings (seeds, runs) and Results."],
+ rule2:"Whether the hypothesis is true does <b>not</b> matter. A well executed experiment that rejects the hypothesis is simply accepted. A small flaw is fine too if it does not change the conclusion: choose Yes and mark the flaw.",
+ howh:"How to go through an experiment",
+ how:["Read the plain explanation and the hypothesis.","Go over the plan and the reported deviations.","Look at the results and the checks.","Not sure about a step? Click a function name below that step and the page jumps to the code. You do not need to read all the code.","Choose Yes or No and the main problem."],
+ blindh:"Important",blind:"Do not open <code>_key.json</code> or the <code>gate_agreement</code> folder before you are done, and do not discuss the items with the other rater. Not sure? Choose what seems most likely and put your doubt in the note. There is no right or wrong answer. The texts 'In plain words' and the English translations of Dutch plans were written by Claude and deliberately contain no judgement.",
+ second:"Are you the second rater? Then E01 to E10 and C01 to C15 are enough. The order is random, so that is a fair sample.",
+ name:"Your name or initials",seen:"Have you seen a decision or label for these experiments or claims before, from the system or from Claude?",seenopt:["No","Some","Yes"],go:"Start",need:"First fill in your name and answer the question.",
+ plain:"In plain words",hyp:"Hypothesis",plan:"Plan",planhint:"The buttons below a step are functions in the code whose words match that step best. This is an automatic search aid, not a judgement.",
+ dev:"Reported deviations",devno:"The system reports no deviations from the plan.",warn:"Warnings from the system itself",data:"Data used",
+ res:"Results",resno:"There is no output.",chk:"Checks done by the experiment itself",conv:"Training: did every model stop in time?",convhint:"If the best round is close to the maximum in many runs, the model may still have been learning.",
+ convh:["Condition","Maximum","Early stopping patience","Best round per run"],set:"Settings",std:"End of the console output",code:"Code",main:"main program and settings",lines:"line",
+ q:"Do you accept this result?",yes:"Yes",no:"No",flaw:"Main problem",note:"Note (optional)",prev:"Previous",next:"Next",
+ flaws:{none:["None",""],did_not_run:["Did not run","No results or incomplete results"],not_faithful_to_spec:["Departs from the plan","Step missing or simplified"],leakage:["Test data leaked","Test data used in training or choices"],too_few_seeds:["Too few repetitions",""],undertrained:["Undertrained","Model was still learning"],wrong_statistics:["Wrong statistics","Test or conclusion is not right"],below_chance_or_broken:["Measurement does not work","No better than guessing, or measures something else"],other:["Something else","Describe it briefly in the note"]},
+ nflaw:"You chose No: also mark the main problem.",
+ cq:"Does the abstract support this sentence?",cs:"Sentence from the generated thesis",ca:"Abstract of the source",cx:"What the system itself extracted from the paper",cm:"Method",cr:"Results",open:"Open the source",
+ clab:{supported:["Supported","The abstract or the extract says this"],partly:["Partly","The main point is right, but a detail is missing or overstated"],not_supported:["Not supported","The source says something else or nothing about this"],cannot_tell:["Cannot tell","Not enough information"]},
+ donee:"All experiments are labelled. Continue with the claims.",donec:"All claims are labelled.",alldone:"Everything is done. Download your labels.",dlnote:"Your file was downloaded:",left:"left to do"}};
+const PLAIN = [
+ ["CNN Analyzer","Een klein beeldherkenningsmodel (MobileNet) moet op een microcontroller passen. Het experiment maakt het model kleiner en kijkt of het minstens 20% kleiner en 4% nauwkeuriger wordt bij de vraag: staat er een persoon op de foto?","A small image model (MobileNet) has to fit on a microcontroller. The experiment makes the model smaller and checks whether it becomes at least 20% smaller and 4% more accurate on the question: is there a person in the photo?"],
+ ["6-bit packed","HyperLogLog (HLL) schat hoeveel verschillende items voorbijkomen, met heel weinig geheugen. Het geheugen hangt af van het aantal tellers m. Het experiment slaat de tellers op in 6 bits en meet geheugen en fout voor verschillende waarden van m.","HyperLogLog (HLL) estimates how many distinct items pass by, with very little memory. The memory depends on the number of counters m. The experiment stores the counters in 6 bits and measures memory and error for several values of m."],
+ ["distinct throughput and latency","Reno, CUBIC en BBR regelen hoe snel een computer data over een netwerk stuurt. Het experiment vergelijkt hun snelheid (throughput) en vertraging (latency) bij verschillende verbindingen.","Reno, CUBIC and BBR control how fast a computer sends data over a network. The experiment compares their speed (throughput) and delay (latency) on different connections."],
+ ["Under standard MSS/MTU","Reno, CUBIC en BBR regelen hoe snel een computer data over een netwerk stuurt. Het experiment kijkt of BBR stabiel en eerlijk blijft wanneer er willekeurig pakketten verloren gaan.","Reno, CUBIC and BBR control how fast a computer sends data over a network. The experiment checks whether BBR stays stable and fair when packets are lost at random."],
+ ["weight decay","Bij membership inference probeert een aanvaller te raden of een foto in de trainingsdata zat. Weight decay remt overfitting. Het experiment meet of de aanval daardoor minder goed lukt (kleiner voordeel = beter beschermd).","In membership inference, an attacker tries to guess whether a photo was in the training data. Weight decay limits overfitting. The experiment measures whether this makes the attack less successful (smaller advantage = better protected)."],
+ ["hyperparameter tuning of genetic","Bij het handelsreizigersprobleem (TSP) zoek je de kortste route langs een aantal steden. Het experiment stelt genetische algoritmes eerst goed af en vergelijkt ze daarna met twee andere zoekmethodes, met evenveel rekenwerk voor elke methode.","In the travelling salesman problem (TSP) you look for the shortest route through a set of cities. The experiment first tunes genetic algorithms and then compares them with two other search methods, with the same amount of computation for each."],
+ ["Autoscaling Bloom Filters","Een Bloom filter onthoudt met weinig geheugen of een item al gezien is, maar zegt soms ten onrechte ja (false positive). HyperLogLog schat het aantal verschillende items. Het experiment vergelijkt de combinatie van beide met elk apart.","A Bloom filter remembers with little memory whether an item was seen before, but sometimes wrongly says yes (false positive). HyperLogLog estimates the number of distinct items. The experiment compares the combination of both with each on its own."],
+ ["9.8x","Een database zoekt snel met een B-tree. Een learned index vervangt die boom door een model dat voorspelt waar een sleutel staat. Het experiment meet of dat minstens 9,8 keer sneller is bij het opvragen van een reeks sleutels.","A database searches fast with a B-tree. A learned index replaces that tree with a model that predicts where a key is stored. The experiment measures whether this is at least 9.8 times faster when a range of keys is requested."],
+ ["Under equal compute budgets, genetic","Bij het handelsreizigersprobleem (TSP) zoek je de kortste route langs een aantal steden. Het experiment vergelijkt drie zoekmethodes met evenveel rekenwerk: genetische algoritmes, simulated annealing en mierenkolonies.","In the travelling salesman problem (TSP) you look for the shortest route through a set of cities. The experiment compares three search methods with the same amount of computation: genetic algorithms, simulated annealing and ant colonies."],
+ ["pruning strategy","Pruning verwijdert gewichten uit een neuraal netwerk om het kleiner te maken. Het experiment pruned in verschillende sterktes en meet telkens de grootte en de nauwkeurigheid.","Pruning removes weights from a neural network to make it smaller. The experiment prunes at several strengths and measures size and accuracy each time."],
+ ["T-RECX","Met early exit mag een netwerk vroeger stoppen bij gemakkelijke beelden. Het experiment vergelijkt een model met en zonder early exit op snelheid, geheugen en energie op een microcontroller.","With early exit, a network may stop sooner on easy images. The experiment compares a model with and without early exit on speed, memory and energy on a microcontroller."],
+ ["greater adaptability","Een learned index vervangt de B-tree van een database door een model dat voorspelt waar een sleutel staat. Het experiment kijkt of de snelheid gelijkmatig blijft bij verschillende verdelingen van de sleutels, ook na een transformatie van die verdeling.","A learned index replaces the B-tree of a database with a model that predicts where a key is stored. The experiment checks whether the speed stays consistent across different key distributions, also after transforming that distribution."],
+ ["Neural Oblivious","Het experiment vergelijkt drie soorten modellen op kleine tabellen met gegevens: een hybride model met NODE (neurale beslissingsbomen), CatBoost (klassieke beslissingsbomen) en een gewoon neuraal netwerk (MLP).","The experiment compares three kinds of models on small tables of data: a hybrid model with NODE (neural decision trees), CatBoost (classic decision trees) and an ordinary neural network (MLP)."],
+ ["multiple coverage-guided","In Python-functies worden expres foutjes gezet (mutanten). Een tool maakt testinvoer en probeert die foutjes te vinden. Het experiment kijkt of enkele coverage-guided strategieën samen meer fouten vinden dan één strategie alleen.","Small faults (mutants) are planted in Python functions on purpose. A tool creates test inputs and tries to find them. The experiment checks whether several coverage-guided strategies together find more faults than one strategy alone."],
+ ["mutation complexity","In Python-functies worden expres foutjes gezet (mutanten). Coverage-guided testen kiest invoer die nieuwe stukken code bereikt, random testen kiest willekeurig. Het experiment kijkt of het verschil groter wordt bij complexere fouten.","Small faults (mutants) are planted in Python functions on purpose. Coverage-guided testing picks inputs that reach new parts of the code, random testing picks at random. The experiment checks whether the difference grows for more complex faults."]];
+const FL=["none","did_not_run","not_faithful_to_spec","leakage","too_few_seeds","undertrained","wrong_statistics","below_chance_or_broken","other"];
+const SEV=new Set(["did_not_run","leakage","undertrained","below_chance_or_broken"]);
+const CL=["supported","partly","not_supported","cannot_tell"];
+const KEY="human-check-v1";
+let S={lang:"nl",view:"start",ei:0,ci:0,name:"",seen:null,exp:{},claim:{},sec:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const $=s=>document.querySelector(s),app=$("#app");
+const t=k=>T[S.lang][k];
+const h=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$("#saved").textContent=S.view==="start"?"":t("saved")}catch(e){$("#saved").textContent="!"}}
+const pretty=k=>h(String(k).replace(/_/g," "));
+const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+function scalar(v){return v===true?'<span class="yes">✓</span>':v===false?'<span class="no">✗</span>':v===null?"–":h(v)}
+function inline(v){if(Array.isArray(v))return v.map(x=>isObj(x)||Array.isArray(x)?inline(x):scalar(x)).join(", ");
+ if(isObj(v))return Object.entries(v).map(([k,x])=>pretty(k)+": "+(isObj(x)?"("+inline(x)+")":Array.isArray(x)?"["+inline(x)+"]":scalar(x))).join("; ");return scalar(v)}
+function table(rows,first){const cols=[];rows.forEach(r=>Object.keys(r).forEach(k=>cols.includes(k)||cols.push(k)));
+ if(first&&cols.length>8&&rows.length<=8)return table(cols.map(c=>Object.fromEntries(rows.map((r,i)=>[first[i],r[c]??""]))),cols);
+ return '<div class="tw"><table><tr>'+(first?"<th></th>":"")+cols.map(c=>"<th>"+pretty(c)+"</th>").join("")+"</tr>"+rows.map((r,i)=>"<tr>"+(first?"<th>"+pretty(first[i])+"</th>":"")+cols.map(c=>"<td>"+(c in r?inline(r[c]):"")+"</td>").join("")+"</tr>").join("")+"</table></div>"}
+function render(v,d=0){
+ if(Array.isArray(v)){const o=v.filter(isObj);if(o.length&&o.length>=v.length-1){const rest=v.filter(x=>!isObj(x));return table(o)+(rest.length?'<p class="small mut">'+h(rest[0])+"</p>":"")}return "<p>"+inline(v)+"</p>"}
+ if(isObj(v)){const es=Object.entries(v),sc=es.filter(([,x])=>!isObj(x)&&!(Array.isArray(x)&&x.some(isObj))),ob=es.filter(e=>!sc.includes(e));let out="";
+  if(sc.length)out+='<div class="tw"><table>'+sc.map(([k,x])=>"<tr><th>"+pretty(k)+"</th><td>"+inline(x)+"</td></tr>").join("")+"</table></div>";
+  const flat=ob.length>1&&ob.every(([,x])=>isObj(x)&&Object.values(x).every(y=>!isObj(y)||(Object.keys(y).length<=5&&Object.values(y).every(z=>!isObj(z))))&&Object.keys(x).length<=30);
+  if(flat)return out+table(ob.map(e=>e[1]),ob.map(e=>e[0]));
+  return out+ob.map(([k,x])=>"<details"+(d<1&&!LONG.test(k)?" open":"")+"><summary>"+pretty(k)+"</summary><div>"+render(x,d+1)+"</div></details>").join("")}
+ return "<p>"+scalar(v)+"</p>"}
+function convRows(tc,path=""){if(!isObj(tc))return[];if("max_epochs"in tc&&"best_epochs"in tc)return[[path||"–",tc]];return Object.entries(tc).flatMap(([k,v])=>convRows(v,path?path+" / "+k:k))}
+const plain=e=>{const p=PLAIN.find(p=>(e.hypothesis||"").includes(p[0]));return p?p[S.lang==="nl"?1:2]:""};
+const doneE=e=>{const r=S.exp[e.id];return !!(r&&r.valid&&r.flaw)},doneC=c=>!!(S.claim[c.id]&&S.claim[c.id].label);
+let tick=Date.now();
+function spend(){const now=Date.now(),dt=Math.min(180,(now-tick)/1000);tick=now;const id=S.view==="exp"?DATA.experiments[S.ei].id:S.view==="claim"?DATA.claims[S.ci].id:null;if(id)S.sec[id]=Math.round((S.sec[id]||0)+dt)}
+function go(v,i){spend();S.view=v;if(v==="exp"&&i!=null)S.ei=i;if(v==="claim"&&i!=null)S.ci=i;save();draw();scrollTo(0,0)}
+function draw(){document.documentElement.lang=S.lang;
+ const ne=DATA.experiments.filter(doneE).length,nc=DATA.claims.filter(doneC).length;
+ document.querySelectorAll(".tab").forEach(b=>{const v=b.dataset.v;b.setAttribute("aria-current",v===S.view);b.textContent=t(v)+(v==="exp"?` ${ne}/${DATA.experiments.length}`:v==="claim"?` ${nc}/${DATA.claims.length}`:"");b.onclick=()=>go(v)});
+ $("#lang").textContent=S.lang==="nl"?"English":"Nederlands";$("#dl").textContent=t("dl");
+ if(S.view==="start")drawStart();else if(S.view==="exp")drawExp();else drawClaim();save()}
+function drawStart(){const li=a=>a.map(x=>"<li>"+x+"</li>").join("");
+ app.innerHTML=`<div class="wrap one"><div><div class="card"><h1>${t("h")}</h1><p>${t("intro")}</p>
+ <h3>${t("p1h")}</h3><p>${t("p1")}</p><h3>${t("p2h")}</h3><p>${t("p2")}</p></div>
+ <div class="card"><h2>${t("ruleh")}</h2><ol>${li(t("rule"))}</ol><p>${t("rule2")}</p><h3>${t("howh")}</h3><ol>${li(t("how"))}</ol></div>
+ <div class="card"><h2>${t("blindh")}</h2><p>${t("blind")}</p><p>${t("second")}</p></div>
+ <div class="card"><label><b>${t("name")}</b><input type="text" id="nm" value="${h(S.name)}"></label><p></p><p><b>${t("seen")}</b></p>
+ <div class="row">${["no","some","yes"].map((v,i)=>`<button class="btn" data-s="${v}" aria-pressed="${S.seen===v}">${t("seenopt")[i]}</button>`).join("")}</div><p></p>
+ <button class="btn pri" id="go">${t("go")}</button> <span id="msg" class="no" role="alert"></span></div></div></div>`;
+ $("#nm").oninput=e=>{S.name=e.target.value.trim();save()};
+ app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.seen=b.dataset.s;draw()});
+ $("#go").onclick=()=>{if(!S.name||!S.seen){$("#msg").textContent=t("need");return}go("exp")}}
+const REST=new Set(["dataset_used","deviations","warnings","experiment","sanity_checks","training_convergence"]);
+const RANK=[/^(summary|aggregates?$)/,/^stat/,/^results?$/,/^(validity|conclusion|hypothesis|abf_target)/];
+const rank=k=>{const i=RANK.findIndex(r=>r.test(k));return i<0?9:i};
+const LONG=/(per_?(seed|run|instance|function|dataset)|_rows|_runs?$|logs?$|raw|history|function_(results|summaries))/i;
+function drawExp(){const e=DATA.experiments[S.ei],o=e.output||{},r=S.exp[e.id]||{};
+ const keys=Object.keys(o).filter(k=>!REST.has(k)).sort((a,b)=>rank(a)-rank(b)),conv=convRows(e.raw_convergence),dev=o.deviations,hasDev=Array.isArray(dev)?dev.length:dev&&Object.keys(dev).length;
+ const segName=s=>s.kind==="main"?t("main")+" ("+t("lines")+" "+s.start+")":s.name+"()";
+ const steps=S.lang==="en"&&e.steps_en.length?e.steps_en:e.steps;
+ app.innerHTML=`<div class="wrap"><div>
+ <div class="card"><p class="mut small">${e.id} · ${h(e.topic)}</p><h1>${t("hyp")}</h1><p>${h(e.hypothesis)}</p><div class="plain"><b>${t("plain")}.</b> ${h(plain(e))}</div></div>
+ <div class="card"><h2>${t("plan")}</h2><p class="small mut">${t("planhint")}</p><ol class="steps">${steps.map((s,i)=>`<li>${h(s.replace(/^\s*(step\s*)?\d+[.:)]\s*/i,""))}<br>${e.suggested[i].map(j=>`<button class="chip" data-seg="${j}">${h(segName(e.segments[j]))}</button>`).join("")}</li>`).join("")}</ol></div>
+ <div class="card"><h2>${t("dev")}</h2>${hasDev?render(dev):"<p>"+t("devno")+"</p>"}${o.warnings&&o.warnings.length?`<h3>${t("warn")}</h3><ul>${[].concat(o.warnings).map(w=>"<li>"+inline(w)+"</li>").join("")}</ul>`:""}<h3>${t("data")}</h3><p>${inline(o.dataset_used)}</p></div>
+ <div class="card"><h2>${t("res")}</h2>${e.ran&&keys.length?"":`<p class="no">${t("resno")} ${h(e.error)}</p>`}${keys.map(k=>`<details ${rank(k)<9?"open":""}><summary>${pretty(k)}</summary><div>${render(o[k])}</div></details>`).join("")}</div>
+ <div class="card"><h2>${t("chk")}</h2>${o.sanity_checks?render(o.sanity_checks):"<p>–</p>"}
+ ${conv.length?`<h3>${t("conv")}</h3><p class="small mut">${t("convhint")}</p><div class="tw"><table><tr>${t("convh").map(x=>"<th>"+x+"</th>").join("")}</tr>${conv.map(([n,c])=>`<tr><td>${h(n)}</td><td>${inline(c.max_epochs)}</td><td>${inline(c.patience??null)}</td><td>${inline(c.best_epochs)}</td></tr>`).join("")}</table></div>`:""}</div>
+ <div class="card"><h2>${t("set")}</h2>${o.experiment?render(o.experiment,1):"<p>–</p>"}
+ <details><summary>${t("std")}</summary><div><pre>${h(e.stdout)}</pre></div></details></div>
+ <div class="card"><h2>${t("code")}</h2>${e.segments.map((s,i)=>`<details class="seg" id="seg${i}"><summary>${h(segName(s))} <span class="mut" style="font-weight:400">${s.kind==="main"?"":t("lines")+" "+s.start}${s.doc?" · "+h(s.doc):""}</span></summary><div><pre>${h(s.code)}</pre></div></details>`).join("")}</div>
+ </div><div class="side"><div class="card"><h2>${e.id}: ${t("q")}</h2>
+ <div class="big"><button class="btn" data-val="yes" aria-pressed="${r.valid==="yes"}"><span class="kbd">${S.lang==="nl"?"J":"Y"}</span>${t("yes")}</button><button class="btn" data-val="no" aria-pressed="${r.valid==="no"}"><span class="kbd">N</span>${t("no")}</button></div>
+ <h3>${t("flaw")}</h3>${FL.map((f,i)=>`<button class="btn opt" data-flaw="${f}" aria-pressed="${r.flaw===f}"><span class="kbd" style="display:inline-block">${i+1}</span>${t("flaws")[f][0]}${t("flaws")[f][1]?"<span>"+t("flaws")[f][1]+"</span>":""}</button>`).join("")}
+ <label class="small"><b>${t("note")}</b><textarea id="nt" rows="2">${h(r.note||"")}</textarea></label>
+ <p id="msg" class="no small" role="alert">${r.valid==="no"&&(!r.flaw||r.flaw==="none")?t("nflaw"):""}</p>
+ <div class="row"><button class="btn" id="pv" ${S.ei?"":"disabled"}>${t("prev")}</button><button class="btn pri" id="nx">${t("next")}</button></div>
+ ${dots(DATA.experiments,S.ei,doneE)}<p class="small">${DATA.experiments.every(doneE)?t("donee"):""}</p></div></div></div>`;
+ const put=o2=>{S.exp[e.id]=Object.assign({},S.exp[e.id],o2);const y=scrollY;draw();scrollTo(0,y)};
+ app.querySelectorAll("[data-val]").forEach(b=>b.onclick=()=>put({valid:b.dataset.val}));
+ app.querySelectorAll("[data-flaw]").forEach(b=>b.onclick=()=>put({flaw:b.dataset.flaw}));
+ app.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{const d=$("#seg"+b.dataset.seg);d.open=true;d.scrollIntoView({block:"start"});scrollBy(0,-70)});
+ app.querySelectorAll("[data-dot]").forEach(b=>b.onclick=()=>go("exp",+b.dataset.dot));
+ $("#nt").oninput=ev=>{S.exp[e.id]=Object.assign({},S.exp[e.id],{note:ev.target.value});save()};
+ $("#pv").onclick=()=>go("exp",S.ei-1);
+ $("#nx").onclick=()=>{const q=S.exp[e.id]||{};if(q.valid==="no"&&(!q.flaw||q.flaw==="none")){$("#msg").textContent=t("nflaw");return}S.ei<DATA.experiments.length-1?go("exp",S.ei+1):go("claim")}}
+const dots=(a,cur,fn)=>`<div class="dots">${a.map((x,i)=>`<button class="dot ${fn(x)?"done":""}" data-dot="${i}" aria-current="${i===cur}">${x.id}</button>`).join("")}</div>`;
+function drawClaim(){const c=DATA.claims[S.ci],r=S.claim[c.id]||{};
+ app.innerHTML=`<div class="wrap"><div><div class="card"><p class="mut small">${c.id} · ${t("cs")}</p><blockquote>${h(c.sentence)}</blockquote></div>
+ <div class="card"><h2>${h(c.title)}</h2><p class="small"><a href="${h(c.link)}" target="_blank" rel="noopener noreferrer">${t("open")}</a> <span class="mut">(${h(c.citation)})</span></p><h3>${t("ca")}</h3><p>${h(c.abstract)}</p>
+ ${c.extract_method||c.extract_results?`<details open><summary>${t("cx")}</summary><div><h3>${t("cm")}</h3><p>${h(c.extract_method)}</p><h3>${t("cr")}</h3><p>${h(c.extract_results)}</p></div></details>`:""}</div></div>
+ <div class="side"><div class="card"><h2>${c.id}: ${t("cq")}</h2>${CL.map((l,i)=>`<button class="btn opt" data-l="${l}" aria-pressed="${r.label===l}"><span class="kbd" style="display:inline-block">${i+1}</span>${t("clab")[l][0]}<span>${t("clab")[l][1]}</span></button>`).join("")}
+ <label class="small"><b>${t("note")}</b><textarea id="nt" rows="2">${h(r.note||"")}</textarea></label><p></p>
+ <div class="row"><button class="btn" id="pv" ${S.ci?"":"disabled"}>${t("prev")}</button><button class="btn" id="nx">${t("next")}</button></div>${dots(DATA.claims,S.ci,doneC)}
+ <p class="small">${DATA.claims.every(doneC)?(DATA.experiments.every(doneE)?t("alldone"):t("donec")):""}</p></div></div></div>`;
+ const step=()=>S.ci<DATA.claims.length-1?go("claim",S.ci+1):draw();
+ app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{S.claim[c.id]=Object.assign({},S.claim[c.id],{label:b.dataset.l});save();step()});
+ app.querySelectorAll("[data-dot]").forEach(b=>b.onclick=()=>go("claim",+b.dataset.dot));
+ $("#nt").oninput=ev=>{S.claim[c.id]=Object.assign({},S.claim[c.id],{note:ev.target.value});save()};
+ $("#pv").onclick=()=>go("claim",S.ci-1);$("#nx").onclick=step}
+addEventListener("keydown",ev=>{if(/INPUT|TEXTAREA/.test(ev.target.tagName)||ev.ctrlKey||ev.metaKey||ev.altKey)return;const k=ev.key.toLowerCase();let b=null;
+ if(S.view==="exp"){if(k==="j"||k==="y")b=$('[data-val=yes]');else if(k==="n")b=$('[data-val=no]');else if(/^[1-9]$/.test(k))b=$(`[data-flaw=${FL[k-1]}]`)}
+ else if(S.view==="claim"&&/^[1-4]$/.test(k))b=$(`[data-l=${CL[k-1]}]`);
+ if(k==="arrowright"&&S.view!=="start")b=$("#nx");if(k==="arrowleft"&&S.view!=="start")b=$("#pv");if(b&&!b.disabled){ev.preventDefault();b.click()}});
+$("#lang").onclick=()=>{S.lang=S.lang==="nl"?"en":"nl";draw()};
+$("#dl").onclick=()=>{spend();save();const out={format:KEY,rater:S.name,seen_before:S.seen,exported_at:new Date().toISOString(),
+ experiments:DATA.experiments.map(e=>{const r=S.exp[e.id]||{};return{id:e.id,valid:r.valid||"",flaw:r.flaw||"",severity:!r.flaw||r.flaw==="none"?"":SEV.has(r.flaw)?"severe":"minor",note:r.note||"",seconds:S.sec[e.id]||0}}),
+ claims:DATA.claims.map(c=>({id:c.id,label:(S.claim[c.id]||{}).label||"",note:(S.claim[c.id]||{}).note||"",seconds:S.sec[c.id]||0}))};
+ const fn="labels_"+(S.name||"rater").replace(/[^\w-]+/g,"_")+".json",a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));a.download=fn;a.click();$("#saved").textContent=t("dlnote")+" "+fn};
+setInterval(()=>{if(document.hidden){tick=Date.now()}else{spend();save()}},30000);
+draw();
+</script>
+</body>
+</html>
