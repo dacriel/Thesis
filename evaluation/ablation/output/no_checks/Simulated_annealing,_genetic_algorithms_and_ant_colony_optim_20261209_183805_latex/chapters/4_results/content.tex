@@ -1,0 +1,154 @@
+\chapter{Results}
+
+This chapter reports the outcomes of the 3 experiments in the order in which they were executed; their interpretation follows in the Discussion.
+
+\section{Experiment 1: TSP metaheuristics under equal budgets}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{lllllll}
+\hline
+Condition & Mean Distance & Standard Deviation & Difference to GA & p-value & Adjusted p-value & Significant \\
+\hline
+SA & 7631.8 & 102.94 & 258.7 & 0.0207 & 0.05 & True \\
+ACO & 7659.2 & 84.36 & 231.3 & 0.00506 & 0.025 & True \\
+GA & 7890.5 & 226.28 & - & - & - & - \\
+\hline
+\end{tabular}
+\end{center}
+
+The results of Experiment 1 are summarized in the table, which presents the performance of the three metaheuristic algorithms, Simulated Annealing (SA), Genetic Algorithm (GA), and Ant Colony Optimization (ACO), on the Traveling Salesman Problem under equal computing constraints. The primary quality metric, mean tour length, indicated that SA achieved the shortest average distance of 7631.8 with a standard deviation of 102.94, followed closely by ACO with a mean distance of 7659.2 and a standard deviation of 84.36. In contrast, the GA exhibited a considerably higher mean distance of 7890.5 and a standard deviation of 226.28.
+
+Statistical analysis was performed using paired t-tests, comparing GA to the other two algorithms. The results demonstrated that GA's mean tour length differed significantly from that of the other algorithms. Specifically, the difference between GA and SA was 258.7, with a p-value of 0.0207, which remained significant after Holm-Bonferroni adjustment with a threshold of 0.05. Similarly, GA's mean tour length was also significantly worse than ACO's, with a difference of 231.3 and a p-value of 0.00506, which was significant under the Holm-adjusted threshold of 0.025. These results led to the rejection of the hypothesis that genetic algorithms outperform simulated annealing and ant colony optimization in this scenario.
+
+\subsection{Statistical tests and sanity checks}
+
+During Experiment 1, the performance of genetic algorithms (GA) was tested against simulated annealing (SA) and ant colony optimization (ACO) under equal computational budgets for solving the Traveling Salesman Problem using the berlin52 dataset. The hypothesis that GA would outperform SA and ACO was rigorously tested and ultimately rejected.
+
+Initially, GA did not achieve the best solution quality under the given budget, yielding an average tour length of 7822.7 when compared to 7686.6 for SA and 7704.8 for ACO, with paired t-tests revealing no significant advantage for GA (GA\_vs\_SA p=0.1597, GA\_vs\_ACO p=0.0813). In a second quality round, refined fidelity showed that under an equal compute time of 8 seconds per run (using 10 seeds), GA's mean tour length increased to 7890.5, compared against 7631.8 for SA and 7659.2 for ACO. The statistically significant differences indicated that GA was inferior to both SA (p=0.0207) and ACO (p=0.00506) after Holm-Bonferroni corrections.
+
+The experiment's judge confirmed these findings, rejecting the hypothesis as GA performed worse in average solution quality. Furthermore, the sanity checks were conducted to ensure test fairness and validity. All algorithms passed these checks, indicating fairness in compute time (no runs exceeded the evaluation cap) and minimal convergence improvements, verifying each algorithm's capability to improve beyond baseline performance (9375.58). Overall, these results robustly concluded that GA did not have the superior performance as initially hypothesized.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis proposed in Experiment 1 posited that genetic algorithms (GA) would outperform simulated annealing (SA) and ant colony optimization (ACO) when subjected to equal compute budgets in solving the Traveling Salesman Problem using the TSPLIB berlin52 dataset. The hypothesis was ultimately rejected. In rounds of testing, where each algorithm was given 8 seconds per run over 10 seeds, GA yielded a mean tour length of 7890.5, compared to 7631.8 for SA and 7659.2 for ACO, demonstrating poorer solution quality. Statistical analysis further confirmed the rejection, as paired t-tests showed GA performed significantly worse than both SA (p=0.0207) and ACO (p=0.00506), surpassing the Holm-Bonferroni adjusted significance thresholds. Thus, the evidence clearly contradicted the initial hypothesis, as GA was not superior in this controlled setting.
+
+\section{Experiment 2: TSP GA tuning vs SA ACO}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllll}
+\hline
+Condition & Mean Distance & Standard Deviation & Mean Difference to Reference & p-value (Holm adjusted) & Effect size (mean gap \%) \\
+\hline
+GA\_tuned & 7781.3 & 170.48 & - & - & - \\
+SA & 7772.1 & 207.17 & 9.2 & 0.8941 & 0.1184\% \\
+ACO & 7634.6 & 85.55 & 146.7 & 0.1236 & 1.9215\% \\
+GA\_default & 7835.2 & 221.30 & -53.9 & 0.2398 & - \\
+\hline
+\end{tabular}
+\end{center}
+
+In Experiment 2, the Genetic Algorithm (GA) with hyperparameter tuning (GA\_tuned) was evaluated against Simulated Annealing (SA), Ant Colony Optimization (ACO), and an untuned GA reference (GA\_default) for solving the Traveling Salesman Problem using the TSPLIB berlin52 dataset.
+
+GA\_tuned achieved a mean tour length of 7781.3 with a standard deviation of 170.48. In comparison, SA achieved a mean distance of 7772.1 with a standard deviation of 207.17, while ACO reached a mean distance of 7634.6 and a standard deviation of 85.55. The untuned GA\_default condition resulted in a mean distance of 7835.2 with a standard deviation of 221.30.
+
+The mean difference between GA\_tuned and SA was 9.2, with a Holm-adjusted p-value of 0.8941. This difference was not statistically significant, indicating that the performance of GA\_tuned relative to SA was comparable, with a mean gap of 0.1184\%. For the comparison of GA\_tuned versus ACO, the mean difference was 146.7, with a Holm-adjusted p-value of 0.1236; this difference was also not statistically significant, representing a mean gap of 1.9215\%.
+
+Additionally, when comparing GA\_tuned with the untuned GA\_default, the mean difference was -53.9, with a raw p-value of 0.2398 from an exploratory paired t-test, suggesting an improvement in GA\_tuned over its default configuration. Overall, findings from this experiment confirm that the systematic hyperparameter tuning of GA results in solution quality comparable to SA and ACO under equivalent computational budgets, as the hypothesis anticipated.
+
+\subsection{Statistical tests and sanity checks}
+
+In Experiment 2, systematic hyperparameter tuning was applied to genetic algorithms (GA) aiming to achieve comparable solution quality to simulated annealing (SA) and ant colony optimization (ACO) for the Traveling Salesman Problem. The TSPLIB berlin52 dataset was used, featuring 52 cities with rounded EUC\_2D distances.
+
+The experiment underwent one execution attempt of the possible six, with two quality rounds achieving fully faithful fidelity. The mean tour lengths for GA\_tuned, SA, and ACO were 7781.3, 7772.1, and 7634.6, respectively. The paired t-tests indicated that the differences in performance between GA\_tuned and SA (mean diff +9.2, Holm p=0.8941) and between GA\_tuned and ACO (mean diff +146.7, Holm p=0.1236) were not statistically significant.
+
+The hypothesis that GA\_tuning would yield comparable results to SA and ACO was confirmed, with the judge noting small mean gaps (0.1184\% against SA and 1.9215\% against ACO) without significant statistical differences after Holm correction. All primary algorithms passed a fairness sanity check, adhering to runtime closeness within 0.20 seconds of the 8.0-second budget, and the convergence sanity check was also passed for all algorithms, demonstrating improvements from B to 2B within the required thresholds.
+
+GA hyperparameter tuning employed a systematic random search with 16 configurations, using a tuning random seed of 2026. The selected tuning configuration yielded a mean distance of 7651.0 on tuning seeds. Statistical exploration revealed that GA\_tuned marginally outperformed the GA\_default configuration, evidenced by a mean difference of -53.9, though this difference was not statistically significant (p=0.2398).
+
+In summary, the trial confirmed the hypothesis, showing that systematic hyperparameter tuning of GA can produce solution quality on par with SA and ACO when confined to similar computational budgets.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis proposed that systematic hyperparameter tuning of genetic algorithms (GAs) could achieve comparable solution quality to simulated annealing (SA) and ant colony optimization (ACO) under similar compute budgets for the Traveling Salesman Problem. The experimental results from Experiment 2 supported this hypothesis. The mean tour length for the tuned GA was 7781.3, while SA and ACO achieved 7772.1 and 7634.6, respectively. The GA\_tuned was only 0.1184\% worse than SA and 1.9215\% worse than ACO, with paired t-tests confirming that the differences were statistically insignificant after Holm correction (p=0.8941 for SA and p=0.1236 for ACO). Thus, within the parameters of this setup, the hypothesis was confirmed.
+
+\section{Experiment 3: TSP metaheuristics under equal budgets}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllllll}
+\hline
+Condition & Mean Distance & Standard Deviation & Min Distance & Max Distance & Mean Difference to ACO-LS & Holm-adjusted p-value & Significantly Better vs. ACO-LS \\
+\hline
+ACO & 7634.6 & 85.55 & 7542.0 & 7780.0 & +56.4 & 0.1263 & No \\
+ACO-LS & 7578.2 & 58.47 & 7542.0 & 7674.0 &  &  &  \\
+GA & 7840.4 & 234.58 & 7542.0 & 8177.0 & +262.2 & 0.0172 & Yes \\
+SA & 7743.8 & 123.15 & 7542.0 & 7900.0 & +165.6 & 0.0039 & Yes \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 3 investigated the effects of incorporating local search techniques into ant colony optimization (ACO) when applied to the Traveling Salesman Problem, within the constraint of equal computational budgets. The primary objective was to assess improvements in solution quality and convergence speed brought by these techniques. Testing was conducted using the TSPLIB benchmark 'berlin52', focusing on four different algorithmic conditions: standard ACO, enhanced ACO with local search (ACO-LS), genetic algorithms (GA), and simulated annealing (SA).
+
+The best average performance in terms of solution quality, as measured by mean tour length, was achieved by ACO-LS, which recorded a mean distance of 7578.2 with a standard deviation of 58.47. ACO-LS outperformed the standalone ACO setup, which had a mean distance of 7634.6, but this improvement was not statistically significant after Holm adjustment (p-value = 0.1263). Therefore, no significant superiority was confirmed in comparison to ACO for ACO-LS.
+
+In contrast, ACO-LS demonstrated statistically significant improvements over GA and SA, with Holm-adjusted p-values of 0.0172 and 0.0039, respectively. The mean difference in tour length compared to GA was 262.2, and 165.6 when compared to SA, indicating ACO-LS's superiority in generating shorter tours. Across all configurations, the main-run results consistently identified ACO-LS as the method yielding the optimal mean distance, further supporting the hypothesis of enhanced performance with local search integration, particularly against GA and SA.
+
+\subsection{Statistical tests and sanity checks}
+
+Experiment 3 investigated whether the integration of local search techniques into ant colony optimization (ACO-LS) enhances solution quality and convergence speed for the Traveling Salesman Problem compared to standalone approaches. The hypothesis was partially confirmed. ACO-LS demonstrated superior mean distance results at 7578.2 compared to ACO, GA, and SA with mean distances of 7634.6, 7840.4, and 7743.8, respectively. This translated to significant improvements over GA (p-value Holm-corrected = 0.0172) and SA (p-value Holm-corrected = 0.0039), but not significantly better than ACO (p-value Holm-corrected = 0.1263).
+
+The experiment utilized the TSPLIB berlin52 dataset with shared seeds for consistency across runs. Tuning of ACO-LS involved parameters such as a local search probability of 0.3 and 16 local search tries, selected via systematic random search. In terms of convergence speed, ACO-LS was not uniformly superior, as indicated by its time-to-1\% of final best at 1.86 seconds, which was not the fastest among the algorithms tested. Convergence checks and compute fairness sanity checks were completed successfully, underscoring the reliability of the execution.
+
+Overall, while ACO-LS showed improvements in quality, it did not uniformly excel in convergence speed metrics relative to other algorithms, namely ACO and GA. All algorithms adhered to the equal compute budget limit, and none reached the evaluation cap during the runs, ensuring fair comparisons as confirmed by the successful sanity checks.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis posited that incorporating local search techniques into ant colony optimization (ACO) would enhance both solution quality and convergence speed in solving the Traveling Salesman Problem. The evaluation confirmed this hypothesis partially. ACO with local search (ACO-LS) achieved the best mean distance of 7578.2 compared to ACO alone, which had a mean distance of 7634.6. Although the difference between ACO-LS and ACO was not statistically significant (p=0.1263), ACO-LS significantly outperformed both genetic algorithms (GA) and simulated annealing (SA), with p-values of 0.0172 and 0.0039, respectively. Nevertheless, ACO-LS did not uniformly excel in convergence speed metrics, as it was not the fastest among the competing algorithms. Consequently, the hypothesis was deemed partially confirmed, meeting the quality component but lacking conclusive evidence on convergence speed superiority.
+
+\section{Overview across experiments}
+
+\begin{center}
+\begin{tabular}{lllll}
+\hline
+Experiment & Hypothesis & Data Setup & Main Outcome & Verdict \\
+\hline
+Experiment 1 & GA outperforms SA and ACO under equal compute budgets & TSPLIB berlin52 with 52 cities, 8s/run, 10 seeds & GA had higher mean solution quality (7890.5) than SA (7631.8) and ACO (7659.2), statistically significant & Rejected \\
+Experiment 2 & GA tuning results in solution quality comparable to SA and ACO & TSPLIB berlin52, 52 cities, 8s/run, 10 seeds & Tuned GA (7781.3) was comparable to SA (7772.1) and ACO (7634.6), with non-significant differences & Confirmed \\
+Experiment 3 & Inclusion of local search in ACO leads to superior quality and speed & TSPLIB berlin52, 52 cities, 8s/run, 10 runs & ACO-LS had superior solution quality (7578.2) compared to standalone GA (7840.4) and SA (7743.8) & Partially confirmed \\
+\hline
+\end{tabular}
+\end{center}
+
+The experiments investigating metaheuristic approaches for solving the Traveling Salesman Problem (TSP) all utilized the TSPLIB berlin52 dataset, consisting of 52 cities with rounded Euclidean distances. Each experiment was conducted under similar conditions with an 8-second compute budget. However, despite the similarity in their setup, the outcomes varied.
+
+In Experiment 1, the hypothesis that genetic algorithms (GA) outperform simulated annealing (SA) and ant colony optimization (ACO) under equal compute budgets was rejected. GA produced inferior mean tour lengths, with significant differences established in favor of SA and ACO.
+
+Experiment 2 assessed the impact of hyperparameter tuning on GA's performance. With adjustments, the GA's mean solution quality was almost on par with both SA and ACO. The small differences observed were statistically insignificant, leading to the hypothesis being confirmed.
+
+Experiment 3 explored whether integrating local search techniques with ACO could enhance performance. For solution quality, ACO with local search (ACO-LS) showed superiority over GA and SA, achieving the best mean distance. The hypothesis was partially confirmed as convergent speed advantages of ACO-LS compared to other methods were not consistently evident.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp1.png}
+\caption{Experiment 1: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp2.png}
+\caption{Experiment 2: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:2}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp3.png}
+\caption{Experiment 3: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:3}
+\end{figure}

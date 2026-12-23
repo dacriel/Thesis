@@ -1,0 +1,9 @@
+\chapter{Conclusion}
+
+This research aimed to understand how different TCP congestion control algorithms—Reno, CUBIC, and BBR—perform under varying bandwidth-delay products and random loss conditions in a discrete-event simulation. Across the three experiments, findings indicate that BBR consistently achieves higher throughput relative to Reno and CUBIC. However, this is accompanied by a trade-off with significantly increased latency. These results collectively confirm that while BBR is effective in maximizing throughput, its latency implications make it less ideal regarding overall fairness in network performance.
+
+The primary contribution of this research is the elucidation of the throughput-latency trade-off inherent in BBR in controlled network conditions, offering valuable insights for developers and researchers aiming to optimize TCP performance under various constraints.
+
+A major limitation identified is the reliance on a discrete-event simulation instead of real-world deployment or advanced emulation tools—owing to environmental constraints—limiting the external validity of our results. Additionally, the structural infeasibility of executing certain planned configurations within the sandbox limited the exploration to synthetic data.
+
+For future research, it is recommended to repeat the study using real Linux kernel implementations of BBR within an environment where administrative permissions are available to effectively utilize Mininet and realistic networking tools such as \texttt{tc}. Extending the scope to include multi-flow scenarios and evaluating fairness metrics more comprehensively would provide deeper insights into the practical impacts of these algorithms. Further, validating the simulation results with real-world data would be essential to enhance confidence in the findings from this study.

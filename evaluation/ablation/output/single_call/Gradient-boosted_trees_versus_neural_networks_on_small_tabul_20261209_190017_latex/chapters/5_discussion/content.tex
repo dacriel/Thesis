@@ -1,0 +1,25 @@
+\chapter{Discussion}
+
+\subsection{Overarching Research Question}
+
+The central research question of this study, "How do gradient-boosted trees compare to neural networks in terms of performance and computational efficiency on small tabular datasets?" has been illuminated through three experiments. Across these experiments, it was observed that both gradient-boosted trees (specifically CatBoost) and neural networks (in the form of Multilayer Perceptrons [MLPs] and Neural Oblivious Decision Ensembles [NODE]) exhibit unique strengths. Experiment 1 revealed a non-conclusive advantage for CatBoost over MLPs in terms of logloss, while Experiment 2 confirmed that increasing the number of seeds from 5 to 30 significantly enhanced statistical power, helping to detect significant differences that were undetectable earlier. Finally, Experiment 3 demonstrated that NODE outperformed both CatBoost and MLPs in accuracy, a testament to the potential benefits of hybrid models when combining both methodologies. This suggests that while GBTs and certain neural network architectures each have their own advantages, hybrid models hold promise for optimizing performance on small tabular datasets.
+
+\subsection{Connection to Literature and Experiment Cross-validation}
+
+The literature review highlights the potential of GBTs, particularly CatBoost, in efficiently handling categorical data and achieving robust predictive performance (Prokhorenkova et al., 2017). This aligns with Experiment 1, where CatBoost achieved lower mean logloss compared to MLPs, albeit not statistically significantly, echoing the literature’s emphasis on CatBoost's robustness on small datasets. Kadra et al. (2021) emphasize the potential of well-tuned MLPs to compete with GBDTs, yet our findings in Experiment 1 did not confirm such a dominance, suggesting room for more nuanced tuning as echoed by the literature.
+
+Regarding statistical power, the findings of Experiment 2 resonate with those of Hollmann et al. (2022) who documented the critical role of dataset size and seed variability in performance outcomes, emphasizing the significance of statistical power in detecting model differences. By augmenting the number of seeds, the experiment significantly leveraged statistical power, in line with methods prescribed by Anghel et al. (2018) for large-scale comparison robustness.
+
+Experiment 3's successful demonstration of NODE's capabilities reiterates Sergei et al. (2019)'s narrative that NODE can outdo classical models like CatBoost and XGBoost under certain conditions. The hybrid nature demonstrates the progression from traditional ML methodologies to more integrated, sophisticated models, matching Somvanshi et al. (2024)’s survey observations.
+
+\subsection{Limitations}
+
+Several limitations must be acknowledged. Firstly, the scope of this study was limited to synthetic datasets for Experiments 2 and 3, potentially affecting generalizability to real-world scenarios. Moreover, the exploration was constrained by a limited hyperparameter space across models, possibly impacting the perception of "well-tuned" performance—particularly for MLPs which might benefit from broader parameter exploration. Additionally, the use of only one real dataset in Experiment 1 limits the breadth of application across "small tabular datasets." These limitations suggest a prototype stage of investigation, recommending cautious interpretation of the results in broader contexts.
+
+\subsection{Recommendations for Future Research}
+
+Given the findings and limitations, several avenues are suggested for future research. First, expanding the study across multiple datasets, particularly real-world ones, is crucial to validate the results' applicability and generalizability. Secondly, extending hyperparameter searches for MLPs and NODEs could yield optimized performance insights beyond current configurations. Additionally, conducting non-parametric paired tests (e.g., Wilcoxon tests) alongside traditional t-tests could offer a more robust statistical analysis framework, especially in small sample settings. Future studies should also consider nested cross-validation or independent tuning sets to minimize any tuning biases and improve the robustness of model comparisons.
+
+Moreover, the NODE model demonstrated promising results, especially in its hybrid form, warranting further exploration into different architectures and their optimizations. To increase robustness and reduce overfitting risks, using varied datasets and including more robust error metrics beyond accuracy and logloss, such as calibration scores, could provide a more comprehensive examination of model performance.
+
+In sum, while this study confirms the potential of hybrid models like NODE as competitive alternatives to classical and straightforward neural networks and GBTs on small tabular datasets, further explorations into diverse settings and optimizations remain essential to advancing these findings into practical, generalizable insights.

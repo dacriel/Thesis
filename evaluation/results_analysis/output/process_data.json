@@ -1,0 +1,4127 @@
+[
+ {
+  "run": 1,
+  "short": "Bloom filters & HyperLogLog",
+  "topic": "Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality estimation on streaming data",
+  "run_id": "20261029_002416_Accuracy-memory_trade-offs_of_Bloom_filter_variants_and_Hype",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 1.9384,
+   "Programme and design": 0.1212,
+   "Agent (execution)": 2.7223,
+   "Judge and director": 0.5874,
+   "Writing": 2.2079,
+   "Grading": 0.2023
+  },
+  "cost_eur_total": 6.69,
+  "cost_usd_by_call_stage": {
+   "Agent (execution)": {
+    "code_generation": 2.7223
+   },
+   "Judge and director": {
+    "interpretation": 0.5712,
+    "research_director": 0.0162
+   },
+   "Programme and design": {
+    "experiment_design": 0.0649
+   },
+   "Writing": {
+    "thesis_facts": 0.2012,
+    "thesis_writing": 1.0552,
+    "thesis_checks": 1.0008
+   },
+   "Grading": {
+    "grading": 0.2023
+   }
+  },
+  "hours_by_group": {
+   "Literature": 0.122,
+   "Programme and design": 0.011,
+   "Agent (execution)": 4.591,
+   "Judge and director": 0.112,
+   "Writing": 0.075,
+   "Grading": 0.005
+  },
+  "llm_calls_by_stage": {
+   "code_generation": 84,
+   "interpretation": 7,
+   "research_director": 2,
+   "experiment_design": 4,
+   "thesis_facts": 3,
+   "thesis_writing": 100,
+   "thesis_checks": 76,
+   "grading": 2
+  },
+  "tokens_total": 3551928,
+  "literature": {
+   "n_papers": 14,
+   "n_subsections": 5,
+   "n_subsections_dropped": 0,
+   "papers_per_subsection": {
+    "Standard Bloom Filter and HyperLogLog": 5,
+    "Variations and Enhancements of Bloom Filters": 5,
+    "Improved HyperLogLog Techniques": 5,
+    "Trade-offs in Streaming Data Applications": 5,
+    "Empirical Studies of Bloom Filters and HyperLogLog": 3
+   },
+   "n_candidates_scored": 164,
+   "pct_full_text": 92.9,
+   "pct_peer_reviewed": 64.3,
+   "pct_initially_flagged": 50.0,
+   "n_repaired": 6,
+   "pct_unreliable": 7.1,
+   "extraction_words_mean": 299,
+   "extraction_words_min": 176,
+   "quotes_kept": 22,
+   "quotes_removed": 18,
+   "key_numbers_kept": 39,
+   "key_numbers_removed": 7,
+   "seminal_proposed": 10,
+   "seminal_verified": 2,
+   "seminal_not_found": 6,
+   "seminal_metadata_mismatch": 2,
+   "seminal_in_review": 1
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.446,
+      "cost_usd": 0.2771,
+      "success": true,
+      "tool_calls": 13,
+      "explore_calls": 5,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "enkel kleine afwijkingen die de conclusie niet raken",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 0
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "adapted",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.295,
+      "cost_usd": 0.3135,
+      "success": true,
+      "tool_calls": 9,
+      "explore_calls": 5,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 1 deels afwijkend: trailing-zero rho i.p.v. leading-zero', \"Stap 2 deels: 'zelfde proces als experiment 1' niet aantoonbaar\"]",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 2,
+      "round": 0
+     },
+     {
+      "duration_h": 0.36,
+      "cost_usd": 0.2815,
+      "success": true,
+      "tool_calls": 9,
+      "explore_calls": 5,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "enkel kleine afwijkingen die de conclusie niet raken",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.267,
+      "cost_usd": 0.4183,
+      "success": true,
+      "tool_calls": 6,
+      "explore_calls": 5,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "impact niet beoordeeld voor elke afwijking (5 van 6)",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 2,
+      "gaps_affecting_conclusion": 4,
+      "round": 0
+     },
+     {
+      "duration_h": 2.113,
+      "cost_usd": 0.9511,
+      "success": true,
+      "tool_calls": 24,
+      "explore_calls": 12,
+      "explore_failed": 2,
+      "killed": 1,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 4 slechts gedeeltelijk: gereconstrueerde exp2-stream i.p.v. extern exp2-artefact', 'Niet-gemelde afwijking: vaste 2GB systeemgeheugen-aanname voor 0.5%-target']",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 1
+     },
+     {
+      "duration_h": 1.111,
+      "cost_usd": 0.4808,
+      "success": true,
+      "tool_calls": 17,
+      "explore_calls": 5,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 2 slechts gedeeltelijk: target-FPR validatie met 1.5%-tolerantie en niet strikt gehaald door standalone op vroege checkpoints', 'Niet-gemelde afwijking: verschillende ABF-hyperparameters per conditie (assist_mode-afhankelijk)']",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 2
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "adapted",
+    "rationale": "Het initiële experiment toonde aan dat de geheugenclaim van ~1.5 KB slechts geldig is voor een bepaalde configuratie (m=1024). De beperkingen in theoretische verklaringen voor RSE bij m=16384 suggereren dat statistische power en geheugenmetingstechniek verbetering nodig hebben. Door een 6-bit packed-registerimplementatie te maken, kunnen we aanvullende inzichten krijgen over waarom de 1.5 KB niet overal werd bereikt."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "next_planned",
+    "rationale": "The previous experiments primarily focused on evaluating the HyperLogLog variants, revealing important insights into the accuracy and memory efficiency for these methods. However, the evaluation of Bloom filter variants and their combined impact with HyperLogLog in terms of false positives and cardinality estimation is yet to be tested, which directly relates to the overarching research question."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 54,
+   "sections_with_problems_before_repair": 35,
+   "sections_with_remaining_problems": [
+    "discussion.answer",
+    "discussion.interpretation",
+    "discussion.process",
+    "method.design",
+    "method.exp1.data",
+    "method.exp2.execution",
+    "method.exp3.evaluation",
+    "results.exp1.checks",
+    "results.exp1.verdict",
+    "results.exp2.checks",
+    "results.exp2.main",
+    "results.exp2.verdict",
+    "results.exp3.checks",
+    "results.exp3.main",
+    "results.exp3.verdict",
+    "results.overview"
+   ],
+   "remaining_problems": {
+    "method.exp1.data": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 4,000,000"
+    ],
+    "method.design": [
+     "Citations that are not allowed here (only the listed papers may be cited, in the given form): Flajolet et al. (2007)"
+    ],
+    "method.exp3.evaluation": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.024375"
+    ],
+    "results.exp1.verdict": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The experimental results for m=1024 (RSE of 0.03190 vs theoretical 0.03250; memory usage 1216 bytes) confirmed the hypothesis with respect to both error and memory criteria.\""
+    ],
+    "method.exp2.execution": [
+     "\"The first and final quality round was reported in this thesis\": This is internally and factually inconsistent with the recorded process: there were two quality rounds (0 and 1), so the reported round cannot be both \"first\" and \"final\". Fix: State explicitly that round 1 (the final round) is the one reported in the thesis, and (optionally) note that round 0 had the same verdict.",
+     "\"an output warning indicated that Step 9 failed for m values greater than 2048, exceeding the 1.5KB memory claim in those cases\": This reports experiment outcome content (memory-claim result) in a subsection that should focus on execution/fidelity/deviations and explicitly says not to report final results themselves. Fix: Keep this as a process limitation only (e.g., \"an output warning was raised for Step 9\") without restating the substantive memory-result conclusion."
+    ],
+    "results.exp2.verdict": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The results of Experiment 2 partially confirmed this hypothesis.\""
+    ],
+    "results.exp1.checks": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"This led to the hypothesis being partially confirmed.\""
+    ],
+    "results.overview": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"| Experiment    | Hypothesis                                    | Data Setup                                | Main Outcome                                                                             |\""
+    ],
+    "results.exp3.verdict": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The judge's verdict on the hypothesis was 'partially confirmed'.\""
+    ],
+    "results.exp2.main": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The results partially confirmed the hypothesis: the 6-bit packed-register implementation provided a more accurate memory consumption measurement, which revealed the inability for higher m to retain th\""
+    ],
+    "results.exp3.checks": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The hypothesis was partially confirmed according to the judge’s verdict, with improving FPRs but no advancement in cardinality estimation accuracy.\""
+    ],
+    "results.exp2.checks": [
+     "\"For m=2048, the test comparing the absolute relative error to the theoretical RSE yielded a Holm-adjusted p-value of 0.28176.\": This reports only the corrected p-value, but the section instruction requires reporting test statistics as well. The FACTS provide the t-statistic for this test (m=2048: t=-1.1661023754237787). Fix: Add the available test statistic together with the p-value, e.g., report t=-1.1661023754237787 for m=2048 (and any other available test statistics from the results table/logs).",
+     "\"Sanity checks passed for monotonic estimate growth, pack-unpack consistency for all seeds, and RSE theory alignment for all m values\": Not all sanity checks are reported. The protocol includes packed_roundtrip_registers as a sanity check, but it is omitted here. Fix: Also report the outcome of packed_roundtrip_registers (per m or overall), so outcomes of every sanity check are covered."
+    ],
+    "discussion.answer": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The hypothesis was partially confirmed.\""
+    ],
+    "results.exp3.main": [
+     "\"| ABF-standalone    | 0.02019               | 0.0064130933333\": The section reports a cardinality error value for ABF-standalone, but the FACTS only provide cardinality absolute relative error equality for combined vs standalone HLL. No ABF-standalone cardinality estimate is reported. Fix: Set ABF-standalone cardinality error to not applicable (e.g., N/A) unless a fact-backed ABF cardinality value exists.",
+     "\"The cardinality error at 1.2 billion items was recorded at 0.0064130933333.\": This sentence attributes a 1.2B cardinality error to ABF-standalone, which is not supported by the FACTS. Fix: Remove this ABF-standalone cardinality claim; only report the 1.2B cardinality error for HLL-standalone and combined ABF+HLL.",
+     "\"while maintaining equivalent memory and cardinality accuracy across all conditions.\": Contradiction with FACTS: memory is not equivalent across conditions (HLL-standalone 16,384 bytes vs ABF-standalone 8,388,608 and combined 8,404,992). Fix: Replace with a factually correct statement that memory differed substantially by condition, while cardinality error was identical for HLL-standalone and combined."
+    ],
+    "discussion.interpretation": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"In Experiment 1, the standard HyperLogLog algorithm partially confirmed the hypothesis concerning its relative standard error (RSE) and memory usage.\""
+    ],
+    "discussion.process": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The findings partially confirmed this hypothesis; while the standard error conformed reasonably for m=1024, the memory usage claim was only fulfilled for this configuration, leading to an adapted foll\""
+    ]
+   },
+   "words_per_section": {
+    "method.environment": 270,
+    "method.exp1.hypothesis": 164,
+    "method.exp2.data": 189,
+    "method.exp1.model": 202,
+    "method.exp1.data": 184,
+    "method.exp1.evaluation": 279,
+    "method.exp2.hypothesis": 191,
+    "method.exp2.evaluation": 222,
+    "method.exp1.conditions": 203,
+    "method.exp2.model": 173,
+    "method.design": 355,
+    "method.exp1.execution": 189,
+    "method.exp2.conditions": 215,
+    "method.exp3.data": 174,
+    "method.exp3.model": 178,
+    "method.exp3.conditions": 242,
+    "method.exp3.hypothesis": 176,
+    "method.exp3.evaluation": 244,
+    "method.exp3.execution": 261,
+    "results.exp1.verdict": 111,
+    "method.exp2.execution": 244,
+    "results.exp1.main": 246,
+    "results.exp2.verdict": 126,
+    "results.exp1.checks": 240,
+    "results.overview": 280,
+    "results.exp3.verdict": 120,
+    "results.exp2.main": 212,
+    "results.exp3.checks": 236,
+    "results.exp2.checks": 232,
+    "discussion.literature": 426,
+    "discussion.answer": 387,
+    "results.exp3.main": 199,
+    "discussion.limitations": 356,
+    "discussion.interpretation": 465,
+    "discussion.future": 294,
+    "discussion.process": 294,
+    "introduction": 476,
+    "conclusion": 352
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 700 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad.",
+     "Citations that are not allowed here (only the listed papers may be cited, in the given form): Flajolet et al. (2007); Xie et al. (2021)",
+     "\"Only m=2048 achieved the 1.5KB memory target, while larger m values surpassed this limit, suggesting practical infeasibility beyond m=1024.\": This statement is internally inconsistent with the reported results: if m=2048 achieves 1.5KB, infeasibility cannot start 'beyond m=1024'. The FACTS show the 1.5KB target becomes infeasible for m>2048 (e.g., 4096 and above). Fix: Replace 'beyond m=1024' with 'beyond m=2048' (or explicitly state: 'only m=2048 meets 1.5KB; m>=4096 exceeds it')."
+    ]
+   },
+   "facts_removed_unverifiable": 1,
+   "facts_kept": 178
+  },
+  "grades": {
+   "research": "Good or Very Good",
+   "critical_processing": "Sufficient",
+   "problem_insight": "Good or Very Good",
+   "research_question": "Good or Very Good",
+   "organizational_skills": "Insufficient or Weak",
+   "methodology_quality": "Good or Very Good",
+   "applying_knowledge": "Sufficient",
+   "implementation": "Good or Very Good",
+   "conceptual_thinking": "Good or Very Good",
+   "dealing_with_uncertainty": "Sufficient",
+   "justifying_choices": "Good or Very Good",
+   "critical_analysis": "Good or Very Good",
+   "clear_communication": "Good or Very Good",
+   "reflection": "Good or Very Good",
+   "scientific_integrity": "Good or Very Good",
+   "ethical_conduct": "Good or Very Good"
+  },
+  "grading_gaps": []
+ },
+ {
+  "run": 2,
+  "short": "TSP metaheuristics",
+  "topic": "Simulated annealing, genetic algorithms and ant colony optimisation for the travelling salesman problem under equal compute budgets",
+  "run_id": "20261029_153334_Simulated_annealing,_genetic_algorithms_and_ant_colony_optim",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 1.0553,
+   "Programme and design": 0.1199,
+   "Agent (execution)": 2.5803,
+   "Judge and director": 0.4054,
+   "Writing": 2.2246,
+   "Grading": 0.2016
+  },
+  "cost_eur_total": 5.66,
+  "cost_usd_by_call_stage": {
+   "Literature": {
+    "literature_outline": 0.0186,
+    "literature_relevance_check": 0.3346,
+    "literature_extraction": 0.3871,
+    "literature_hallucination_check": 0.2448,
+    "literature_chapter_writing": 0.0702
+   },
+   "Programme and design": {
+    "research_programme": 0.0256,
+    "experiment_design": 0.0943
+   },
+   "Agent (execution)": {
+    "code_generation": 2.5804
+   },
+   "Judge and director": {
+    "interpretation": 0.3916,
+    "research_director": 0.0139
+   },
+   "Writing": {
+    "thesis_facts": 0.2209,
+    "thesis_writing": 0.9763,
+    "thesis_checks": 1.0774
+   },
+   "Grading": {
+    "grading": 0.2016
+   }
+  },
+  "hours_by_group": {
+   "Literature": 0.15,
+   "Programme and design": 0.015,
+   "Agent (execution)": 3.966,
+   "Judge and director": 0.065,
+   "Writing": 0.069,
+   "Grading": 0.005
+  },
+  "llm_calls_by_stage": {
+   "literature_outline": 2,
+   "literature_relevance_check": 150,
+   "literature_extraction": 28,
+   "literature_hallucination_check": 24,
+   "literature_chapter_writing": 6,
+   "research_programme": 1,
+   "experiment_design": 6,
+   "code_generation": 66,
+   "interpretation": 5,
+   "research_director": 2,
+   "thesis_facts": 3,
+   "thesis_writing": 96,
+   "thesis_checks": 90,
+   "grading": 2
+  },
+  "tokens_total": 3020901,
+  "literature": {
+   "n_papers": 22,
+   "n_subsections": 5,
+   "n_subsections_dropped": 0,
+   "papers_per_subsection": {
+    "Simulated Annealing for the TSP": 5,
+    "Genetic Algorithms for the TSP": 5,
+    "Ant Colony Optimisation for the TSP": 5,
+    "Comparative Performance Under Equal Compute Budgets": 2,
+    "Empirical Studies and Performance Metrics": 5
+   },
+   "n_candidates_scored": 150,
+   "pct_full_text": 31.8,
+   "pct_peer_reviewed": 100.0,
+   "pct_initially_flagged": 9.1,
+   "n_repaired": 2,
+   "pct_unreliable": 0.0,
+   "extraction_words_mean": 257,
+   "extraction_words_min": 85,
+   "quotes_kept": 38,
+   "quotes_removed": 19,
+   "key_numbers_kept": 46,
+   "key_numbers_removed": 2,
+   "seminal_proposed": 8,
+   "seminal_verified": 4,
+   "seminal_not_found": 1,
+   "seminal_metadata_mismatch": 2,
+   "seminal_in_review": 2
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.546,
+      "cost_usd": 0.5916,
+      "success": true,
+      "tool_calls": 20,
+      "explore_calls": 14,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 3,
+      "gaps_affecting_conclusion": 5,
+      "round": 0
+     },
+     {
+      "duration_h": 0.742,
+      "cost_usd": 0.5362,
+      "success": true,
+      "tool_calls": 11,
+      "explore_calls": 6,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "verworpen",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "adapted",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.57,
+      "cost_usd": 0.4226,
+      "success": true,
+      "tool_calls": 11,
+      "explore_calls": 5,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 0
+     },
+     {
+      "duration_h": 0.952,
+      "cost_usd": 0.3974,
+      "success": true,
+      "tool_calls": 10,
+      "explore_calls": 3,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "bevestigd",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 1.156,
+      "cost_usd": 0.6325,
+      "success": true,
+      "tool_calls": 9,
+      "explore_calls": 5,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 0
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "adapted",
+    "rationale": "De verworpen hypothese dat GA beter zou presteren dan SA en ACO onder gelijke budgetten suggereert dat het trainingsbudget of hyperparameterinstellingen GA's slechtere prestaties kunnen verklaren. Dit biedt een kans om te onderzoeken hoe de hyperparametertuning van invloed is op de prestaties van GA's."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "next_planned",
+    "rationale": "De voorgaande experimenten hebben inzicht gegeven in de prestaties van genetische algoritmen, simulated annealing, en ant colony optimization (ACO) onder gelijke compute-budgetten. De eerstkomende geplande deelhypothese richt zich op het onderzoeken van verbeteringen in ACO door lokale zoektechnieken toe te voegen. Dit bouwt voort op het eerdere werk en kan helpen om de voordelen van ACO nader te preciseren."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 51,
+   "sections_with_problems_before_repair": 32,
+   "sections_with_remaining_problems": [
+    "conclusion",
+    "discussion.limitations",
+    "discussion.literature",
+    "method.exp1.evaluation",
+    "method.exp2.conditions",
+    "method.exp3.evaluation",
+    "method.exp3.execution",
+    "method.exp3.model",
+    "results.exp1.checks",
+    "results.exp2.checks",
+    "results.exp3.checks"
+   ],
+   "remaining_problems": {
+    "method.exp1.evaluation": [
+     "\"The effect size for these comparisons was quantified using the Cohen's d metric\": This introduces an effect-size method not supported by the provided FACTS. The FACTS specify tests, correction, alpha, and sanity checks, but do not state Cohen's d. Fix: Remove the specific claim about Cohen's d, or replace it with the exact effect-size definition from the FACTS/protocol if one exists."
+    ],
+    "method.exp2.conditions": [
+     "\"In Experiment 2, the primary goal was to analyze the performance of a tuned genetic algorithm (GA_tuned) compared to simulated annealing (SA) and ant colony optimization (ACO).\": This is hypothesis/motivation content, which the subsection instructions assign to another section. Fix: Remove the goal/motivation statement and start directly with the experimental conditions and their exact parameter settings."
+    ],
+    "method.exp3.execution": [
+     "\"resulting in a verdict of \"fully faithful.\"\": This contradicts the FACTS terminology: in quality round 0, \"fully faithful\" is the fidelity assessment, while the round's verdict is \"gedeeltelijk_bevestigd.\" Fix: Rewrite to separate the two fields correctly, e.g., \"quality round 0 assessed fidelity as fully faithful\" (and avoid calling that the verdict)."
+    ],
+    "method.exp3.evaluation": [
+     "\"Effect sizes for the pairwise comparisons were quantified using Cohen's d\": The FACTS do not state that Cohen’s d was used (or any specific effect-size formula). This is an unsupported methodological detail. Fix: Remove the Cohen’s d claim and its pooled-SD definition, or replace it only with the effect-size method explicitly documented in the FACTS."
+    ],
+    "method.exp3.model": [
+     "\"None of the runs reached the evaluation cap set at 10,000,000, allowing the algorithms to complete their runs within the allotted timeframe.\": This is execution/quality-control reporting (run outcomes and budget adherence), which the section instructions assign to another subsection rather than the architecture/training-procedure subsection. Fix: Remove this run-outcome statement from this subsection and keep this subsection focused on configuration/procedure settings only (e.g., algorithms used, time budget, eval cap, and parameter values)."
+    ],
+    "results.exp2.checks": [
+     "\"In Experiment 2, the systematic hyperparameter tuning of genetic algorithms (GA) was evaluated against simulated annealing (SA) and ant colony optimization (ACO) for solving the Traveling Salesman Problem (TSP) within similar compute budgets.\": The section omits required concrete 'further reported observations' from the run, notably the selected tuned GA hyperparameters and the top tuning configuration details, even though these are available in FACTS. Fix: Add the reported tuning outcomes: selected GA_tuned config (pop_size=80, mutation_prob=0.3, inversion_prob=0.5, local_search_prob=0.8, elite_count=6, tournament_group=7, two_opt_tries=10, nn_init_count=12, nn_ls_prob=0.3, nn_ls_tries=16), and top tuning config_id 14 with mean_distance 7651.0 and std_distance 160.5789525436008."
+    ],
+    "results.exp1.checks": [
+     "\"The convergence analysis, in which improvements from initial state to best state were measured, passed for all algorithms.\": This misstates what the convergence sanity check measured. In the experiment, convergence was defined as improvement from budget B to 2B (8s to 16s), not from initial state to best state. Fix: Replace this with the correct definition and results: convergence used 8s→16s improvement; all_algorithms_pass=true, with SA mean/median 0.0% and fraction 0.0, GA mean 0.260338...%, median 0.0%, fraction 0.1, and ACO mean/median 0.0% and fraction 0.0."
+    ],
+    "results.exp3.checks": [
+     "\"the mean trial outcome for ACO-LS significantly surpassed the nearest-neighbor baseline of 9375.576923076924\": \"Significantly\" is unsupported here: the FACTS only specify a baseline sanity check by mean comparison, not a significance test against the nearest-neighbor baseline. Fix: Replace with a pure descriptive comparison, e.g. that ACO-LS mean_distance (7578.2) was lower than the nearest-neighbor baseline mean (9375.576923076924), without claiming statistical significance.",
+     "\"affirming its competitive performance\": This is interpretation, while the section instructions require reporting only (no interpretation). Fix: Remove the interpretive phrase and keep only the reported numeric sanity-check outcome."
+    ],
+    "discussion.limitations": [
+     "\"none of the trials in the main benchmark runs approached the evaluation cap\": \"Approached\" is not supported by the FACTS. The FACTS only state that zero runs hit the evaluation cap; they do not report how close runs came to it. Fix: Replace with a supported statement, e.g., \"In the main benchmark runs, zero runs hit the evaluation cap (num_runs_hitting_eval_cap=0).\""
+    ],
+    "discussion.literature": [
+     "\"Adewole et al. (2012)\": Citations are not in the required format. The section instruction explicitly requires (Name et al., Year) format. Fix: Change to \"(Adewole et al., 2012)\" and apply the same citation format consistently throughout the section.",
+     "\"Razali et al. (2011)\": Citations are not in the required format. The section instruction explicitly requires (Name et al., Year) format. Fix: Change to \"(Razali et al., 2011)\".",
+     "\"Nagata et al. (2012)\": Citations are not in the required format. The section instruction explicitly requires (Name et al., Year) format. Fix: Change to \"(Nagata et al., 2012)\"."
+    ],
+    "conclusion": [
+     "\"This insight emerged from Experiment 1 ... Subsequent efforts ... as executed in Experiment 2 ... Experiment 3 explored enhancements\": The conclusion is organized as a per-experiment recap, while the section instructions require one integrated synthesis across all experiments rather than experiment-by-experiment reporting. Fix: Rewrite these parts into a single combined answer to the overarching question (e.g., overall ranking/pattern under equal budgets, what changed after tuning, and the net takeaway on ACO-LS) without structuring the conclusion by Experiment 1/2/3."
+    ]
+   },
+   "words_per_section": {
+    "method.exp1.data": 161,
+    "method.exp1.conditions": 255,
+    "method.exp1.hypothesis": 189,
+    "method.environment": 249,
+    "method.exp1.execution": 230,
+    "method.exp2.model": 185,
+    "method.design": 342,
+    "method.exp2.hypothesis": 163,
+    "method.exp1.model": 254,
+    "method.exp1.evaluation": 243,
+    "method.exp3.data": 183,
+    "method.exp2.data": 207,
+    "method.exp2.evaluation": 276,
+    "method.exp3.hypothesis": 216,
+    "method.exp2.execution": 168,
+    "results.exp1.main": 207,
+    "method.exp2.conditions": 282,
+    "results.exp1.verdict": 119,
+    "method.exp3.conditions": 251,
+    "method.exp3.execution": 176,
+    "method.exp3.evaluation": 282,
+    "method.exp3.model": 203,
+    "results.exp2.main": 275,
+    "results.exp3.verdict": 95,
+    "results.exp2.verdict": 107,
+    "results.exp3.main": 209,
+    "results.exp2.checks": 251,
+    "results.exp1.checks": 258,
+    "discussion.answer": 414,
+    "results.overview": 295,
+    "discussion.interpretation": 515,
+    "results.exp3.checks": 230,
+    "discussion.process": 364,
+    "discussion.limitations": 348,
+    "discussion.literature": 419,
+    "introduction": 445,
+    "discussion.future": 299,
+    "conclusion": 372
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 470 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad."
+    ]
+   },
+   "facts_removed_unverifiable": 3,
+   "facts_kept": 157
+  },
+  "grades": {
+   "research": "Good or Very Good",
+   "critical_processing": "Good or Very Good",
+   "problem_insight": "Excellent",
+   "research_question": "Excellent",
+   "organizational_skills": "Sufficient",
+   "methodology_quality": "Sufficient",
+   "applying_knowledge": "Good or Very Good",
+   "implementation": "Sufficient",
+   "conceptual_thinking": "Good or Very Good",
+   "dealing_with_uncertainty": "Sufficient",
+   "justifying_choices": "Good or Very Good",
+   "critical_analysis": "Good or Very Good",
+   "clear_communication": "Excellent",
+   "reflection": "Good or Very Good",
+   "scientific_integrity": "Good or Very Good",
+   "ethical_conduct": "Excellent"
+  },
+  "grading_gaps": []
+ },
+ {
+  "run": 3,
+  "short": "Learned indexes vs B-trees",
+  "topic": "Learned index structures versus B-trees for in-memory range lookups on synthetic key distributions",
+  "run_id": "20261030_045732_Learned_index_structures_versus_B-trees_for_in-memory_range_",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 1.6187,
+   "Programme and design": 0.1048,
+   "Agent (execution)": 3.3447,
+   "Judge and director": 0.6236,
+   "Writing": 2.0326,
+   "Grading": 0.1857
+  },
+  "cost_eur_total": 6.8,
+  "cost_usd_by_call_stage": {
+   "Literature": {
+    "literature_outline": 0.0182,
+    "literature_relevance_check": 0.3566,
+    "literature_extraction": 0.6552,
+    "literature_hallucination_check": 0.523,
+    "literature_chapter_writing": 0.0657
+   },
+   "Programme and design": {
+    "research_programme": 0.0232,
+    "experiment_design": 0.0816
+   },
+   "Agent (execution)": {
+    "code_generation": 3.3447
+   },
+   "Judge and director": {
+    "interpretation": 0.6093,
+    "research_director": 0.0144
+   },
+   "Writing": {
+    "thesis_facts": 0.1774,
+    "thesis_writing": 0.9276,
+    "thesis_checks": 0.9746
+   },
+   "Grading": {
+    "grading": 0.1857
+   }
+  },
+  "hours_by_group": {
+   "Literature": 1.052,
+   "Programme and design": 0.01,
+   "Agent (execution)": 0.794,
+   "Judge and director": 0.094,
+   "Writing": 0.063,
+   "Grading": 0.004
+  },
+  "llm_calls_by_stage": {
+   "literature_outline": 3,
+   "literature_relevance_check": 155,
+   "literature_extraction": 23,
+   "literature_hallucination_check": 19,
+   "literature_chapter_writing": 6,
+   "research_programme": 1,
+   "experiment_design": 6,
+   "code_generation": 67,
+   "interpretation": 7,
+   "research_director": 2,
+   "thesis_facts": 3,
+   "thesis_writing": 97,
+   "thesis_checks": 82,
+   "grading": 2
+  },
+  "tokens_total": 3224017,
+  "literature": {
+   "n_papers": 13,
+   "n_subsections": 5,
+   "n_subsections_dropped": 0,
+   "papers_per_subsection": {
+    "Fundamentals of Learned Index Structures": 4,
+    "B-Trees for In-Memory Range Lookups": 2,
+    "Comparative Performance Evaluations": 4,
+    "Optimizing Learned Index Structures": 5,
+    "Impact of Synthetic Key Distributions": 1
+   },
+   "n_candidates_scored": 155,
+   "pct_full_text": 61.5,
+   "pct_peer_reviewed": 84.6,
+   "pct_initially_flagged": 30.8,
+   "n_repaired": 3,
+   "pct_unreliable": 7.7,
+   "extraction_words_mean": 284,
+   "extraction_words_min": 143,
+   "quotes_kept": 19,
+   "quotes_removed": 16,
+   "key_numbers_kept": 44,
+   "key_numbers_removed": 2,
+   "seminal_proposed": 7,
+   "seminal_verified": 1,
+   "seminal_not_found": 6,
+   "seminal_metadata_mismatch": 0,
+   "seminal_in_review": 1
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.167,
+      "cost_usd": 0.7441,
+      "success": true,
+      "tool_calls": 15,
+      "explore_calls": 12,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 7,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 0
+     },
+     {
+      "duration_h": 0.108,
+      "cost_usd": 0.4832,
+      "success": true,
+      "tool_calls": 9,
+      "explore_calls": 8,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "verworpen",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 7,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "adapted",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.124,
+      "cost_usd": 0.5069,
+      "success": true,
+      "tool_calls": 12,
+      "explore_calls": 11,
+      "explore_failed": 2,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 0
+     },
+     {
+      "duration_h": 0.11,
+      "cost_usd": 0.4491,
+      "success": true,
+      "tool_calls": 8,
+      "explore_calls": 7,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 9 slechts gedeeltelijk (geen expliciete literatuurbenchmarkvergelijking)', 'Niet-gemelde asymmetrische benchmarkinterface (batch C++ vs per-query Python)']",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 1
+     },
+     {
+      "duration_h": 0.089,
+      "cost_usd": 0.3728,
+      "success": true,
+      "tool_calls": 7,
+      "explore_calls": 6,
+      "explore_failed": 2,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "bevestigd",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 2
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.083,
+      "cost_usd": 0.3302,
+      "success": true,
+      "tool_calls": 5,
+      "explore_calls": 4,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 3 slechts gedeeltelijk: eigen/simplified learned-index implementatie i.p.v. aantoonbaar dezelfde als experiment 2', 'Stap 9 slechts gedeeltelijk: geen expliciete externe literatuurbenchmarkreproductie']",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 0
+     },
+     {
+      "duration_h": 0.113,
+      "cost_usd": 0.4584,
+      "success": true,
+      "tool_calls": 4,
+      "explore_calls": 3,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "enkel kleine afwijkingen die de conclusie niet raken",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "adapted",
+    "rationale": "The first experiment demonstrated that learned index structures outperformed B-trees but did not reach the expected 9.8x improvement, suggesting the performance bottleneck might be due to implementation efficiency or model choice. Testing these aspects could clarify why the anticipated performance level wasn't achieved."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "next_planned",
+    "rationale": "De tot nu toe onderzochte aspecten bieden deels antwoord, maar de invloed van verschillende synthetische sleutelverdelingen op de prestaties van learned indexen ten opzichte van B-trees is nog niet volledig onderzocht. De geplande vraag richt zich op de adaptiviteit van learned indexen in veranderende distributies (een belangrijke dimensie voor toepasbaarheid), wat nog relevant is."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 52,
+   "sections_with_problems_before_repair": 30,
+   "sections_with_remaining_problems": [
+    "conclusion",
+    "discussion.process",
+    "introduction",
+    "method.design",
+    "method.exp1.conditions",
+    "method.exp1.execution",
+    "method.exp2.conditions",
+    "method.exp2.model",
+    "method.exp3.conditions",
+    "method.exp3.model",
+    "results.exp3.checks",
+    "results.exp3.main"
+   ],
+   "remaining_problems": {
+    "method.exp1.conditions": [
+     "\"In addition to these evaluations, an exactness sanity check was incorporated. This involved conducting 400 sampled queries at a range size of 1000, using a fixed seed of 999 for each condition.\": This is quality-control content, which the section instructions assign to the separate \"execution and quality control\" subsection, not to the experimental-conditions subsection. Fix: Move the exactness sanity-check description (400 queries, range_size=1000, seed=999) to the execution/quality-control subsection. Keep this subsection focused on the condition grid and workload parameters only."
+    ],
+    "method.exp1.execution": [
+     "\"the specific throughput improvement threshold was not met\": This is vague while the FACTS provide the concrete threshold (at least 9.8x). Fix: Replace with an explicit statement that the unmet requirement was the 9.8x minimum speedup threshold."
+    ],
+    "method.design": [
+     "\"the programme set a limit of three sub-hypotheses, each focusing on different aspects of performance evaluation.\": This is too vague given the available facts. The planned three sub-hypotheses are concretely specified (throughput, memory usage, and adaptability across distributions), and this section is expected to explain that design explicitly. Fix: State the three planned sub-hypothesis themes explicitly: (1) throughput advantage target (9.8x), (2) lower memory usage target (referencing large space savings), and (3) adaptability/consistency across varying synthetic distributions. Clarify that three was an upper bound on experiments."
+    ],
+    "method.exp2.conditions": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 200,000"
+    ],
+    "method.exp2.model": [
+     "\"-O3, which ensured maximum optimization; -Wall, to enable all warnings during compilation; -shared, for creating a shared library; -std=c++17, ensuring compliance with the C++17 standard; and -fPIC, enabling the generation of position-independent code.\": The explanatory purposes/effects of each compiler flag are not stated in the FACTS; only the exact flags used are given. Fix: Keep only the factual compilation command details (compiler path and exact flags) without adding interpretations of what each flag does."
+    ],
+    "method.exp3.conditions": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 200,000"
+    ],
+    "method.exp3.model": [
+     "\"This setup was required to ensure the module operated efficiently within the constraints of the experiment's environment.\": The stated reason is not supported by the provided FACTS. FACTS list the compiler and flags used, but do not claim this rationale. Fix: Remove the causal justification, or replace it with a factual statement only (e.g., that the module was compiled with /usr/bin/g++ and the listed flags).",
+     "\"The C++ module for the learned index was compiled using the compiler located at /usr/bin/g++, with specific flags for optimization and compatibility: -O3, -Wall, -shared, -std=c++17, and -fPIC.\": The training/procedure description is incomplete: FACTS state that no compiler was initially found and that `apt-get update` and `apt-get install -y g++` were executed before compilation. Fix: Add the missing setup step explicitly before the compile command in the procedure description."
+    ],
+    "results.exp3.checks": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 21,540.6764"
+    ],
+    "results.exp3.main": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 1,641,749.7206, 21,540.6764, 22,660.6193, 34,695.1665"
+    ],
+    "introduction": [
+     "Citations that are not allowed here (only the listed papers may be cited, in the given form): Kraska et al., 2018"
+    ],
+    "discussion.process": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267"
+    ],
+    "conclusion": [
+     "\"the anticipated threshold was not uniformly reached across setups mainly due to factors such as implementation disparities and the characteristics of key distributions.\": This states a main causal explanation as if established, but the FACTS only provide these as discussed explanations/how-to-test, not confirmed causes. Fix: Rephrase as a hypothesis/possible explanation (e.g., 'possibly due to implementation disparities and distribution characteristics') rather than a confirmed main reason."
+    ]
+   },
+   "words_per_section": {
+    "method.environment": 320,
+    "method.exp1.data": 203,
+    "method.exp1.hypothesis": 208,
+    "method.exp2.data": 204,
+    "method.exp1.evaluation": 230,
+    "method.exp1.conditions": 230,
+    "method.exp1.model": 201,
+    "method.exp2.hypothesis": 197,
+    "method.exp1.execution": 213,
+    "method.design": 355,
+    "method.exp3.hypothesis": 192,
+    "method.exp2.evaluation": 200,
+    "method.exp3.data": 204,
+    "method.exp2.conditions": 258,
+    "method.exp2.model": 177,
+    "method.exp3.conditions": 261,
+    "results.exp1.verdict": 102,
+    "method.exp2.execution": 206,
+    "method.exp3.evaluation": 213,
+    "method.exp3.model": 200,
+    "results.exp1.main": 213,
+    "results.exp2.verdict": 121,
+    "results.exp1.checks": 269,
+    "method.exp3.execution": 205,
+    "results.exp3.verdict": 116,
+    "results.exp3.checks": 200,
+    "results.exp2.checks": 185,
+    "results.exp3.main": 273,
+    "results.overview": 284,
+    "results.exp2.main": 206,
+    "discussion.literature": 429,
+    "discussion.future": 286,
+    "discussion.answer": 360,
+    "discussion.interpretation": 491,
+    "introduction": 450,
+    "discussion.process": 261,
+    "discussion.limitations": 356,
+    "conclusion": 323
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 483 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad."
+    ]
+   },
+   "facts_removed_unverifiable": 3,
+   "facts_kept": 150
+  },
+  "grades": {
+   "research": "Sufficient",
+   "critical_processing": "Sufficient",
+   "problem_insight": "Good or Very Good",
+   "research_question": "Sufficient",
+   "organizational_skills": "Insufficient or Weak",
+   "methodology_quality": "Sufficient",
+   "applying_knowledge": "Sufficient",
+   "implementation": "Sufficient",
+   "conceptual_thinking": "Insufficient or Weak",
+   "dealing_with_uncertainty": "Insufficient or Weak",
+   "justifying_choices": "Sufficient",
+   "critical_analysis": "Sufficient",
+   "clear_communication": "Good or Very Good",
+   "reflection": "Excellent",
+   "scientific_integrity": "Good or Very Good",
+   "ethical_conduct": "Good or Very Good"
+  },
+  "grading_gaps": [
+   "Lack of process metadata detailing organizational skills and execution adjustments to unforeseen challenges.",
+   "Absence of native B-tree comparison to align with referenced performance metrics."
+  ]
+ },
+ {
+  "run": 4,
+  "short": "TCP congestion control",
+  "topic": "TCP congestion control (Reno, CUBIC, BBR) under varying bandwidth-delay products and random loss in a discrete-event simulation",
+  "run_id": "20261102_144345_TCP_congestion_control_(Reno,_CUBIC,_BBR)_under_varying_band",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 1.2423,
+   "Programme and design": 0.1432,
+   "Agent (execution)": 4.2806,
+   "Judge and director": 0.7906,
+   "Writing": 2.2877,
+   "Grading": 0.1953
+  },
+  "cost_eur_total": 7.69,
+  "cost_usd_by_call_stage": {
+   "Literature": {
+    "literature_outline": 0.0293,
+    "literature_relevance_check": 0.4797,
+    "literature_extraction": 0.3816,
+    "literature_hallucination_check": 0.2817,
+    "literature_chapter_writing": 0.0701
+   },
+   "Programme and design": {
+    "research_programme": 0.0259,
+    "experiment_design": 0.1174
+   },
+   "Agent (execution)": {
+    "code_generation": 4.2806
+   },
+   "Judge and director": {
+    "interpretation": 0.7751,
+    "research_director": 0.0154
+   },
+   "Writing": {
+    "thesis_facts": 0.2132,
+    "thesis_writing": 1.0323,
+    "thesis_checks": 1.0899
+   },
+   "Grading": {
+    "grading": 0.1953
+   }
+  },
+  "hours_by_group": {
+   "Literature": 0.205,
+   "Programme and design": 0.021,
+   "Agent (execution)": 2.899,
+   "Judge and director": 0.151,
+   "Writing": 0.097,
+   "Grading": 0.008
+  },
+  "llm_calls_by_stage": {
+   "literature_outline": 5,
+   "literature_relevance_check": 210,
+   "literature_extraction": 22,
+   "literature_hallucination_check": 20,
+   "literature_chapter_writing": 6,
+   "research_programme": 1,
+   "experiment_design": 8,
+   "code_generation": 149,
+   "interpretation": 9,
+   "research_director": 2,
+   "thesis_facts": 3,
+   "thesis_writing": 102,
+   "thesis_checks": 84,
+   "grading": 2
+  },
+  "tokens_total": 5124312,
+  "literature": {
+   "n_papers": 18,
+   "n_subsections": 5,
+   "n_subsections_dropped": 0,
+   "papers_per_subsection": {
+    "Established TCP Congestion Control Algorithms": 3,
+    "Impact of Bandwidth-Delay Products": 5,
+    "Random Loss Effects in TCP Simulations": 3,
+    "Comparative Performance Analysis of TCP Protocols": 4,
+    "Discrete-Event Simulation Techniques": 3
+   },
+   "n_candidates_scored": 210,
+   "pct_full_text": 50.0,
+   "pct_peer_reviewed": 83.3,
+   "pct_initially_flagged": 11.1,
+   "n_repaired": 2,
+   "pct_unreliable": 0.0,
+   "extraction_words_mean": 285,
+   "extraction_words_min": 137,
+   "quotes_kept": 34,
+   "quotes_removed": 19,
+   "key_numbers_kept": 42,
+   "key_numbers_removed": 8,
+   "seminal_proposed": 9,
+   "seminal_verified": 3,
+   "seminal_not_found": 5,
+   "seminal_metadata_mismatch": 1,
+   "seminal_in_review": 1
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.074,
+      "cost_usd": 0.3009,
+      "success": true,
+      "tool_calls": 10,
+      "explore_calls": 9,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 1: ns3-topologie vervangen door eigen Python/NumPy discrete-event model', 'Stap 2: geen ns3-implementaties, maar vereenvoudigde Reno/CUBIC/BBR-achtige regelwetten', 'Stap 5: metingen niet via ns3-monitoring maar via eigen berekeningen']",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 3,
+      "round": 0
+     },
+     {
+      "duration_h": 0.911,
+      "cost_usd": 0.5482,
+      "success": true,
+      "tool_calls": 25,
+      "explore_calls": 22,
+      "explore_failed": 1,
+      "killed": 1,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     },
+     {
+      "duration_h": 0.663,
+      "cost_usd": 0.3126,
+      "success": true,
+      "tool_calls": 7,
+      "explore_calls": 3,
+      "explore_failed": 3,
+      "killed": 1,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 2
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "redesign",
+    "design_rounds": 1,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_2_feasibility"
+    ],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.103,
+      "cost_usd": 0.4412,
+      "success": true,
+      "tool_calls": 12,
+      "explore_calls": 11,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "ontbreekt",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 4,
+      "round": 0
+     },
+     {
+      "duration_h": 0.15,
+      "cost_usd": 0.6907,
+      "success": true,
+      "tool_calls": 29,
+      "explore_calls": 28,
+      "explore_failed": 3,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 6,
+      "round": 1
+     },
+     {
+      "duration_h": 0.446,
+      "cost_usd": 0.8181,
+      "success": true,
+      "tool_calls": 26,
+      "explore_calls": 24,
+      "explore_failed": 3,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 1 slechts gedeeltelijk: geen uitvoerbare Mininet/kernel namespace-opzet', 'Stap 2 gedeeltelijk: BDP-condities niet via Mininet-links maar via simulatieparameters', 'Stap 3 gedeeltelijk: geen echte Linux BBR op emulated hosts', 'Stap 4 gedeeltelijk: random loss niet met tc/netem geïnjecteerd maar synthetisch gemodelleerd']",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 4,
+      "round": 2
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "adapted",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.196,
+      "cost_usd": 0.4157,
+      "success": true,
+      "tool_calls": 8,
+      "explore_calls": 6,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "stap(pen) ['3'] ontbreken",
+      "consistency_notes": [],
+      "steps": 12,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "ontbreekt",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 4,
+      "round": 0
+     },
+     {
+      "duration_h": 0.139,
+      "cost_usd": 0.3425,
+      "success": true,
+      "tool_calls": 9,
+      "explore_calls": 7,
+      "explore_failed": 2,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 1 slechts gedeeltelijk: geen operationele Mininet-executie, wel fallback-simulatie', 'Stap 3 slechts gedeeltelijk: geen Linux Reno/CUBIC/BBR op Mininet-hosts in finale meting', 'Stap 4 slechts gedeeltelijk: geen echte tc/netem-lossinjectie, maar modelmatige loss']",
+      "consistency_notes": [],
+      "steps": 12,
+      "steps_status": [
+       "gedeeltelijk",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 3,
+      "round": 1
+     },
+     {
+      "duration_h": 0.217,
+      "cost_usd": 0.4107,
+      "success": true,
+      "tool_calls": 14,
+      "explore_calls": 11,
+      "explore_failed": 2,
+      "killed": 1,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 1 slechts gedeeltelijk: geen echte Mininet-runtime voor de metingen', 'Stap 3 slechts gedeeltelijk: geen kernel-implementaties van Reno/CUBIC/BBR op Mininet hosts', 'Stap 4 slechts gedeeltelijk: loss niet via tc/netem maar via simulatieformule']",
+      "consistency_notes": [],
+      "steps": 12,
+      "steps_status": [
+       "gedeeltelijk",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 3,
+      "round": 2
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "redesign",
+    "rationale": "De eerste hypothese leverde geen geldige resultaten door het falen van de 'tail_throughput_stability' sanity check, wat de kernprestatiemeting (throughput) ondermijnt. Dit maakt het cruciaal om een geldige baseline op te zetten voordat we de invloed van variabelen zoals BDP of verlies onderzoeken."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "adapted",
+    "rationale": "The previous experiments highlighted issues with throughput stability and raised questions about the applied simulation environment's realism. A critical factor not evaluated yet is how the simulation parameters influence throughput stability and fairness, especially concerning loss conditions. Understanding whether different MSS/MTU sizes or simulation length impact BBR's behavior could explain the observed throughput fluctuations."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 57,
+   "sections_with_problems_before_repair": 33,
+   "sections_with_remaining_problems": [
+    "conclusion",
+    "discussion.answer",
+    "discussion.interpretation",
+    "discussion.literature",
+    "introduction",
+    "method.exp1.execution",
+    "method.exp2.execution",
+    "method.exp2.model",
+    "method.exp3.execution",
+    "method.exp3.model",
+    "results.exp1.checks",
+    "results.exp1.main",
+    "results.exp2.checks",
+    "results.exp2.verdict",
+    "results.exp3.checks",
+    "results.exp3.main",
+    "results.exp3.verdict",
+    "results.overview"
+   ],
+   "remaining_problems": {
+    "method.exp2.model": [
+     "\"This runtime provided sufficient duration to capture significant performance metrics for robust analysis of the congestion control algorithms under investigation.\": Unsupported claim and out-of-scope content: the FACTS only give the runtime value (84.2574 s), not that it was \"sufficient\" for robust analysis. Discussion of performance-metric robustness belongs to evaluation/statistical analysis, which is assigned to another subsection. Fix: Keep only the factual runtime statement (e.g., \"The simulation runtime was 84.2574 seconds\") and remove claims about sufficiency/robustness of analysis."
+    ],
+    "method.exp1.execution": [
+     "\"...with round 2 being the reported round in this thesis. This decision was based on the final quality control status and the comprehensive fidelity achieved in round 2...\": The text does not openly state that an earlier quality round (round 1) already reported a different substantive result summary, even though the instructions require explicitly acknowledging earlier differing round outcomes and clarifying why this thesis reports a later round. Fix: Add an explicit sentence that round 1 and round 2 both had full fidelity but differed in reported outcome details, and that this thesis reports round 2 because it is the final quality round used for the final assessment."
+    ],
+    "method.exp3.execution": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The final assessment reported that despite the deviations and the partial fidelity, the core hypothesis regarding throughput stability was confirmed; BBR showed stable and generally dominant throughpu\""
+    ],
+    "method.exp2.execution": [
+     "\"The experiment's primary deviation from specification arose during steps 1-4\": The subsection does not report every deviation explicitly, although the FACTS list multiple concrete deviations/check failures (e.g., setsockopt BBR failure, mnexec unshare failure, tc netem permission errors, Mininet pingall timeout, explicit warning that full Mininet+tc+Linux-BBR could not run). Fix: Expand this part to enumerate all recorded deviations from the specification, including the specific failed probes/messages and timeout, not just the high-level step 1-4 replacement."
+    ],
+    "method.exp3.model": [
+     "\"This parameterization was central to the BBR's role in tuning to network conditions\": The claim about the pacing-gain cycle being \"central\" to BBR tuning behavior is an interpretive reason not stated in the provided FACTS. Fix: Limit this sentence to the concrete fact only (e.g., that the BBR pacing gain cycle was [1.25, 0.75, 1, 1, 1, 1, 1, 1]) and remove the unsupported causal interpretation."
+    ],
+    "results.exp2.verdict": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The judge's verdict was that the hypothesis was partially confirmed.\""
+    ],
+    "results.exp3.verdict": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The judge's verdict concluded that this hypothesis was partially confirmed.\""
+    ],
+    "results.exp1.checks": [
+     "\"Other sanity checks, such as throughput consistency at varying packet loss levels and seed consistency, were successfully passed.\": This is too vague while concrete sanity-check outcomes are available in the FACTS. The section should report the exact recorded outcomes/values for each check. Fix: Report the specific results: throughput_not_higher_at_5pct_loss_than_0pct passed with nonincreasing=true for reno, cubic, and bbr; seed_consistency_throughput_cv passed with fraction_conditions_cv_lt_0.6=1.0.",
+     "\"These observations mirror the meticulous execution of the experimental setup but underscore the critical impact of the failed stability check on the overall conclusions drawn.\": This is interpretation, but the section instruction says to report only and include no interpretation. Fix: Remove this interpretive sentence and keep only factual reporting of outcomes."
+    ],
+    "results.exp3.checks": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The hypothesis, which anticipated stable throughput for BBR with fair performance relative to CUBIC and Reno, was partially confirmed.\""
+    ],
+    "results.exp1.main": [
+     "\"| Comparison       | Mean Throughput (Mbps) | Mean Latency (ms) | t_statistic | p_value       | p_value_holm  | Significant After Holm |\": The section instruction requires main outcomes per condition (one row per condition). This table is organized per pairwise algorithm comparison (and split by metric), not per experimental condition. Fix: Replace the table with one row per condition from the design (or per condition-level outcome available in FACTS), and report the corresponding outcome fields for those conditions.",
+     "\"The comparisons focused on the mean throughput and latency, as well as statistical significance tests to determine differences between the algorithms.\": This reports pairwise test outcomes but omits the available condition-level main outcome from FACTS: 12/16 supporting conditions (support_fraction 0.75), with all four loss=0.0 conditions marked non-support. Fix: Add the condition-level outcomes explicitly (12 of 16 supports; support_fraction 0.75; all four 0.0-loss conditions supports_hypothesis=false) in the results table/paragraph.",
+     "\"direct outcomes for the paired tests of CUBIC vs. Reno were not reported in the statistical results provided.\": FACTS state that cubic_vs_reno was one of the three pairwise comparisons tested per metric. Saying outcomes were 'not reported' is misleading/contradictory to the recorded evaluation setup. Fix: State that cubic_vs_reno was tested, and only omit numeric fields if they are unavailable in the allowed FACTS (without claiming the comparison itself was unreported)."
+    ],
+    "results.exp2.checks": [
+     "\"For latency, only the Reno vs BBR comparison showed significance with t = -912.9408 and p = 0.0, whereas the Reno vs CUBIC comparison was not significant with t = -1.9167 and p = 0.2904.\": The claim \"only\" is not supported by the provided FACTS, because the low/0.0-loss latency result for CUBIC vs BBR is not given here. Without that third pairwise result, exclusivity cannot be concluded. Fix: Remove \"only\" or add the CUBIC vs BBR latency test statistic and Bonferroni-corrected p-value for the same condition to substantiate the claim.",
+     "\"Multiple sanity checks were conducted to ensure reliability.\": This section reports several sanity checks but omits the outcome for the \"at least 300 post-warm-up 1 Hz samples per run\" sanity check, even though the instructions require outcomes of every sanity check. Fix: Add the explicit outcome/status for the minimum post-warm-up sample-count sanity check (>=300 samples per run)."
+    ],
+    "results.exp3.main": [
+     "\"These findings detailed the throughput stability across the conditions\": This is vague while the FACTS provide a concrete stability result (216/216 stable runs; overall pass rate 1.0). Fix: Report the explicit stability outcome numerically, e.g., include that stability criterion passed in 216/216 runs (overall pass rate = 1.0).",
+     "\"BBR's latency was significantly elevated, registering at 457.5765 ms\": The term \"significantly\" implies statistical significance, but no p-value or inferential latency test is reported for the medium/0.01 condition in the table or text. Fix: Replace \"significantly elevated\" with a non-inferential wording (e.g., \"much higher\") or add the corresponding inferential test result if available in FACTS."
+    ],
+    "results.overview": [
+     "\"significantly higher latency (e.g., zero-loss 536.5343 ms) compared to CUBIC and Reno\": For Experiment 2, the provided facts report large latency differences but do not provide a statistical significance test for that specific claim. Using “significantly higher” overstates what is explicitly supported. Fix: Replace “significantly higher latency” with a factual non-inferential phrasing such as “much higher latency” (or report only the numeric latency values)."
+    ],
+    "discussion.answer": [
+     "\"Experiment 3 also resulted in partial confirmation, indicating that under random loss conditions, BBR maintained stable throughput and relative fairness to CUBIC and Reno.\": This overstates the fairness outcome. In the FACTS, Experiment 3 explicitly reports fairness as mixed and only partial: BBR is stable in throughput, but latency is structurally much higher, so 'fair performance' is not supported when latency is included. Fix: Revise to reflect the qualified verdict explicitly, e.g., that Experiment 3 partially confirmed stability/throughput but found fairness mixed due to BBR’s consistently much higher latency."
+    ],
+    "discussion.interpretation": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The partially confirmed hypothesis indicated that BBR indeed demonstrated the highest throughput and significantly higher latency, with zero-loss conditions yielding an average throughput of 53.395 Mb\""
+    ],
+    "discussion.literature": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"Experiment 2 partially confirmed the hypothesis of BBR outperforming its counterparts in throughput but with substantially higher latency.\""
+    ],
+    "introduction": [
+     "Citations that are not allowed here (only the listed papers may be cited, in the given form): CHA et al., 2008"
+    ],
+    "conclusion": [
+     "\"This observation was particularly evident in Experiments 2 and 3, where BBR consistently demonstrated superior throughput ... In Experiment 3 ... However, Experiment 1 was inconclusive ...\": The conclusion is written partly as an experiment-by-experiment recap, while the section instructions require a single integrated synthesis over all experiments (not per experiment). Fix: Rewrite this part into one combined programme-level conclusion without sequentially describing Experiment 1/2/3 separately (e.g., synthesize validated evidence and caveats in one unified statement)."
+    ]
+   },
+   "words_per_section": {
+    "method.environment": 303,
+    "method.exp1.model": 172,
+    "method.exp1.evaluation": 242,
+    "method.exp1.hypothesis": 197,
+    "method.exp1.conditions": 208,
+    "method.exp2.hypothesis": 202,
+    "method.exp2.conditions": 235,
+    "method.exp2.evaluation": 255,
+    "method.exp1.data": 221,
+    "method.exp3.hypothesis": 227,
+    "method.exp2.data": 167,
+    "method.design": 362,
+    "method.exp2.model": 188,
+    "method.exp1.execution": 237,
+    "method.exp3.data": 200,
+    "method.exp3.conditions": 221,
+    "results.exp1.verdict": 108,
+    "method.exp3.evaluation": 259,
+    "method.exp3.execution": 262,
+    "method.exp2.execution": 185,
+    "method.exp3.model": 173,
+    "results.exp2.verdict": 115,
+    "results.exp3.verdict": 126,
+    "results.exp1.checks": 245,
+    "results.exp3.checks": 333,
+    "results.exp2.main": 205,
+    "results.exp1.main": 274,
+    "results.exp2.checks": 233,
+    "results.exp3.main": 212,
+    "results.overview": 286,
+    "discussion.answer": 315,
+    "discussion.interpretation": 474,
+    "discussion.literature": 367,
+    "discussion.process": 260,
+    "discussion.limitations": 323,
+    "discussion.future": 317,
+    "introduction": 473,
+    "conclusion": 302
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 669 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad."
+    ]
+   },
+   "facts_removed_unverifiable": 0,
+   "facts_kept": 166
+  },
+  "grades": {
+   "research": "Sufficient",
+   "critical_processing": "Sufficient",
+   "problem_insight": "Good or Very Good",
+   "research_question": "Good or Very Good",
+   "organizational_skills": "Insufficient or Weak",
+   "methodology_quality": "Sufficient",
+   "applying_knowledge": "Sufficient",
+   "implementation": "Sufficient",
+   "conceptual_thinking": "Sufficient",
+   "dealing_with_uncertainty": "Sufficient",
+   "justifying_choices": "Good or Very Good",
+   "critical_analysis": "Sufficient",
+   "clear_communication": "Good or Very Good",
+   "reflection": "Good or Very Good",
+   "scientific_integrity": "Excellent",
+   "ethical_conduct": "Good or Very Good"
+  },
+  "grading_gaps": [
+   "Absence of a comprehensive process metadata record which could have contextualized the organizational proficiency."
+  ]
+ },
+ {
+  "run": 5,
+  "short": "Membership inference",
+  "topic": "Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing",
+  "run_id": "20261102_232554_Loss-based_membership_inference_attacks_against_small-data_i",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 1.4579,
+   "Programme and design": 0.1216,
+   "Agent (execution)": 3.9791,
+   "Judge and director": 0.3674,
+   "Writing": 1.6409,
+   "Grading": 0.1437
+  },
+  "cost_eur_total": 6.63,
+  "cost_usd_by_call_stage": {
+   "Literature": {
+    "literature_outline": 0.0211,
+    "literature_relevance_check": 0.5496,
+    "literature_extraction": 0.4647,
+    "literature_hallucination_check": 0.3605,
+    "literature_chapter_writing": 0.0621
+   },
+   "Programme and design": {
+    "research_programme": 0.0231,
+    "experiment_design": 0.0986
+   },
+   "Agent (execution)": {
+    "code_generation": 3.979
+   },
+   "Judge and director": {
+    "interpretation": 0.3523,
+    "research_director": 0.0151
+   },
+   "Writing": {
+    "thesis_facts": 0.0885,
+    "thesis_writing": 0.7435,
+    "thesis_checks": 0.8504
+   },
+   "Grading": {
+    "grading": 0.1437
+   }
+  },
+  "hours_by_group": {
+   "Literature": 0.177,
+   "Programme and design": 0.012,
+   "Agent (execution)": 22.992,
+   "Judge and director": 0.081,
+   "Writing": 0.07,
+   "Grading": 0.007
+  },
+  "llm_calls_by_stage": {
+   "literature_outline": 5,
+   "literature_relevance_check": 238,
+   "literature_extraction": 11,
+   "literature_hallucination_check": 10,
+   "literature_chapter_writing": 6,
+   "research_programme": 1,
+   "experiment_design": 6,
+   "code_generation": 182,
+   "interpretation": 6,
+   "research_director": 2,
+   "thesis_facts": 3,
+   "thesis_writing": 90,
+   "thesis_checks": 80,
+   "grading": 2
+  },
+  "tokens_total": 7869793,
+  "literature": {
+   "n_papers": 9,
+   "n_subsections": 5,
+   "n_subsections_dropped": 0,
+   "papers_per_subsection": {
+    "Fundamentals of Loss-based Membership Inference Attacks": 3,
+    "Techniques for Membership Inference in Small-Data Settings": 4,
+    "Impact of Weight Decay on Membership Inference": 1,
+    "Role of Label Smoothing in Mitigating Attacks": 1,
+    "Empirical Studies on Small-Data Image Classifiers": 1
+   },
+   "n_candidates_scored": 238,
+   "pct_full_text": 88.9,
+   "pct_peer_reviewed": 22.2,
+   "pct_initially_flagged": 11.1,
+   "n_repaired": 1,
+   "pct_unreliable": 0.0,
+   "extraction_words_mean": 350,
+   "extraction_words_min": 265,
+   "quotes_kept": 11,
+   "quotes_removed": 16,
+   "key_numbers_kept": 52,
+   "key_numbers_removed": 1,
+   "seminal_proposed": 5,
+   "seminal_verified": 1,
+   "seminal_not_found": 4,
+   "seminal_metadata_mismatch": 0,
+   "seminal_in_review": 1
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 1.698,
+      "cost_usd": 0.6234,
+      "success": true,
+      "tool_calls": 28,
+      "explore_calls": 11,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 2 gedeeltelijk: extra subsampling naar 5000 trainingsvoorbeelden per seed', 'Stap 5 gedeeltelijk: convergentie/early stopping op 10% van small-data subset i.p.v. volledige 80%-trainset']",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 2,
+      "round": 0
+     },
+     {
+      "duration_h": 6.135,
+      "cost_usd": 1.1052,
+      "success": true,
+      "tool_calls": 52,
+      "explore_calls": 14,
+      "explore_failed": 4,
+      "killed": 4,
+      "final_error": null,
+      "verdict": "verworpen",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "adapted",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 4.563,
+      "cost_usd": 0.7261,
+      "success": false,
+      "tool_calls": 23,
+      "explore_calls": 14,
+      "explore_failed": 0,
+      "killed": 1,
+      "final_error": "[GESTOPT] Het script is na 1818.6s door jou gestopt.\n\nLAATSTE STDOUT-REGELS:\n[INFO] START SEED 6\n[INFO] seed=6 condition=wd_0 wd=0.0\n[seed=6] train start wd=0.0\n[seed=6] wd=0.0 ep=001 lr=0.10000 train_loss=2.0407 val_loss=2.2521 val_acc=0.1583 ep_sec=3.9 total_sec=3.9\n[seed=6] wd=0.0 ep=002 lr=0.099",
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "n.v.t._mislukt",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "ontbreekt",
+       "ontbreekt"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 8,
+      "round": 0
+     },
+     {
+      "duration_h": 0.731,
+      "cost_usd": 0.0869,
+      "success": false,
+      "tool_calls": 3,
+      "explore_calls": 2,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": "APIConnectionError: Connection error.",
+      "round": 1
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "redesign",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_3_external_deps_verified"
+    ],
+    "final_failed_criteria": [
+     "criterion_3_external_deps_verified"
+    ],
+    "rounds": [
+     {
+      "duration_h": 9.794,
+      "cost_usd": 1.014,
+      "success": false,
+      "tool_calls": 44,
+      "explore_calls": 11,
+      "explore_failed": 7,
+      "killed": 0,
+      "final_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: Het systeem kan het opgegeven bestand niet vinden.",
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "n.v.t._mislukt",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt"
+      ],
+      "undeclared_deviations": 2,
+      "gaps_affecting_conclusion": 12,
+      "round": 0
+     },
+     {
+      "duration_h": 0.055,
+      "cost_usd": 0.339,
+      "success": false,
+      "tool_calls": 11,
+      "explore_calls": 6,
+      "explore_failed": 6,
+      "killed": 0,
+      "final_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: Het systeem kan het opgegeven bestand niet vinden.",
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "n.v.t._mislukt",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 10,
+      "round": 1
+     },
+     {
+      "duration_h": 0.017,
+      "cost_usd": 0.0845,
+      "success": false,
+      "tool_calls": 7,
+      "explore_calls": 5,
+      "explore_failed": 5,
+      "killed": 0,
+      "final_error": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: Het systeem kan het opgegeven bestand niet vinden.",
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "n.v.t._mislukt",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 10,
+      "round": 2
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "adapted",
+    "rationale": "The initial experiment contradicts the expected results, showing that weight decay slightly increases the adversary's advantage rather than decreasing it. This outcome necessitates an investigation into why weight decay did not reduce susceptibility to attacks. By adjusting the next hypothesis to test different weight decay strengths, specifically in small-data scenarios, we can determine if the current outcome is due to the chosen weight decay strength or if it reveals a broader pattern."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "redesign",
+    "rationale": "Het tweede experiment gaf geen geldige meting door voortijdig stoppen, wat het onmogelijk maakte om het gewicht decay's effect duidelijkheid op de MIA-voordeel verder te onderzoeken. Dit maakt een herontwerp noodzakelijk zodat de relatie tussen gewicht decay magnitude en MIA-voordeel correct gemeten kan worden."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 44,
+   "sections_with_problems_before_repair": 29,
+   "sections_with_remaining_problems": [
+    "discussion.future",
+    "discussion.limitations",
+    "discussion.literature",
+    "introduction",
+    "method.exp1.data",
+    "method.exp1.execution",
+    "method.exp2.conditions",
+    "method.exp2.evaluation",
+    "method.exp2.model",
+    "results.exp1.checks"
+   ],
+   "remaining_problems": {
+    "method.exp1.data": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 43,200"
+    ],
+    "method.exp1.execution": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['inconclusive', 'rejected']: \"Despite these deviations, the experiment's fidelity was confirmed as 'fully faithful', with all ten planned steps executed and traceable, leading to the final judgment of hypothesis rejection.\""
+    ],
+    "method.exp2.conditions": [
+     "Too short: 132 words, at least 150 required. Add concrete detail from the facts that is not yet used; do not pad.",
+     "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+    ],
+    "method.exp2.model": [
+     "\"Consequently, this lack of information restricts the depth of interpretation that can be formulated concerning the outcomes of the weight-decay regularization in the broader context of the Model Inversion Attack performance.\": This shifts into interpretation of outcomes/performance, which belongs to evaluation/analysis sections rather than this subsection on architecture and training procedure settings. Fix: Remove this evaluative statement and keep the subsection strictly to reporting which architecture/training details are missing (or present)."
+    ],
+    "method.exp2.evaluation": [
+     "\"Notably, the output data file related to this experiment did not include any attached evaluation metrics, statistical test results such as p-values, or effect sizes.\": This reports an outcome/reporting-status detail, which the subsection instructions explicitly forbid (\"Do NOT report the outcomes\"). It also fits better under execution/quality-control or results-oriented discussion. Fix: Remove this sentence (and the follow-up interpretation about omission) from this subsection. Keep this subsection limited to planned metrics/tests/procedures only."
+    ],
+    "results.exp1.checks": [
+     "\"the mean test accuracies for both conditions exceeded the chance level of `0.10`\": This is vague while the FACTS provide concrete sanity-check values. Fix: Report the exact accuracy statistics: no_weight_decay mean test accuracy `0.6514749999999999` (std `0.03661121754326125`) and with_weight_decay mean `0.6291666666666667` (std `0.058537750297364056`), both above `0.10`."
+    ],
+    "discussion.literature": [
+     "\"the study by Kaya et al. (2020)\": Citation format does not follow the required form '(Name et al., Year)'. The section uses narrative style ('Kaya et al. (2020)', 'Rajabi et al. (2024)', 'Du et al. (2025)') instead of the specified parenthetical format. Fix: Rewrite citations in the required format, e.g., '(Kaya et al., 2020)', '(Rajabi et al., 2024)', '(Du et al., 2025)'."
+    ],
+    "discussion.future": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 40"
+    ],
+    "discussion.limitations": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 12,000"
+    ],
+    "introduction": [
+     "\"following unanticipated outcomes in Experiment 1, where weight decay increased rather than decreased MIA susceptibility\": This reports a specific experimental result in the Introduction, but the section instructions explicitly say not to report results. Fix: Remove the outcome statement and keep only process-level wording, e.g., that later experiments were adapted based on earlier experiment outcomes without stating what those outcomes were."
+    ]
+   },
+   "words_per_section": {
+    "method.exp1.evaluation": 237,
+    "method.environment": 291,
+    "method.exp1.conditions": 255,
+    "method.exp2.hypothesis": 202,
+    "method.exp1.data": 178,
+    "method.exp1.hypothesis": 199,
+    "method.exp1.model": 244,
+    "method.exp1.execution": 188,
+    "method.design": 322,
+    "method.exp2.data": 179,
+    "method.exp3.data": 160,
+    "method.exp2.execution": 170,
+    "method.exp2.conditions": 132,
+    "method.exp3.hypothesis": 193,
+    "method.exp2.model": 213,
+    "method.exp3.conditions": 208,
+    "method.exp3.model": 159,
+    "method.exp3.evaluation": 182,
+    "results.exp1.main": 256,
+    "method.exp3.execution": 261,
+    "results.exp1.verdict": 67,
+    "results.exp2.checks": 204,
+    "results.exp2.verdict": 101,
+    "results.exp3.verdict": 81,
+    "method.exp2.evaluation": 217,
+    "results.exp3.checks": 190,
+    "results.exp3.main": 241,
+    "discussion.interpretation": 469,
+    "results.exp2.main": 162,
+    "discussion.answer": 341,
+    "results.exp1.checks": 210,
+    "results.overview": 259,
+    "discussion.process": 280,
+    "discussion.literature": 398,
+    "discussion.future": 301,
+    "discussion.limitations": 321,
+    "introduction": 397,
+    "conclusion": 343
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 422 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad.",
+     "\"The critical research question addressed is: How does weight decay affect the susceptibility of small-data image classifiers to loss-based membership inference attacks?\": This narrows and alters the stated overarching research question in the FACTS, which includes both weight decay and label smoothing. Fix: Replace with the full research question from the FACTS: \"How do weight decay and label smoothing affect the susceptibility of small-data image classifiers to loss-based membership inference attacks?\"",
+     "\"crafting a staged experimental program aimed at testing the effects of weight decay on these vulnerabilities.\": This misstates the programme scope. The planned programme in the FACTS included three hypotheses: weight decay baseline, label smoothing, and their combination. Fix: State that the programme was designed to test weight decay, label smoothing, and their combination, while noting that only weight-decay-related experiments were ultimately executed.",
+     "\"small-data image classifiers known for their susceptibility to overfitting\": This is an unsupported literature/background claim not provided in the allowed FACTS. Fix: Remove this claim or replace it with a fact-grounded statement that does not introduce unsupported prior-knowledge assertions.",
+     "\"Membership inference attacks (MIAs) remain a significant privacy concern for machine learning models\": This is a general literature claim not supported by the provided FACTS. Fix: Either remove this background claim or rephrase to stay within FACTS (e.g., directly state the thesis topic without asserting external prevalence)."
+    ]
+   },
+   "facts_removed_unverifiable": 1,
+   "facts_kept": 87
+  },
+  "grades": {
+   "research": "Sufficient",
+   "critical_processing": "Good or Very Good",
+   "problem_insight": "Good or Very Good",
+   "research_question": "Good or Very Good",
+   "organizational_skills": "Insufficient or Weak",
+   "methodology_quality": "Insufficient or Weak",
+   "applying_knowledge": "Sufficient",
+   "implementation": "Insufficient or Weak",
+   "conceptual_thinking": "Sufficient",
+   "dealing_with_uncertainty": "Insufficient or Weak",
+   "justifying_choices": "Sufficient",
+   "critical_analysis": "Sufficient",
+   "clear_communication": "Good or Very Good",
+   "reflection": "Insufficient or Weak",
+   "scientific_integrity": "Good or Very Good",
+   "ethical_conduct": "Sufficient"
+  },
+  "grading_gaps": [
+   "The 'Societal Reflection' chapter is missing, thus negating any examination from sustainability, international context, or ethical perspectives."
+  ]
+ },
+ {
+  "run": 6,
+  "short": "Coverage-guided fuzzing",
+  "topic": "Coverage-guided versus random input generation for detecting seeded faults (mutants) in Python functions",
+  "run_id": "20261104_154131_Coverage-guided_versus_random_input_generation_for_detecting",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 0.9611,
+   "Programme and design": 0.1323,
+   "Agent (execution)": 6.8923,
+   "Judge and director": 0.754,
+   "Writing": 1.8388,
+   "Grading": 0.1739
+  },
+  "cost_eur_total": 9.25,
+  "cost_usd_by_call_stage": {
+   "Judge and director": {
+    "interpretation": 0.356,
+    "research_director": 0.008
+   },
+   "Programme and design": {
+    "experiment_design": 0.0574
+   },
+   "Agent (execution)": {
+    "code_generation": 3.4309
+   },
+   "Writing": {
+    "thesis_facts": 0.2012,
+    "thesis_writing": 0.808,
+    "thesis_checks": 0.8705
+   },
+   "Grading": {
+    "grading": 0.1739
+   }
+  },
+  "hours_by_group": {
+   "Literature": 0.148,
+   "Programme and design": 0.02,
+   "Agent (execution)": 5.166,
+   "Judge and director": 0.13,
+   "Writing": 0.069,
+   "Grading": 0.009
+  },
+  "llm_calls_by_stage": {
+   "interpretation": 4,
+   "research_director": 1,
+   "experiment_design": 4,
+   "code_generation": 69,
+   "thesis_facts": 3,
+   "thesis_writing": 88,
+   "thesis_checks": 80,
+   "grading": 2
+  },
+  "tokens_total": 4128743,
+  "literature": {
+   "n_papers": 2,
+   "n_subsections": 5,
+   "n_subsections_dropped": 3,
+   "papers_per_subsection": {
+    "Introduction to Coverage-Guided Input Generation": 2,
+    "Random Input Generation Techniques": 0,
+    "Mutation Testing with Seeded Faults": 0,
+    "Comparative Analysis: Coverage-Guided vs. Random Input Strategies": 0,
+    "Empirical Results in Python Environments": 1
+   },
+   "n_candidates_scored": 270,
+   "pct_full_text": 100.0,
+   "pct_peer_reviewed": 100.0,
+   "pct_initially_flagged": 100.0,
+   "n_repaired": 0,
+   "pct_unreliable": 100.0,
+   "extraction_words_mean": 365,
+   "extraction_words_min": 356,
+   "quotes_kept": 2,
+   "quotes_removed": 4,
+   "key_numbers_kept": 10,
+   "key_numbers_removed": 0,
+   "seminal_proposed": 5,
+   "seminal_verified": 0,
+   "seminal_not_found": 4,
+   "seminal_metadata_mismatch": 1,
+   "seminal_in_review": 0
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.235,
+      "cost_usd": 0.4807,
+      "success": true,
+      "tool_calls": 16,
+      "explore_calls": 14,
+      "explore_failed": 5,
+      "killed": 1,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 1 gedeeltelijk: geen kant-en-klare dataset met vooraf gezaaide fouten; mutants on-the-fly via AST-mutatie', 'Stap 2 gedeeltelijk: gezaaide fouten niet geladen uit dataset maar later gegenereerd', 'Stap 3 gedeeltelijk: slechts 10 geselecteerde functies i.p.v. volledige dataset']",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 3,
+      "round": 0
+     },
+     {
+      "duration_h": 0.177,
+      "cost_usd": 0.396,
+      "success": true,
+      "tool_calls": 12,
+      "explore_calls": 10,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Geen afdwinging van consistente functiecomplexiteit']",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 1,
+      "round": 1
+     },
+     {
+      "duration_h": 0.22,
+      "cost_usd": 0.4487,
+      "success": true,
+      "tool_calls": 10,
+      "explore_calls": 7,
+      "explore_failed": 2,
+      "killed": 1,
+      "final_error": null,
+      "verdict": "bevestigd",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 2
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.27,
+      "cost_usd": 0.8386,
+      "success": true,
+      "tool_calls": 13,
+      "explore_calls": 9,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 3 slechts gedeeltelijk: pynguin-proxy i.p.v. volledige pynguin testgeneratie', 'Niet-gemelde afwijking: complexiteitsfilter naar enkel complexity=4']",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 0
+     },
+     {
+      "duration_h": 0.937,
+      "cost_usd": 0.7424,
+      "success": true,
+      "tool_calls": 16,
+      "explore_calls": 13,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 2,
+      "gaps_affecting_conclusion": 3,
+      "round": 1
+     },
+     {
+      "duration_h": 0.349,
+      "cost_usd": 0.5549,
+      "success": false,
+      "tool_calls": 10,
+      "explore_calls": 7,
+      "explore_failed": 0,
+      "killed": 1,
+      "final_error": "[GESTOPT] Het script is na 126.5s door jou gestopt.\n\nLAATSTE STDOUT-REGELS:\n  ...function done (2/141), elapsed 0.9 min\n  Function 3/141: HumanEval_122_add_elements | mutants=4\n    rep 1/10 | kills H/P/C/R=4/0/4/4 | lines H/P/R=3/0/3 | py_inputs=0 | py_attempts=3\n    rep 2/10 | kills H/P/C/R=4/0/4/4",
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "sterk_vereenvoudigd",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "gedeeltelijk",
+       "ontbreekt",
+       "ontbreekt",
+       "ontbreekt"
+      ],
+      "undeclared_deviations": 2,
+      "gaps_affecting_conclusion": 8,
+      "round": 2
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "planned",
+    "design_rounds": 1,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_3_external_deps_verified",
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.232,
+      "cost_usd": 0.5553,
+      "success": true,
+      "tool_calls": 9,
+      "explore_calls": 6,
+      "explore_failed": 1,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 1,
+      "round": 0
+     },
+     {
+      "duration_h": 1.643,
+      "cost_usd": 1.687,
+      "success": true,
+      "tool_calls": 38,
+      "explore_calls": 28,
+      "explore_failed": 6,
+      "killed": 4,
+      "final_error": null,
+      "verdict": "verworpen",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 2: benchmark op 10 functies i.p.v. volledige voorbereide set', 'Stap 7: herhalingen niet over volledige functieverzameling', 'Stap 9: convergentie/stabiliteit vooral via kill-rate- en budgetchecks, geen diepere inputpatroonanalyse']",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 3,
+      "round": 1
+     },
+     {
+      "duration_h": 1.104,
+      "cost_usd": 1.1887,
+      "success": true,
+      "tool_calls": 19,
+      "explore_calls": 12,
+      "explore_failed": 3,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "verworpen",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 7 slechts gedeeltelijk: inconsistent effectief inputbudget voor pynguin', 'Niet-gemelde afwijking: pynguin input-ondervulling niet gerapporteerd in `deviations`']",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 1,
+      "gaps_affecting_conclusion": 2,
+      "round": 2
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "next_planned",
+    "rationale": "The initial hypothesis was confirmed, showing that coverage-guided input generation detects more faults than random generation. The next planned hypothesis will explore the potential enhancement of fault detection when combining multiple coverage-guided strategies, which is a logical progression to see if method diversity offers additional benefits."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "next_planned",
+    "rationale": "The first hypothesis established that coverage-guided input generation is more effective than random input generation at detecting faults, providing a robust answer to the overarching question. The second hypothesis partially confirmed that combining methods may boost performance, suggesting areas for further exploration. Having not yet examined mutation complexity's influence, investigating its role is the logical next step to complete the planned sequence and address lingering aspects of the overarching question."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 44,
+   "sections_with_problems_before_repair": 29,
+   "sections_with_remaining_problems": [
+    "conclusion",
+    "discussion.process",
+    "introduction",
+    "method.environment",
+    "method.exp1.model",
+    "method.exp2.evaluation",
+    "method.exp2.execution",
+    "method.exp2.model",
+    "method.exp3.conditions",
+    "results.exp1.main",
+    "results.exp2.checks",
+    "results.exp3.main"
+   ],
+   "remaining_problems": {
+    "method.environment": [
+     "\"This phase dictated the subsequent actions, which could involve proceeding to the next hypothesis, formulating a follow-up hypothesis based on the results, or redesigning the experiment following an invalid measurement.\": The listed research-director options are incomplete versus the FACTS: it also can decide to stop after an experiment. Fix: Add the missing option explicitly, e.g., that the research-director step may stop, continue to the next planned hypothesis, replace with a follow-up hypothesis, or (only after invalid measurement) redesign the same experiment."
+    ],
+    "method.exp1.model": [
+     "Too short: 101 words, at least 150 required. Add concrete detail from the facts that is not yet used; do not pad."
+    ],
+    "method.exp2.model": [
+     "\"Each function call within this framework was executed with a defined timeout of 0.05 seconds.\": This is an experimental-condition/execution detail, not network architecture or training procedure content for this subsection. Fix: Remove this sentence from this subsection and place the timeout setting in the experimental conditions or execution/quality-control subsection.",
+     "\"The experimental setup also included the importation of several Python testing and analysis tools: `pytest`, `pynguin`, and `hypothesis`.\": Tool-import reporting belongs to execution/environment setup, which the instructions assign to another subsection, not architecture/training. Fix: Move import-status details to the execution and quality-control subsection; keep this subsection focused on model architecture/training (here: explicitly none).",
+     "\"This integration of tools enabled the standard execution required for the benchmark approach taken in this experiment\": The claim about what the tool integration 'enabled' is not stated in the FACTS; only that the imports were present and reported true. Fix: Replace with a factual statement only: that `pytest`, `pynguin`, and `hypothesis` were imported and reported as true."
+    ],
+    "method.exp2.evaluation": [
+     "\"input-budget convergence was monitored with a requirement that the half-to-full gain mean remained below 1.5\": This changes the stated threshold direction/strictness. The FACTS specify `half_to_full_gain_mean <= 1.5` (inclusive), not strictly below 1.5. Fix: State the sanity-check threshold exactly as `half_to_full_gain_mean <= 1.5`."
+    ],
+    "method.exp2.execution": [
+     "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"Quality rounds yielded varying verdicts, ultimately reported as 'inconclusive,' with the judge partially confirming the hypothesis.\""
+    ],
+    "method.exp3.conditions": [
+     "\"The strategy aimed to provide a systematic exploration of the seed space.\": This rationale is not supported by the provided FACTS; only the attempt limit and seed formula are specified. Fix: Remove the purpose claim, or replace it with a factual description only (e.g., 'each repetition permitted up to three attempts with seeds run_seed + 7919 * attempt')."
+    ],
+    "results.exp1.main": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 2.123"
+    ],
+    "results.exp3.main": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0583, 0.1266, 0.1619, 0.2273, 0.2369"
+    ],
+    "results.exp2.checks": [
+     "\"Sanity checks confirmed compliance with conditions set for the experiment.\": This overstates the result and conflicts with the recorded fidelity: the experiment was only partially faithful (8/9 steps, pynguin-proxy, and an unreported complexity-filter deviation). Passing sanity checks does not imply full compliance with all experiment conditions/specification. Fix: Replace this with a precise sanity-check report only (which checks passed and their values), and if compliance is mentioned, state that overall fidelity was partially faithful rather than fully compliant.",
+     "\"Input-budget convergence showed half-to-full gain means of 0.1875 for hypothesis, 0.3594 for pynguin, 0.3281 for combination, and 0.2156 for random, with each value based on 320 observations.\": The section reports values but not the sanity-check outcome, while the instructions require the outcome of every sanity check. The pass criterion is available (half_to_full_gain_mean <= 1.5), so pass/fail should be stated explicitly. Fix: Add explicit outcome wording, e.g., that input-budget convergence passed for all methods because all half-to-full gain means were <= 1.5."
+    ],
+    "discussion.process": [
+     "\"the quality rounds highlighted the importance of iterative refinement, improving the fidelity of results across experiments\": This overstates and partly contradicts the FACTS: fidelity did not uniformly improve. In Experiment 2, quality round 2 is marked 'heavily simplified' with 'experiment mislukt', and verdicts shifted (e.g., partially confirmed → inconclusive). Fix: Replace with a concrete round-by-round summary: e.g., Experiment 1 changed from partially confirmed to confirmed with different effect sizes; Experiment 2 moved from partially confirmed to inconclusive and then failed/heavily simplified; Experiment 3 moved from inconclusive to rejected while keeping a negative trend.",
+     "\"while the autonomous process sought a positive effect\": This motive is not supported by the FACTS. The documented rationale is a predefined three-step programme to comprehensively test planned hypotheses, not explicitly to seek positive findings. Fix: Rephrase to match the recorded rationale: the process followed a preplanned sequence (up to three hypotheses) to cover main effect, method diversity, and mutation complexity, which reduces post-hoc positive-effect chasing."
+    ],
+    "introduction": [
+     "\"Upon confirming the superiority of the coverage-guided approach, Experiment 2 investigated the potential improvements attainable through integrating multiple coverage-guided strategies.\": This reports a study result in the Introduction (that coverage-guided was superior), but the section instructions explicitly say not to report results. Fix: Rephrase to describe sequencing without outcome, e.g., 'After Experiment 1, the next planned experiment evaluated whether combining multiple coverage-guided strategies improves detection over a single strategy.'",
+     "\"The findings from this experiment steered the study towards assessing mutation complexity's influence on fault detection, which was the focus of Experiment 3.\": This references experiment findings in a way that reports results rather than only describing the planned adaptive progression in the Introduction. Fix: State the decision flow without reporting findings, e.g., 'Following Experiment 2, the study proceeded to the planned analysis of mutation complexity effects in Experiment 3.'"
+    ],
+    "conclusion": [
+     "\"Experiment 1 robustly confirmed this hypothesis... Experiment 2 partially confirmed... However, Experiment 3 revealed...\": The conclusion reports findings experiment-by-experiment, while the section instructions require one combined synthesis rather than per-experiment narration. Fix: Rewrite this part as a single integrated conclusion across all experiments (e.g., coverage-guided is overall superior to random; combining strategies offers limited additional benefit; gains do not increase with mutation complexity), without listing results sequentially by experiment."
+    ]
+   },
+   "words_per_section": {
+    "method.exp1.data": 198,
+    "method.exp1.conditions": 276,
+    "method.design": 370,
+    "method.exp2.hypothesis": 196,
+    "method.exp1.hypothesis": 217,
+    "method.exp1.evaluation": 239,
+    "method.exp1.execution": 196,
+    "method.environment": 304,
+    "method.exp2.data": 189,
+    "method.exp1.model": 101,
+    "method.exp2.conditions": 220,
+    "method.exp2.model": 179,
+    "method.exp3.model": 200,
+    "method.exp3.evaluation": 251,
+    "method.exp3.hypothesis": 175,
+    "method.exp3.data": 207,
+    "method.exp2.evaluation": 240,
+    "results.exp1.verdict": 79,
+    "method.exp2.execution": 204,
+    "results.exp2.verdict": 108,
+    "method.exp3.conditions": 245,
+    "method.exp3.execution": 232,
+    "results.exp1.checks": 236,
+    "results.exp3.verdict": 97,
+    "results.exp1.main": 216,
+    "results.exp2.main": 232,
+    "discussion.answer": 363,
+    "results.exp3.main": 260,
+    "results.exp3.checks": 179,
+    "discussion.literature": 73,
+    "results.overview": 239,
+    "results.exp2.checks": 198,
+    "discussion.interpretation": 448,
+    "discussion.future": 283,
+    "discussion.limitations": 343,
+    "discussion.process": 263,
+    "introduction": 363,
+    "conclusion": 310
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 556 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad.",
+     "\"Coverage-guided input generation, exemplified by tools like CoverUp\": \"CoverUp\" is not supported by the provided FACTS. The experiments used Hypothesis, Pynguin, and random generation; no CoverUp tool is reported. Fix: Replace with the actually used tools, e.g., \"Coverage-guided input generation was implemented using Hypothesis (and Pynguin in Experiment 2/3).\"",
+     "\"All experiments were conducted within an autonomous execution environment using Docker\": Use of Docker is not supported by the FACTS. No Docker-based setup is documented in the allowed material. Fix: Remove the Docker claim or replace it with a FACTS-supported statement about execution consistency without naming unsupported infrastructure."
+    ]
+   },
+   "facts_removed_unverifiable": 0,
+   "facts_kept": 162
+  },
+  "grades": {
+   "research": "Good or Very Good",
+   "critical_processing": "Good or Very Good",
+   "problem_insight": "Excellent",
+   "research_question": "Excellent",
+   "organizational_skills": "Sufficient",
+   "methodology_quality": "Good or Very Good",
+   "applying_knowledge": "Good or Very Good",
+   "implementation": "Sufficient",
+   "conceptual_thinking": "Good or Very Good",
+   "dealing_with_uncertainty": "Good or Very Good",
+   "justifying_choices": "Good or Very Good",
+   "critical_analysis": "Good or Very Good",
+   "clear_communication": "Excellent",
+   "reflection": "Excellent",
+   "scientific_integrity": "Good or Very Good",
+   "ethical_conduct": "Good or Very Good"
+  },
+  "grading_gaps": []
+ },
+ {
+  "run": 7,
+  "short": "GBDT vs neural networks",
+  "topic": "Gradient-boosted trees versus neural networks on small tabular datasets",
+  "run_id": "20261106_190853_Gradient-boosted_trees_versus_neural_networks_on_small_tabul",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 1.6305,
+   "Programme and design": 0.1102,
+   "Agent (execution)": 3.5383,
+   "Judge and director": 0.6122,
+   "Writing": 2.4067,
+   "Grading": 0.1927
+  },
+  "cost_eur_total": 7.3,
+  "cost_usd_by_call_stage": {
+   "Literature": {
+    "literature_outline": 0.0117,
+    "literature_relevance_check": 0.5488,
+    "literature_extraction": 0.5711,
+    "literature_hallucination_check": 0.4302,
+    "literature_chapter_writing": 0.0687
+   },
+   "Programme and design": {
+    "research_programme": 0.0246,
+    "experiment_design": 0.0856
+   },
+   "Agent (execution)": {
+    "code_generation": 3.5384
+   },
+   "Judge and director": {
+    "interpretation": 0.5999,
+    "research_director": 0.0124
+   },
+   "Writing": {
+    "thesis_facts": 0.2187,
+    "thesis_writing": 1.0232,
+    "thesis_checks": 1.2134
+   },
+   "Grading": {
+    "grading": 0.1927
+   }
+  },
+  "hours_by_group": {
+   "Literature": 0.146,
+   "Programme and design": 0.013,
+   "Agent (execution)": 5.961,
+   "Judge and director": 0.087,
+   "Writing": 0.071,
+   "Grading": 0.006
+  },
+  "llm_calls_by_stage": {
+   "literature_outline": 4,
+   "literature_relevance_check": 236,
+   "literature_extraction": 19,
+   "literature_hallucination_check": 18,
+   "literature_chapter_writing": 6,
+   "research_programme": 1,
+   "experiment_design": 6,
+   "code_generation": 117,
+   "interpretation": 7,
+   "research_director": 2,
+   "thesis_facts": 3,
+   "thesis_writing": 103,
+   "thesis_checks": 97,
+   "grading": 2
+  },
+  "tokens_total": 5913503,
+  "literature": {
+   "n_papers": 14,
+   "n_subsections": 5,
+   "n_subsections_dropped": 0,
+   "papers_per_subsection": {
+    "Gradient-Boosted Trees: Fundamentals": 5,
+    "Neural Network Architectures for Tabular Data": 5,
+    "Performance Comparison on Small Datasets": 2,
+    "Hybrid Models Combining Trees and Networks": 1,
+    "Challenges and Solutions in Small Data Settings": 1
+   },
+   "n_candidates_scored": 236,
+   "pct_full_text": 78.6,
+   "pct_peer_reviewed": 71.4,
+   "pct_initially_flagged": 28.6,
+   "n_repaired": 4,
+   "pct_unreliable": 0.0,
+   "extraction_words_mean": 302,
+   "extraction_words_min": 0,
+   "quotes_kept": 16,
+   "quotes_removed": 19,
+   "key_numbers_kept": 59,
+   "key_numbers_removed": 2,
+   "seminal_proposed": 8,
+   "seminal_verified": 3,
+   "seminal_not_found": 3,
+   "seminal_metadata_mismatch": 2,
+   "seminal_in_review": 3
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.152,
+      "cost_usd": 0.1963,
+      "success": true,
+      "tool_calls": 5,
+      "explore_calls": 2,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 8,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 0
+     },
+     {
+      "duration_h": 0.675,
+      "cost_usd": 0.3293,
+      "success": true,
+      "tool_calls": 12,
+      "explore_calls": 6,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 8,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     },
+     {
+      "duration_h": 2.453,
+      "cost_usd": 1.2854,
+      "success": true,
+      "tool_calls": 39,
+      "explore_calls": 7,
+      "explore_failed": 0,
+      "killed": 1,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 8,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 2
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "adapted",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.094,
+      "cost_usd": 0.1751,
+      "success": true,
+      "tool_calls": 3,
+      "explore_calls": 2,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "bevestigd",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 0
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "planned",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [
+     "criterion_9_scientific_validity"
+    ],
+    "final_failed_criteria": [
+     "criterion_9_scientific_validity"
+    ],
+    "rounds": [
+     {
+      "duration_h": 0.514,
+      "cost_usd": 0.3713,
+      "success": true,
+      "tool_calls": 13,
+      "explore_calls": 4,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 6 slechts gedeeltelijk: NODE-like custom implementatie en geen expliciete tuning-search', 'Stap 9 slechts gedeeltelijk: geen aparte significantietoets op accuracy', 'Niet-gemelde afwijking: overlap van seeds in gepoolde analyse (dubbeltelling 1000-1004)', 'Niet-gemelde afwijking: geen formele tuningprocedure voor NODE gerapporteerd in deviations']",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk"
+      ],
+      "undeclared_deviations": 2,
+      "gaps_affecting_conclusion": 4,
+      "round": 0
+     },
+     {
+      "duration_h": 1.447,
+      "cost_usd": 0.5295,
+      "success": true,
+      "tool_calls": 12,
+      "explore_calls": 5,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 6: custom NODE-like i.p.v. canonieke NODE-implementatie']",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 1,
+      "round": 1
+     },
+     {
+      "duration_h": 0.625,
+      "cost_usd": 0.6514,
+      "success": true,
+      "tool_calls": 26,
+      "explore_calls": 25,
+      "explore_failed": 6,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "bevestigd",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 9,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 2
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "adapted",
+    "rationale": "The previous experiment showed a directionally interesting result but lacked significance due to small effect size and power. We should investigate whether the limited dataset size and seed count affect statistical power, by increasing the number of seeds to improve reliability of results."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "next_planned",
+    "rationale": "We hebben met succes vastgesteld dat CatBoost over het algemeen betere prestaties levert dan MLP op kleine tabulaire datasets als de power toereikend is. De volgende logische stap is om te onderzoeken of een hybride model zoals NODE nog betere prestaties kan bieden. Dit kan belangrijke aanvullende inzichten opleveren in de voordelen van hybride modellen."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 57,
+   "sections_with_problems_before_repair": 32,
+   "sections_with_remaining_problems": [
+    "discussion.literature",
+    "discussion.process",
+    "method.design",
+    "method.exp1.data",
+    "method.exp1.model",
+    "method.exp2.conditions",
+    "method.exp2.execution",
+    "method.exp3.data",
+    "method.exp3.execution",
+    "method.exp3.model",
+    "results.exp1.checks",
+    "results.exp3.checks"
+   ],
+   "remaining_problems": {
+    "method.exp1.data": [
+     "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 245, 53"
+    ],
+    "method.exp1.model": [
+     "\"The experiment compared the performance of CatBoost and a Multi-Layer Perceptron (MLP) on the Ionosphere dataset\": This introduces experiment scope/performance framing and dataset context, which belong to other subsections (motivation/data/evaluation), not strictly to architecture and training procedure. Fix: Replace with a training-focused opening, e.g., directly describe the CatBoost and MLP architectures and their training settings without discussing performance comparison or dataset context."
+    ],
+    "method.exp2.conditions": [
+     "Too short: 133 words, at least 150 required. Add concrete detail from the facts that is not yet used; do not pad."
+    ],
+    "method.design": [
+     "\"Collectively, these experiments provided nuanced insights into the comparative effectiveness of gradient-boosted trees and neural networks, shedding light on their performance and computational efficiency in the context of small tabular datasets.\": The executed experiments did not directly test computational efficiency. The planned computational-efficiency hypothesis (LightGBM vs MLP training time) was not run; Experiment 2 was an adapted seed-power test instead. Fix: Revise this claim to state that the executed sequence primarily addressed performance/accuracy (and robustness of that comparison), and avoid claiming direct evidence on computational efficiency unless explicitly qualified as untested in the executed set."
+    ],
+    "method.exp2.execution": [
+     "\"The addition of seed count significantly increased the power from 0.3371 to 0.9988, as demonstrated by the results, transitioning from non-significant (p = 0.1156) with 5 seeds to statistically significant (adjusted p = 3.19e-05) with 30 seeds.\": This subsection reports final experimental results (power and p-values), but the section instructions explicitly say not to report final results here. Fix: Remove the numerical outcome and significance statements from this subsection. Keep only execution/quality-control information (attempt count, quality round(s), fidelity assessment, and deviations)."
+    ],
+    "method.exp3.data": [
+     "\"Baseline performance metrics, measured in terms of chance log loss and accuracy, were found to be 0.6931 and 0.5033, respectively.\": This belongs to evaluation/sanity-check reporting rather than this subsection, which is limited to data used, split, subset sizes, and preprocessing. Fix: Remove the baseline metric results from this subsection and keep them in the evaluation/statistical analysis (or quality-control) subsection."
+    ],
+    "method.exp3.model": [
+     "\"The NODE model incorporated a DenseODSTBlock consisting of 32 decision trees with a depth of 4 and a single layer.\": The NODE architecture/training settings are incomplete: the FACTS specify `input_dropout=0.0`, but this concrete setting is omitted despite the subsection requiring full concrete settings. Fix: Add the missing NODE parameter explicitly, e.g., state that DenseODSTBlock used `input_dropout=0.0` (alongside num_trees=32, num_layers=1, depth=4, tree_output_dim=5, entmax15, entmoid15)."
+    ],
+    "method.exp3.execution": [
+     "\"The hypothesis tested was that the use of Neural Oblivious Decision Ensembles (NODE) would achieve greater accuracy than CatBoost and MLPs on small tabular datasets.\": This subsection should focus on execution and quality control; hypothesis content belongs to another subsection per the section instructions. Fix: Remove the hypothesis statement from this subsection and keep only execution-attempt count, quality rounds, fidelity progression, final fidelity choice, and deviations."
+    ],
+    "results.exp1.checks": [
+     "\"MLP configurations differed per seed, with variations in hidden layer structures, learning rates, and batch sizes, reflecting a diverse tuning strategy specific to each seed's optimal performance.\": Vague reporting: the FACTS provide exact selected MLP hyperparameters per seed, but the text only gives a qualitative summary. Fix: Report the exact per-seed MLP selections: seed 0 hidden [128], lr 0.003, batch_size 16; seed 1 hidden [64, 32], lr 0.001, batch_size 32; seed 2 hidden [64, 32], lr 0.003, batch_size 16; seed 3 hidden [128], lr 0.003, batch_size 32; seed 4 hidden [64, 32], lr 0.003, batch_size 32."
+    ],
+    "results.exp3.checks": [
+     "\"The experiment's outcome fully confirmed the hypothesis, establishing NODE’s superiority with statistical significance.\": This is interpretive language (\"establishing ... superiority\") while the section instruction says to report only and provide no interpretation. Fix: Replace with a purely factual report, e.g. the recorded verdict and test outputs only: hypothesis_test.supported_at_alpha_0_05=true, with the reported t-statistics and Holm-corrected p-values."
+    ],
+    "discussion.process": [
+     "\"the NODE model demonstrated superior performance, surpassing both competitors in accuracy, and this hypothesis was confirmed after a series of quality reassessments.\": Vague on quality-round effects: the section instructions require concrete reporting of what changed across quality rounds, including changed results. Here it does not state that Experiment 3 shifted from partially faithful/partially confirmed in earlier rounds to fully faithful/confirmed in round 2, nor any concrete metric change. Fix: Add explicit round-to-round changes for Experiment 3 (and briefly Experiment 1 where scope/aggregates changed), e.g., that Exp3 moved from partially faithful + gedeeltelijk_bevestigd in rounds 0/1 to fully faithful + confirmed in round 2, with updated pooled accuracy values."
+    ],
+    "discussion.literature": [
+     "\"These findings align with Prokhorenkova et al. (2017)\": Citations are not in the required format. The section instruction explicitly requires citations in the '(Name et al., Year)' form. Fix: Rewrite all citations to the required parenthetical format, e.g., '(Prokhorenkova et al., 2017)', '(Kadra et al., 2021)', '(Somvanshi et al., 2024)', and '(Sergei et al., 2019)'."
+    ]
+   },
+   "words_per_section": {
+    "method.exp1.conditions": 235,
+    "method.exp2.hypothesis": 215,
+    "method.exp1.hypothesis": 205,
+    "method.exp1.evaluation": 219,
+    "method.exp2.data": 212,
+    "method.environment": 257,
+    "method.exp1.data": 240,
+    "method.exp2.evaluation": 245,
+    "method.exp1.model": 205,
+    "method.exp2.conditions": 133,
+    "method.exp3.hypothesis": 173,
+    "method.design": 299,
+    "method.exp1.execution": 249,
+    "method.exp2.execution": 202,
+    "method.exp2.model": 237,
+    "method.exp3.conditions": 223,
+    "method.exp3.data": 235,
+    "results.exp1.verdict": 78,
+    "method.exp3.model": 253,
+    "method.exp3.evaluation": 237,
+    "results.exp1.main": 179,
+    "results.exp2.verdict": 141,
+    "method.exp3.execution": 213,
+    "results.exp3.verdict": 91,
+    "results.exp1.checks": 220,
+    "results.exp2.checks": 239,
+    "results.exp2.main": 233,
+    "results.exp3.main": 281,
+    "discussion.future": 264,
+    "discussion.answer": 386,
+    "results.exp3.checks": 258,
+    "results.overview": 244,
+    "discussion.interpretation": 413,
+    "discussion.process": 266,
+    "discussion.literature": 382,
+    "discussion.limitations": 377,
+    "introduction": 436,
+    "conclusion": 276
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 558 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad.",
+     "\"The study's central question examines their relative performance and only indirectly considers computational efficiency, as the primary focus is accuracy and model performance.\": This contradicts the stated overarching research question, which explicitly compares GBTs and neural networks on both performance and computational efficiency. Fix: Rewrite to reflect the actual research question: include both performance and computational efficiency as core comparison dimensions, and then clarify that computational-efficiency evidence was limited in the executed experiments."
+    ]
+   },
+   "facts_removed_unverifiable": 0,
+   "facts_kept": 165
+  },
+  "grades": {
+   "research": "Good or Very Good",
+   "critical_processing": "Sufficient",
+   "problem_insight": "Good or Very Good",
+   "research_question": "Good or Very Good",
+   "organizational_skills": "Insufficient or Weak",
+   "methodology_quality": "Good or Very Good",
+   "applying_knowledge": "Good or Very Good",
+   "implementation": "Sufficient",
+   "conceptual_thinking": "Good or Very Good",
+   "dealing_with_uncertainty": "Good or Very Good",
+   "justifying_choices": "Good or Very Good",
+   "critical_analysis": "Sufficient",
+   "clear_communication": "Good or Very Good",
+   "reflection": "Insufficient or Weak",
+   "scientific_integrity": "Good or Very Good",
+   "ethical_conduct": "Good or Very Good"
+  },
+  "grading_gaps": []
+ },
+ {
+  "run": 8,
+  "short": "NAS for microcontrollers",
+  "topic": "neural architecture design for image classification on resource-constrained microcontrollers",
+  "run_id": "20261109_113653_neural_architecture_design_for_image_classification_on_resou",
+  "final_status": "compleet",
+  "cost_usd_by_group": {
+   "Literature": 1.9196,
+   "Programme and design": 0.2287,
+   "Agent (execution)": 3.5627,
+   "Judge and director": 0.5566,
+   "Writing": 2.2938,
+   "Grading": 0.25
+  },
+  "cost_eur_total": 7.58,
+  "cost_usd_by_call_stage": {
+   "Literature": {
+    "literature_outline": 0.017,
+    "literature_relevance_check": 0.3261,
+    "literature_extraction": 0.8175,
+    "literature_hallucination_check": 0.6718,
+    "literature_chapter_writing": 0.0872
+   },
+   "Programme and design": {
+    "research_programme": 0.0276,
+    "experiment_design": 0.2011
+   },
+   "Agent (execution)": {
+    "code_generation": 3.5626
+   },
+   "Judge and director": {
+    "interpretation": 0.5414,
+    "research_director": 0.0151
+   },
+   "Writing": {
+    "thesis_facts": 0.2168,
+    "thesis_writing": 1.0309,
+    "thesis_checks": 1.098
+   },
+   "Grading": {
+    "grading": 0.25
+   }
+  },
+  "hours_by_group": {
+   "Literature": 0.14,
+   "Programme and design": 0.023,
+   "Agent (execution)": 18.448,
+   "Judge and director": 0.093,
+   "Writing": 0.071,
+   "Grading": 0.007
+  },
+  "llm_calls_by_stage": {
+   "literature_outline": 2,
+   "literature_relevance_check": 140,
+   "literature_extraction": 25,
+   "literature_hallucination_check": 25,
+   "literature_chapter_writing": 6,
+   "research_programme": 1,
+   "experiment_design": 14,
+   "code_generation": 147,
+   "interpretation": 6,
+   "research_director": 2,
+   "thesis_facts": 3,
+   "thesis_writing": 99,
+   "thesis_checks": 86,
+   "grading": 3
+  },
+  "tokens_total": 6580065,
+  "literature": {
+   "n_papers": 17,
+   "n_subsections": 5,
+   "n_subsections_dropped": 0,
+   "papers_per_subsection": {
+    "Traditional Neural Architectures for Microcontrollers": 2,
+    "Lightweight Convolutional Neural Networks": 5,
+    "Neural Architecture Search": 5,
+    "Efficiency-Oriented Architectures": 5,
+    "Empirical Studies on Resource-Constrained Image Classification": 5
+   },
+   "n_candidates_scored": 140,
+   "pct_full_text": 94.1,
+   "pct_peer_reviewed": 58.8,
+   "pct_initially_flagged": 41.2,
+   "n_repaired": 6,
+   "pct_unreliable": 5.9,
+   "extraction_words_mean": 328,
+   "extraction_words_min": 227,
+   "quotes_kept": 19,
+   "quotes_removed": 30,
+   "key_numbers_kept": 101,
+   "key_numbers_removed": 0,
+   "seminal_proposed": 8,
+   "seminal_verified": 7,
+   "seminal_not_found": 1,
+   "seminal_metadata_mismatch": 0,
+   "seminal_in_review": 3
+  },
+  "experiments": [
+   {
+    "index": 1,
+    "origin": "planned",
+    "design_rounds": 2,
+    "design_approved": false,
+    "design_failed_criteria_first": [
+     "criterion_2_feasibility"
+    ],
+    "final_failed_criteria": [
+     "criterion_2_feasibility",
+     "criterion_7_hypothesis_alignment"
+    ],
+    "rounds": [
+     {
+      "duration_h": 1.556,
+      "cost_usd": 0.3895,
+      "success": true,
+      "tool_calls": 20,
+      "explore_calls": 15,
+      "explore_failed": 2,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 5 slechts gedeeltelijk: torchprune vervangen door PyTorch unstructured L1-pruning', 'Niet-gemeld: feature extractor volledig gefixeerd (geen full fine-tuning)', 'Niet-gemeld: primaire groottevergelijking op sparse proxy i.p.v. echte dense modelbestandsgrootte']",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 2,
+      "gaps_affecting_conclusion": 3,
+      "round": 0
+     },
+     {
+      "duration_h": 0.844,
+      "cost_usd": 0.9189,
+      "success": true,
+      "tool_calls": 51,
+      "explore_calls": 46,
+      "explore_failed": 11,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "verworpen",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 11,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 1
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "origin": "adapted",
+    "design_rounds": 0,
+    "design_approved": true,
+    "design_failed_criteria_first": [],
+    "final_failed_criteria": [],
+    "rounds": [
+     {
+      "duration_h": 0.969,
+      "cost_usd": 0.4106,
+      "success": true,
+      "tool_calls": 11,
+      "explore_calls": 6,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "niet_conclusief",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": false,
+      "gate_passed": false,
+      "gate_reason": "verdict 'niet_conclusief' is niet conclusief",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 2,
+      "gaps_affecting_conclusion": 3,
+      "round": 0
+     },
+     {
+      "duration_h": 2.62,
+      "cost_usd": 0.5853,
+      "success": true,
+      "tool_calls": 18,
+      "explore_calls": 9,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": false,
+      "gate_reason": "afwijking(en) die de conclusie kunnen raken: ['Stap 6: modelgrootte primair gemeten via geschatte sparse opslagproxy i.p.v. directe deployment-grootte']",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 1,
+      "round": 1
+     },
+     {
+      "duration_h": 9.592,
+      "cost_usd": 0.5676,
+      "success": true,
+      "tool_calls": 19,
+      "explore_calls": 6,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "gedeeltelijk",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "enkel kleine afwijkingen die de conclusie niet raken",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "gedeeltelijk",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 2
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "origin": "adapted",
+    "design_rounds": 2,
+    "design_approved": false,
+    "design_failed_criteria_first": [
+     "criterion_2_feasibility"
+    ],
+    "final_failed_criteria": [
+     "criterion_2_feasibility",
+     "criterion_7_hypothesis_alignment"
+    ],
+    "rounds": [
+     {
+      "duration_h": 2.867,
+      "cost_usd": 0.6908,
+      "success": true,
+      "tool_calls": 22,
+      "explore_calls": 11,
+      "explore_failed": 0,
+      "killed": 0,
+      "final_error": null,
+      "verdict": "gedeeltelijk_bevestigd",
+      "verdict_original": null,
+      "fidelity": "volledig",
+      "fidelity_llm": null,
+      "measurement_valid": true,
+      "gate_passed": true,
+      "gate_reason": "volledig trouw aan de specificatie",
+      "consistency_notes": [],
+      "steps": 10,
+      "steps_status": [
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd",
+       "geimplementeerd"
+      ],
+      "undeclared_deviations": 0,
+      "gaps_affecting_conclusion": 0,
+      "round": 0
+     }
+    ]
+   }
+  ],
+  "director": [
+   {
+    "after_experiment": 1,
+    "decision": "adapted",
+    "rationale": "The initial hypothesis concerning model pruning led to a significant decrease in accuracy, suggesting a potential issue with the pruning method or data size. Testing how model pruning strength affects the accuracy-size trade-off can provide insight into achieving better accuracy preservation."
+   },
+   {
+    "after_experiment": 2,
+    "decision": "adapted",
+    "rationale": "De al uitgevoerde experimenten geven inzicht in de effectiviteit van pruningstrategieën, maar ze hebben geen directe microcontroller-metrics zoals latency, RAM of energieverbruik gemeten. Er is nog onvoldoende bewijs dat de onderzochte optimalisaties de daadwerkelijke resource-constraints van microcontrollers kunnen verbeteren. Een vervolghypothese gericht op deze metrics is essentieel om de effectiviteit van optimalisaties te beoordelen."
+   }
+  ],
+  "writing_checks": {
+   "sections": 38,
+   "repair_rounds_total": 54,
+   "sections_with_problems_before_repair": 31,
+   "sections_with_remaining_problems": [
+    "conclusion",
+    "discussion.answer",
+    "discussion.interpretation",
+    "discussion.literature",
+    "discussion.process",
+    "method.design",
+    "method.exp1.evaluation",
+    "method.exp1.execution",
+    "method.exp2.evaluation",
+    "method.exp2.execution",
+    "method.exp3.conditions",
+    "method.exp3.evaluation",
+    "method.exp3.model",
+    "results.exp1.checks",
+    "results.exp1.main",
+    "results.exp2.checks",
+    "results.exp2.main",
+    "results.exp2.verdict",
+    "results.exp3.checks",
+    "results.exp3.main"
+   ],
+   "remaining_problems": {
+    "method.exp1.evaluation": [
+     "\"The statistical analysis involved the use of paired t-tests, executed via `scipy.stats.ttest_rel`, to examine the differences in accuracy and nonzero-parameter model size between the baseline and pruned models.\": The subsection does not describe effect sizes, although the section instructions explicitly require reporting effect sizes. Fix: Add a sentence specifying the effect size(s) used for the paired comparisons (including how they were computed). If no effect size was computed, state that explicitly."
+    ],
+    "method.exp1.execution": [
+     "\"quality round 1 achieved a 'fully faithful' status with the judge's final verdict rejecting the hypothesis due to a significant decline in accuracy alongside the model size reduction.\": This subsection includes final experimental outcome content (hypothesis rejection and direction/significance of performance effects), which the instructions explicitly exclude for this section. Fix: Remove outcome statements and keep only execution-quality reporting: that round 1 was 'fully faithful', selected for reporting, and why (fidelity to specification).",
+     "\"provides the definitive results, replacing the preliminary findings from round 0.\": Refers to reporting final results in this subsection, while instructions require focusing on execution/quality control and not the final results themselves. Fix: Rephrase to process-only wording, e.g., that round 1 is reported because it is the fully faithful run, while round 0 was only partially faithful."
+    ],
+    "method.exp2.evaluation": [
+     "\"no more than 30% of the runs should have their best epoch occur within the final five epochs of training, given any of max(patience, 10% max_epochs, 2) epochs\": This misstates the convergence sanity rule. The FACTS define the cutoff as the last max(patience, 10% max_epochs, 2) epochs, and separately specify window_last_epochs=5. The text conflates these into a different condition ('final five epochs'). Fix: State the rule exactly as specified: at most 30% of runs may have best_epoch in the last max(patience, 10% max_epochs, 2) epochs, and report window_last_epochs=5 as an additional configured threshold/parameter."
+    ],
+    "method.design": [
+     "\"This first experiment tested the hypothesis that an initial optimization strategy could successfully meet predetermined improvement criteria.\": Vague description: the FACTS provide concrete planned criteria for Experiment 1 (at least 20% model-size reduction and 4% accuracy increase), which should be stated in this design section. Fix: Replace the vague phrase with the explicit thresholds from the planned hypothesis (20% size reduction, 4% accuracy increase)."
+    ],
+    "method.exp2.execution": [
+     "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"During the first quality assessment, the experiment's fidelity was marked as 'partially faithful,' with an inconclusive verdict on the hypothesis.\""
+    ],
+    "method.exp3.model": [
+     "\"maintaining a constant learning rate of 0.001\": This contradicts the stated use of ReduceLROnPlateau, which changes the learning rate based on validation loss (factor=0.5, patience=2). Fix: Replace with wording that 0.001 is the initial Adam learning rate, and that it is reduced by ReduceLROnPlateau (factor 0.5 after 2 epochs without validation-loss improvement)."
+    ],
+    "method.exp3.conditions": [
+     "\"Through this structured investigation of threshold values, Experiment 3 aimed to explore the operational behavior of the early exit mechanism embedded in the T-RECX model, thereby facilitating the empirical comparison with the baseline model.\": This is motivation/aim framing, which belongs to the hypothesis and motivation subsection, not this subsection that should only specify experimental conditions and hyperparameter search setup. Fix: Remove this sentence from this subsection, or replace it with condition-specific detail only (e.g., keep only exact threshold search procedure and logging details)."
+    ],
+    "method.exp3.evaluation": [
+     "\"These sanity checks ensured that model performance observed was statistically significant and not a result of random chance or insufficient convergence.\": This is an outcome/conclusion statement, which the subsection instructions explicitly forbid (outcomes belong in Results). It is also unsupported by the FACTS: sanity checks and significance testing are separate procedures, and the checks do not by themselves establish statistical significance. Fix: Remove this sentence. Keep only the methodological definition of each sanity check and its threshold, without claiming what they ensured in this experiment."
+    ],
+    "results.exp2.verdict": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"This hypothesis was partially confirmed.\""
+    ],
+    "results.exp2.checks": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"Notably, the hypothesis was partially confirmed, as the trade-off visibility was supported by the monotonic increase in model size and higher accuracy at increased keep ratios.\""
+    ],
+    "results.exp1.checks": [
+     "\"training loss showed consistent decrease across epochs\": This overstates the reported sanity check. The FACTS only verify that training loss decreased from first to last epoch (for baseline and pruned), not a consistent monotonic decrease across epochs. Fix: Replace with a factual pass statement tied to the implemented check, e.g., 'For both baseline and pruned runs, training loss at the last epoch was lower than at the first epoch (sanity check passed).'",
+     "\"Despite these positive checks, the significant accuracy decrease led to the hypothesis being ultimately rejected.\": This is interpretive phrasing ('Despite... led to') while the section instruction says to report only, without interpretation. Fix: Report the outcome neutrally, e.g., 'Hypothesis assessment: meets_size_target=true, meets_accuracy_target=false, overall_supported=false (rejected).'"
+    ],
+    "results.exp1.main": [
+     "\"This led to an overall significant drop in accuracy, and the hypothesis was rejected due to failing to achieve the predetermined accuracy increase target.\": This sentence goes beyond reporting condition outcomes and moves into hypothesis assessment/conclusion content, which belongs in a separate hypothesis-evaluation section per the section instructions. Fix: Remove the hypothesis-rejection statement here. End this subsection with the reported metrics only (accuracy change, model-size changes, and p-values), and place hypothesis support/rejection in the dedicated hypothesis assessment section."
+    ],
+    "discussion.answer": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"This experiment confirmed part of its hypothesis by demonstrating that stronger pruning led to smaller model sizes but lower accuracies, whereas weaker pruning resulted in larger models and better acc\""
+    ],
+    "results.exp2.main": [
+     "\"The accuracy gain from lower keep ratios was statistically significant in both pairwise comparisons\": This reverses the direction shown in the FACTS: lower keep ratios had lower (not higher) accuracy. The significant comparisons show higher keep ratios (0.7 vs 0.3 and 0.7 vs 0.5) increased accuracy. Fix: Replace with directionally correct wording, e.g., \"The accuracy gain from higher keep ratios was statistically significant in both pairwise comparisons.\""
+    ],
+    "results.exp3.main": [
+     "\"determined through validation data for each seed, which guided the early-exit strategy activation during model evaluation.\": This is methodological/process detail rather than reporting outcomes from the condition table. The section instructions ask to report results only (table + walkthrough), without moving into how the mechanism was set up. Fix: Remove this process explanation from this results subsection, or move it to the methods/protocol section. Keep here only the reported outcome values (mean/std for exit rate and chosen threshold)."
+    ],
+    "results.exp3.checks": [
+     "\"specifically on-device latency, RAM use, and energy consumption\": This implies RAM use and energy consumption were measured in this experiment, but the FACTS state only proxy metrics were measured (FLOPs, model size, latency), and RAM/energy were not directly measured on a microcontroller. Fix: Rewrite to state that the experiment measured FLOPs, model size, and latency as proxies; do not claim direct RAM or energy measurements.",
+     "\"Although partial support for the practical benefits hypothesis was recorded, further investigation into RAM and energy consumption metrics remains necessary.\": This is interpretation/conclusion content, not pure reporting of results. The section instructions require reporting only (no interpretation). Fix: Remove this sentence from this section, or replace it with a neutral report-only statement of observed metrics and sanity-check outcomes without evaluative conclusions."
+    ],
+    "discussion.process": [
+     "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"While this partially confirmed the adapted hypothesis, it also underscored the complexity of achieving the desired balance between model compactness and performance.\""
+    ],
+    "discussion.interpretation": [
+     "\"by assessing its implications on proxies for on-device performance parameters like latency and RAM usage\": The FACTS report proxy improvements for FLOPs and latency, and no direct RAM metric result is provided; they explicitly state RAM and energy were not directly measured on microcontroller. Fix: Replace this with wording that matches the measured proxies (FLOPs/latency, plus model size) and explicitly state that RAM and energy were not directly measured."
+    ],
+    "discussion.literature": [
+     "\"Faheem (2025) adds a contextual dimension by advocating for the utilization of quantization over pruning for MobileNetV2\": This overstates the source. The provided evidence says Faheem (2025) is a review covering multiple techniques (including quantization and pruning, plus combinations), not a claim that quantization should be used over pruning. Fix: Rewrite to reflect the FACTS, e.g., that Faheem (2025) reports strong efficiency results for quantization and pruning+quantization combinations, suggesting alternatives to pruning-only approaches."
+    ],
+    "conclusion": [
+     "\"Experiment 1 revealed that aggressive pruning of the MobileNetV2 architecture led to a 38.77% reduction in model size but caused a substantial accuracy decline of 14.67 percentage points ... Experiment 2 ... Experiment 3 ...\": The conclusion is written largely as a per-experiment recap, while the section instruction asks for one combined synthesis over all experiments (not an experiment-by-experiment summary). Fix: Rewrite this part into a single integrated takeaway that combines the overall evidence across the program, and keep experiment-specific detail minimal."
+    ]
+   },
+   "words_per_section": {
+    "method.environment": 302,
+    "method.exp1.hypothesis": 195,
+    "method.exp1.data": 233,
+    "method.exp1.conditions": 240,
+    "method.exp1.model": 189,
+    "method.exp2.hypothesis": 209,
+    "method.exp2.conditions": 237,
+    "method.exp2.data": 227,
+    "method.exp3.data": 226,
+    "method.exp2.model": 210,
+    "method.exp1.evaluation": 224,
+    "method.exp3.hypothesis": 195,
+    "method.exp1.execution": 231,
+    "method.exp2.evaluation": 273,
+    "method.design": 320,
+    "results.exp1.verdict": 115,
+    "method.exp2.execution": 286,
+    "method.exp3.model": 271,
+    "method.exp3.conditions": 188,
+    "method.exp3.execution": 197,
+    "method.exp3.evaluation": 271,
+    "results.exp2.verdict": 131,
+    "results.exp2.checks": 186,
+    "results.exp3.verdict": 135,
+    "results.exp1.checks": 223,
+    "results.exp1.main": 225,
+    "discussion.answer": 364,
+    "results.exp2.main": 264,
+    "discussion.future": 283,
+    "results.overview": 340,
+    "results.exp3.main": 231,
+    "discussion.limitations": 354,
+    "results.exp3.checks": 227,
+    "discussion.process": 276,
+    "discussion.interpretation": 595,
+    "discussion.literature": 369,
+    "introduction": 440,
+    "conclusion": 358
+   },
+   "abstract_checks": {
+    "abstract": [],
+    "extended_abstract": [
+     "Too short: 641 words, at least 1000 required. Add concrete detail from the facts that is not yet used; do not pad.",
+     "\"The experiment resulted in a significant reduction in model size by over 38%\": This is imprecise/misleading relative to the reported metrics: in Experiment 1, dense model size reduction was 0.0%, while the 38.77% reduction was for nonzero parameters (sparsity proxy). Fix: Replace with a metric-accurate statement, e.g., 'the number of nonzero parameters decreased by 38.77% (while dense model size did not decrease).'",
+     "\"All experiments leveraged an environment with consistent conditions, utilizing methods reported in details, ensuring reproducibility through shared protocols across experimental setups.\": This overstates cross-experiment consistency. The FACTS show important setup differences (e.g., Experiment 1 used an 800-image stratified subset, while Experiments 2/3 used full 5,000-image COCO splits; Experiment 3 used 128x128 input size vs 64x64 in earlier experiments). Fix: Qualify the claim: note that protocols were consistent within each experiment and partially reused sequentially, but key settings differed between experiments."
+    ]
+   },
+   "facts_removed_unverifiable": 1,
+   "facts_kept": 164
+  },
+  "grades": {
+   "research": "Good or Very Good",
+   "critical_processing": "Good or Very Good",
+   "problem_insight": "Good or Very Good",
+   "research_question": "Excellent",
+   "organizational_skills": "Sufficient",
+   "methodology_quality": "Good or Very Good",
+   "applying_knowledge": "Good or Very Good",
+   "implementation": "Sufficient",
+   "conceptual_thinking": "Good or Very Good",
+   "dealing_with_uncertainty": "Sufficient",
+   "justifying_choices": "Sufficient",
+   "critical_analysis": "Good or Very Good",
+   "clear_communication": "Good or Very Good",
+   "reflection": "Good or Very Good",
+   "scientific_integrity": "Good or Very Good",
+   "ethical_conduct": "Good or Very Good"
+  },
+  "grading_gaps": [
+   "Absence of direct NAS experimental implementation despite initial plans",
+   "No on-device measurement of latency, RAM, or energy, despite their relevance to the research focus"
+  ]
+ }
+]

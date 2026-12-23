@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Simulated annealing, genetic algorithms and ant colony optimisation for the travelling salesman problem under equal compute budgets --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+The Traveling Salesman Problem (TSP) remains a pivotal challenge in combinatorial optimization, spotlighting the need for effective heuristic and metaheuristic solutions. Simulated Annealing (SA), Genetic Algorithms (GA), and Ant Colony Optimization (ACO) are prominent strategies used to address the TSP, particularly in scenarios with equal compute budgets where both solution quality and computational efficiency are scrutinized. This study employs an autonomous AI system to impartially investigate these algorithms' performances under equal compute budgets, posing the central research question: How do simulated annealing, genetic algorithms, and ant colony optimization compare in solving the TSP under equal compute budgets?
+
+\section{Methodology}
+
+The research was designed to compare the capabilities of SA, GA, and ACO within the constraints of equal computing resources. Specifically, the study focused on understanding each algorithm's strengths in solving the TSP when each was allotted the same computational budget. Experiment 1 tested if GAs perform superiorly in terms of solution quality compared to SA and ACO. After initial findings contested this hypothesis, Experiment 2 explored systematic hyperparameter tuning of GA to achieve solution quality comparable to SA and ACO. Subsequently, Experiment 3 investigated the inclusion of local search techniques with ACO, examining whether this enhancement improved solution quality and convergence speed relative to standalone ACO.
+
+Each experiment was autonomously executed in an isolated computing environment equipped with defined software versions, fostering consistency across trials. The evaluations employed the TSPLIB berlin52 dataset, entailing a symmetrical distance matrix reflecting the European city grid, ensuring realistic TSP complexities. Algorithms ran under strict conditions of an 8-second compute budget and a maximum of 10,000,000 evaluations per run, covering 10 trials using consistent random seeds.
+
+\section{Results}
+
+\textbf{Experiment 1:} Genetic Algorithms did not achieve superior performance under equal compute budgets, showing a statistically significant inferior mean tour length of 7890.5 compared to 7631.8 for SA and 7659.2 for ACO.
+
+\textbf{Experiment 2:} After systematic tuning, the mean tour length for GA reduced to 7781.3, closely aligning but not statistically differing from SA (7772.1) and ACO (7634.6), confirming that tuning can elevate GA to competitive performance.
+
+\textbf{Experiment 3:} Incorporating local search within ACO (ACO-LS) led to a mean tour length of 7578.2, statistically outperforming SA and GA, though not significantly better than standard ACO in solution quality. Convergence speed benefits were mixed and not conclusively superior.
+
+\section{Discussion and Conclusion}
+
+The primary research question was partially answered through the systematic investigation: neither SA, GA, nor ACO provides an absolute advantage across all metrics when constrained by equal compute budgets. The study revealed the necessity for hyperparameter tuning in optimizing GA's performance to achieve parity with SA and ACO. Moreover, the incorporation of local search in ACO enhances solution quality but does not uniformly improve convergence speed.
+
+These findings emphasize that no single metaheuristic universally outperforms others under constrained resources without adjustments like tuning or enhancements. The experiments were limited by the use of a single TSP instance and fixed short compute budgets, suggesting future research directions that involve broader datasets, extended computational allowances, and expanded hyperparameter explorations to reinforce these initial insights and adapt these metaheuristic strategies for diverse and complex optimization tasks.
+
+\end{document}

@@ -1,0 +1,154 @@
+\chapter{Results}
+
+This chapter reports the outcomes of the 3 experiments in the order in which they were executed; their interpretation follows in the Discussion.
+
+\section{Experiment 1: Coverage vs Random Mutant Detection}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllllll}
+\hline
+Condition & Mean Detected Faults & Standard Deviation & Mean Difference & Observation-Level p-value & Observation-Level Cohen's d & Function-Level p-value & Function-Level Cohen's d \\
+\hline
+Coverage-Guided & 4.1813 & 2.0990 & +0.5219 & 2.12e-12 & 0.4088 & 0.0113 & 0.4762 \\
+Random & 3.6594 & 2.1770 &  &  &  &  &  \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 1 involved comparing the efficacy of coverage-guided input generation against random input generation in detecting seeded faults in a standardized dataset of Python functions. The primary metric was the mean number of mutants killed by each method. The coverage-guided approach, which utilized Hypothesis settings, detected an average of 4.1813 faults per run, with a standard deviation of 2.0990. In contrast, the random input generation method detected a mean of 3.6594 faults, with a higher standard deviation of 2.1770.
+
+The mean difference between the two methods was 0.5219 in favor of the coverage-guided method. This difference was shown to be statistically significant by an observation-level paired t-test, yielding a p-value of 2.12e-12, which is well below the alpha threshold of 0.05. The observation-level Cohen's d was calculated to be 0.4088, indicating a small to medium effect size. Moreover, at the function level, statistical significance was maintained with a p-value of 0.0113, where the function-level Cohen's d further supported an observable effect with a value of 0.4762.
+
+These results confirm the hypothesis that coverage-guided input generation is more effective than random input generation for detecting faults across the tested functions, as evidenced by both observation-level and function-level pairwise comparisons.
+
+\subsection{Statistical tests and sanity checks}
+
+In the study comparing coverage-guided input generation with random input generation, several statistical tests and sanity checks were conducted. The primary hypothesis, stating that coverage-guided input generation detects significantly more faults than random input generation, was confirmed. Across 32 Python functions, the coverage-guided method identified a mean of 4.18125 detected faults, with a standard deviation of 2.09903, as opposed to the random method's mean of 3.659375 detected faults with a standard deviation of 2.17702. The mean difference of 0.521875 faults was statistically significant, evidenced by an observation-level paired t-test which resulted in t=7.31306 and p=2.12e-12, thus confirming significance at the alpha of 0.05. The function-level paired t-test similarly showed significance with t=2.6937 and p=0.0113. Additionally, the observation-level and function-level paired Cohen's d were 0.4088 and 0.4762, respectively.
+
+Sanity checks validated several aspects of the experimental process. The "consistent\_function\_complexity\_enforced" check confirmed uniform complexity across 32 functions, while "baseline\_random\_nontrivial\_fault\_detection" showed a non-trivial baseline with a random\_mean\_kills of 3.659375 and a ratio of 0.75064. The efficacy of the coverage signal was substantiated with a mean unique line count of 7.28125 for coverage-guided compared to 7.221875 for random. Consistency checks demonstrated stability both across repeated trials and budget convergence.
+
+Specifically, for the HumanEval\_92\_any\_int function, coverage-guided input generation achieved a mean kill rate of 6.0, whereas the random method achieved a mean of 1.2. Conversely, for HumanEval\_150\_x\_or\_y, the random method slightly outperformed the coverage-guided method with mean kills of 7.0 versus 6.7. Overall, the experiments provided robust support for the initial hypothesis.
+
+\subsection{Outcome for the hypothesis}
+
+In Experiment 1, the hypothesis proposed that coverage-guided input generation would detect a significantly higher number of seeded faults in Python functions compared to random input generation, when applied to a standardized dataset with consistent function complexity. The hypothesis was confirmed based on the experimental results. Coverage-guided input generation detected more seeded faults on average, with a mean difference of 0.5219, as compared to random input generation. The statistical significance of this difference was validated through both observation-level and function-level paired t-tests, with p-values of 2.1230760870307196e-12 and 0.011301700587523257 respectively, both below the threshold of 0.05. This demonstrates a significant advantage for the coverage-guided method, aligning with the initial hypothesis.
+
+\section{Experiment 2: Coverage-guided mutant detection ablation}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{lllllllll}
+\hline
+Condition & Mean Detected Faults & Standard Deviation & Mean Difference & Paired t-test t & Paired t-test p-value & Cohen’s d & Function-level t & Function-level p-value \\
+\hline
+Hypothesis & 4.1906 & 2.1034 & N/A & N/A & N/A & N/A & N/A & N/A \\
+Pynguin & 3.5562 & 2.0852 & N/A & N/A & N/A & N/A & N/A & N/A \\
+Combined (Hypothesis \& Pynguin) & 4.2438 & 2.1046 & 0.0531 & 1.5361 & 0.1255 & 0.0859 & 0.7606 & 0.4527 \\
+Random Baseline & 3.6594 & 2.1770 & N/A & N/A & N/A & N/A & N/A & N/A \\
+Combined vs Pynguin & N/A & N/A & 0.6875 & 8.9768 & 0.0 & 0.5018 & 3.6082 & 0.0011 \\
+Combined vs Random & N/A & N/A & 0.5844 & 7.7545 & 0.0 & 0.4335 & 2.8899 & 0.0070 \\
+\hline
+\end{tabular}
+\end{center}
+
+The main results for Experiment 2 are summarized in the table above. The mean number of detected faults per run varied across different conditions. The hypothesis strategy achieved a mean detection of 4.1906 faults with a standard deviation of 2.1034. The Pynguin strategy had a mean of 3.5562 detected faults, and a standard deviation of 2.0852. The combined strategy, using both Hypothesis and Pynguin, exhibited a higher mean of 4.2438 detected faults, albeit with a slightly larger standard deviation of 2.1046. The random baseline condition detected 3.6594 faults on average, with a standard deviation of 2.1770.
+
+The statistical analysis highlighted noteworthy contrasts. For the observation-level paired comparison, the mean difference between the combined strategy and the Hypothesis strategy was 0.0531, although this was not statistically significant (p = 0.1255) with a paired Cohen’s d of 0.0859. In contrast, the difference between the combined strategy and Pynguin was significant, with a mean difference of 0.6875 (p = 0.0) and a substantial effect size (Cohen’s d = 0.5018). Similarly, the difference with the random baseline was significant, with a p-value of 0.0 and an effect size of 0.4335.
+
+Function-level analysis provided further insights, demonstrating that the comparison between the combined strategy and the Hypothesis alone was not significant (p = 0.4527). However, comparisons with Pynguin and random baselines yielded significant results, with p-values of 0.0011 and 0.0070, respectively.
+
+\subsection{Statistical tests and sanity checks}
+
+In Experiment 2, which focused on coverage-guided mutant detection ablation, multiple coverage-guided input generation strategies were evaluated to determine whether they could collectively achieve a higher fault detection rate compared to single strategies. Paired t-tests at the observation level indicated significant differences for the combination versus both Pynguin and random, with p-values of 0.0, indicating strong significance after Holm correction. The combined strategy detected an average of 4.2438 faults per run, compared to 3.5562 faults for Pynguin and 3.6594 for random, reflecting differences of 0.6875 and 0.5844 faults, respectively. However, the difference between the combination and the hypothesis alone was not statistically significant (p=0.1255), with a mean difference of 0.0531 faults. Moreover, function-level comparisons also highlighted significant differences between the combination and Pynguin (p=0.0011) and the combination and random (p=0.0070), but not between the combination and Hypothesis (p=0.4527).
+
+Several sanity checks were conducted successfully. The \texttt{baseline\_random\_nontrivial\_fault\_detection} check passed with a random mean kill rate of 3.6594, which exceeded the threshold of 0.1 required for this test. The \texttt{repeat-consistency} check was satisfied with a median shift in means less than or equal to 1.0, and the \texttt{input-budget convergence} sanity check was passed with a convergence gain mean of less than 1.5. Furthermore, the \texttt{combination-use} check demonstrated appropriate use of both the hypothesis and the Pynguin strategies, with each contributing more than 0.10 to the combined inputs.
+
+Ultimately, the original hypothesis was partially confirmed due to the significant advantage of the combined strategy over Pynguin and random, though not over the hypothesis strategy alone.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis for Experiment 2 postulated that utilizing multiple coverage-guided input generation strategies would result in a higher fault detection rate than employing a single strategy alone. The judge's verdict on this hypothesis was "partially confirmed." Specifically, while the combination of strategies demonstrated a significantly higher fault detection rate compared to Pynguin (mean difference = 0.6875, p=0.0 after Holm correction) and random generation (mean difference = 0.5844, p=0.0 after Holm correction), the increase in detection rate over the hypothesis strategy alone was not statistically significant (mean difference = 0.0531, p=0.1255). Therefore, the hypothesis was not fully substantiated, as the requisite higher fault detection by the combined approach was not consistently demonstrated compared to each single strategy.
+
+\section{Experiment 3: Mutant fault detection strategy benchmark}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllllll}
+\hline
+Condition & Strategy & Mean Kill Rate & Standard Deviation & Mean Difference to Random & t-value & p-value & Paired Cohen's d \\
+\hline
+Simple & Hypothesis & 0.9429 & 0.1602 & 0.2369 & 6.5884 & 7.35e-09 & 0.7875 \\
+Simple & Pynguin & 0.8679 & 0.2200 & 0.1619 & 4.6818 & 1.38e-05 & 0.5596 \\
+Simple & Coverage Mean & 0.9054 & 0.1708 & 0.1994 & 5.9262 & 1.10e-07 & 0.7083 \\
+Medium & Hypothesis & 0.8733 & 0.2551 & 0.1267 & 3.4872 & 0.00073 & 0.3487 \\
+Medium & Pynguin & 0.9740 & 0.0769 & 0.2273 & 6.1820 & 1.42e-08 & 0.6182 \\
+Medium & Coverage Mean & 0.9237 & 0.1541 & 0.1770 & 5.0710 & 1.85e-06 & 0.5071 \\
+Complex & Hypothesis & 0.8250 & 0.3776 & 0.0500 & 2.1872 & 0.03270 & 0.2824 \\
+Complex & Pynguin & 0.8333 & 0.3758 & 0.0583 & 2.7915 & 0.00706 & 0.3604 \\
+Complex & Coverage Mean & 0.8292 & 0.3753 & 0.0542 & 2.5193 & 0.01449 & 0.3252 \\
+\hline
+\end{tabular}
+\end{center}
+
+The results of Experiment 3 reveal distinct performance metrics across varying complexity levels and strategies, benchmarked against random input generation. For simple mutants, the hypothesis-guided generation presented a mean kill rate of 0.9429 with a standard deviation of 0.1602, achieving a significant mean difference of 0.2369 from the random strategy (p=7.35e-09, paired Cohen's d=0.7875). Similarly, Pynguin and coverage mean strategies manifested notable kill rates of 0.8679 and 0.9054, respectively, with significant differences from random. For medium complexity, the highest kill rate was observed with Pynguin at 0.9740, offering a considerable mean difference of 0.2273 (p=1.42e-08, Cohen's d=0.6182). The coverage mean strategy followed closely with a kill rate of 0.9237. In contrast, the trend analysis for complex mutants indicated a reduced effectiveness uplift compared to random, with the hypothesis-guided strategy yielding a kill rate of 0.8250. All complexities presented significant results post-Holm correction, yet the anticipated increase in efficacy relative to complexity was not observed, resulting in a rejected hypothesis.
+
+\subsection{Statistical tests and sanity checks}
+
+During Experiment 3, which aimed to benchmark the mutant fault detection strategy, the relationship between mutation complexity and the effectiveness of coverage-guided input generation relative to random input generation was investigated. The hypothesis, which proposed an increase in fault detection effectiveness with rising mutation complexity, was ultimately rejected. The experiment ran for three attempts out of a possible six, each time using the "humaneval-py-mutants" dataset from nuprl-staging. Quality checks consistently returned a verdict of 'rejected' upon examining the results.
+
+For simple mutants, the random input generation had a mean kill rate of 0.7060, whereas for the hypothesis, Pynguin, and coverage mean strategies had kill rates of 0.9429, 0.8679, and 0.9054, respectively. The mean difference for hypothesis vs. random was 0.2369, with a t-test value of 6.5884 and a corresponding Holm-corrected p-value significantly less than 0.05.
+
+Results for medium mutants show a random input mean kill rate of 0.7467, with hypothesis, Pynguin, and coverage mean strategies exhibiting kill rates of 0.8733, 0.9740, and 0.9237 respectively, suggesting considerable improvement over randomness. The medium condition had a hypothesis vs. random mean difference of 0.1267 (t=3.4872, p<0.05).
+
+In the case of complex mutants, the random strategy's mean kill rate was 0.7750, while hypothesis, Pynguin, and coverage mean strategies had respective rates of 0.825, 0.8333, and 0.8292. Although these differences were statistically significant post-Holm correction, the negative trend slope of -0.0726 (p=0.2418) indicated that the relative advantage decreased with increasing complexity, thereby not supporting the hypothesis.
+
+All sanity checks in the experiment were passed, confirming the reliability of the execution process. The execution's fidelity was described as 'partially faithful', primarily due to the analysis being conducted on only 10 out of the prepared 140 functions. Nonetheless, the experiment's core components such as dataset use, complexity stratification, strategy configuration, and statistical tests were all conducted appropriately.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis that coverage-guided input generation's fault detection effectiveness increases with mutation complexity, compared to random input generation, was rejected. The results demonstrated that although coverage-guided methods consistently outperformed random methods across all complexity levels, the relative advantage did not increase with higher mutation complexity. Specifically, the uplift in effectiveness diminished from 0.1994 for simple mutants, to 0.1770 for medium mutants, and further decreased to 0.0542 for complex mutants. The negative trend observed in the relative advantage had a slope of -0.0726, with a p-value of 0.2418, indicating a lack of statistical significance. Therefore, the hypothesis was deemed not supported by the observed data.
+
+\section{Overview across experiments}
+
+\begin{center}
+\begin{tabular}{lllll}
+\hline
+Experiment & Hypothesis & Data Setup & Main Outcome & Verdict \\
+\hline
+1 & Coverage vs Random Mutant Detection & Standard dataset, consistent function complexity & Coverage-guided detected more faults: 4.1813 vs 3.6594 & Confirmed \\
+2 & Coverage-guided strategy combination & Same dataset & Combination > Pynguin (+0.6875), but not > Hypothesis (+0.0531) & Partially Confirmed \\
+3 & Fault detection vs mutation complexity & Same dataset & No increasing trend with complexity; uplift declined & Rejected \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 1 demonstrated a confirmed hypothesis that coverage-guided input generation scouts a significantly higher number of seeded faults (4.1813) in Python functions compared to random input generation (3.6594) when applied to a standardized dataset with consistent function complexity. The paired t-tests on both observation and function levels indicated statistical significance (p=0.0, p=0.0113).
+
+In Experiment 2, the aim was to verify if combining multiple coverage-guided strategies exceeded individual strategies in fault detection efficacy using the same dataset. The hypothesis was partially confirmed; the combination strategy outperformed Pynguin in terms of fault detection (mean kills per run: 4.2438 vs 3.5562, p=0.0) but did not show a significant advantage over the Hypothesis strategy alone (4.1906, p=0.1255).
+
+Experiment 3 evaluated whether the fault detection effectiveness of coverage-guided inputs increased with mutation complexity compared to random input generation. This hypothesis was deemed rejected as the greater effectiveness of coverage-guided inputs over random inputs diminished with increasing complexity. While coverage-guided methods consistently outperformed random ones overall, the anticipated positive trend with complexity was not observed (slope -0.0726, p=0.2418), thus the hypothesis was not supported. Each experiment utilized the same dataset, making the outcomes comparable in terms of their scenarios for data and complexity.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp1.png}
+\caption{Experiment 1: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp2.png}
+\caption{Experiment 2: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:2}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp3.png}
+\caption{Experiment 3: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:3}
+\end{figure}

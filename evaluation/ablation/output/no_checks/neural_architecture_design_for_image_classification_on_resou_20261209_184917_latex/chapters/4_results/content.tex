@@ -1,0 +1,153 @@
+\chapter{Results}
+
+This chapter reports the outcomes of the 3 experiments in the order in which they were executed; their interpretation follows in the Discussion.
+
+\section{Experiment 1: MobileNetV2 pruning on COCO fallback}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllllllll}
+\hline
+Condition & Mean Accuracy & Std Deviation (Accuracy) & Mean Nonzero Parameters & Std Deviation (Nonzero Params) & Mean Model Size (MB) & Accuracy Difference (Percentage Points) & Nonzero Parameter Reduction (\%) & Bonferroni-adjusted p-value (Accuracy) & Bonferroni-adjusted p-value (Parameters) \\
+\hline
+Baseline & 0.7192 & 0.0395 & 2,226,434.0 & 0.0 & 8.722 & - & - & - & - \\
+Pruned & 0.5725 & 0.0530 & 1,363,323.1 & 104,761.07 & 8.722 & -14.67 & 38.77 & 9.215e-05 & 1.744e-09 \\
+\hline
+\end{tabular}
+\end{center}
+
+The main results from Experiment 1 are summarized in the table above, illustrating the effects of pruning on MobileNetV2 when applied to a COCO-based Visual Wake Words-style task. Under the baseline condition where the model was unpruned, the average test accuracy was 0.7192 with a standard deviation of 0.0395 across 10 seeds. The model had an average nonzero parameter count of 2,226,434, with a standard deviation of 0.0, and an average dense model size of 8.722 MB.
+
+In contrast, the pruned condition saw a notable decrease in mean accuracy to 0.5725, with a higher standard deviation of 0.0530. This represents an accuracy drop of 14.67 percentage points compared to the baseline. Despite this decrease in accuracy, the pruned model achieved a significant reduction in the number of nonzero parameters, averaging 1,363,323.1 with a standard deviation of 104,761.07, equating to a substantial reduction of 38.77\%. Notably, the mean dense model size remained unchanged at 8.722 MB.
+
+The Bonferroni-adjusted p-values for accuracy and nonzero parameters neared or surpassed significance thresholds, specifically being 9.215e-05 and 1.744e-09, respectively. These results underscored that while the pruning strategy led to significant parameter reduction, it did not meet the hypothesized accuracy increase requirement, leading to the rejection of the hypothesis.
+
+\subsection{Statistical tests and sanity checks}
+
+Experiment 1 sought to optimize the MobileNetV2 architecture for microcontrollers by evaluating model size reduction and accuracy when pruned and tested on the COCO-based Visual Wake Words task. Using the CNN Analyzer tool, MobileNetV2 underwent uniform weight pruning with a targeted keep ratio of 0.6, and training was conducted with 10 seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].
+
+The hypothesis anticipated a model size reduction of at least 20\% alongside a 4\% increase in accuracy. The baseline model achieved a mean test accuracy of 0.7192 with no variation (std 0) in nonzero parameters, which were 2,226,434 on average. Conversely, the pruned model's mean test accuracy fell to 0.5725 with a reduction in nonzero parameters to a mean of 1,363,323.1, representing a 38.77\% decrease. The expected accuracy gain was not realized, as the pruned model's accuracy notably declined by 14.67 percentage points relative to the baseline (paired t-test, Bonferroni-corrected p=9.215e-05).
+
+Statistically significant results were observed for both accuracy decrease and parameter reduction, with the dense model size remaining unchanged at a mean of 8.7218 MB across conditions. Sanity checks, such as ensuring baseline accuracy exceeded chance levels and confirming parameter reduction post-pruning, were satisfactorily met, indicating robustness in execution.
+
+Ultimately, the hypothesis was rejected as it required simultaneous achievement of both the size and accuracy targets, which were unmet by the significant drop in accuracy, despite successful model size reduction.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis for Experiment 1 proposed that optimizing the MobileNet architecture using the CNN Analyzer tool on the COCO-based Visual Wake Words task would achieve a model size reduction of at least 20\% and a 4\% increase in accuracy. However, the judge rejected this hypothesis. Although the pruning achieved a significant model size reduction of 38.77\%, the accuracy did not increase as predicted. In fact, the pruned model's accuracy significantly decreased by 14.67 percentage points from a baseline of 0.7192 to 0.5725. The paired t-test for the accuracy change was statistically significant, with a Bonferroni-adjusted p-value of 9.215e-05. Consequently, as the hypothesis required simultaneous improvements in both size and accuracy, its combined conditions were not supported.
+
+\section{Experiment 2: Pruned MobileNetV2 COCO-VWW tradeoff}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{lllllllll}
+\hline
+Keep Ratio & Test Accuracy (Mean) & Test Accuracy (SD) & Sparse Size (Mean) MB & Sparse Size (SD) MB & Accuracy Δ & Sparse Size Δ & Bonferroni-corrected p (Accuracy) & Bonferroni-corrected p (Size) \\
+\hline
+0.3 & 0.5517 & 0.0109 & 13.0424 & 0.6375 & - & - & - & - \\
+0.5 & 0.5704 & 0.0335 & 20.7087 & 1.6805 & -0.0187 & -7.6663 & 0.9516 & 6.65e-07 \\
+0.7 & 0.6759 & 0.0202 & 27.8323 & 2.2047 & -0.1241 & -14.7899 & 1.42e-06 & 7.94e-08 \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 2 evaluated the trade-off between accuracy and model size using different pruning strengths on the MobileNetV2 COCO-VWW dataset. Three target keep ratios, namely 0.3, 0.5, and 0.7, were assessed with 10 independent seeds per condition. The results indicate a clear pattern: as the keep ratio increased, both the test accuracy and sparse size of the model rose. For the keep ratio of 0.3, the mean test accuracy was 0.5517 with a standard deviation of 0.0109, and the mean sparse model size was 13.0424 MB. In contrast, with a keep ratio of 0.5, the accuracy mean improved modestly to 0.5704 (SD = 0.0335), while the sparse size increased significantly to 20.7087 MB. The highest keep ratio, 0.7, led to the most substantial gains in accuracy and size, yielding a mean accuracy of 0.6759 (SD = 0.0202) and a size of 27.8323 MB.
+
+Statistical analysis showed that while the increase in model size was significant across all pairs, the accuracy difference between keep ratios 0.3 and 0.5 was not significant after Bonferroni correction (p = 0.9516). However, significant improvements in accuracy were found between keep ratios of 0.3 and 0.7 (p = 1.42e-06), and between 0.5 and 0.7 (p = 9.41e-06). Similarly, differences in sparse size were substantial across all conditions, confirming the impact of pruning strength on these metrics.
+
+\subsection{Statistical tests and sanity checks}
+
+Experiment 2 was conducted to examine the impact of pruning strategy strength on the accuracy-size trade-off for the MobileNetV2 model on the COCO-VWW dataset. This study specifically aimed to optimize the model for microcontroller applications by assessing different pruning levels, using target keep ratios of 0.3, 0.5, and 0.7.
+
+The testing process consisted of 30 training evaluations across the three keep ratios, each run with 10 distinct seeds. The evaluations used test accuracy and sparse serialized size as primary metrics. The results showed that increasing the keep ratio led to higher test accuracy and larger sparse serialized models: the test accuracy averages for keep ratios 0.3, 0.5, and 0.7 were 0.5517, 0.5704, and 0.6759 respectively. Correspondingly, the sparse serialized sizes averaged 13.04 MB, 20.71 MB, and 27.83 MB.
+
+Pairwise paired t-tests revealed significant differences in model size across all keep-ratio comparisons, while accuracy differences were significant between keep ratios 0.3 vs 0.7 and 0.5 vs 0.7, but not between 0.3 and 0.5, with Bonferroni corrected p-values confirming these findings (e.g., p=6.65e-07 for size between 0.3 and 0.5). The execution complied with five sanity checks, verifying above-chance performance and confirming other convergence measures.
+
+Ultimately, the hypothesis that adjustments in pruning strength would display the accuracy-size trade-off was partially confirmed, as verified by monotonic size increases and corresponding accuracy improvements with higher keep ratios. However, significant limitations on assessing microcontroller structuring prevailed in the absence of on-device latency and energy measurements.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis for Experiment 2 posited that by adjusting the strength of the pruning strategy, the accuracy-size trade-off behavior on a larger dataset could be elucidated, facilitating the identification of optimal structuring for microcontrollers. The judge's verdict partially confirmed this hypothesis. The experiment demonstrated that less aggressive pruning, with higher keep ratios, resulted in both increased model accuracy and size: for instance, a keep ratio of 0.3 yielded a mean accuracy of 0.5517 and a mean sparse model size of 13.04 MB, while a keep ratio of 0.7 resulted in a mean accuracy of 0.6759 and a size of 27.83 MB. These monotonic differences in both model size and accuracy support the hypothesis' accuracy-size trade-off aspect. However, the absence of statistical significance in some accuracy pair comparisons and the lack of practical on-device evaluations limited the hypothesis' confirmation concerning optimal microcontroller structuring.
+
+\section{Experiment 3: Baseline vs T-RECX on COCO}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllllll}
+\hline
+Condition & Mean & Std & Difference vs. Baseline & t-Statistic & p-Value & Adjusted p-Value & Effect Size (delta) \\
+\hline
+FLOPs/sample & 23,307,342.592 & ±2,482,589.76 & -14,579,121.41 & 18.5706 & 1.7444e-08 & <0.0167 & \textasciitilde{}38.5\% lower \\
+Model Size & 1.6757 MB & ±0.0 & +0.0008 MB & 0.0 & 1.0 & >0.05 & \textasciitilde{}0.05\% larger \\
+Latency & 2.6763 ms/sample & ±0.1441 & -0.3831 ms/sample & 8.8406 & 9.8793e-06 & <0.025 & \textasciitilde{}12.5\% lower \\
+\hline
+\end{tabular}
+\end{center}
+
+In Experiment 3, the T-RECX strategy was evaluated against a baseline configuration across several complexity metrics, including FLOPs per sample, model size, and latency. The results indicated significant improvements in FLOPs and latency metrics.
+
+For the FLOPs per sample, T-RECX exhibited a mean of 23,307,342.592 with a standard deviation of ±2,482,589.76, which represents a reduction of approximately 14,579,121.41 FLOPs compared to the baseline's 37,886,464 FLOPs. The t-statistic for this comparison was 18.5706, yielding a p-value of 1.7444e-08. After Holm correction for multiple comparisons, this result remained significant with an adjusted p-value <0.0167, marking a substantial decrease of about 38.5\%.
+
+In terms of model size, the mean for T-RECX was 1.6757 MB (±0.0), indicating a slight increase of 0.0008 MB over the baseline size of 1.6749 MB. This difference was not statistically significant, with a t-statistic of 0.0 and a p-value of 1.0. The Holm-corrected threshold confirmed no significant change here, with the adjusted p-value >0.05.
+
+For latency, the T-RECX approach improved mean latency to 2.6763 ms/sample with a standard deviation of ±0.1441, achieving a decrease of 0.3831 ms/sample compared to the baseline's 3.0594 ms/sample. The corresponding t-statistic was 8.8406, with a p-value of 9.8793e-06. This result also remained significant under Holm correction, with an adjusted p-value <0.025, illustrating a reduction in latency by approximately 12.5\%.
+
+These findings partially support the hypothesis, confirming significant efficiencies in FLOPs and latency metrics but not in model size within the constraints of the experimental setup.
+
+\subsection{Statistical tests and sanity checks}
+
+In Experiment 3, the T-RECX early-exit strategy was evaluated against a baseline model to determine its impact on key performance metrics relevant to microcontroller deployment. The evaluation was based on measurements of floating-point operations per second (FLOPs), model size, and latency. The experiment, conducted with 10 matched seeds, employed paired t-tests for statistical comparisons between the baseline MobileNetV2 and T-RECX MobileNetV2 configurations.
+
+The results indicated that T-RECX substantially reduced both the average FLOPs per sample and latency, demonstrating improvements of 14,579,121.408 FLOPs/sample and 0.3831 ms/sample, respectively. These reductions were statistically significant, with a p-value of 1.744433e-08 for FLOPs and 9.879292e-06 for latency, both below the Holm-corrected thresholds of 0.01667 and 0.025, respectively. Conversely, the increase in model size by 0.0008 MB was not statistically significant, with a corresponding p-value of 1.0.
+
+Sanity checks confirmed the experiment's integrity, as all checks, including baseline-above-chance, training-loss decrease, convergence-window, and reductions in mean FLOPs and latency, were successfully passed. The judge's verdict partially confirmed the hypothesis, highlighting significant improvements in FLOPs and latency as proxies for practical microcontroller benefits, although direct measurements of RAM use and energy consumption on actual microcontrollers were not included.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis in Experiment 3 posited that the T-RECX early-exit strategy would demonstrate practical benefits in the context of microcontroller deployment compared to a baseline without early-exit strategies, specifically by reducing on-device latency, RAM use, and energy consumption. The judge's verdict on this hypothesis was "partially confirmed". This conclusion was derived from significant improvements observed in FLOPs and latency, with the average FLOPs/sample reduced from 37,886,464 to 23,307,342.592 (approximately 38.5\% lower), and latency decreased from 3.0594 to 2.6763 milliseconds/sample (around 12.5\% lower). These reductions were deemed significant, with Holm correction thresholds of 0.0167 for FLOPs and 0.025 for latency. However, the model size saw no significant change, and critical metrics like RAM and energy consumption were not directly measured on actual microcontrollers, only through proxies in a CPU environment. Therefore, the hypothesis was only partially supported by the experiment outcomes.
+
+\section{Overview across experiments}
+
+\begin{center}
+\begin{tabular}{lllll}
+\hline
+Experiment & Hypothesis & Data Setup & Main Outcome & Verdict \\
+\hline
+1 & Optimize MobileNet for microcontrollers & COCO val2017 fallback with 800 stratified subset & Rejected & Rejected \\
+2 & Adjust pruning to examine accuracy-size tradeoff & COCO val2017, 5000 full set, 70/15/15 stratified split & Partially supported & Partially confirmed \\
+3 & Evaluate T-RECX strategy for deployment & COCO val2017, 5000 full set, 70/15/15 stratified split & Partially supported & Partially confirmed \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 1 focused on optimizing MobileNetV2 for microcontrollers by leveraging the CNN Analyzer tool to achieve a 20\% reduction in model size and a 4\% increase in accuracy. The dataset comprised a COCO val2017 fallback with 800 image samples. Although the model size was reduced by 38.77\%, the required accuracy gain was not realized; instead, there was a significant decrease of 14.67 percentage points, leading to a rejection of the hypothesis.
+
+In Experiment 2, the aim was to explore the accuracy-size trade-off by varying the pruning strength. The dataset used was the full 5000-image COCO val2017 set, stratified into a 70/15/15 split. The results demonstrated a clear trade-off: as the pruning strength decreased (higher keep ratio), model size increased from 13.04 MB to 27.83 MB, and accuracy improved from 0.5517 to 0.6759. However, not all accuracy differences were statistically significant.
+
+Experiment 3 evaluated the T-RECX early-exit strategy against a baseline in a CPU-proxy setup. This experiment also employed the complete COCO val2017 with similar splits as in Experiment 2. T-RECX showed improvements in FLOPs and latency (a reduction of approximately 38.5\% in FLOPs and 12.5\% in latency). Yet, there was no significant change in model size, and RAM and energy consumption were not directly measured, rendering the hypothesis partially confirmed.
+
+Since Experiments 1 and 2, and Experiments 2 and 3 had different data setups, their absolute outcomes in terms of model size and accuracy are not directly comparable across experiments.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp1.png}
+\caption{Experiment 1: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp2.png}
+\caption{Experiment 2: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:2}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp3.png}
+\caption{Experiment 3: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:3}
+\end{figure}

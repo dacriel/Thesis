@@ -1,0 +1,147 @@
+{
+  "topic": "Learned index structures versus B-trees for in-memory range lookups on synthetic key distributions",
+  "generated_at": "2026-10-30T06:40:56.366269",
+  "spec": {
+    "topic": "Learned index structures versus B-trees for in-memory range lookups on synthetic key distributions",
+    "experiment_type": "Implementation + Empirical Measurement",
+    "research_question": "Does implementing learned index structures in a native language like C++ or Rust lead to a performance gain, potentially achieving closer to the 9.8x speedup over B-trees under synthetic key distributions?",
+    "rationale": "By implementing the learned index structures in a lower-level language like C++ or Rust, we aim to exploit potential execution speed improvements that could result from optimized memory handling and reduced overhead, possibly enhancing the observed throughput gain over B-trees.",
+    "requires_external_dataset": false,
+    "dataset_justification": "Synthetic datasets are sufficient to test this hypothesis because we are interested in the performance characteristics under controlled key distributions, which synthetic data can accurately provide.",
+    "required_tools_or_libraries": [
+      "numpy",
+      "scipy",
+      "matplotlib",
+      "scikit-learn",
+      "pybind11 for Python-C++ interface"
+    ],
+    "steps": [
+      "1. Generate synthetic datasets: Use numpy to create synthetic key distributions (uniform, normal, exponential) with sizes 1M and 10M keys.",
+      "2. Implement learned index structure in C++: Develop a C++ implementation of the learned index structure using the same architecture as in experiment 1 (learned empirical-CDF table + local binary search) while interfacing with Python using pybind11.",
+      "3. Implement B-trees in Python for comparison: Ensure implementation matches settings from experiment 1 (leaf_size=128, fanout=32).",
+      "4. Configure experimental setup: Use identical range query workloads as experiment 1, with range sizes from 1 to 10,000, ensuring the task complexity remains constant for comparison.",
+      "5. Integrate the C++ based learned index structure with the benchmarking setup: Ensure seamless operation within the Python environment for consistent testing alongside the B-tree implementation.",
+      "6. Benchmark setup: For each index structure and dataset combination, perform range lookup operations, measuring throughput in queries per second over 12 iterations per condition, each handling 5000 queries.",
+      "7. Data analysis: Compute and compare the average throughput and standard deviation across conditions, focusing on differences in performance relative to the B-tree baseline.",
+      "8. Perform statistical analysis: Use a paired t-test to determine if the learned index structure implemented in C++ shows a statistically significant improvement in throughput over the B-tree, aiming to confirm if the 9.8x speedup is approached.",
+      "9. Validate experiment integrity: Ensure both index structures exhibit correct behavior according to literature benchmarks and standard expectations for the respective algorithms."
+    ],
+    "expected_output": "Published results detailing any increased performance of learned index structures implemented in C++ relative to B-trees, with statistical confidence regarding the significance of throughput improvements.",
+    "estimated_feasibility": "The implementation of learned index structures in C++ using pybind11 for integration should be feasible given modern computational capabilities and the chosen dataset sizes, while maintaining the experiment within reasonable runtime constraints on a CPU-only system.",
+    "potential_risks_or_limitations": "The primary risk is the overhead introduced by the Python-C++ interface, which might negate some performance gains. Additionally, there may be technical challenges associated with ensuring the C++ implementation closely mirrors the performance dynamics of the Python baseline used in experiment 1.",
+    "hypothesis": "The performance gain of learned index structures over B-trees could be further increased by implementing the index in a native language (C++/Rust), achieving closer to the 9.8x speedup under the same synthetic key distributions.",
+    "protocol_reference_experiment": 1
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Ja, binnen deze opzet wel: de C++ (pybind11) learned index behaalde in alle 6 condities een veel hogere mixed-workload throughput dan de Python B-tree, met gemiddelde speedups van 28.3310x tot 43.4901x en een overall gemiddelde speedup van 36.3763x. De overall gepaarde test voor learned > B-tree gaf t=36.6866, p=0.0; ook learned > 9.8x*B-tree was significant (t=29.5396, p=0.0). Dit ligt dus ruim boven de 9.8x-referentie in deze benchmark.",
+    "hypothesis_verdict": {
+      "verdict": "bevestigd",
+      "explanation": "De hypothese wordt in deze uitgevoerde benchmark ondersteund: de native C++ learned index was significant sneller dan de B-tree-baseline en overschreed ook de 9.8x-drempel statistisch (overall mean speedup 36.3763x; p=0.0 voor learned > 9.8x*B-tree). Belangrijke nuance: de vergelijking is C++ learned index versus Python B-tree (zoals ook in warnings vermeld), niet native-vs-native."
+    },
+    "key_findings": [
+      "Overall mixed-workload throughput: B-tree 33,072.5709 qps vs learned 1,213,442.0701 qps; mean speedup 36.3763x (n=72 runs).",
+      "Per conditie lagen mean speedups tussen 28.3310x (exponential, 10M) en 43.4901x (normal, 1M); alle condities boven 9.8x.",
+      "Alle correctheids- en sanity-checks slaagden (exactness per conditie, checksums gelijk in alle runs, verwachte B-tree range-scaling, C++ backend beschikbaar)."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code: experiment['distributions']=['uniform','normal','exponential'], experiment['dataset_sizes']=[1_000_000,10_000_000]; generate_synthetic_keys(...) gebruikt in loop over alle combinaties."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Code: build_cpp_module() compileert pybind11-module LearnedCDFIndexCpp met empirische CDF-binning (offsets_) + lokale std::lower_bound/std::upper_bound; output experiment.implementation_backend_used='cpp_pybind11'."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Code: class BTreeIndex(..., leaf_size=128, fanout=32); in output experiment.btree {'leaf_size':128,'fanout':32}."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Code: experiment['range_sizes']=[1,10,100,1000,10000], queries_per_iteration_total=5000; make_query_groups(...) verdeelt workload gelijkmatig over ranges."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Code: LearnedImpl = cpp_mod.LearnedCDFIndexCpp; daarna benchmark_per_query(...) voor zowel btree als learned in dezelfde Python-loop ('interface_symmetry': 'per-query for both')."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Code: for run in range(experiment['iterations_per_condition']) met iterations_per_condition=12; per run totalq=5000 queries."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "Code: summarize(...), condition_summaries met mean/std voor btree_mixed_qps, learned_mixed_qps en speedup; output.results.condition_summaries bevat deze velden."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Code: paired_t_greater(...); tests voor learned>btree en learned>9.8*btree, plus Holm-correctie per conditie; output.statistical_tests en condition_summaries bevatten p-waarden."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "Output sanity_checks: exactness_* allemaal passes=true, checksums_equal_all_runs=true, btree_expected_range_scaling=true, literature_reference_9_8x_speedup_check toegevoegd."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle 9 geplande stappen zijn aantoonbaar uitgevoerd volgens code en output, en er zijn geen niet-gerapporteerde afwijkingen gevonden."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "Baseline boven kansniveau/triviale baseline",
+          "observed": "n.v.t. voor throughput-benchmark (geen classificatietaak met kansniveau); baseline-B-tree throughput is stabiel en >0 in alle runs.",
+          "ok": true
+        },
+        {
+          "check": "Echt geleerd/geconvergeerd",
+          "observed": "n.v.t.; output.training_convergence.not_applicable=true ('Geen epoch-gebaseerde modeltraining').",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen/seeds voldoende voor statistiek",
+          "observed": "12 iteraties per conditie (6 condities, totaal n=72), met niet-nul spreiding (bv. overall speedup std=6.3917).",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "sanity_checks aanwezig; alle checks hebben passes=true.",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting is intern valide voor de uitgevoerde vergelijking (C++ learned index vs Python B-tree) met voldoende herhalingen en geslaagde correctheidschecks."
+    },
+    "limitations": [
+      "Vergelijking is C++ learned index versus Python B-tree; dit ondersteunt geen zuivere uitspraak over learned-vs-B-tree wanneer beide native (C++/Rust) zijn.",
+      "Alleen synthetische distributies (uniform/normal/exponential), alleen in-memory read-only range lookups; geen updates, concurrency of real-world data.",
+      "Bekend risico uit specificatie blijft relevant: Python-C++ interface-overhead kan absolute prestaties beïnvloeden, ook al bleef speedup hier hoog.",
+      "Er is geen directe binnen-dit-experiment ablatievergelijking met een Python-versie van dezelfde learned index om het pure effect van native implementatie te isoleren."
+    ],
+    "confidence_caveat": "Sterk bewijs voor deze specifieke benchmarkopzet en implementaties, maar inhoudelijke generalisatie naar native-vs-native indexvergelijkingen of productie-workloads is beperkt.",
+    "suggested_next_steps": [
+      "Voeg een native C++/Rust B-tree baseline toe (zelfde workload), zodat de kernvraag native-vs-native eerlijk getest wordt.",
+      "Voer een ablatie uit: dezelfde learned index in Python én C++ onder identieke condities om het taal/FFI-effect te isoleren.",
+      "Rapporteer ook latencypercentielen (p50/p95/p99), geheugenvoetafdruk en build-time trade-offs naast qps.",
+      "Breid uit met realistische datasets en gemengde workloads (reads+writes, concurrency) voor externe validiteit."
+    ],
+    "quality_gate": {
+      "passed": true,
+      "reason": "volledig trouw aan de specificatie"
+    },
+    "duration_seconds": 40.83
+  }
+}

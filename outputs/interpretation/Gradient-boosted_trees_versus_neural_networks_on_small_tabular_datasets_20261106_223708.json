@@ -1,0 +1,139 @@
+{
+  "topic": "Gradient-boosted trees versus neural networks on small tabular datasets",
+  "generated_at": "2026-11-06T22:37:08.864133",
+  "spec": {
+    "topic": "Gradient-boosted trees versus neural networks on small tabular datasets",
+    "experiment_type": "Comparative Benchmarking",
+    "research_question": "Does CatBoost achieve a lower logloss compared to well-tuned Multilayer Perceptrons (MLPs) on small tabular datasets?",
+    "rationale": "This research aims to empirically compare the predictive performance of CatBoost, a gradient-boosting library, with that of Multilayer Perceptrons (MLPs) on small tabular datasets. The metric used for this comparison is logloss, a common metric for evaluating classification models.",
+    "requires_external_dataset": true,
+    "dataset_justification": "To accurately evaluate the performance of CatBoost and MLPs on small tabular datasets, it is necessary to use real-world tabular datasets to capture the nuanced relationships and variances that artificial datasets may not present.",
+    "required_tools_or_libraries": [
+      "catboost",
+      "torch",
+      "scikit-learn",
+      "numpy"
+    ],
+    "steps": [
+      "1. Verify that datasets of small tabular data (with characteristics such as <10000 samples and <50 features) are readily available on commonly used platforms like UCI Machine Learning Repository or OpenML; if not found, fallback to generating small synthetic datasets using scikit-learn's dataset generation utilities for controlled comparison.",
+      "2. Load a chosen real-world tabular dataset that complies with the small dataset criteria (<10000 samples and <50 features). Split it into training (70%), validation (15%), and test (15%) sets, with stratification based on class labels if applicable.",
+      "3. Configure and train a CatBoost model on the training set using 5-fold cross-validation to select hyperparameters, focusing on logloss as the evaluation metric, and apply early stopping on the validation set. Log the best validation logloss achieved in each fold.",
+      "4. Configure and train a Multilayer Perceptron (MLP) using PyTorch, with 1-2 hidden layers suitable for the data dimensions. Use grid search over a range of hyperparameters (e.g., learning rate, batch size, number of neurons in hidden layers) with 5-fold cross-validation focusing on minimizing logloss. Apply early stopping based on validation set logloss.",
+      "5. Ensure both models are trained to converge; verify that logloss significantly decreases on the training sets compared to trivial guessing (baseline performance).",
+      "6. Evaluate both models on the test set, recording the logloss and variance across multiple random seeds (e.g., 5 different seeds to ensure statistical reliability).",
+      "7. Conduct statistical tests (e.g., paired t-test) to compare the test logloss between CatBoost and MLP across different seeds, applying Bonferroni correction for multiple comparisons if necessary.",
+      "8. Report the mean logloss values with standard deviation and determine the statistical significance of the results within a 95% confidence interval."
+    ],
+    "expected_output": "The expected outcome of the experiment includes mean and standard deviation of logloss for both CatBoost and MLP approaches on the test set, along with statistical significance verdict confirming or refuting the hypothesis.",
+    "estimated_feasibility": "The proposed experiment is feasible within the described computational limits as both CatBoost and simple MLP models are well suited for CPU execution on small datasets. Hyperparameter tuning with 5-fold cross-validation is manageable within the CPU budget, and tabular datasets with fewer than 10,000 samples can be processed efficiently.",
+    "potential_risks_or_limitations": "Potential limitations include the availability of suitable small tabular datasets that fit the criteria. Utilizing synthetic datasets may not fully replicate the properties of real-world data, which could affect the findings. Furthermore, hyperparameter tuning and model complexity might impose constraints on the results, and the assumption of model convergence must be monitored carefully.",
+    "hypothesis": "On small tabular datasets, CatBoost achieves a lower logloss compared to well-tuned Multilayer Perceptrons (MLPs)."
+  },
+  "execution_success": true,
+  "attempts_made": 4,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "In deze uitvoering: nee, CatBoost behaalde niet consistent lagere logloss dan de goed getunede MLP’s. Over 4 kleine OpenML-datasets was de mean-of-dataset-means 0.2894 (CatBoost) versus 0.2853 (MLP), en MLP was beter op 3/4 datasets (ionosphere 0.173 vs 0.182, breast-w 0.096 vs 0.121, diabetes 0.454 vs 0.477), terwijl CatBoost alleen op heart-statlog beter was (0.378 vs 0.419). De globale toets werd als inconclusive gerapporteerd (niet significant na Bonferroni-correctie).",
+    "hypothesis_verdict": {
+      "verdict": "niet_conclusief",
+      "explanation": "De hypothese was dat CatBoost lagere logloss zou halen. Empirisch was dat slechts op 1 van 4 datasets zo (heart-statlog: 0.378 vs 0.419), terwijl MLP op 3 datasets lager zat. Bovendien meldt de output expliciet: \"Pooled result not significant after Bonferroni correction; hypothesis remains inconclusive for this setup.\""
+    },
+    "key_findings": [
+      "Datasetgemiddelden test logloss: ionosphere CatBoost 0.182 vs MLP 0.173; breast-w 0.121 vs 0.096; heart-statlog 0.378 vs 0.419; diabetes 0.477 vs 0.454.",
+      "Algemene samenvatting: mean_of_dataset_means_catboost = 0.2894, mean_of_dataset_means_mlp = 0.2853; CatBoost beter op 1 dataset, MLP op 3.",
+      "Alle sanity checks in output.json slagen (train/test beter dan baseline en convergentiechecks passeren voor beide modellen op alle 4 datasets)."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code: [Step 1] loop over DATASET_CANDIDATES met load_openml_dataset + criteria X.shape[0] < 10000 en X.shape[1] < 50; output: step1_dataset_verification.candidates_checked bevat 6 datasets met meets_small_criteria=true."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Code: train_test_split(... test_size=0.15, stratify=y) en tweede split met test_size=(0.15/0.85), stratify=y_trv; stdout: \"Split sizes train/val/test = ...\" per dataset."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "Code: CatBoost grid (CAT_GRID) met StratifiedKFold(n_splits=5), early_stopping_rounds=CAT_PATIENCE, eval_set per fold; cv_logs.catboost[*].selected_fold_val_loglosses en selected_cv_mean_logloss opgeslagen."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Code: PyTorch MLPClassifier met hidden lagen [(32,), (64,), (64,32)], grid search (MLP_GRID), 5-fold CV via StratifiedKFold, early stopping in train_mlp_once (bad_epochs >= patience)."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Output sanity_checks: per dataset checks voor train/test beter dan baseline en margecheck >0.03; plus convergence_check voor CatBoost en MLP met passes=true."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Code gebruikt SEEDS=[0,1,2,3,4]; output per_seed_test_logloss voor beide modellen en summary met std_logloss per dataset."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "Code: stats.ttest_rel voor per-dataset en pooled; Bonferroni via corr_ps = p*m_tests; output.statistical_test.multiple_comparisons.method='bonferroni'."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Output bevat mean/std logloss per model per dataset, 95%-CI op verschil (difference_95ci), en significantie-oordeel; stdout final summary meldt hypotheseverdict 'inconclusive'."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle geplande kernstappen zijn aantoonbaar uitgevoerd volgens code en output; geen niet-gemelde afwijkingen gevonden."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "baseline boven triviale referentie / modellen duidelijk beter dan triviale prior",
+          "observed": "Voor alle datasets zijn testgemiddelden van beide modellen lager dan baseline test logloss (bv. ionosphere baseline 0.6525 vs CatBoost 0.1816 en MLP 0.1732; diabetes baseline 0.6442 vs 0.4774/0.4535).",
+          "ok": true
+        },
+        {
+          "check": "echt geleerd / convergentie",
+          "observed": "Convergentiechecks slagen overal: alle *_catboost_convergence_check en *_mlp_convergence_check hebben passes=true; best_epochs liggen niet in de tail (fraction_in_tail=0.0 voor alle datasets/modellen).",
+          "ok": true
+        },
+        {
+          "check": "herhalingen voldoende voor gebruikte statistiek",
+          "observed": "5 seeds per dataset (gepaarde vergelijking) met niet-nul spreiding in std_logloss per dataset.",
+          "ok": true
+        },
+        {
+          "check": "sanity checks aanwezig en geslaagd",
+          "observed": "sanity_checks veld aanwezig; alle getoonde checks hebben passes=true.",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting toetst de hypothese inhoudelijk op logloss met correcte vergelijkingsopzet (zelfde splits, 5 seeds, gepaarde test, Bonferroni). Power blijft beperkt door kleine n per dataset (5 paren), maar niet zodanig dat de meting ongeldig wordt."
+    },
+    "limitations": [
+      "Alle geselecteerde datasets zijn binair geclassificeerd (warning in output), dus beperkte generaliseerbaarheid naar multiclass-tabulaire problemen.",
+      "Slechts 4 datasets geëvalueerd (ionosphere, breast-w, heart-statlog, diabetes), wat externe validiteit beperkt.",
+      "Kleine datasetgroottes geven hogere variantie en lagere statistische power per dataset (5 seeds).",
+      "Resultaat is setup-afhankelijk (specifieke hyperparametergrids voor CatBoost en MLP)."
+    ],
+    "confidence_caveat": "Deze resultaten zijn bruikbaar als degelijke empirische vergelijking binnen deze concrete setup, maar het gewicht voor brede inhoudelijke claims moet gematigd blijven: de globale conclusie over CatBoost-vs-MLP op ‘small tabular’ blijft hier niet-conclusief en is beperkt tot 4 binaire OpenML-datasets.",
+    "suggested_next_steps": [
+      "Breid uit naar meer (en multiclass) kleine tabulaire datasets; neem expliciet ook de beschikbare glass-dataset (6 klassen) op en eventueel extra OpenML/UCI datasets.",
+      "Verhoog het aantal seeds (bv. 20+) om de power van gepaarde toetsen te verhogen.",
+      "Voeg sterkere MLP-regularisatievarianten toe (dropout>0, weight decay, learning-rate schedules) en eventueel CatBoost-grid-uitbreiding voor robuustere tuning.",
+      "Rapporteer naast pooled t-test ook niet-parametrische paired tests (bv. Wilcoxon) en effectgroottes per dataset."
+    ],
+    "quality_gate": {
+      "passed": false,
+      "reason": "verdict 'niet_conclusief' is niet conclusief"
+    },
+    "duration_seconds": 41.58
+  }
+}

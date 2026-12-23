@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+The rise of machine learning models in various fields has heightened concerns over data privacy, particularly due to their vulnerability to membership inference attacks (MIAs). These attacks expose if a sample was part of the training dataset, posing significant privacy risks, especially for small-data image classifiers susceptible to overfitting. This study investigates the impact of regularization techniques, specifically weight decay and label smoothing, on the vulnerability of such classifiers to MIAs. Although regularization is suggested to protect against these attacks, its effectiveness is debated. Addressing this is crucial, given the privacy stakes in sectors like healthcare and finance.
+
+An AI research system autonomously conducted this exploration, from hypothesis formulation to experimentation and analysis. The core research question is: "How do weight decay and label smoothing affect small-data image classifiers' susceptibility to loss-based MIAs?" We delve into this through three hypotheses: establishing a baseline with weight decay, examining various weight decay levels, and refining these findings to better understand their impact on vulnerability.
+
+\section{Methodology}
+
+The study consists of three interconnected experiments, each autonomously designed and executed by an AI system, with outcomes guiding subsequent steps. Experiment 1 establishes a baseline by comparing MIA success rates in models with and without weight decay using CIFAR-10 and small CNN models. Experiment 2 examines the influence of different weight decay strengths but faces incomplete data collection due to technical issues. Experiment 3 attempts to rectify these issues but encounters infrastructural failures.
+
+\subsection{Experiment 1: Weight Decay Baseline}
+
+We hypothesized that weight decay would reduce MIA success rates. Using CIFAR-10 with models trained to convergence, the experiment compares performance between models with and without weight decay. Attack success rates and adversary advantages are analyzed using paired t-tests across ten initializations.
+
+\subsection{Experiment 2 and 3: Exploring Weight Decay Strengths}
+
+Experiment 2 sought to clarify the relationship between weight decay magnitude and adversary advantage, using multiple configurations (0, 1e-5, 1e-4, 1e-3, 1e-2), but was prematurely halted. Experiment 3 aimed to troubleshoot prior issues but was thwarted by Docker connectivity problems.
+
+\section{Results}
+
+\subsection{Results of Experiment 1}
+
+Contrary to expectations, weight decay slightly increased the success rate of MIAs. Models without weight decay showed a mean attack advantage of 0.02319, while those with it had 0.02443. The paired t-test revealed no significant difference (t = -0.3122, p = 0.7620). Classification accuracy averaged above chance level for both models.
+
+\subsection{Results of Experiment 2 and 3}
+
+Experiment 2's exploration of weight decay's varying levels was incomplete due to technical interruptions. Experiment 3's attempt to rectify these issues was unsuccessful due to infrastructural failures, leaving these hypotheses unvalidated.
+
+\section{Discussion and Conclusion}
+
+This research underscores the challenges of using weight decay as a defense against MIAs in small-data scenarios. Contrary to some prior studies, weight decay at tested magnitudes did not decrease MIA success rates. Technical failures curtailed an exhaustive assessment of weight decay strengths and label smoothing, limiting the study's capacity to fully address the research question.
+
+Current literature describes mixed results for regularization effectiveness. While Kaya et al. (2020) noted potential privacy benefits, our findings prompt caution. The need for complementary defenses, such as adversarial training or data augmentation, becomes evident given weight decay's limited standalone efficacy.
+
+Future research should extend the range of regularization strengths and explore label smoothing in varied model settings. Comprehensive hyperparameter analyses, across wider datasets, will further clarify regularization's role in AI privacy strategies. Despite setbacks, this study lays groundwork for adaptive privacy protections in the face of evolving MIAs.
+
+\end{document}

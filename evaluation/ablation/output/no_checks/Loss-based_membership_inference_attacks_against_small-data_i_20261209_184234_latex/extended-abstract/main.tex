@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+Membership inference attacks (MIAs) pose a critical challenge to the privacy of machine learning models. These attacks leverage the model's overfitting tendencies, especially in scenarios where data is limited, to discern whether a particular data sample was part of the model's training set. This research investigates how two regularization techniques, weight decay and label smoothing, affect the vulnerability of small-data image classifiers to MIAs. The key research question explored is: "How do weight decay and label smoothing affect the susceptibility of small-data image classifiers to loss-based membership inference attacks?" It was hypothesized that weight decay would reduce the efficacy of such attacks.
+
+\section{Methodology}
+
+The research was structured around three experiments, focusing on weight decay and its effects on model vulnerability. Experiment 1 established a baseline by analyzing the impact of weight decay using the CIFAR-10 dataset, hypothesizing a reduction in adversary advantage. Following unexpected initial results showing increased adversary advantage, Experiment 2 sought to explore variations in weight decay magnitude, but was prematurely terminated. Experiment 3 redesigned the previous experiment, aiming to verify findings; however, technical issues prevented completion.
+
+Implementation was conducted autonomously using a coding agent within a controlled environment using fixed computational resources. The models were trained with CIFAR-10, an image dataset, using a SmallCNN architecture and employing standard preprocessing and training protocols. The main attack exploited was the loss-threshold membership inference, calibrated to differentiate between train and test losses effectively.
+
+\section{Results}
+
+\subsection{Experiment 1: CIFAR-10 MIA vs Weight Decay}
+
+The hypothesis that weight decay would significantly reduce membership inference attack success was rejected. The evaluation showed a small increase in adversary advantage when weight decay was applied (mean advantage of 0.02443 with weight decay vs. 0.02319 without), indicating a non-significant difference with a p-value of 0.7620.
+
+\subsection{Experiment 2: Exploration of Weight Decay Magnitudes}
+
+This experiment aimed to clarify weight decay's influence by varying its strengths. However, it was halted prematurely due to technical difficulties, resulting in inconclusive findings.
+
+\subsection{Experiment 3: Redesigned Exploration of Weight Decay}
+
+Aimed to replicate and extend the findings of Experiment 2; however, execution was impeded by infrastructure issues, leading to an inconclusive outcome.
+
+\section{Discussion and Conclusion}
+
+The data from Experiment 1 contradicted the hypothesis that weight decay would diminish the success rate of membership inference attacks. Although the expectation was that weight decay would enhance model robustness, the opposite was observed—a slight, though statistically insignificant, increase in attack success rate. Neither weight decay alone nor variations in its strength showed a protective effect in this context.
+
+These findings suggest a limited role for weight decay as a singular defense against membership inference attacks in small-data scenarios, underscoring a need for further investigation. Future research should explore the interaction between weight decay and label smoothing and consider broader regularization strategies. Overcoming the execution barriers experienced, particularly in Experiments 2 and 3, is crucial for providing comprehensive insights into mitigating these vulnerabilities. Enhancing experimental design and ensuring infrastructure robustness will be pivotal for progressing this line of inquiry.
+
+\end{document}

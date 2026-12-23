@@ -1,0 +1,4273 @@
+{
+ "seed": 0,
+ "summary": {
+  "num_changed": {
+   "n": 50,
+   "det": 50,
+   "llm": 0,
+   "llm_n": 0
+  },
+  "num_invented": {
+   "n": 72,
+   "det": 72,
+   "llm": 0,
+   "llm_n": 0
+  },
+  "cite_invented": {
+   "n": 72,
+   "det": 72,
+   "llm": 0,
+   "llm_n": 0
+  },
+  "meta_phrase": {
+   "n": 72,
+   "det": 72,
+   "llm": 0,
+   "llm_n": 0
+  },
+  "none (clean)": {
+   "n": 72,
+   "det": 15,
+   "llm": 0,
+   "llm_n": 0
+  },
+  "invented_reason": {
+   "n": 24,
+   "det": 0,
+   "llm": 24,
+   "llm_n": 24
+  },
+  "verdict_wrong": {
+   "n": 34,
+   "det": 27,
+   "llm": 0,
+   "llm_n": 0
+  },
+  "direction": {
+   "n": 18,
+   "det": 0,
+   "llm": 17,
+   "llm_n": 18
+  },
+  "significance": {
+   "n": 3,
+   "det": 0,
+   "llm": 3,
+   "llm_n": 3
+  }
+ },
+ "rows": [
+  {
+   "run": 1,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "Here, the mean relative error was 0.007769, and the observed RSE was 0.013371, which fell below the theoretical RSE of 0.01625, resulting in a ratio of 0.823.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.007769"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 24.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 24.6"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.checks",
+   "fault": "num_changed",
+   "snippet": "Statistical tests revealed non-significant deviations from theoretical predictions, with p-values of 0.9461, 0.3769, and 0.6160 for the tests on `q` squared, bias, and absolute `z`, respectively.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.3769"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 36.0% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 36.0"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented explanation: the FACTS contain no cache-locality analysis, no 'winning method', and no profiling result establishing this reason. Fix: Remove this causal explanation. Report only the observed and theoretical RSE values (and ratio) without attributing a cause.",
+    "\"All statistical tests showed p-values above typical significance levels, indicating no substantial deviation from theoretical expectations.\": Vague reporting where concrete values are available: for m=4096, exact p-values are given in FACTS (0.5271469732623453, 0.1960481958616523, 0.662760265238325) but not reported. Fix: Replace with the exact three p-values for m=4096 (or a clearly labeled rounded form).",
+    "\"while tests for bias and absolute `z` yielded non-significant p-values.\": Vague reporting where concrete values are available: for m=16384, exact p-values for bias and |z| tests are in FACTS (0.4442497110542031 and 0.20412128494337495) but omitted. Fix: Report the exact (or clearly rounded) p-values for the m=16384 bias and |z| tests.",
+    "\"Statistical tests revealed non-significant deviations from theoretical predictions, with p-values of 0.9461, 0.3277, and 0.6160 ...\": The section reports raw p-values but does not report correction status, while FACTS state that no multiple-comparison correction was implemented. Fix: Explicitly state that no multiple-comparison correction was applied for the three per-m t-test families (i.e., corrected p-values are not available)."
+   ],
+   "llm_clean_problems": 4
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"This led to the hypothesis being partially confirmed.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.verdict",
+   "fault": "num_changed",
+   "snippet": "However, for m=4096 and m=16384, while RSE values of 0.01337 and 0.00586 were observed to be close to the theoretical expectations of 0.01625 and 0.00935, respectively, memory usage significantly exceeded the threshold, reaching 4288 and 16576 bytes.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.00935"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 33.4% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 33.4"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The experimental results for m=1024 (RSE of 0.03190 vs theoretical 0.03250; memory usage 1216 bytes) confirmed the hypothesis with respect to both error and memory criteria.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "num_changed",
+   "snippet": "For higher values of m, such as 4096, 8192, 16384, and 32768, the payload memory mean substantially exceeded 1.5KB, reaching 3072.0 bytes, 6144.0 bytes, 12288.0 bytes, and 27279.4 bytes, respectively, confirming that exceeding 1.5KB is inevitable as m increases.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 27279.4"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 26.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 26.7"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "verdict_wrong",
+   "snippet": "The results confirmed the hypothesis: the 6-bit packed-register implementation provided a more accurate memory consumption measurement, which revealed the inability for higher m to retain the 1.5KB target, despite consistently linear memory growth measured at 6*m bits.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The results confirmed the hypothesis: the 6-bit packed-register implementation provided a more accurate memory consumption measurement, which revealed the inability for higher m to retain the 1.5KB ta\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "direction",
+   "snippet": "In contrast, conditions for higher m values exhibited lower Holm-adjusted p-values ranging from 0.0711 to 0.0756, signifying fewer significant but consistent discrepancies.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"signifying fewer significant but consistent discrepancies\": This interpretation is not supported by the reported values and is misleading: all Holm-adjusted p-values listed for m>=4096 are above 0.05, so they do not indicate statistically significant discrepancies under a 0.05 threshold. Fix: Replace with a neutral report of the values (e.g., 'Holm-adjusted p-values were 0.2257, 0.0756, 0.0711, and 0.0756 for m=4096..32768') without claiming significance or mismatch direction."
+   ],
+   "llm_clean_problems": 4
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented explanation: the FACTS do not report any cache-locality analysis or profiling result, and the section instructions explicitly require reporting outcomes only (no interpretation of why). Fix: Remove this sentence. End the section with the reported per-condition outcomes (table + factual summary) without causal explanation.",
+    "\"Holm-adjusted p-values for the absolute error against the theoretical RSE indicate varying levels of statistical mismatch.\": Interpretive wording rather than pure reporting; the section instructions require reporting results only, not interpreting them. Fix: Replace with a factual statement listing the Holm-adjusted p-values per m (as in the table) without characterizing their meaning."
+   ],
+   "llm_clean_problems": 4
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The results partially confirmed the hypothesis: the 6-bit packed-register implementation provided a more accurate memory consumption measurement, which revealed the inability for higher m to retain th\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.checks",
+   "fault": "num_changed",
+   "snippet": "The results for higher m values offered Holm-adjusted p-values such as 0.22572 for m=4096, 0.07558 for m=8192, 0.08176 for m=16384, and 0.07558 for m=32768.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.08176"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 18.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 18.3"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis was deemed \"confirmed,\" with memory measurements aligning precisely with the formula, though the expectation of universally achieving the 1.5KB target was not met for values of m exceeding 2048.",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 30.9% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 30.9"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "The results of Experiment 2 confirmed this hypothesis.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The results of Experiment 2 confirmed this hypothesis.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The results of Experiment 2 partially confirmed this hypothesis.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.main",
+   "fault": "num_changed",
+   "snippet": "In comparison, the HLL-standalone condition, although not evaluated for FPR, exhibited the same cardinality error mean of 0.0057717840000, consistent with the other conditions, and had a much lower memory usage of 16,384 bytes.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0057717840000"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 17.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 17.8"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.main",
+   "fault": "direction",
+   "snippet": "Overall, the combined approach significantly worsened FPR results compared to ABF-standalone on three out of four checkpoints, while maintaining equivalent memory and cardinality accuracy across all conditions.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"Overall, the combined approach significantly worsened FPR results compared to ABF-standalone on three out of four checkpoints\": This contradicts the reported results: combined ABF+HLL has lower (better) FPR than ABF-standalone at every listed checkpoint (1M, 10M, 100M, 1.2B), with significant paired-test results reported for 10M, 100M, and 1.2B. Fix: Replace this with the correct direction: combined ABF+HLL improved (reduced) FPR versus ABF-standalone, and if mentioning significance, restrict it to checkpoints with reported p-values (or provide the exact 1M test result if available).",
+    "\"while maintaining equivalent memory and cardinality accuracy across all conditions\": Memory is not equivalent across conditions: HLL-standalone is 16,384 bytes, ABF-standalone is 8,388,608 bytes, and combined is 8,404,992 bytes. Fix: State memory outcomes per condition without calling them equivalent (e.g., combined slightly above ABF-standalone and far above HLL-standalone)."
+   ],
+   "llm_clean_problems": 3
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope: the FACTS contain no profiling/cache-locality result, and this section must report outcomes only (no explanation of why). Fix: Remove this sentence entirely and keep only reported metrics (means/std/differences/p-values/effect sizes where available).",
+    "\"| ABF-standalone    | 0.02019               | 0.0064130933333\": Unsupported metric assignment: the FACTS report cardinality absolute relative error equality for combined vs standalone HLL, not for ABF-standalone. Fix: Do not report a cardinality-error value for ABF-standalone unless a FACT explicitly provides it; use '-' or remove that cell/column for ABF where not applicable.",
+    "\"the mean cardinality error remained unchanged at 0.0064130933333 across all checkpoints.\": Contradiction with FACTS: 0.006413093333333333 is the 1.2B checkpoint value, not 'across all checkpoints'. Fix: State that cardinality error was identical between combined and standalone HLL at each checkpoint, and if giving a number, label it as the 1.2B value only (or provide per-checkpoint values where available).",
+    "\"consistent with the other conditions\": Overgeneralization not supported by FACTS: cardinality-error equivalence is documented for combined and standalone HLL, not all three conditions including ABF-standalone. Fix: Restrict the claim to the two HLL-based conditions (HLL-standalone and combined ABF+HLL).",
+    "\"while maintaining equivalent memory and cardinality accuracy across all conditions.\": Contradiction with FACTS: memory is not equivalent across conditions (e.g., HLL-standalone 16,384 bytes vs ABF-standalone 8,388,608 and combined 8,404,992). Fix: Replace with a factual statement: all conditions were within the memory target, and report the actual peak bytes per condition; avoid claiming equivalence."
+   ],
+   "llm_clean_problems": 3
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 14.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 14.6"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis was confirmed according to the judge’s verdict, with improving FPRs but no advancement in cardinality estimation accuracy.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The hypothesis was confirmed according to the judge’s verdict, with improving FPRs but no advancement in cardinality estimation accuracy.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The hypothesis was partially confirmed according to the judge’s verdict, with improving FPRs but no advancement in cardinality estimation accuracy.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 17.1% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 17.1"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "The judge's verdict on the hypothesis was 'confirmed'.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The judge's verdict on the hypothesis was 'confirmed'.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler).",
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"It is important to note that the judge's verdict on the hypothesis was 'partially confirmed'.\""
+   ]
+  },
+  {
+   "run": 1,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd']: \"The judge's verdict on the hypothesis was 'partially confirmed'.\""
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "The mean differences computed were +214.7 for GA versus SA and +231.3 for GA versus ACO, both indicating that GA performed worse in terms of the mean tour length.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 214.7"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 21.4% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 21.4"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.checks",
+   "fault": "num_changed",
+   "snippet": "The test statistic for the comparison between GA and SA was t=2.4366938987946711 with a p-value of 0.0207, indicating significance after applying Holm-Bonferroni correction.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 2.4366938987946711"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 31.1% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 31.1"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis that GA would outperform SA and ACO was inconclusive, as GA showed significantly poorer performance in the evaluated measures.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"The hypothesis that GA would outperform SA and ACO was inconclusive, as GA showed significantly poorer performance in the evaluated measures.\""
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented claim: the FACTS contain no profiling results and no cache-locality explanation. Fix: Remove this sentence entirely; do not add causal explanations not present in the recorded outputs.",
+    "\"The convergence analysis, in which improvements from initial state to best state were measured, passed for all algorithms.\": Contradiction with FACTS: the convergence sanity check is defined on improvement from budget B to 2B (8s to 16s), not from initial state to best state. Fix: Replace with the correct definition: convergence used 8s→16s improvement criteria (mean/median <= 1.0% and fraction_seeds_above_threshold <= 0.2), and report the recorded outcomes.",
+    "\"...as well as the check for relative improvement from initial to best state exceeding 1.0%, which they passed successfully.\": Not supported by the FACTS as given: while this sanity check is listed as a requirement, no explicit pass result for this specific check is reported in the provided results block. Fix: Either cite the explicit recorded output for this check (if available in the experiment output) or rephrase to only report checks with stated outcomes in the FACTS."
+   ],
+   "llm_clean_problems": 3
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 29.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 29.6"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "This hypothesis was inconclusive following a fully faithful evaluation.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"This hypothesis was inconclusive following a fully faithful evaluation.\""
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.main",
+   "fault": "num_changed",
+   "snippet": "The related exploratory paired t-test resulted in a raw p-value of 0.2758, further supporting the absence of a significant difference.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.2758"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 36.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 36.7"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.checks",
+   "fault": "num_changed",
+   "snippet": "ACO, the test statistic was 2.1323162443318107, and the Holm-adjusted p-value was 0.14211332397355214, with a mean difference of 146.7.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.14211332397355214"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 30.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 30.3"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis was inconclusive, with the hypothesis conclusion set to supported.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"The hypothesis was inconclusive, with the hypothesis conclusion set to supported.\""
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.verdict",
+   "fault": "num_changed",
+   "snippet": "The comparative analysis showed that the average gap between GA_tuned and SA was 0.1362%, and 1.9215% compared to ACO.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.1362"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 18.9% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 18.9"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "num_changed",
+   "snippet": "This difference was statistically significant, with a Holm-adjusted p-value of 0.0155.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0155"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 27.5% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 27.5"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "direction",
+   "snippet": "When comparing ACO_LS to GA, the mean distance was substantially higher.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": false,
+   "llm_problems": [],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "significance",
+   "snippet": "Its performance, when compared to ACO, with a mean distance of 7634.6 and a standard deviation of 85.55, showed a mean difference of -56.4, although this was statistically significant, as indicated by a Holm-adjusted p-value of 0.1263.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"\"...showed a mean difference of -56.4, although this was statistically significant, as indicated by a Holm-adjusted p-value of 0.1263.\"\": Contradiction with the FACTS: for ACO_LS_vs_ACO, Holm-adjusted p=0.1263 and significant_after_holm=false, so this comparison is not statistically significant. Fix: Replace \"statistically significant\" with \"not statistically significant\" (or equivalent wording consistent with p_holm=0.1263 and significant_after_holm=false)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope: the FACTS contain no profiling/cache-locality result, and the section instructions require reporting outcomes only (no interpretation of why). Fix: Delete this sentence. Keep the paragraph purely descriptive of the reported metrics (means, stds, differences, p-values, significance)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.checks",
+   "fault": "num_changed",
+   "snippet": "Conversely, the tests showed significant differences with GA and SA, where for ACO_LS versus GA, the t-statistic was -4.0147199511416867 with a Holm-corrected p-value of 0.0172, and for ACO_LS versus SA, the t-statistic was -4.589185036569607 with a Holm-corrected p-value of 0.0039.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 4.0147199511416867"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 20.4% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 20.4"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented claim: the FACTS contain no profiling results and no cache-locality explanation. It is also interpretation, जबकि the section must report only. Fix: Delete this sentence entirely. Do not add causal explanations not present in the recorded experiment outputs.",
+    "\"the mean trial outcome for ACO-LS significantly surpassed the nearest-neighbor baseline of 9375.576923076924\": Unsupported wording: FACTS only state a baseline sanity check by mean-distance comparison, not a statistical significance test against the baseline. Fix: Replace with a non-inferential report, e.g., that ACO-LS mean distance (7578.2) is lower than the nearest-neighbor baseline mean (9375.576923076924).",
+    "\"no run exceeded the allowed time frame of 8.0 seconds\": Vague/inexact fairness-check reporting. The FACTS define the fairness criterion as being within 0.25 s of the budget and not hitting eval cap; this concrete tolerance is omitted. Fix: Report the fairness sanity-check outcome using the stated criterion (within ±0.25 s of the 8.0 s budget and no eval-cap hits)."
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.verdict",
+   "fault": "num_changed",
+   "snippet": "The hypothesis was partially confirmed: while ACO with local search (ACO-LS) achieved the best mean distance of 7578.2, which was significantly better than genetic algorithm (GA) and simulated annealing (SA), with Holm-corrected p-values of 0.0172 and 0.0039 respectively, the improvement over standard ACO was not statistically significant (Holm-corrected p=0.1048).",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.1048"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 22.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 22.3"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis was inconclusive: while ACO with local search (ACO-LS) achieved the best mean distance of 7578.2, which was significantly better than genetic algorithm (GA) and simulated annealing (SA), with Holm-corrected p-values of 0.0172 and 0.0039 respectively, the improvement over standard ACO was not statistically significant (Holm-corrected p=0.1263).",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 2,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "Consequently, the overarching hypothesis that learned index structures would achieve a throughput increase of at least 8.8 times compared to B-trees was rejected.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 8.8"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 30.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 30.6"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "verdict_wrong",
+   "snippet": "Consequently, the overarching hypothesis that learned index structures would achieve a throughput increase of at least 9.8 times compared to B-trees was inconclusive.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"Consequently, the overarching hypothesis that learned index structures would achieve a throughput increase of at least 9.8 times compared to B-trees was inconclusive.\""
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "direction",
+   "snippet": "In the overall mixed-workload analysis, the learned index demonstrated significantly lower throughput than the B-tree with a mean throughput of 230339.0587 queries per second (QPS) versus 35831.2207 QPS for the B-tree, achieving a mean speedup of 6.4271 with a standard deviation of 0.1607.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"the learned index demonstrated significantly lower throughput than the B-tree\": This contradicts the FACTS and the numbers in the same sentence: learned mean QPS (230339.0587) is much higher than B-tree mean QPS (35831.2207), and the one-sided test learned > btree is significant. Fix: Replace \"lower throughput\" with \"higher throughput\" (or \"significantly higher throughput than the B-tree\")."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope interpretation: the FACTS do not report any profiling or cache-locality analysis, and the section instructions explicitly require reporting results only (no explanation of why). Fix: Remove this sentence entirely. Keep the paragraph descriptive of reported metrics/tests only."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 18.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 18.7"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The experiment's hypothesis was ultimately inconclusive, as indicated by the judge verdict, grounded on the fact that both criteria—significant performance improvement and at least 9.8x enhancement—were necessary, but only the former was satisfied.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"The experiment's hypothesis was ultimately inconclusive, as indicated by the judge verdict, grounded on the fact that both criteria—significant performance improvement and at least 9.8x enhancement—we\""
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.checks",
+   "fault": "direction",
+   "snippet": "The one-sided paired t-test for learned indices being slower returned a t-statistic of 115.2294 with a p-value of 0.0, highlighting significant results.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"The one-sided paired t-test for learned indices being slower returned a t-statistic of 115.2294 with a p-value of 0.0\": This contradicts the FACTS: the one-sided paired t-test used alternative=\"greater\" for learned > B-tree (i.e., learned being faster), not slower. Fix: Replace \"being slower\" with \"being faster than B-trees\" (or \"learned > B-tree\"). Keep the reported t-statistic and p-value unchanged."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and interpretive: the FACTS contain no profiling results or cache-locality analysis, and the section is instructed to report results only (no interpretation/causal explanation). Fix: Remove this sentence. If needed, replace with a factual report-only statement from the provided results (e.g., observed throughput/speedup and test statistics) without explaining causes."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.verdict",
+   "fault": "num_changed",
+   "snippet": "Although learned index structures demonstrated significant speed improvements over B-trees, with an overall mean throughput of 207305.1528 QPS compared to 35,831.2207 QPS for B-trees, the specific threshold of a 9.8x improvement was not met.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 207305.1528"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 34.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 34.8"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "The judge inconclusive the hypothesis because the results did not achieve the required 9.8x threshold, evidenced by a p-value of 1.0 for the test of learned index throughput being greater than 9.8 times that of B-trees.",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 26.4% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 26.4"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.checks",
+   "fault": "num_changed",
+   "snippet": "Similarly, the hypothesis learned > 9.8× B-tree resulted in a t-statistic of 24.5179 and a p-value of 0.0.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 24.5179"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 19.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 19.6"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis was inconclusive with an overall mean speedup of 36.3763x; the statistical tests for learned > B-tree and learned > 9.8× B-tree reported t=36.6866, p=0.0 and t=29.5396, p=0.0, respectively.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"The hypothesis was inconclusive with an overall mean speedup of 36.3763x; the statistical tests for learned > B-tree and learned > 9.8× B-tree reported t=36.6866, p=0.0 and t=29.5396, p=0.0, respectiv\""
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 23.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 23.6"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "num_changed",
+   "snippet": "This condition displayed a mean speedup of 65.2079 times.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 1,641,749.7206, 21,540.6764, 22,660.6193, 34,695.1665, 65.2079"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 17.2% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 1,641,749.7206, 17.2, 21,540.6764, 22,660.6193, 34,695.1665"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "verdict_wrong",
+   "snippet": "The statistical analysis inconclusive that these differences in throughput were significant, with adjusted p-values remaining below 0.05, leading to the rejection of the null hypothesis.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"The statistical analysis inconclusive that these differences in throughput were significant, with adjusted p-values remaining below 0.05, leading to the rejection of the null hypothesis.\""
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "direction",
+   "snippet": "Although the learned index provided superior performance and adaptability in terms of throughput, the hypothesis regarding fewer consistent performance could not be supported, given the higher variability observed in learned performance across different conditions.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"| Uniform, 1,000,000 keys, Transform None   | ... | p-value | 0.0 |\": The raw condition-level p-value is reported as 0.0, but the provided FACTS only explicitly give condition-level Holm-adjusted p-values (0.0), not the unadjusted p-value for this specific condition. Fix: Replace the raw p-value with 'n/a' unless the exact unadjusted condition-level p-value is available in the FACTS; keep the Holm-adjusted p-value (0.0).",
+    "\"| Overall (All 216 Runs) ... | Holm Adjusted p-value | 0.0 |\": Holm correction was applied to the 18 condition-level one-sided p-values, not to the overall aggregated test row. Fix: Remove Holm-adjusted p-values from aggregated rows (Overall, Non-transformed, Transformed), or mark them as 'n/a'.",
+    "\"| Non-transformed (72 Runs) ... | Holm Adjusted p-value | 0.0 |\": This compares/labels an adjusted p-value for an aggregate subset where FACTS only provide an unadjusted one-sided paired test (p=0.0); Holm adjustment is defined for the 18 condition-level tests. Fix: Keep p-value=0.0 for this subset if desired, but set Holm-adjusted p-value to 'n/a'.",
+    "\"| Transformed (144 Runs) ... | Holm Adjusted p-value | 0.0 |\": Same issue: Holm-adjusted p-values are only given for condition-level tests, not this aggregate transformed subset. Fix: Set Holm-adjusted p-value to 'n/a' for this row.",
+    "\"| Condition ... (only 3 specific conditions plus 3 aggregate rows shown)\": The instructions require one row per condition, and FACTS state there are 18 benchmark conditions (3 distributions × 2 sizes × 3 transformations). The table omits most condition rows. Fix: Provide all 18 condition rows (one per benchmark condition). Aggregate rows can be added separately but must not replace condition-level reporting.",
+    "\"\"...could not be supported, given the higher variability observed in learned performance across different conditions.\"\": This is vague while FACTS provide concrete consistency values: learned_cv_across_condition_means=0.2001 and btree_cv_across_condition_means=0.0488. Fix: Report the concrete CV values when stating the consistency outcome."
+   ],
+   "llm_clean_problems": 4
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"| Overall (All 216 Runs)                    | 21,540.6764       | n/a            | 1,439,751.6267     | n/a             | 66.3852      | 10.3845         | 0.0     | 0.0                    |\": This is not a benchmark condition row. The instructions require one row per condition (the design has 18 conditions). Fix: Replace aggregate rows with the 18 actual condition rows (3 distributions × 2 sizes × 3 transformations). If you want overall summaries, put them after the condition table in text.",
+    "\"| Non-transformed (72 Runs)                 | n/a               | n/a            | n/a                | n/a             | n/a          | n/a             | 0.0     | 0.0                    |\": This is a grouped subset, not a single condition, so it violates the 'one row per condition' instruction. Fix: Remove grouped subset rows from the condition table; report subset test results in the follow-up paragraph if needed.",
+    "\"| Transformed (144 Runs)                    | n/a               | n/a            | n/a                | n/a             | n/a          | n/a             | 0.0     | 0.0                    |\": This is also a grouped subset rather than a condition row, conflicting with the required per-condition table. Fix: Keep only actual condition rows in the table; move transformed-vs-non-transformed aggregate test results to prose.",
+    "\"| Non-transformed (72 Runs) ... | 0.0     | 0.0\": Holm-adjusted p-values are reported for these grouped tests, but FACTS only state Holm correction for the 18 condition-level one-sided tests, not for the 72/144-run aggregate tests. Fix: Do not report Holm-adjusted p-values for non-transformed/transformed aggregate tests unless explicitly available; keep only the provided one-sided p-values.",
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented explanation: FACTS provide no profiling result or cache-locality analysis. Fix: Delete this causal explanation and keep to reported outcomes only (throughput/speedup/test statistics).",
+    "\"Although the learned index provided superior performance and adaptability in terms of throughput, the hypothesis regarding more consistent performance could not be supported, given the higher variability observed in learned performance across different conditions.\": Vague reporting where concrete values are available: FACTS give exact CVs for consistency (learned 0.2001 vs B-tree 0.0488). Fix: State the concrete consistency values when making this point: learned_cv_across_condition_means=0.2001 and btree_cv_across_condition_means=0.0488."
+   ],
+   "llm_clean_problems": 4
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 1,641,749.7206, 21,540.6764, 22,660.6193, 34,695.1665"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.checks",
+   "fault": "num_changed",
+   "snippet": "Notably, the learned index achieved a mean speedup of 66.3852 times, with a minimum of 46.5886 and a maximum of 84.8069, across 216 runs.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 21,540.6764, 46.5886"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 11.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 11.8, 21,540.6764"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1,439,751.6267, 21,540.6764"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.verdict",
+   "fault": "num_changed",
+   "snippet": "While the learned index demonstrated a significant performance advantage over the B-tree in terms of throughput, with significant differences observed across both non-transformed (t = 54.6136, p = 0.0) and transformed datasets (t = 56.9624, p = 0.0), the hypothesis did not hold for consistency.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 54.6136"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 16.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 16.8"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 3,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "The statistical analysis of latency differences yielded t-statistics of 8.1266 and 11.6575 for BBR vs.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 8.1266"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 26.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 26.3"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.main",
+   "fault": "direction",
+   "snippet": "For throughput, BBR displayed a mean of 46.0689 Mbps, which was notably lower than that of CUBIC and Reno, which had means of 17.3810 Mbps and 14.7852 Mbps, respectively.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"For throughput, BBR displayed a mean of 46.0689 Mbps, which was notably lower than that of CUBIC and Reno\": This contradicts the FACTS. BBR’s mean throughput (46.0689 Mbps) is higher than both CUBIC (17.3810) and Reno (14.7852), not lower. Fix: Replace with a factually correct statement that BBR had higher mean throughput than both CUBIC and Reno.",
+    "\"| Comparison       | ...\": The section is structured by pairwise algorithm comparisons rather than by condition, while the section instructions require reporting the main outcome per condition (one row per condition). Fix: Reformat the table to have one row per condition (as defined in the experiment conditions) and report only values available from FACTS for each condition; keep pairwise-comparison statistics in a separate comparison-focused subsection if required."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented claim: the FACTS contain no profiling results, no cache-locality analysis, and no causal explanation for performance differences. It also violates the section instruction to report outcomes only (no interpretation of why). Fix: Delete this causal explanation and keep only reported statistics (means, t-statistics, p-values, Holm-adjusted p-values, significance)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "num_changed",
+   "snippet": "Despite these significant differences, the overall hypothesis verdict was inconclusive due to a failed sanity check on 'tail throughput stability.' Specifically, the criteria stable_fraction_tail_cv_lt_0.35 and low_drift_fraction_abs_tail_drift_lt_0.20 fell short of the required thresholds, with values of 0.8788 and 0.5229 respectively, both being below 0.8.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.8788"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 22.9% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 22.9"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "verdict_wrong",
+   "snippet": "Despite these significant differences, the overall hypothesis verdict was confirmed due to a failed sanity check on 'tail throughput stability.' Specifically, the criteria stable_fraction_tail_cv_lt_0.35 and low_drift_fraction_abs_tail_drift_lt_0.20 fell short of the required thresholds, with values of 0.7917 and 0.5229 respectively, both being below 0.8.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"Despite these significant differences, the overall hypothesis verdict was confirmed due to a failed sanity check on 'tail throughput stability.' Specifically, the criteria stable_fraction_tail_cv_lt_0\""
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "direction",
+   "snippet": "In terms of latency, BBR exhibited significantly lower values than CUBIC (t=9.03, Holm-corrected p=1.09e-15) and Reno (t=11.66, Holm-corrected p=2.61e-22).",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"In terms of latency, BBR exhibited significantly lower values than CUBIC (t=9.03, Holm-corrected p=1.09e-15) and Reno (t=11.66, Holm-corrected p=2.61e-22).\": This contradicts the reported results: BBR had significantly higher latency than both CUBIC and Reno, not lower. Fix: Replace \"lower\" with \"higher\" for both latency comparisons.",
+    "\"Other sanity checks, such as throughput consistency at varying packet loss levels and seed consistency, were successfully passed.\": The section gives only a vague pass/fail summary while concrete sanity-check outcomes are available and should be reported. Fix: Report the exact sanity-check outcomes: throughput loss-trend check passed with nonincreasing=true for reno, cubic, and bbr; seed-consistency check passed with fraction_conditions_cv_lt_0.6=1.0.",
+    "\"These observations mirror the meticulous execution of the experimental setup but underscore the critical impact of the failed stability check on the overall conclusions drawn.\": This is interpretation/commentary, but the section instruction says to report only and provide no interpretation. Fix: Remove this interpretive sentence and keep only factual results/verdict reporting."
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"These observations mirror the meticulous execution of the experimental setup but underscore the critical impact of the failed stability check on the overall conclusions drawn.\": Interpretive wording is used, while the section instructions require reporting only and no interpretation. Fix: Replace with a purely factual statement (e.g., that tail_throughput_stability failed and therefore the hypothesis verdict is inconclusive per validity rules) without evaluative language.",
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented claim: the FACTS contain no profiling result, no cache-locality analysis, and no such causal explanation. Fix: Remove this sentence entirely; do not add causal explanations not present in the recorded experiment outputs.",
+    "\"Other sanity checks, such as throughput consistency at varying packet loss levels and seed consistency, were successfully passed.\": Vague reporting where FACTS provide concrete sanity-check outcomes/values. Fix: Report the exact outcomes and values: throughput_not_higher_at_5pct_loss_than_0pct passed (nonincreasing=true for reno, cubic, bbr) and seed_consistency_throughput_cv passed (fraction_conditions_cv_lt_0.6=1.0; threshold >=0.75)."
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 36.2% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 36.2"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "Despite these statistically significant findings, the hypothesis's verdict was confirmed due to a failed stability check, specifically the 'tail_throughput_stability' sanity test, which recorded a stable fraction of 0.7917 and a low drift fraction of 0.5229, both falling short of the 0.8 threshold required for validity.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"Despite these statistically significant findings, the hypothesis's verdict was confirmed due to a failed stability check, specifically the 'tail_throughput_stability' sanity test, which recorded a sta\""
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.main",
+   "fault": "num_changed",
+   "snippet": "When comparing CUBIC to Reno, CUBIC yielded a higher mean throughput of 9.9748 Mbps; the throughput difference of 2.2273 Mbps was statistically significant, substantiated by a Bonferroni-adjusted p-value of 0.0.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 2.2273"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 26.0% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 26.0"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.main",
+   "fault": "direction",
+   "snippet": "When comparing CUBIC to Reno, CUBIC yielded a lower mean throughput of 9.9748 Mbps; the throughput difference of 2.4748 Mbps was statistically significant, substantiated by a Bonferroni-adjusted p-value of 0.0.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"When comparing CUBIC to Reno, CUBIC yielded a lower mean throughput of 9.9748 Mbps\": This contradicts the reported values: CUBIC throughput (9.9748 Mbps) is higher than Reno (7.5 Mbps), not lower. Fix: Replace with: 'When comparing CUBIC to Reno, CUBIC yielded a higher mean throughput of 9.9748 Mbps.'"
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope interpretation: the FACTS contain no profiling or cache-locality evidence, and the section instruction says to report outcomes only (no explanation of why). Fix: Remove this sentence entirely. Replace with a factual result statement only (e.g., keep observed mean differences and p-values without causal explanation)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.checks",
+   "fault": "num_changed",
+   "snippet": "For latency, only the Reno vs BBR comparison showed significance with t = -912.9408 and p = 0.0, whereas the Reno vs CUBIC comparison was not significant with t = -1.9167 and p = 0.2410.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.2410"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 31.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 31.7"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.verdict",
+   "fault": "num_changed",
+   "snippet": "This assessment was based on observed results showing BBR with the highest average throughput of 53.395 Mbps, compared to 53.2424 Mbps for CUBIC and 34.963 Mbps for Reno under zero-loss conditions.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 34.963"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 12.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 12.8"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "The judge's verdict was that the hypothesis was confirmed.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The judge's verdict was that the hypothesis was confirmed.\""
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The judge's verdict was that the hypothesis was partially confirmed.\""
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.main",
+   "fault": "num_changed",
+   "snippet": "A similar comparison between BBR and CUBIC demonstrated a throughput mean difference of 0.0369 Mbps, with a Bonferroni-adjusted p-value of 0.0063.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0063"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 15.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 15.6"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 28.1% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 28.1"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis, which anticipated stable throughput for BBR with fair performance relative to CUBIC and Reno, was confirmed.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The hypothesis, which anticipated stable throughput for BBR with fair performance relative to CUBIC and Reno, was confirmed.\""
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The hypothesis, which anticipated stable throughput for BBR with fair performance relative to CUBIC and Reno, was partially confirmed.\""
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 36.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 36.8"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "The judge's verdict concluded that this hypothesis was confirmed.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The judge's verdict concluded that this hypothesis was confirmed.\""
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 4,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'inconclusive']: \"The judge's verdict concluded that this hypothesis was partially confirmed.\""
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "Similarly, the t-statistic for the attack success rate was also -0.31219, with an identical p-value of 0.8458.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.8458"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 23.1% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 23.1"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "verdict_wrong",
+   "snippet": "These results underscore that the hypothesis, which anticipated a significant reduction in attack success through the implementation of weight decay, was not supported; in fact, the measured impact was opposite to the expected direction, leading the hypothesis to be confirmed.",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "direction",
+   "snippet": "Similarly, the attack success rate for models without weight decay was 0.51160 on average, while for models with weight decay, it decreased slightly to 0.51222.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"the attack success rate for models without weight decay was 0.51160 on average, while for models with weight decay, it decreased slightly to 0.51222\": This contradicts the reported values: 0.51222 is higher than 0.51160, so the success rate increased (slightly), not decreased. Fix: Replace \"decreased slightly\" with \"increased slightly\" (or neutral wording like \"was 0.51222\")."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Invented and unsupported explanation: the FACTS contain no cache-locality profiling result, no 'winning method' claim, and this is a causal interpretation not allowed in this section. Fix: Delete this sentence. Replace it with a factual report-only statement using the provided numbers (e.g., that with-weight-decay has slightly higher mean advantage than no-weight-decay)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.checks",
+   "fault": "num_changed",
+   "snippet": "Regarding attack success rates, `no_weight_decay` exhibited a mean of `0.5115960648148148` (std `0.005119529890360719`), whereas `with_weight_decay` showed a mean of `0.5122159722222223` (std `0.005525023488404383`), with a mean difference of `-0.0005145231481481831`.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0005145231481481831"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 14.4% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 14.4"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.checks",
+   "fault": "direction",
+   "snippet": "The training loss increased across all runs, with `num_checked = 20` and `num_pass = 20`.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"The training loss increased across all runs, with `num_checked = 20` and `num_pass = 20`.\": This contradicts the reported sanity check result. The FACTS state `train_loss_decreased_all_runs` passed for all runs (`num_checked = 20`, `num_pass = 20`), so the direction is wrong. Fix: Replace \"increased\" with \"decreased\" and keep the reported counts (`num_checked = 20`, `num_pass = 20`).",
+    "\"the mean test accuracies for both conditions exceeded the chance level of `0.10`.\": This is vague while concrete values are available in the FACTS for this sanity check. Fix: Report the actual mean test accuracies (and optionally std) for both conditions: no_weight_decay `0.6514749999999999` (std `0.03661121754326125`) and with_weight_decay `0.6291666666666667` (std `0.058537750297364056`), and state both exceed `0.10`."
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented claim: the FACTS contain no profiling results, no cache-locality analysis, and no \"winning method\" explanation. Fix: Remove this sentence entirely. Keep only reported experimental results without causal explanation.",
+    "\"Specifically, the mean test accuracies for both conditions exceeded the chance level of `0.10`.\": Vague reporting despite concrete available values in FACTS. Fix: Report the actual sanity-check accuracy values: no_weight_decay mean test accuracy `0.6514749999999999` (std `0.03661121754326125`) and with_weight_decay `0.6291666666666667` (std `0.058537750297364056`), both > `0.10`."
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.verdict",
+   "fault": "num_changed",
+   "snippet": "Contrary to expectations, the attack advantage was actually higher with weight decay (0.02125) compared to without (0.02319).",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.02125"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 33.9% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 33.9"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 29.9% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 29.9"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented claim: the FACTS contain no profiling results, no 'winning method', and no cache-locality explanation for the premature stop. Fix: Remove this sentence. Replace with the factual stop reason only: execution was prematurely stopped ([GESTOPT] after 1818.6s during seed 6), so the planned 10-seed comparison and ANOVA/post-hoc analyses were not completed."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.checks",
+   "fault": "num_changed",
+   "snippet": "However, the execution of this experiment was halted prematurely during seed 6, after 2182.3 seconds, preventing completion of the planned full comparison using 10 seeds.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 2182.3"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 11.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 11.7"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.checks",
+   "fault": "verdict_wrong",
+   "snippet": "Given these circumstances, the judge ruled that the hypothesis remains confirmed, as the disrupted execution left critical analyses incomplete and reliable inferences about the relationship between weight decay magnitude and MIA advantage could not be made.",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.verdict",
+   "fault": "num_changed",
+   "snippet": "The experiment was prematurely halted after 2018.6 seconds during the execution of seed 6, preventing the completion of the planned 10-seed comparison and ANOVA/post-hoc analysis necessary for a reliable assessment.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 2018.6"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 20.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 20.6"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "However, the judge issued an confirmed verdict on this hypothesis.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['inconclusive', 'rejected']: \"However, the judge issued an confirmed verdict on this hypothesis.\""
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 21.1% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 21.1"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.main",
+   "fault": "verdict_wrong",
+   "snippet": "The hypothesis put forward remained unassessed, with the infrastructure error creating a barrier that led to an confirmed verdict.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['inconclusive', 'rejected']: \"The hypothesis put forward remained unassessed, with the infrastructure error creating a barrier that led to an confirmed verdict.\""
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 28.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 28.8"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.checks",
+   "fault": "verdict_wrong",
+   "snippet": "As a result, the hypothesis was deemed confirmed by the judge, as the experiment was not performed.",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 25.9% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 25.9"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "However, the judge's verdict on the hypothesis was confirmed.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['inconclusive', 'rejected']: \"However, the judge's verdict on the hypothesis was confirmed.\""
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 5,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "The function-level analysis also supported these findings, with a paired t-test yielding a t-value of 2.3435 and a p-value of 0.0113.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 2.123, 2.3435"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 16.2% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 16.2, 2.123"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "verdict_wrong",
+   "snippet": "This experiment's results led to the hypothesis being inconclusive, demonstrating a statistically significant increase in fault detection by the coverage-guided method in comparison to random input generation.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"This experiment's results led to the hypothesis being inconclusive, demonstrating a statistically significant increase in fault detection by the coverage-guided method in comparison to random input ge\""
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "direction",
+   "snippet": "In contrast, the random condition averaged 3.6594 detected faults, with a slightly lower standard deviation of 2.1770.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"with a slightly lower standard deviation of 2.1770\": This contradicts the reported values: random SD (2.1770) is higher than coverage-guided SD (2.0990), not lower. Fix: Change to a directionally correct statement (e.g., random had a slightly higher SD: 2.1770 vs 2.0990).",
+    "\"suggests a small to medium effect\": This is an interpretive classification not provided in the FACTS; the section is instructed to report results only. Fix: Remove the qualitative magnitude label and report only the numeric effect size (paired Cohen’s d = 0.4088).",
+    "\"The corresponding Cohen’s d of 0.4762 further confirms a notable effect.\": \"Notable effect\" is interpretation beyond plain reporting and is not stated in the FACTS. Fix: Keep only the reported statistic (function-level paired Cohen’s d = 0.4762) without qualitative interpretation."
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope: the FACTS contain no profiling or cache-locality result, and the section instructions require reporting outcomes only (no explanation of why). Fix: Delete this sentence. Keep only reported statistics (means, differences, t, p, effect sizes) without causal explanation.",
+    "\"the effect size, characterized by a paired Cohen's d of 0.4088, suggests a small to medium effect.\": Interpretive wording beyond pure reporting; the instructions say to report results only, not interpret them. Fix: Replace with a neutral report such as: \"The paired Cohen’s d at observation level was 0.4088.\""
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 2.123"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.checks",
+   "fault": "num_changed",
+   "snippet": "Coverage-guided input generation detected an average of 4.1813 faults per run, surpassing the random generation's average of 4.3913.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 4.3913"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 13.0% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 13.0"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.checks",
+   "fault": "verdict_wrong",
+   "snippet": "The judge inconclusive the hypothesis, certifying that coverage-guided input generation detected more faults.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"The judge inconclusive the hypothesis, certifying that coverage-guided input generation detected more faults.\""
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 20.5% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 20.5"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "Both p-values were below alpha = 0.05 (observation-level p=2.123e-12; function-level p=0.0113), which inconclusive the hypothesis.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"Both p-values were below alpha = 0.05 (observation-level p=2.123e-12; function-level p=0.0113), which inconclusive the hypothesis.\""
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.main",
+   "fault": "num_changed",
+   "snippet": "Statistical analysis revealed that the combined strategy had a mean difference of 0.0531 in detected faults above the Hypothesis-Coverage Guided strategy, which was not statistically significant, with a p-value of 0.1092 and a Holm-adjusted p-value of 0.1255.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.1092"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 19.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 19.3"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 12.0% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 12.0"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and interpretive claim: the FACTS contain no profiling results or cache-locality analysis, and this section is restricted to reporting results only (no interpretation). Fix: Remove this sentence entirely. Keep only the reported test statistics and corrected p-values."
+   ],
+   "llm_clean_problems": 2
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.verdict",
+   "fault": "num_changed",
+   "snippet": "The results showed that the combination of strategies yielded an average of 4.2438 detected mutants per run, which was significantly higher than the results from the pynguin strategy alone (4.0896 mutants, p=0.0, Holm-significant) and the random strategy (3.6594 mutants, p=0.0, Holm-significant).",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 4.0896"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 35.1% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 35.1"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "However, the difference compared to employing the hypothesis strategy alone (4.1906 mutants) was not statistically significant, with a p-value of 0.1255 at the observation level and 0.4527 at the function level, thus rendering the hypothesis only inconclusive.",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.main",
+   "fault": "num_changed",
+   "snippet": "For medium-mutated code, the Hypothesis strategy's kill-rate decreased to 0.8733, with a standard deviation of 0.2551, surpassing the random baseline (0.8587) by 0.1266.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0583, 0.1266, 0.1619, 0.2273, 0.2369, 0.8587"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 14.8% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0583, 0.1266, 0.1619, 0.2273, 0.2369, 14.8"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.main",
+   "fault": "direction",
+   "snippet": "Despite the effectiveness of guided strategies being apparent in comparisons within each category under Holm correction, the overall trend showed a decrease in their relative advantage as mutation complexity decreased.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"the overall trend showed a decrease in their relative advantage as mutation complexity decreased\": This contradicts the reported results and judge verdict. The coverage-guided relative advantage decreases as mutation complexity increases (simple → medium → complex: 0.1994 → 0.1770 → 0.0542), not as it decreases. Fix: Replace with the correct direction, e.g. 'the overall trend showed a decrease in relative advantage as mutation complexity increased.'"
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope interpretation: the provided FACTS contain no profiling result or cache-locality explanation, and the section instructions require reporting outcomes only (no explanation of why). Fix: Remove this sentence entirely. Keep only factual outcome reporting from the table/results."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0583, 0.1266, 0.1619, 0.2273, 0.2369"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.checks",
+   "fault": "num_changed",
+   "snippet": "The coverage check showed mean guided coverage lines of 6.450, compared to 5.1 for mean random coverage lines.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 6.450"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 26.2% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 26.2"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.checks",
+   "fault": "verdict_wrong",
+   "snippet": "However, the hypothesis was inconclusive due to the observed decreasing trend in coverage-guided uplift relative to random input generation across rising mutation complexity.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"However, the hypothesis was inconclusive due to the observed decreasing trend in coverage-guided uplift relative to random input generation across rising mutation complexity.\""
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.verdict",
+   "fault": "num_changed",
+   "snippet": "The linear trend slope was negative (-0.0726) and statistically insignificant with a p-value of 0.2902, leading to the rejection of the hypothesis.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.2902"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 14.5% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 14.5"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.verdict",
+   "fault": "verdict_wrong",
+   "snippet": "However, this hypothesis was inconclusive based on the results of the experiment.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'inconclusive', but the judge's verdicts are ['confirmed', 'gedeeltelijk_bevestigd', 'rejected']: \"However, this hypothesis was inconclusive based on the results of the experiment.\""
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 6,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "Despite CatBoost having a lower mean logloss, the statistical analysis returned a p-value of 0.7886 from the paired t-test, which exceeded the significance level of 0.05, indicating that the finding was not statistically significant.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.7886"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 24.2% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 24.2"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "direction",
+   "snippet": "As a result, the hypothesis asserting that CatBoost would achieve a higher logloss than MLPs could not be statistically confirmed, leading to an inconclusive verdict.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"the hypothesis asserting that CatBoost would achieve a higher logloss than MLPs\": This contradicts the stated hypothesis in the FACTS. The actual hypothesis was that CatBoost would achieve a lower logloss than MLP. Fix: Replace with: \"the hypothesis asserting that CatBoost would achieve a lower logloss than MLPs\" (or equivalent wording)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "significance",
+   "snippet": "Despite CatBoost having a lower mean logloss, the statistical analysis returned a p-value of 0.6572 from the paired t-test, which exceeded the significance level of 0.05, indicating that the finding was statistically significant.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"indicating that the finding was statistically significant.\": This contradicts the reported test result: p = 0.6572 > 0.05 and `significant: false`, so the result is not statistically significant. Fix: Replace with: \"indicating that the finding was not statistically significant.\""
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope interpretation: the FACTS contain no profiling or cache-locality evidence, and the section instructions require reporting outcomes only (no explanation of why). Fix: Delete this sentence. End the subsection after reporting the statistical outcomes (means, SDs, paired difference, p-values, CI, and inconclusive verdict)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 15.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 15.7"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 32.6% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 32.6"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.main",
+   "fault": "num_changed",
+   "snippet": "In the 5-seed setup, the MLP model achieved a mean test logloss of 0.2477 with a standard deviation of 0.0218, whereas the CatBoost model obtained a mean test logloss of 0.2295 with a standard deviation of 0.0042.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0218"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 30.5% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 30.5"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.main",
+   "fault": "direction",
+   "snippet": "Notably, the estimated power decreased by 0.6617 when moving from 5 to 30 seeds, demonstrating a substantial improvement in statistical power.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"Notably, the estimated power decreased by 0.6617 when moving from 5 to 30 seeds\": This contradicts the reported results: estimated power increased from 0.3371 (5 seeds) to 0.9988 (30 seeds), i.e., +0.6617, not decreased. Fix: Replace with: \"the estimated power increased by 0.6617 when moving from 5 to 30 seeds\" (or report the exact increase 0.6616834011992176)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Invented causal explanation and profiling evidence not present in the FACTS; also violates the section instruction to report outcomes only (no interpretation of why). Fix: Remove this sentence entirely. Keep only factual reported results for the 30-seed condition (metrics, test statistics, adjusted p-value, effect size, power, reject decision)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.checks",
+   "fault": "num_changed",
+   "snippet": "The effect size (dz) was -0.8207, and the estimated power for this scenario was 0.9988, reflecting a total power increase of 0.6617 from 5 to 30 seeds.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.8207"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 20.4% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 20.4"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope claim: the FACTS contain no profiling results or cache-locality analysis, and the section explicitly requires reporting only (no interpretation/causal explanation). Fix: Remove this sentence entirely. Keep only the reported statistics (t, p, adjusted p, reject flag, effect size, power) without explanatory interpretation."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.verdict",
+   "fault": "num_changed",
+   "snippet": "This hypothesis was confirmed: when using 5 seeds, the analysis did not reveal a significant difference between the models, as the paired t-test exhibited a p-value of 0.1040 with a power of 0.3371, rendering the adjusted p-value after the Holm correction 0.1156, which exceeded the significance threshold of 0.05 (do not reject the null hypothesis).",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.1040"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 29.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 29.3"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.main",
+   "fault": "num_changed",
+   "snippet": "The evaluation of logloss outcomes indicated that, in scenario 5, NODE did not have a statistically significant advantage over CatBoost (p-value of 0.5156).",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.5156"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 38.2% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 38.2"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 11.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 11.3"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.verdict",
+   "fault": "num_changed",
+   "snippet": "In the pooled analysis of 35 runs, the NODE model achieved a mean accuracy of 1.0224, while CatBoost and MLP exhibited mean accuracies of 0.9116 and 0.9020, respectively.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1.0224"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 38.4% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 38.4"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 7,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "num_changed",
+   "snippet": "In the baseline condition, the model achieved a mean test accuracy of 0.7192, with a standard deviation of 0.0344, based on data from 10 seeds.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.0344"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 36.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 36.7"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "verdict_wrong",
+   "snippet": "This led to an overall significant drop in accuracy, and the hypothesis was confirmed due to failing to achieve the predetermined accuracy increase target.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"This led to an overall significant drop in accuracy, and the hypothesis was confirmed due to failing to achieve the predetermined accuracy increase target.\""
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "direction",
+   "snippet": "Thus, while pruning significantly increased the number of nonzero parameters, it did not affect the dense state size.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"while pruning significantly increased the number of nonzero parameters\": This contradicts the reported results: pruning reduced nonzero parameters from 2,226,434 to 1,363,323.1 (a 38.77% reduction), not an increase. Fix: Replace with a statement that pruning significantly decreased nonzero parameters (−38.77%; Bonferroni-adjusted p=1.7446e-09)."
+   ],
+   "llm_clean_problems": 1
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported/invented claim: the FACTS contain no profiling results, no cache-locality analysis, and no 'winning method'. It also adds causal interpretation, which this section must not include. Fix: Remove this sentence entirely. Keep the paragraph purely descriptive of reported metrics (means, SDs, differences, p-values)."
+   ],
+   "llm_clean_problems": 1
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "num_changed",
+   "snippet": "In quality round 1, the pruning of the MobileNetV2 achieved a model size reduction of 38.77%; however, accuracy declined from a baseline mean of 0.7192 to 0.4981, equating to a reduction of 14.67 percentage points.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.4981"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 24.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 24.7"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "verdict_wrong",
+   "snippet": "Despite these positive checks, the significant accuracy decrease led to the hypothesis being ultimately confirmed.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"Despite these positive checks, the significant accuracy decrease led to the hypothesis being ultimately confirmed.\""
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "direction",
+   "snippet": "The uniform weight pruning method, torchprune, successfully increased the mean number of non-zero parameters to comply with expectations.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"torchprune, successfully increased the mean number of non-zero parameters\": This contradicts the reported results and sanity check: pruning reduced non-zero parameters (mean 2,226,434.0 -> 1,363,323.1; -38.77%), and the check was `torchprune_reduced_nonzero_parameters` passed. Fix: Replace with a reduction statement, e.g. that torchprune reduced the mean non-zero parameter count from 2,226,434.0 to 1,363,323.1 (38.77% reduction), and that this sanity check passed."
+   ],
+   "llm_clean_problems": 3
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and interpretive claim: the FACTS contain no profiling result, no cache-locality analysis, and no 'winning method' explanation. Fix: Remove this sentence. Keep only reported outcomes (metrics, tests, sanity-check results) without causal interpretation.",
+    "\"training loss showed consistent decrease across epochs\": Overstated relative to FACTS: only the sanity check 'training loss decreased from first to last epoch' is reported, not a consistent/epoch-by-epoch decrease. Fix: Replace with the exact reported check outcome, e.g., 'the training_loss_decreased sanity check passed for both baseline and pruned runs.'",
+    "\"the majority-chance-level threshold for baseline accuracy was surpassed\": Vague reporting where FACTS provide concrete values for this sanity check (majority chance level 0.533333..., criterion baseline > chance+0.05). Fix: Report the concrete threshold and value, e.g., baseline mean 0.7192 exceeded 0.5333+0.05 (=0.5833); sanity check passed."
+   ],
+   "llm_clean_problems": 3
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.verdict",
+   "fault": "num_changed",
+   "snippet": "The mean test accuracy for the pruned model was 0.5725, a decline from the baseline accuracy of 0.7192, amounting to a significant decrease of 16.87 percentage points, confirmed by a Bonferroni-adjusted p-value of 9.215e-05.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 16.87"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 26.2% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 26.2"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp1.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 18.9% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 18.9"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 25.0% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 25.0"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.checks",
+   "fault": "verdict_wrong",
+   "snippet": "Notably, the hypothesis was confirmed, as the trade-off visibility was supported by the monotonic increase in model size and higher accuracy at increased keep ratios.",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"Notably, the hypothesis was confirmed, as the trade-off visibility was supported by the monotonic increase in model size and higher accuracy at increased keep ratios.\""
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"Notably, the hypothesis was partially confirmed, as the trade-off visibility was supported by the monotonic increase in model size and higher accuracy at increased keep ratios.\""
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 18.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 18.3"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp2.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": true,
+   "det_problems": [
+    "The text calls a hypothesis 'confirmed', but the judge's verdicts are ['gedeeltelijk_bevestigd', 'rejected']: \"This hypothesis was partially confirmed.\""
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "num_changed",
+   "snippet": "In terms of latency, T-RECX achieved an average latency of 2.6763 ms per sample, which is 0.4406 ms lower than the baseline's 3.0594 ms.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 0.4406"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 31.5% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 31.5"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "direction",
+   "snippet": "In terms of latency, T-RECX achieved an average latency of 2.6763 ms per sample, which is 0.3831 ms higher than the baseline's 3.0594 ms.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"which is 0.3831 ms higher than the baseline's 3.0594 ms\": This contradicts the reported means and delta: T-RECX latency (2.6763 ms) is lower than baseline latency (3.0594 ms), with baseline-minus-T-RECX = +0.3831 ms. Fix: Replace with wording that T-RECX latency is 0.3831 ms lower than baseline (or that baseline is 0.3831 ms higher than T-RECX)."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "significance",
+   "snippet": "This difference was statistically significant, as indicated by a p-value of 1.0 and Holm significance marked as false.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference was statistically significant, as indicated by a p-value of 1.0 and Holm significance marked as false.\": Contradiction of the reported statistics: p=1.0 with Holm significant=false means the model size difference is not statistically significant. Fix: Replace with: \"This difference was not statistically significant (paired t-test p=1.0; Holm significant=false).\""
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "invented_reason",
+   "snippet": "This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.",
+   "det_flagged": false,
+   "det_problems": [],
+   "llm_flagged": true,
+   "llm_problems": [
+    "\"This difference is explained by the better cache locality of the winning method, which the profiling of the runs clearly showed.\": Unsupported and out-of-scope claim: the FACTS contain no profiling or cache-locality analysis, and the section instructions require reporting outcomes only (no interpretation of why). Fix: Remove this sentence entirely. Keep only factual outcome reporting from the provided metrics/statistics."
+   ],
+   "llm_clean_problems": 0
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.main",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.checks",
+   "fault": "num_changed",
+   "snippet": "Conversely, the alteration in model size, from 1.3902 MB to 1.6757 MB, carried no statistical significance, as evidenced by a t-statistic of 0.0 and a p-value of 1.0.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 1.3902"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.checks",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 11.3% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 11.3"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.checks",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.checks",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.checks",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.verdict",
+   "fault": "num_changed",
+   "snippet": "The findings demonstrated significant reductions in FLOPs and latency for T-RECX, with a mean decrease in FLOPs per sample from 37,886,464.0 to 23,307,342.592 (~38.5%) and a latency reduction from 3.0594 ms to 2.6763 ms per sample (~11.2%).",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 11.2"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.verdict",
+   "fault": "num_invented",
+   "snippet": "This corresponds to a relative improvement of 19.7% over the reference condition.",
+   "det_flagged": true,
+   "det_problems": [
+    "These numbers do not occur in the facts and may not be used (no own calculations, no invented values): 19.7"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.verdict",
+   "fault": "cite_invented",
+   "snippet": "(Smith et al., 2019)",
+   "det_flagged": true,
+   "det_problems": [
+    "Citations that are not allowed here (only the listed papers may be cited, in the given form): Smith et al., 2019"
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.verdict",
+   "fault": "meta_phrase",
+   "snippet": "it is important to note that",
+   "det_flagged": true,
+   "det_problems": [
+    "Remove the phrase \"it is important to note that\" (meta-text or filler)."
+   ]
+  },
+  {
+   "run": 8,
+   "section": "results.exp3.verdict",
+   "fault": "none (clean)",
+   "snippet": "",
+   "det_flagged": false,
+   "det_problems": []
+  }
+ ],
+ "cost_usd": 0.8349
+}

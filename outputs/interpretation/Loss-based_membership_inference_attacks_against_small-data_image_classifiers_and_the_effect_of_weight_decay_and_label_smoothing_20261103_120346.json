@@ -1,0 +1,197 @@
+{
+  "topic": "Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing",
+  "generated_at": "2026-11-03T12:03:46.338219",
+  "spec": {
+    "topic": "Loss-based membership inference attacks against small-data image classifiers and the effect of weight decay and label smoothing",
+    "experiment_type": "Empirical evaluation of weight decay variations on model vulnerability to membership inference",
+    "research_question": "What is the relationship between varying weight decay magnitudes and the adversary's advantage in loss-based membership inference attacks?",
+    "rationale": "This experiment is set to explore if different magnitudes of weight decay can influence the success rate of membership inference attacks, given the initial null result when only the presence of weight decay was tested.",
+    "requires_external_dataset": true,
+    "dataset_justification": "The hypothesis relates directly to adversarial attacks on real-world image classifiers, for which authentic image data (CIFAR-10) is essential to measure model performance and attack efficacy meaningfully.",
+    "required_tools_or_libraries": [
+      "numpy",
+      "torch",
+      "torchvision",
+      "scipy",
+      "matplotlib"
+    ],
+    "steps": [
+      "1. Laad CIFAR-10 uit de voorgeïnstalleerde kopie (/datasets/cifar10.npz).",
+      "2. Splits de dataset in een trainingsset (80%) en testset (20%) met stratificatie per klasse, gebruikmakend van de instellingen split_seed=42 en validatie_seed=123 voor replicatieconsistente splitsingen.",
+      "3. Implementeer een simpel CNN-model met 3 convolutionele lagen, batch-norm, ReLU, pooling, en een afsluitende fully-connected laag.",
+      "4. Stel vijf trainingsconfiguraties op: zonder weight decay en met weight decay factoren 0.00001, 0.0001, 0.001, 0.01.",
+      "5. Train elk model apart tot convergentie met early stopping op een validatieset dat 10% van de trainingsdata gebruikt, waarbij de beste validatie-epoch per run wordt gerapporteerd en verzameld. Zorg dat geen run tot aan het plafond van 60 epochs komt, door early stopping met patience 7 en min_delta 0.02 toe te passen.",
+      "6. Ontwikkel een loss-based membership inference attacker die voor elk model de membership inference uitvoert door gebruik te maken van de loss-waarden. Kalibreer de threshold voor maximum advantage tussen member-train-losses en validation-losses. Evalueer met member-train-losses versus holdout-test-losses.",
+      "7. Bereken de success rate (advantage) van de aanval voor elk van de weight decay configuraties.",
+      "8. Herhaal alle experimenten voor 10 verschillende initializer-seeds om variantie te meten (gebruik de zaden [0-9]).",
+      "9. Voer een ANOVA-test uit tussen de success rates van de modellen voor statistische verschillen door rekening te houden met meerdere comparisons. Zo nodig, pas post-hoc tests zoals de Tukey HSD-test toe, met een alpha van 0.05 (eventueel aangepast voor meervoudige vergelijkingen).",
+      "10. Controleer na het experiment dat de modellen zonder weight decay duidelijk beter dan kans scoren op de classificatietaak, om te verifiëren dat het model zinvol is en convergentie is bereikt."
+    ],
+    "expected_output": "Een set van vijftien membership inference attack success rates (advantage waarden) voor de vijf weight decay-configuraties, verspreid over 10 seeds, met statistische vergelijkingen tussen deze waarden.",
+    "estimated_feasibility": "Gegeven de beperkte schaal van de dataset (CIFAR-10) en de bescheiden complexiteit van het CNN-model, is het uitvoeren van dit experiment met vijf weight decay variaties haalbaar binnen de beperkte CPU-middelen. Er wordt gebruikgemaakt van kleine modellen en efficiënte trainingstechnieken (early stopping en stratificatie) die leiden tot een beperkte rekentijd.",
+    "potential_risks_or_limitations": "De exacte meetbare effecten van weight decay op adversary's advantage in een CPU-omgeving zijn vooraf onzeker; de variaties in advantage waarden kunnen subtiel zijn en beïnvloed worden door andere factoren zoals modelcomplexiteit en datasetkarakteristieken. Dit experiment gebruikt alleen CIFAR-10; resultaten zijn mogelijk niet generaliseerbaar naar andere datasets of grotere modellen. De ANOVA-test vereist dat de assumpties zoals homoscedasticiteit worden vervuld, wat gecontroleerd moet worden.",
+    "hypothesis": "Exploring multiple weight decay strengths (e.g., 0, 1e-5, 1e-4, 1e-3, 1e-2) will clarify the relationship between weight decay magnitude and adversary's advantage in loss-based membership inference attacks, thus explaining the previous null result.",
+    "protocol_reference_experiment": 1
+  },
+  "execution_success": false,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": false,
+    "answer_to_research_question": "n.v.t. — experiment mislukt",
+    "hypothesis_verdict": {
+      "verdict": "niet_conclusief",
+      "explanation": "De uitvoering is voortijdig gestopt ([GESTOPT] na 1818.6s) tijdens seed 6, waardoor de geplande volledige 10-seed vergelijking en ANOVA/post-hoc analyse niet zijn afgewerkt. Daardoor kan de hypothese over het verband tussen weight decay-grootte en MIA-advantage niet betrouwbaar getoetst worden."
+    },
+    "key_findings": [
+      "De pipeline trainde en evalueerde meerdere condities voor minstens seeds 0–5; voorbeeld uit stdout: seed 5 gaf attack_advantage 0.0130 (wd_1e_4), 0.0071 (wd_1e_3), en -0.0022 (wd_1e_2).",
+      "Tijdens seed 6 werd voor wd_0 gerapporteerd: test_acc=0.1675 en attack_adv=-0.0020 (success_rate=0.4990), waarna de run later werd stopgezet.",
+      "De volledige inferentiële statistiek (ANOVA/Tukey/Holm-resultaten) is niet bereikt in de uitvoering."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code: `data = np.load('/datasets/cifar10.npz', allow_pickle=True)` en stdout: `[INFO] Load CIFAR-10 from /datasets/cifar10.npz`."
+      },
+      {
+        "step": "2",
+        "status": "gedeeltelijk",
+        "evidence": "Code doet 80/20 stratified met `random_state=42` en validatie met `random_state=123`, maar voegt extra small-data subset toe (`1200 per class`, seed 777) vóór training; expliciet gemeld in `deviations`."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "`class SmallCNN`: 3 conv-lagen met BatchNorm, ReLU, pooling en afsluitende `Linear`."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "`weight_decay_conditions`: `wd_0`, `wd_1e_5`, `wd_1e_4`, `wd_1e_3`, `wd_1e_2`."
+      },
+      {
+        "step": "5",
+        "status": "gedeeltelijk",
+        "evidence": "Early stopping geïmplementeerd in `train_one_model` met `max_epochs=60`, `patience=7`, `min_delta=0.02`, en stdout toont `early-stop` events; maar niet alle seeds/condities zijn afgewerkt door voortijdige stop."
+      },
+      {
+        "step": "6",
+        "status": "gedeeltelijk",
+        "evidence": "Attacker-code aanwezig (`fit_loss_threshold`, `evaluate_attack_with_threshold`) en gebruikt in loop; maar niet voor alle geplande runs door stop tijdens seed 6."
+      },
+      {
+        "step": "7",
+        "status": "gedeeltelijk",
+        "evidence": "Per-run success rate/advantage wordt berekend (`attack_eval`) en in stdout geprint; volledige set over alle seeds/condities ontbreekt."
+      },
+      {
+        "step": "8",
+        "status": "gedeeltelijk",
+        "evidence": "Gepland seeds `[0..9]`, maar laatste stdout eindigt in `START SEED 6` met onafgewerkte conditie; dus geen 10 volledige seeds."
+      },
+      {
+        "step": "9",
+        "status": "ontbreekt",
+        "evidence": "ANOVA/Tukey/Holm staan wel in code na de trainingslus, maar de uitvoering stopte vóór afronding; geen stdout met `Experiment finished successfully` en geen gerapporteerde ANOVA-uitkomst."
+      },
+      {
+        "step": "10",
+        "status": "ontbreekt",
+        "evidence": "De post-experiment baseline-checks worden pas na alle runs ingevuld (`output['sanity_checks'] = [...]`); door voortijdige stop is die eindcontrole niet uitgevoerd."
+      }
+    ],
+    "undeclared_deviations": [
+      "Voortijdige beëindiging van het experiment ([GESTOPT] na 1818.6s) is niet opgenomen in `deviations`, maar verhindert voltooiing van seeds, statistische tests en eindcontroles."
+    ],
+    "gap_impacts": [
+      {
+        "gap": "Stap 2: extra small-data subset (1200/klasse) binnen de 80/20 train-pool",
+        "affects_conclusion": true,
+        "reason": "Dit verandert de effectieve trainingsdistributie en kan zowel modelgeneralizatie als MIA-advantage beïnvloeden t.o.v. een volledige 80%-trainingsset."
+      },
+      {
+        "gap": "Stap 5: niet alle modelruns tot geplande dekking voltooid",
+        "affects_conclusion": true,
+        "reason": "Onvolledige runset verhindert consistente vergelijking over alle condities en seeds."
+      },
+      {
+        "gap": "Stap 6: attacker niet op volledige experimentele matrix toegepast",
+        "affects_conclusion": true,
+        "reason": "MIA-advantage is slechts partieel gemeten; patronen over weight decay kunnen hierdoor foutief lijken of onzichtbaar blijven."
+      },
+      {
+        "gap": "Stap 7: success rates niet volledig voor alle condities x seeds",
+        "affects_conclusion": true,
+        "reason": "De onderzoeksvraag vereist vergelijking over variërende weight decay; onvolledige cijfers maken dit niet robuust."
+      },
+      {
+        "gap": "Stap 8: 10 seeds niet voltooid",
+        "affects_conclusion": true,
+        "reason": "Variantie-inschatting en statistische power dalen; inferentie over kleine verschillen wordt onbetrouwbaar."
+      },
+      {
+        "gap": "Stap 9: ANOVA/post-hoc niet uitgevoerd",
+        "affects_conclusion": true,
+        "reason": "Zonder inferentiële test kan geen uitspraak over statistische verschillen tussen condities worden gemaakt."
+      },
+      {
+        "gap": "Stap 10: eindcontrole baseline-boven-kans niet afgerond",
+        "affects_conclusion": true,
+        "reason": "Zonder volledige taakprestatiecheck is interpretatie van MIA-verschillen inhoudelijk zwakker."
+      },
+      {
+        "gap": "Niet-gemelde afwijking: uitvoering handmatig/tijdslimietmatig stopgezet",
+        "affects_conclusion": true,
+        "reason": "Dit is de directe oorzaak van onvolledige resultaten en ontbrekende hypothesetoetsing."
+      }
+    ],
+    "fidelity_to_specification": {
+      "assessment": "n.v.t._mislukt",
+      "explanation": "Kernonderdelen zijn geprogrammeerd, maar het experiment is niet voltooid (stop tijdens seed 6). Daardoor ontbreken volledige herhalingen en de geplande statistische eindanalyse."
+    },
+    "measurement_validity": {
+      "valid": false,
+      "checks": [
+        {
+          "check": "Baseline boven kans (no-weight-decay)",
+          "observed": "Enkel partieel zichtbaar: seed 6 `wd_0` test_acc=0.1675 (boven 0.10 maar onder 0.20); volledige gemiddelde baseline niet af te leiden uit de beschikbare stdout.",
+          "ok": false
+        },
+        {
+          "check": "Echt geleerd/geconvergeerd",
+          "observed": "In zichtbare run daalt train_loss sterk (bijv. seed 6, wd_0: 2.0407 -> 1.2634, ~38% daling) en early-stop trad op; maar volledige convergentiecontrole over alle geplande runs ontbreekt.",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen/seeds voldoende voor gebruikte statistiek",
+          "observed": "Gepland 10 seeds, uitvoering stopte tijdens seed 6; dus geen complete 10x5 matrix en geen voltooide ANOVA-input.",
+          "ok": false
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "`sanity_checks` wordt pas op het einde ingevuld; door stop geen afgewerkte sanity-evaluatie beschikbaar.",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting is ongeldig voor hypothesetoetsing omdat de herhalingen en volledige vergelijkingsanalyse ontbreken; bovendien is de baselineprestatie niet volledig vastgesteld met de vereiste duidelijk-boven-kans marge."
+    },
+    "limitations": [
+      "Voortijdig stoppen van de run verhinderde voltooiing van seeds 6–9 en finale statistiek.",
+      "Single-dataset opzet (alleen CIFAR-10) beperkt generaliseerbaarheid.",
+      "Effecten van weight decay op MIA kunnen subtiel zijn; met onvolledige replicaties is detectie extra moeilijk.",
+      "ANOVA-assumpties waren gepland om te controleren, maar de inferentiële fase is niet bereikt.",
+      "Effectieve training gebeurde in small-data regime (12k subset), wat afwijkt van een volledige 80%-trainingsset en interpretatie contextafhankelijk maakt."
+    ],
+    "confidence_caveat": "Deze resultaten hebben vooral waarde als partiële pipeline-check (training + attack-berekening werkt), maar niet als inhoudelijke evidentie voor of tegen een relatie tussen weight decay en MIA-advantage.",
+    "suggested_next_steps": [
+      "Herstart met strikte runtime-beheersing (bv. minder epochs of efficiëntere dataloading) zodat alle 10 seeds x 5 condities volledig draaien en ANOVA/post-hoc effectief worden uitgevoerd.",
+      "Bewaar tussentijdse aggregaten per seed/conditie en voer ANOVA incrementeel uit zodra minimale complete matrix beschikbaar is.",
+      "Maak de baseline-validatie verplicht vóór MIA-interpretatie (gemiddelde no-wd test-accuracy met drempel >0.20 of sterker criterium).",
+      "Rapporteer voortijdige stops expliciet in `deviations`/statusveld, zodat mislukkingen machineleesbaar zijn voor latere meta-analyse."
+    ],
+    "quality_gate": {
+      "passed": false,
+      "reason": "verdict 'niet_conclusief' is niet conclusief"
+    },
+    "duration_seconds": 98.73
+  }
+}

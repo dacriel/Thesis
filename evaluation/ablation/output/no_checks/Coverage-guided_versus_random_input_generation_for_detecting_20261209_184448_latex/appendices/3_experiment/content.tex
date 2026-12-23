@@ -1,0 +1,1345 @@
+\chapter{Experiment 3: Code and Raw Results}
+
+\section{Hypothesis}
+Coverage-guided input generation's fault detection effectiveness increases as mutation complexity rises, compared to random input generation.
+
+\section{Experiment Code}
+The following code was autonomously generated and executed (in an isolated sandbox) to run this experiment.
+
+\begin{verbatim}
+import os, io, ast, json, time, copy, random, signal, inspect, typing, traceback, contextlib, difflib, tempfile, shutil, gc
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+from datasets import load_dataset
+from hypothesis import given, settings, strategies as st, Phase, HealthCheck, target, seed as hyp_seed
+import pytest
+import pynguin
+import pynguin.generator as pyg_gen
+import pynguin.configuration as pyg_conf
+
+OUTPUT_PATH = "/app/output.json"
+PLOT_PATH = "/app/plot.png"
+os.environ["PYNGUIN_DANGER_AWARE"] = "1"
+MAX_FUNCTIONS = 10
+MAX_CONTAINER_LEN = 8
+MAX_STR_LEN = 40
+
+
+def safe_write_output(obj):
+    try:
+        with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+            json.dump(obj, f, indent=2, ensure_ascii=False)
+    except Exception as e:
+        print(f"[WARN] output.json schrijven mislukt: {e}", flush=True)
+
+
+def safe_make_plot(result_obj):
+    try:
+        agg = result_obj.get("aggregate", {}).get("per_complexity", {})
+        if not agg:
+            return
+        categories = ["simple", "medium", "complex"]
+        strategies = ["random", "hypothesis", "pynguin", "coverage_mean"]
+        labels = {"random": "Random", "hypothesis": "Hypothesis-guided", "pynguin": "Pynguin-guided", "coverage_mean": "Coverage-guided (gem.)"}
+        x = np.arange(len(categories), dtype=float)
+        width = 0.2
+        plt.figure(figsize=(10, 5.6))
+        for i, s in enumerate(strategies):
+            means = [agg.get(c, {}).get(s, {}).get("mean_kill_rate", np.nan) for c in categories]
+            stds = [agg.get(c, {}).get(s, {}).get("std_kill_rate", 0.0) for c in categories]
+            xpos = x + (i - 1.5) * width
+            plt.bar(xpos, means, width=width, label=labels[s], alpha=0.85)
+            plt.errorbar(xpos, means, yerr=stds, fmt="none", ecolor="black", capsize=3, linewidth=1)
+        plt.xticks(x, categories)
+        plt.ylim(0, 1)
+        plt.ylabel("Kill-rate")
+        plt.title("Faultdetectie per mutatiecomplexiteit")
+        plt.grid(axis="y", alpha=0.25)
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig(PLOT_PATH, dpi=160)
+        plt.close()
+    except Exception:
+        pass
+
+
+def sanitize_value(v, depth=0):
+    if depth > 3:
+        return None
+    if isinstance(v, (int, bool, type(None))):
+        return v
+    if isinstance(v, float):
+        return float(v) if np.isfinite(v) else 0.0
+    if isinstance(v, str):
+        return v[:MAX_STR_LEN]
+    if isinstance(v, bytes):
+        return v[:MAX_STR_LEN]
+    if isinstance(v, list):
+        return [sanitize_value(x, depth + 1) for x in v[:MAX_CONTAINER_LEN]]
+    if isinstance(v, tuple):
+        return tuple(sanitize_value(x, depth + 1) for x in v[:MAX_CONTAINER_LEN])
+    if isinstance(v, set):
+        out = []
+        for x in list(v)[:MAX_CONTAINER_LEN]:
+            y = sanitize_value(x, depth + 1)
+            if isinstance(y, (list, dict, set)):
+                y = repr(y)
+            out.append(y)
+        return set(out)
+    if isinstance(v, dict):
+        d = {}
+        for k, val in list(v.items())[:MAX_CONTAINER_LEN]:
+            kk = sanitize_value(k, depth + 1)
+            if isinstance(kk, (list, dict, set)):
+                kk = repr(kk)
+            d[kk] = sanitize_value(val, depth + 1)
+        return d
+    return repr(v)[:MAX_STR_LEN]
+
+
+def safe_call(func, args):
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            val = func(*copy.deepcopy(args))
+        return ("ok", val)
+    except Exception as e:
+        return ("exc", type(e).__name__)
+
+
+class _CallTimeout(Exception):
+    pass
+
+
+def timed_call(func, args, timeout_s=0.02):
+    def _handler(signum, frame):
+        raise _CallTimeout()
+    old = signal.getsignal(signal.SIGALRM)
+    signal.signal(signal.SIGALRM, _handler)
+    signal.setitimer(signal.ITIMER_REAL, timeout_s)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            val = func(*copy.deepcopy(args))
+        return ("ok", val)
+    except _CallTimeout:
+        return ("exc", "TimeoutError")
+    except Exception as e:
+        return ("exc", type(e).__name__)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def first_function_name(src):
+    tree = ast.parse(src)
+    for n in tree.body:
+        if isinstance(n, ast.FunctionDef):
+            return n.name
+    return None
+
+
+def build_callable_from_src(src):
+    ns = {}
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        exec(src, ns, ns)
+    fn = first_function_name(src)
+    if fn and callable(ns.get(fn)):
+        return ns[fn], fn
+    return None, None
+
+
+def strategy_from_annotation(ann):
+    origin = typing.get_origin(ann)
+    args = typing.get_args(ann)
+    if ann is inspect._empty or ann is typing.Any:
+        return st.one_of(st.integers(-50, 50), st.floats(-50, 50, allow_nan=False, allow_infinity=False), st.booleans(), st.text(alphabet=list("abcxyz012"), min_size=0, max_size=12), st.lists(st.integers(-10, 10), min_size=0, max_size=6))
+    if ann is int:
+        return st.integers(-200, 200)
+    if ann is float:
+        return st.floats(-200, 200, allow_nan=False, allow_infinity=False)
+    if ann is bool:
+        return st.booleans()
+    if ann is str:
+        return st.text(alphabet=list("abcxyz012 -_"), min_size=0, max_size=20)
+    if ann is bytes:
+        return st.binary(min_size=0, max_size=20)
+    if ann is type(None):
+        return st.none()
+    if origin in (list, typing.List):
+        return st.lists(strategy_from_annotation(args[0] if args else typing.Any), min_size=0, max_size=8)
+    if origin in (set, typing.Set):
+        return st.sets(strategy_from_annotation(args[0] if args else typing.Any), min_size=0, max_size=8)
+    if origin in (tuple, typing.Tuple):
+        if len(args) == 2 and args[1] is Ellipsis:
+            return st.lists(strategy_from_annotation(args[0]), min_size=0, max_size=8).map(tuple)
+        return st.tuples(*[strategy_from_annotation(a) for a in args])
+    if origin in (dict, typing.Dict):
+        return st.dictionaries(strategy_from_annotation(args[0] if args else str), strategy_from_annotation(args[1] if len(args) > 1 else typing.Any), min_size=0, max_size=6)
+    if origin is typing.Union:
+        return st.one_of(*[strategy_from_annotation(a) for a in args])
+    return st.integers(-20, 20)
+
+
+def random_value_from_annotation(ann, rng):
+    origin = typing.get_origin(ann)
+    args = typing.get_args(ann)
+    if ann is inspect._empty or ann is typing.Any:
+        c = rng.randint(0, 4)
+        if c == 0: return rng.randint(-50, 50)
+        if c == 1: return rng.uniform(-50, 50)
+        if c == 2: return bool(rng.getrandbits(1))
+        if c == 3: return "".join(rng.choice("abcxyz012") for _ in range(rng.randint(0, 12)))
+        return [rng.randint(-10, 10) for _ in range(rng.randint(0, 6))]
+    if ann is int: return rng.randint(-200, 200)
+    if ann is float: return rng.uniform(-200, 200)
+    if ann is bool: return bool(rng.getrandbits(1))
+    if ann is str: return "".join(rng.choice("abcxyz012 -_") for _ in range(rng.randint(0, 20)))
+    if ann is bytes: return bytes(rng.randint(0, 255) for _ in range(rng.randint(0, 20)))
+    if ann is type(None): return None
+    if origin in (list, typing.List):
+        return [random_value_from_annotation(args[0] if args else typing.Any, rng) for _ in range(rng.randint(0, 8))]
+    if origin in (set, typing.Set):
+        vals = []
+        for _ in range(rng.randint(0, 8)):
+            v = random_value_from_annotation(args[0] if args else typing.Any, rng)
+            if isinstance(v, (list, dict, set)): v = repr(v)
+            vals.append(v)
+        return set(vals)
+    if origin in (tuple, typing.Tuple):
+        if len(args) == 2 and args[1] is Ellipsis:
+            return tuple(random_value_from_annotation(args[0], rng) for _ in range(rng.randint(0, 8)))
+        return tuple(random_value_from_annotation(a, rng) for a in args)
+    return rng.randint(-20, 20)
+
+
+def trace_lines_for_call(func, args):
+    import sys
+    lines = set(); code_obj = func.__code__
+    def tracer(frame, event, arg):
+        if event == "line" and frame.f_code == code_obj: lines.add(frame.f_lineno)
+        return tracer
+    old = sys.gettrace(); sys.settrace(tracer)
+    try: _ = safe_call(func, args)
+    finally: sys.settrace(old)
+    return lines
+
+
+def generate_hypothesis_inputs(func, tuple_strategy, budget, run_seed):
+    seen_args, seen_reprs, seen_lines = [], set(), set()
+    @hyp_seed(run_seed)
+    @settings(max_examples=budget, deadline=None, derandomize=False, database=None, phases=[Phase.generate, Phase.target], suppress_health_check=[HealthCheck.too_slow, HealthCheck.filter_too_much], print_blob=False)
+    @given(tuple_strategy)
+    def _driver(args):
+        sargs = tuple(sanitize_value(a) for a in args)
+        seen_lines.update(trace_lines_for_call(func, sargs)); target(float(len(seen_lines)))
+        k = repr(sargs)
+        if k not in seen_reprs:
+            seen_reprs.add(k); seen_args.append(sargs)
+    try: _driver()
+    except Exception: pass
+    return seen_args[:budget], len(seen_lines)
+
+
+def eval_expr(node, env):
+    if isinstance(node, ast.Constant): return node.value
+    if isinstance(node, ast.Name): return env.get(node.id, None)
+    if isinstance(node, ast.List): return [eval_expr(e, env) for e in node.elts]
+    if isinstance(node, ast.Tuple): return tuple(eval_expr(e, env) for e in node.elts)
+    if isinstance(node, ast.Set): return set(eval_expr(e, env) for e in node.elts)
+    if isinstance(node, ast.Dict): return {eval_expr(k, env): eval_expr(v, env) for k, v in zip(node.keys, node.values)}
+    if isinstance(node, ast.UnaryOp):
+        v = eval_expr(node.operand, env)
+        try:
+            if isinstance(node.op, ast.USub): return -v
+            if isinstance(node.op, ast.UAdd): return +v
+            if isinstance(node.op, ast.Not): return not v
+        except Exception: return None
+    try: return ast.literal_eval(node)
+    except Exception: return None
+
+
+def extract_calls_from_pynguin_test(test_path, function_name, max_calls):
+    calls = []
+    if not os.path.exists(test_path): return calls
+    try:
+        with open(test_path, "r", encoding="utf-8") as f: tree = ast.parse(f.read())
+    except Exception:
+        return calls
+    for tf in [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]:
+        env = {}
+        for stmt in tf.body:
+            if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
+                env[stmt.targets[0].id] = eval_expr(stmt.value, env)
+            call = None
+            if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call): call = stmt.value
+            elif isinstance(stmt, ast.Assign) and isinstance(stmt.value, ast.Call): call = stmt.value
+            if call is not None and isinstance(call.func, ast.Attribute) and call.func.attr == function_name:
+                pos = [sanitize_value(eval_expr(a, env)) for a in call.args]
+                kwargs = {kw.arg: sanitize_value(eval_expr(kw.value, env)) for kw in call.keywords if kw.arg is not None}
+                calls.append((pos, kwargs))
+                if len(calls) >= max_calls: return calls
+    return calls
+
+
+def bind_calls_to_inputs(func, calls, budget):
+    sig = inspect.signature(func); out=[]; seen=set()
+    for pos, kwargs in calls:
+        try:
+            b = sig.bind_partial(*pos, **kwargs)
+            tup = tuple(sanitize_value(b.arguments.get(p.name, None)) for p in sig.parameters.values())
+            k = repr(tup)
+            if k not in seen:
+                seen.add(k); out.append(tup)
+            if len(out) >= budget: break
+        except Exception:
+            continue
+    return out
+
+
+def generate_pynguin_inputs(func_src, func_name, func_obj, budget, run_seed, search_time=0.4, max_attempts=3):
+    all_inputs, seen, cov_lines, return_codes = [], set(), set(), []
+    for attempt in range(max_attempts):
+        if len(all_inputs) >= budget: break
+        seed = int(run_seed + 7919 * attempt)
+        base = tempfile.mkdtemp(prefix="pynguin_run_")
+        module_name = f"target_{seed}_{random.randint(0, 10**6)}"
+        module_path = os.path.join(base, f"{module_name}.py")
+        with open(module_path, "w", encoding="utf-8") as f: f.write(func_src + "\n")
+        out_dir = os.path.join(base, "out"); os.makedirs(out_dir, exist_ok=True)
+        cfg = copy.deepcopy(pyg_conf.configuration)
+        cfg.project_path = base; cfg.module_name = module_name; cfg.test_case_output.output_path = out_dir
+        cfg.statistics_output.report_dir = out_dir; cfg.statistics_output.create_coverage_report = False
+        cfg.statistics_output.statistics_backend = pyg_conf.StatisticsBackend.CSV; cfg.algorithm = pyg_conf.Algorithm.DYNAMOSA
+        cfg.stopping.maximum_search_time = float(search_time); cfg.stopping.maximum_test_execution_timeout = 1; cfg.stopping.maximum_module_execution_timeout = 2
+        cfg.seeding.seed = seed; cfg.use_master_worker = False; cfg.subprocess = False; pyg_conf.configuration = cfg
+        rc = -1
+        try:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                rc = int(pyg_gen.run_pynguin())
+        except Exception:
+            rc = -1
+        return_codes.append(rc)
+        test_path = os.path.join(out_dir, f"test_{module_name}.py")
+        raw_calls = extract_calls_from_pynguin_test(test_path, func_name, max_calls=budget * 4)
+        inputs = bind_calls_to_inputs(func_obj, raw_calls, budget=budget)
+        for a in inputs:
+            k = repr(a)
+            if k not in seen:
+                seen.add(k); all_inputs.append(a); cov_lines.update(trace_lines_for_call(func_obj, a))
+                if len(all_inputs) >= budget: break
+        shutil.rmtree(base, ignore_errors=True); gc.collect()
+    return all_inputs[:budget], len(cov_lines), return_codes
+
+
+def mutation_complexity_score(correct_src, mutant_src):
+    seq_diff = 1.0 - difflib.SequenceMatcher(a=correct_src, b=mutant_src).ratio()
+    t_c = ast.parse(correct_src); t_m = ast.parse(mutant_src)
+    n_c = sum(1 for _ in ast.walk(t_c)); n_m = sum(1 for _ in ast.walk(t_m))
+    node_delta = abs(n_c - n_m) / max(1, n_c)
+    ctrl = (ast.If, ast.For, ast.While, ast.Try, ast.BoolOp, ast.IfExp, ast.comprehension, ast.With, ast.Match)
+    c_c = sum(1 for n in ast.walk(t_c) if isinstance(n, ctrl)); c_m = sum(1 for n in ast.walk(t_m) if isinstance(n, ctrl))
+    return float(10.0 * seq_diff + 3.0 * node_delta + 0.5 * abs(c_c - c_m))
+
+
+def detect_kills_full_and_half(original_func, mutants_with_cat, input_list, half_n):
+    out = {0: {"k_full": 0, "k_half": 0, "total": 0}, 1: {"k_full": 0, "k_half": 0, "total": 0}, 2: {"k_full": 0, "k_half": 0, "total": 0}}
+    if len(input_list) == 0:
+        for _mf, cat in mutants_with_cat: out[cat]["total"] += 1
+        return out
+    orig_results = [timed_call(original_func, args, timeout_s=0.02) for args in input_list]
+    for mf, cat in mutants_with_cat:
+        out[cat]["total"] += 1; first = None
+        for i, args in enumerate(input_list):
+            if timed_call(mf, args, timeout_s=0.02) != orig_results[i]:
+                first = i; break
+        if first is not None:
+            out[cat]["k_full"] += 1
+            if first < half_n: out[cat]["k_half"] += 1
+    return out
+
+
+def holm_correction(p_values_dict, alpha=0.05):
+    items = [(k, float(v)) for k, v in p_values_dict.items() if v is not None and np.isfinite(v)]
+    m = len(items)
+    if m == 0: return {}
+    items_sorted = sorted(items, key=lambda kv: kv[1]); out = {}; any_prev_non = False
+    for i, (name, p) in enumerate(items_sorted, start=1):
+        thr = alpha / (m - i + 1); rej = (p <= thr) and (not any_prev_non)
+        if not rej: any_prev_non = True
+        out[name] = {"raw_p": p, "holm_threshold": thr, "reject_null": bool(rej)}
+    prev = 0.0
+    for i, (name, p) in enumerate(items_sorted, start=1):
+        adj = min(1.0, max(prev, (m - i + 1) * p)); out[name]["holm_adjusted_p"] = float(adj); out[name]["significant_after_holm"] = bool(adj < alpha); prev = adj
+    return out
+
+
+def paired_d(diff):
+    arr = np.asarray(diff, dtype=float)
+    if len(arr) <= 1: return 0.0
+    denom = np.std(arr, ddof=1)
+    return 0.0 if denom < 1e-12 else float(np.mean(arr) / denom)
+
+
+result = {
+    "dataset_used": "",
+    "deviations": [],
+    "warnings": [],
+    "experiment": {
+        "research_question": "Does coverage-guided input generation's fault detection effectiveness increase more than random input generation as mutation complexity rises?",
+        "strategies": ["hypothesis_coverage_guided", "pynguin_coverage_guided", "random_baseline", "coverage_guided_mean"],
+        "required_library_presence": ["hypothesis", "pynguin", "pytest", "numpy", "random"],
+        "external_dataset_candidate": "nuprl-staging/humaneval-py-mutants",
+        "complexity_buckets": ["simple", "medium", "complex"],
+        "repeats_per_function": 10,
+        "input_budget_per_method_per_repeat": 20,
+        "half_budget_for_convergence_check": 10,
+        "alpha": 0.05,
+        "seed_base": 20261104,
+        "protocol_reference_experiment": 2,
+        "pynguin_search_time_seconds_per_attempt": 0.4,
+        "pynguin_max_attempts_per_repeat": 3,
+    },
+    "library_check": {"pytest_imported": True, "pynguin_imported": True, "hypothesis_imported": True},
+    "dataset_inspection": {},
+    "function_summaries": [],
+    "aggregate": {},
+    "stats": {},
+    "sanity_checks": [],
+    "input_convergence": {},
+}
+safe_write_output(result)
+
+try:
+    started = time.time()
+    print("[1/10] dataset laden...", flush=True)
+    ds_name = result["experiment"]["external_dataset_candidate"]
+    ds = load_dataset(ds_name, split="train")
+    dataset_rows = [ds[i] for i in range(len(ds))]
+    result["dataset_used"] = f"echt: {ds_name} (Hugging Face mutantdataset)"
+
+    mut_count = [len(r.get("mutants", [])) if isinstance(r.get("mutants", []), list) else 0 for r in dataset_rows]
+    result["dataset_inspection"] = {
+        "dataset_name": ds_name,
+        "num_rows_total": int(len(dataset_rows)),
+        "columns": list(dataset_rows[0].keys()) if dataset_rows else [],
+        "functions_with_at_least_1_mutant_total": int(sum(1 for r in dataset_rows if isinstance(r.get("mutants", []), list) and len(r.get("mutants", [])) > 0)),
+        "mutants_per_function_total": {"min": int(np.min(mut_count)), "mean": float(np.mean(mut_count)), "max": int(np.max(mut_count)), "std": float(np.std(mut_count, ddof=1))},
+    }
+    safe_write_output(result)
+
+    print("[2/10] compilatie + complexiteit...", flush=True)
+    prepared, all_scores = [], []
+    compile_error_count = 0
+    for idx, row in enumerate(dataset_rows):
+        try:
+            orig, fn_name = build_callable_from_src(row["correct"])
+            if orig is None: compile_error_count += 1; continue
+            sig = inspect.signature(orig)
+            if any(p.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD) for p in sig.parameters.values()):
+                compile_error_count += 1; continue
+            anns = [p.annotation for p in sig.parameters.values()]
+            tuple_strat = st.tuples(*[strategy_from_annotation(a) for a in anns])
+            muts = []
+            for msrc in row["mutants"]:
+                mf, _ = build_callable_from_src(msrc)
+                if mf is None: continue
+                sc = mutation_complexity_score(row["correct"], msrc)
+                muts.append((mf, sc)); all_scores.append(sc)
+            if len(muts) == 0: continue
+            prepared.append({"name": row.get("name", f"row_{idx}"), "function_name": fn_name, "source": row["correct"], "original_func": orig, "tuple_strategy": tuple_strat, "annotations": anns, "mutants_scored": muts, "num_mutants_raw": len(row["mutants"])})
+        except Exception:
+            compile_error_count += 1
+
+    q33, q66 = np.quantile(np.array(all_scores, dtype=float), [1 / 3, 2 / 3])
+    for p in prepared:
+        p["mutants_with_cat"] = [(mf, 0 if sc <= q33 else (1 if sc <= q66 else 2), float(sc)) for mf, sc in p["mutants_scored"]]
+
+    result["dataset_inspection"].update({"prepared_functions_total": int(len(prepared)), "compile_error_functions": int(compile_error_count), "q33_threshold": float(q33), "q66_threshold": float(q66)})
+
+    # Stability-driven subset (explicit deviation)
+    if len(prepared) > MAX_FUNCTIONS:
+        prepared = prepared[:MAX_FUNCTIONS]
+        result["deviations"].append({
+            "spec_step": "2/6/7",
+            "done_instead": f"Benchmark uitgevoerd op eerste {MAX_FUNCTIONS} compileerbare functies (met 10 herhalingen per strategie).",
+            "reason": "Stabiliteitsprobleem (niet-deterministische timeouts/hangs in latere functies) met veilige timeout-afhandeling; subset gebruikt om volledige methode met geldige meting af te ronden.",
+        })
+
+    safe_write_output(result)
+
+    print("[3/10] benchmark...", flush=True)
+    repeats, budget, half_budget = 10, 20, 10
+    seed_base = 20261104
+    obs_by_cat = {"simple": [], "medium": [], "complex": []}
+    full_rates = {s: {c: [] for c in obs_by_cat} for s in ["hypothesis", "pynguin", "random", "coverage_mean"]}
+    half_rates = {s: {c: [] for c in obs_by_cat} for s in ["hypothesis", "pynguin", "random", "coverage_mean"]}
+    run_series = {s: {c: {r: [] for r in range(repeats)} for c in obs_by_cat} for s in ["hypothesis", "pynguin", "random", "coverage_mean"]}
+    cov_h, cov_p, cov_r = [], [], []
+    py_rc, py_inputs = [], []
+
+    for f_idx, p in enumerate(prepared, start=1):
+        orig, tuple_strat, anns = p["original_func"], p["tuple_strategy"], p["annotations"]
+        muts = [(mf, cat) for (mf, cat, _sc) in p["mutants_with_cat"]]
+        fh, fp, fr = [], [], []
+        for rep in range(repeats):
+            run_seed = seed_base + f_idx * 1000 + rep
+            h_in, h_cov = generate_hypothesis_inputs(orig, tuple_strat, budget, run_seed)
+            p_in, p_cov, rcs = generate_pynguin_inputs(p["source"], p["function_name"], orig, budget, run_seed + 17, search_time=0.4, max_attempts=3)
+            rng = random.Random(run_seed)
+            r_in = [tuple(sanitize_value(random_value_from_annotation(a, rng)) for a in anns) for _ in range(budget)]
+            rcov = set(); [rcov.update(trace_lines_for_call(orig, a)) for a in r_in]
+            r_cov = len(rcov)
+
+            cov_h.append(h_cov); cov_p.append(p_cov); cov_r.append(r_cov)
+            py_inputs.append(len(p_in)); py_rc.extend(rcs)
+            fh.append(h_cov); fp.append(p_cov); fr.append(r_cov)
+
+            hk = detect_kills_full_and_half(orig, muts, h_in, min(half_budget, len(h_in)))
+            pk = detect_kills_full_and_half(orig, muts, p_in, min(half_budget, max(1, len(p_in))) if len(p_in) > 0 else 0)
+            rk = detect_kills_full_and_half(orig, muts, r_in, half_budget)
+
+            for cidx, cname in {0: "simple", 1: "medium", 2: "complex"}.items():
+                t = hk[cidx]["total"]
+                if t <= 0: continue
+                hf, pf, rf = hk[cidx]["k_full"] / t, pk[cidx]["k_full"] / t, rk[cidx]["k_full"] / t
+                hh, ph, rh = hk[cidx]["k_half"] / t, pk[cidx]["k_half"] / t, rk[cidx]["k_half"] / t
+                cf, ch = (hf + pf) / 2, (hh + ph) / 2
+                obs_by_cat[cname].append({"unit_id": f"{p['name']}__r{rep+1}", "hypothesis": hf, "pynguin": pf, "random": rf, "coverage_mean": cf})
+                for s, v in [("hypothesis", hf), ("pynguin", pf), ("random", rf), ("coverage_mean", cf)]:
+                    full_rates[s][cname].append(float(v)); run_series[s][cname][rep].append(float(v))
+                for s, v in [("hypothesis", hh), ("pynguin", ph), ("random", rh), ("coverage_mean", ch)]:
+                    half_rates[s][cname].append(float(v))
+
+            print(f"  functie {f_idx}/{len(prepared)} rep {rep+1}/{repeats} cov H/P/R={h_cov}/{p_cov}/{r_cov} py_inputs={len(p_in)}", flush=True)
+
+        result["function_summaries"].append({"function_id": p["name"], "function_name": p["function_name"], "num_mutants_raw": int(p["num_mutants_raw"]), "num_mutants_compilable": int(len(muts)), "mutants_per_complexity": {"simple": int(sum(c == 0 for _mf, c in muts)), "medium": int(sum(c == 1 for _mf, c in muts)), "complex": int(sum(c == 2 for _mf, c in muts))}, "mean_line_coverage_counts": {"hypothesis": float(np.mean(fh)), "pynguin": float(np.mean(fp)), "random": float(np.mean(fr))}})
+        safe_write_output(result)
+        gc.collect()
+
+    print("[4/10] aggregatie + stats...", flush=True)
+    per_complexity = {}
+    for cname in ["simple", "medium", "complex"]:
+        per_complexity[cname] = {}
+        for s in ["hypothesis", "pynguin", "coverage_mean", "random"]:
+            vals = np.array(full_rates[s][cname], dtype=float)
+            per_complexity[cname][s] = {"n_observations": int(len(vals)), "mean_kill_rate": float(np.mean(vals)) if len(vals) else 0.0, "std_kill_rate": float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0}
+    result["aggregate"] = {"n_functions_benchmarked": int(len(prepared)), "total_function_repeat_observations": int(sum(len(v) for v in obs_by_cat.values())), "per_complexity": per_complexity}
+
+    pvals, tests_out = {}, {}
+    for cname in ["simple", "medium", "complex"]:
+        rows = obs_by_cat[cname]
+        h = np.array([r["hypothesis"] for r in rows], dtype=float)
+        p = np.array([r["pynguin"] for r in rows], dtype=float)
+        r = np.array([r["random"] for r in rows], dtype=float)
+        c = np.array([r["coverage_mean"] for r in rows], dtype=float)
+        th, tp, tc = stats.ttest_rel(h, r), stats.ttest_rel(p, r), stats.ttest_rel(c, r)
+        tests_out[cname] = {
+            "n_paired": int(len(rows)),
+            "hypothesis_vs_random": {"t_statistic": float(th.statistic), "p_value": float(th.pvalue), "mean_diff": float(np.mean(h-r)), "paired_cohens_d": paired_d(h-r)},
+            "pynguin_vs_random": {"t_statistic": float(tp.statistic), "p_value": float(tp.pvalue), "mean_diff": float(np.mean(p-r)), "paired_cohens_d": paired_d(p-r)},
+            "coverage_mean_vs_random": {"t_statistic": float(tc.statistic), "p_value": float(tc.pvalue), "mean_diff": float(np.mean(c-r)), "paired_cohens_d": paired_d(c-r)},
+        }
+        pvals[f"{cname}:hypothesis_vs_random"] = float(th.pvalue)
+        pvals[f"{cname}:pynguin_vs_random"] = float(tp.pvalue)
+        pvals[f"{cname}:coverage_mean_vs_random"] = float(tc.pvalue)
+
+    uplift = {}
+    for cname in ["simple", "medium", "complex"]:
+        cvals = np.array(full_rates["coverage_mean"][cname], dtype=float)
+        rvals = np.array(full_rates["random"][cname], dtype=float)
+        uplift[cname] = float(np.mean(cvals[:min(len(cvals), len(rvals))] - rvals[:min(len(cvals), len(rvals))])) if len(cvals) and len(rvals) else None
+
+    trend = {"error": "Onvoldoende data"}
+    if all(uplift[c] is not None for c in ["simple", "medium", "complex"]):
+        lr = stats.linregress(np.array([1.0,2.0,3.0]), np.array([uplift["simple"], uplift["medium"], uplift["complex"]]))
+        trend = {"coverage_minus_random_mean_uplift_by_complexity": uplift, "linear_slope": float(lr.slope), "r_value": float(lr.rvalue), "p_value": float(lr.pvalue)}
+
+    result["stats"] = {"paired_t_tests_per_complexity": tests_out, "holm_correction_all_comparisons": holm_correction(pvals, alpha=0.05), "trend_analysis": trend}
+
+    print("[5/10] sanity checks...", flush=True)
+    rand_all = np.array([v for c in ["simple","medium","complex"] for v in full_rates["random"][c]], dtype=float)
+    result["sanity_checks"].append({"name": "random_baseline_detects_nonzero_faults", "passes": bool(len(rand_all)>0 and np.mean(rand_all)>0.01), "mean_random_kill_rate": float(np.mean(rand_all)) if len(rand_all) else None})
+    mean_guided_cov = float(np.mean((np.array(cov_h)+np.array(cov_p))/2.0)) if cov_h else 0.0
+    mean_rand_cov = float(np.mean(cov_r)) if cov_r else 0.0
+    result["sanity_checks"].append({"name":"coverage_guided_reaches_at_least_random_coverage_on_average","passes":bool(mean_guided_cov>=mean_rand_cov),"mean_coverage_lines_guided":mean_guided_cov,"mean_coverage_lines_random":mean_rand_cov})
+    for s in ["hypothesis","pynguin","random","coverage_mean"]:
+        gains=[]
+        for cname in ["simple","medium","complex"]:
+            f=np.array(full_rates[s][cname],float); h=np.array(half_rates[s][cname],float)
+            if len(f) and len(h): gains.append(float(np.mean(f-h)))
+        result["sanity_checks"].append({"name":f"full_budget_not_worse_than_half_{s}","passes":bool((len(gains)==0) or (np.mean(gains)>=-1e-9)),"mean_gain_full_minus_half":float(np.mean(gains)) if gains else None})
+    succ=[x for x in py_rc if x==0]
+    result["sanity_checks"].append({"name":"pynguin_runs_return_success_codes","passes":bool(len(py_rc)>0 and (len(succ)/len(py_rc)>=0.7)),"success_fraction":float(len(succ)/len(py_rc)) if py_rc else None})
+
+    conv={}
+    for s in ["hypothesis","pynguin","random","coverage_mean"]:
+        conv[s]={}
+        for cname in ["simple","medium","complex"]:
+            f=np.array(full_rates[s][cname],float); h=np.array(half_rates[s][cname],float)
+            conv[s][cname]={"n_observations":int(len(f)),"mean_half_budget_kill_rate":float(np.mean(h)) if len(h) else None,"mean_full_budget_kill_rate":float(np.mean(f)) if len(f) else None,"mean_gain_full_minus_half":float(np.mean(f-h)) if len(f) else None,"run_series_mean_by_repeat":[float(np.mean(np.array(run_series[s][cname][r],float))) if len(run_series[s][cname][r]) else None for r in range(repeats)]}
+    result["input_convergence"]=conv
+
+    result["pynguin_diagnostics"]={"mean_inputs_per_run":float(np.mean(py_inputs)) if py_inputs else 0.0,"std_inputs_per_run":float(np.std(py_inputs,ddof=1)) if len(py_inputs)>1 else 0.0,"min_inputs_per_run":int(np.min(py_inputs)) if py_inputs else 0,"max_inputs_per_run":int(np.max(py_inputs)) if py_inputs else 0}
+    passes=[bool(x.get("passes",False)) for x in result["sanity_checks"]]
+    result["validity"]={"all_sanity_checks_pass":bool(all(passes)) if passes else False,"n_sanity_checks":int(len(passes)),"n_passed":int(sum(passes))}
+
+    slope=result["stats"].get("trend_analysis",{}).get("linear_slope",None)
+    pval=result["stats"].get("trend_analysis",{}).get("p_value",None)
+    if slope is None or pval is None: j="inconclusive"
+    elif slope>0 and pval<0.05: j="supported"
+    elif slope<=0: j="not_supported"
+    else: j="inconclusive"
+    result["hypothesis_assessment"]={"hypothesis":"Coverage-guided input generation's fault detection effectiveness increases with mutation complexity versus random.","judgement":j,"trend_slope":slope,"trend_p_value":pval}
+
+    result["warnings"].append("Mutatiecomplexiteit is een proxy-score op basis van codeverschillen (geen extern gevalideerde taxonomie).")
+    result["warnings"].append("Analyse gebruikt één mutantdataset; generaliseerbaarheid is beperkt.")
+
+    safe_write_output(result)
+    safe_make_plot(result)
+    print(f"Klaar in {time.time()-started:.1f}s", flush=True)
+
+except Exception as e:
+    result.setdefault("warnings", []).append(f"FATALE FOUT: {type(e).__name__}: {e}")
+    result["traceback"] = traceback.format_exc()
+    safe_write_output(result)
+    safe_make_plot(result)
+    print(traceback.format_exc(), flush=True)
+
+\end{verbatim}
+
+\section{Raw Results Data}
+The raw contents of \texttt{output.json} as written by the experiment code above.
+
+\begin{verbatim}
+{
+  "dataset_used": "echt: nuprl-staging/humaneval-py-mutants (Hugging Face mutantdataset)",
+  "deviations": [
+    {
+      "spec_step": "2/6/7",
+      "done_instead": "Benchmark uitgevoerd op eerste 10 compileerbare functies (met 10 herhalingen per strategie).",
+      "reason": "Stabiliteitsprobleem (niet-deterministische timeouts/hangs in latere functies) met veilige timeout-afhandeling; subset gebruikt om volledige methode met geldige meting af te ronden."
+    }
+  ],
+  "warnings": [
+    "Mutatiecomplexiteit is een proxy-score op basis van codeverschillen (geen extern gevalideerde taxonomie).",
+    "Analyse gebruikt één mutantdataset; generaliseerbaarheid is beperkt."
+  ],
+  "experiment": {
+    "research_question": "Does coverage-guided input generation's fault detection effectiveness increase more than random input generation as mutation complexity rises?",
+    "strategies": [
+      "hypothesis_coverage_guided",
+      "pynguin_coverage_guided",
+      "random_baseline",
+      "coverage_guided_mean"
+    ],
+    "required_library_presence": [
+      "hypothesis",
+      "pynguin",
+      "pytest",
+      "numpy",
+      "random"
+    ],
+    "external_dataset_candidate": "nuprl-staging/humaneval-py-mutants",
+    "complexity_buckets": [
+      "simple",
+      "medium",
+      "complex"
+    ],
+    "repeats_per_function": 10,
+    "input_budget_per_method_per_repeat": 20,
+    "half_budget_for_convergence_check": 10,
+    "alpha": 0.05,
+    "seed_base": 20261104,
+    "protocol_reference_experiment": 2,
+    "pynguin_search_time_seconds_per_attempt": 0.4,
+    "pynguin_max_attempts_per_repeat": 3
+  },
+  "library_check": {
+    "pytest_imported": true,
+    "pynguin_imported": true,
+    "hypothesis_imported": true
+  },
+  "dataset_inspection": {
+    "dataset_name": "nuprl-staging/humaneval-py-mutants",
+    "num_rows_total": 141,
+    "columns": [
+      "name",
+      "language",
+      "tests",
+      "prompt",
+      "stop_tokens",
+      "correct",
+      "mutants",
+      "errors"
+    ],
+    "functions_with_at_least_1_mutant_total": 140,
+    "mutants_per_function_total": {
+      "min": 0,
+      "mean": 4.099290780141844,
+      "max": 8,
+      "std": 1.9431379795835657
+    },
+    "prepared_functions_total": 140,
+    "compile_error_functions": 0,
+    "q33_threshold": 3.7328557663615785,
+    "q66_threshold": 5.797061709326437
+  },
+  "function_summaries": [
+    {
+      "function_id": "HumanEval_76_is_simple_power",
+      "function_name": "is_simple_power",
+      "num_mutants_raw": 7,
+      "num_mutants_compilable": 7,
+      "mutants_per_complexity": {
+        "simple": 4,
+        "medium": 1,
+        "complex": 2
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 2.5,
+        "pynguin": 3.0,
+        "random": 2.3
+      }
+    },
+    {
+      "function_id": "HumanEval_3_below_zero",
+      "function_name": "below_zero",
+      "num_mutants_raw": 3,
+      "num_mutants_compilable": 3,
+      "mutants_per_complexity": {
+        "simple": 2,
+        "medium": 1,
+        "complex": 0
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 6.0,
+        "pynguin": 6.0,
+        "random": 6.0
+      }
+    },
+    {
+      "function_id": "HumanEval_122_add_elements",
+      "function_name": "add_elements",
+      "num_mutants_raw": 4,
+      "num_mutants_compilable": 4,
+      "mutants_per_complexity": {
+        "simple": 1,
+        "medium": 3,
+        "complex": 0
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 3.0,
+        "pynguin": 3.0,
+        "random": 3.0
+      }
+    },
+    {
+      "function_id": "HumanEval_109_move_one_ball",
+      "function_name": "move_one_ball",
+      "num_mutants_raw": 5,
+      "num_mutants_compilable": 5,
+      "mutants_per_complexity": {
+        "simple": 3,
+        "medium": 1,
+        "complex": 1
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 10.0,
+        "pynguin": 10.0,
+        "random": 10.0
+      }
+    },
+    {
+      "function_id": "HumanEval_61_correct_bracketing",
+      "function_name": "correct_bracketing",
+      "num_mutants_raw": 6,
+      "num_mutants_compilable": 6,
+      "mutants_per_complexity": {
+        "simple": 0,
+        "medium": 5,
+        "complex": 1
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 5.0,
+        "pynguin": 10.0,
+        "random": 5.0
+      }
+    },
+    {
+      "function_id": "HumanEval_120_maximum",
+      "function_name": "maximum",
+      "num_mutants_raw": 5,
+      "num_mutants_compilable": 5,
+      "mutants_per_complexity": {
+        "simple": 2,
+        "medium": 1,
+        "complex": 2
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 2.0,
+        "pynguin": 1.0,
+        "random": 2.0
+      }
+    },
+    {
+      "function_id": "HumanEval_47_median",
+      "function_name": "median",
+      "num_mutants_raw": 2,
+      "num_mutants_compilable": 2,
+      "mutants_per_complexity": {
+        "simple": 0,
+        "medium": 2,
+        "complex": 0
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 5.0,
+        "pynguin": 5.0,
+        "random": 5.0
+      }
+    },
+    {
+      "function_id": "HumanEval_26_remove_duplicates",
+      "function_name": "remove_duplicates",
+      "num_mutants_raw": 4,
+      "num_mutants_compilable": 4,
+      "mutants_per_complexity": {
+        "simple": 1,
+        "medium": 1,
+        "complex": 2
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 2.0,
+        "pynguin": 2.0,
+        "random": 2.0
+      }
+    },
+    {
+      "function_id": "HumanEval_154_cycpattern_check",
+      "function_name": "cycpattern_check",
+      "num_mutants_raw": 5,
+      "num_mutants_compilable": 5,
+      "mutants_per_complexity": {
+        "simple": 2,
+        "medium": 3,
+        "complex": 0
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 3.0,
+        "pynguin": 3.0,
+        "random": 3.0
+      }
+    },
+    {
+      "function_id": "HumanEval_70_strange_sort_list",
+      "function_name": "strange_sort_list",
+      "num_mutants_raw": 3,
+      "num_mutants_compilable": 3,
+      "mutants_per_complexity": {
+        "simple": 0,
+        "medium": 1,
+        "complex": 2
+      },
+      "mean_line_coverage_counts": {
+        "hypothesis": 13.0,
+        "pynguin": 13.0,
+        "random": 12.7
+      }
+    }
+  ],
+  "aggregate": {
+    "n_functions_benchmarked": 10,
+    "total_function_repeat_observations": 230,
+    "per_complexity": {
+      "simple": {
+        "hypothesis": {
+          "n_observations": 70,
+          "mean_kill_rate": 0.9428571428571428,
+          "std_kill_rate": 0.16022758141715457
+        },
+        "pynguin": {
+          "n_observations": 70,
+          "mean_kill_rate": 0.8678571428571429,
+          "std_kill_rate": 0.22001905620461087
+        },
+        "coverage_mean": {
+          "n_observations": 70,
+          "mean_kill_rate": 0.9053571428571429,
+          "std_kill_rate": 0.17082986160184885
+        },
+        "random": {
+          "n_observations": 70,
+          "mean_kill_rate": 0.7059523809523809,
+          "std_kill_rate": 0.36357984495526563
+        }
+      },
+      "medium": {
+        "hypothesis": {
+          "n_observations": 100,
+          "mean_kill_rate": 0.8733333333333334,
+          "std_kill_rate": 0.2550500050000099
+        },
+        "pynguin": {
+          "n_observations": 100,
+          "mean_kill_rate": 0.9740000000000001,
+          "std_kill_rate": 0.0769187773986191
+        },
+        "coverage_mean": {
+          "n_observations": 100,
+          "mean_kill_rate": 0.9236666666666667,
+          "std_kill_rate": 0.15405444546038097
+        },
+        "random": {
+          "n_observations": 100,
+          "mean_kill_rate": 0.7466666666666667,
+          "std_kill_rate": 0.37996987298614127
+        }
+      },
+      "complex": {
+        "hypothesis": {
+          "n_observations": 60,
+          "mean_kill_rate": 0.825,
+          "std_kill_rate": 0.3776039535845883
+        },
+        "pynguin": {
+          "n_observations": 60,
+          "mean_kill_rate": 0.8333333333333334,
+          "std_kill_rate": 0.3758230140014145
+        },
+        "coverage_mean": {
+          "n_observations": 60,
+          "mean_kill_rate": 0.8291666666666667,
+          "std_kill_rate": 0.3753294221630419
+        },
+        "random": {
+          "n_observations": 60,
+          "mean_kill_rate": 0.775,
+          "std_kill_rate": 0.38427788321138623
+        }
+      }
+    }
+  },
+  "stats": {
+    "paired_t_tests_per_complexity": {
+      "simple": {
+        "n_paired": 70,
+        "hypothesis_vs_random": {
+          "t_statistic": 6.5884492368476675,
+          "p_value": 7.347615571578318e-09,
+          "mean_diff": 0.23690476190476195,
+          "paired_cohens_d": 0.7874703019027685
+        },
+        "pynguin_vs_random": {
+          "t_statistic": 4.681795443393913,
+          "p_value": 1.3772311756475746e-05,
+          "mean_diff": 0.1619047619047619,
+          "paired_cohens_d": 0.5595815856995807
+        },
+        "coverage_mean_vs_random": {
+          "t_statistic": 5.926248084146837,
+          "p_value": 1.0988386592195379e-07,
+          "mean_diff": 0.19940476190476192,
+          "paired_cohens_d": 0.708322125618544
+        }
+      },
+      "medium": {
+        "n_paired": 100,
+        "hypothesis_vs_random": {
+          "t_statistic": 3.4871562327142156,
+          "p_value": 0.0007296201898416086,
+          "mean_diff": 0.12666666666666668,
+          "paired_cohens_d": 0.34871562327142164
+        },
+        "pynguin_vs_random": {
+          "t_statistic": 6.1820255420803685,
+          "p_value": 1.4199306754284683e-08,
+          "mean_diff": 0.22733333333333333,
+          "paired_cohens_d": 0.6182025542080368
+        },
+        "coverage_mean_vs_random": {
+          "t_statistic": 5.070950870346148,
+          "p_value": 1.84800711438493e-06,
+          "mean_diff": 0.17700000000000002,
+          "paired_cohens_d": 0.5070950870346149
+        }
+      },
+      "complex": {
+        "n_paired": 60,
+        "hypothesis_vs_random": {
+          "t_statistic": 2.18718627093894,
+          "p_value": 0.032704725513158256,
+          "mean_diff": 0.05,
+          "paired_cohens_d": 0.28236453341333384
+        },
+        "pynguin_vs_random": {
+          "t_statistic": 2.7914965216150063,
+          "p_value": 0.007058640883235497,
+          "mean_diff": 0.058333333333333334,
+          "paired_cohens_d": 0.3603806513070284
+        },
+        "coverage_mean_vs_random": {
+          "t_statistic": 2.5193079991137393,
+          "p_value": 0.014487397302495823,
+          "mean_diff": 0.05416666666666667,
+          "paired_cohens_d": 0.3252412641511548
+        }
+      }
+    },
+    "holm_correction_all_comparisons": {
+      "simple:hypothesis_vs_random": {
+        "raw_p": 7.347615571578318e-09,
+        "holm_threshold": 0.005555555555555556,
+        "reject_null": true,
+        "holm_adjusted_p": 6.612854014420487e-08,
+        "significant_after_holm": true
+      },
+      "medium:pynguin_vs_random": {
+        "raw_p": 1.4199306754284683e-08,
+        "holm_threshold": 0.00625,
+        "reject_null": true,
+        "holm_adjusted_p": 1.1359445403427746e-07,
+        "significant_after_holm": true
+      },
+      "simple:coverage_mean_vs_random": {
+        "raw_p": 1.0988386592195379e-07,
+        "holm_threshold": 0.0071428571428571435,
+        "reject_null": true,
+        "holm_adjusted_p": 7.691870614536765e-07,
+        "significant_after_holm": true
+      },
+      "medium:coverage_mean_vs_random": {
+        "raw_p": 1.84800711438493e-06,
+        "holm_threshold": 0.008333333333333333,
+        "reject_null": true,
+        "holm_adjusted_p": 1.108804268630958e-05,
+        "significant_after_holm": true
+      },
+      "simple:pynguin_vs_random": {
+        "raw_p": 1.3772311756475746e-05,
+        "holm_threshold": 0.01,
+        "reject_null": true,
+        "holm_adjusted_p": 6.886155878237873e-05,
+        "significant_after_holm": true
+      },
+      "medium:hypothesis_vs_random": {
+        "raw_p": 0.0007296201898416086,
+        "holm_threshold": 0.0125,
+        "reject_null": true,
+        "holm_adjusted_p": 0.0029184807593664345,
+        "significant_after_holm": true
+      },
+      "complex:pynguin_vs_random": {
+        "raw_p": 0.007058640883235497,
+        "holm_threshold": 0.016666666666666666,
+        "reject_null": true,
+        "holm_adjusted_p": 0.02117592264970649,
+        "significant_after_holm": true
+      },
+      "complex:coverage_mean_vs_random": {
+        "raw_p": 0.014487397302495823,
+        "holm_threshold": 0.025,
+        "reject_null": true,
+        "holm_adjusted_p": 0.028974794604991645,
+        "significant_after_holm": true
+      },
+      "complex:hypothesis_vs_random": {
+        "raw_p": 0.032704725513158256,
+        "holm_threshold": 0.05,
+        "reject_null": true,
+        "holm_adjusted_p": 0.032704725513158256,
+        "significant_after_holm": true
+      }
+    },
+    "trend_analysis": {
+      "coverage_minus_random_mean_uplift_by_complexity": {
+        "simple": 0.19940476190476192,
+        "medium": 0.17700000000000002,
+        "complex": 0.05416666666666667
+      },
+      "linear_slope": -0.07261904761904762,
+      "r_value": -0.9287251524401464,
+      "p_value": 0.24181162572004206
+    }
+  },
+  "sanity_checks": [
+    {
+      "name": "random_baseline_detects_nonzero_faults",
+      "passes": true,
+      "mean_random_kill_rate": 0.7416666666666666
+    },
+    {
+      "name": "coverage_guided_reaches_at_least_random_coverage_on_average",
+      "passes": true,
+      "mean_coverage_lines_guided": 5.375,
+      "mean_coverage_lines_random": 5.1
+    },
+    {
+      "name": "full_budget_not_worse_than_half_hypothesis",
+      "passes": true,
+      "mean_gain_full_minus_half": 0.02714285714285714
+    },
+    {
+      "name": "full_budget_not_worse_than_half_pynguin",
+      "passes": true,
+      "mean_gain_full_minus_half": 0.01253968253968254
+    },
+    {
+      "name": "full_budget_not_worse_than_half_random",
+      "passes": true,
+      "mean_gain_full_minus_half": 0.029126984126984126
+    },
+    {
+      "name": "full_budget_not_worse_than_half_coverage_mean",
+      "passes": true,
+      "mean_gain_full_minus_half": 0.01984126984126984
+    },
+    {
+      "name": "pynguin_runs_return_success_codes",
+      "passes": true,
+      "success_fraction": 1.0
+    }
+  ],
+  "input_convergence": {
+    "hypothesis": {
+      "simple": {
+        "n_observations": 70,
+        "mean_half_budget_kill_rate": 0.9380952380952382,
+        "mean_full_budget_kill_rate": 0.9428571428571428,
+        "mean_gain_full_minus_half": 0.004761904761904762,
+        "run_series_mean_by_repeat": [
+          0.9285714285714286,
+          0.9285714285714286,
+          0.9285714285714286,
+          0.9285714285714286,
+          0.9285714285714286,
+          0.9285714285714286,
+          1.0,
+          0.9285714285714286,
+          0.9285714285714286,
+          1.0
+        ]
+      },
+      "medium": {
+        "n_observations": 100,
+        "mean_half_budget_kill_rate": 0.8133333333333335,
+        "mean_full_budget_kill_rate": 0.8733333333333334,
+        "mean_gain_full_minus_half": 0.06,
+        "run_series_mean_by_repeat": [
+          0.8733333333333334,
+          0.8733333333333334,
+          0.9066666666666666,
+          0.8066666666666666,
+          0.8733333333333334,
+          0.9066666666666666,
+          0.9066666666666666,
+          0.9066666666666666,
+          0.7733333333333333,
+          0.9066666666666666
+        ]
+      },
+      "complex": {
+        "n_observations": 60,
+        "mean_half_budget_kill_rate": 0.8083333333333333,
+        "mean_full_budget_kill_rate": 0.825,
+        "mean_gain_full_minus_half": 0.016666666666666666,
+        "run_series_mean_by_repeat": [
+          0.75,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334
+        ]
+      }
+    },
+    "pynguin": {
+      "simple": {
+        "n_observations": 70,
+        "mean_half_budget_kill_rate": 0.8535714285714285,
+        "mean_full_budget_kill_rate": 0.8678571428571429,
+        "mean_gain_full_minus_half": 0.014285714285714285,
+        "run_series_mean_by_repeat": [
+          0.7857142857142857,
+          0.8571428571428571,
+          0.9285714285714286,
+          0.8571428571428571,
+          0.8571428571428571,
+          0.9285714285714286,
+          0.9285714285714286,
+          0.8214285714285714,
+          0.8571428571428571,
+          0.8571428571428571
+        ]
+      },
+      "medium": {
+        "n_observations": 100,
+        "mean_half_budget_kill_rate": 0.9673333333333335,
+        "mean_full_budget_kill_rate": 0.9740000000000001,
+        "mean_gain_full_minus_half": 0.006666666666666667,
+        "run_series_mean_by_repeat": [
+          0.9466666666666667,
+          0.9466666666666667,
+          0.9800000000000001,
+          0.9800000000000001,
+          0.9800000000000001,
+          0.9800000000000001,
+          1.0,
+          0.9466666666666667,
+          0.9800000000000001,
+          1.0
+        ]
+      },
+      "complex": {
+        "n_observations": 60,
+        "mean_half_budget_kill_rate": 0.8166666666666667,
+        "mean_full_budget_kill_rate": 0.8333333333333334,
+        "mean_gain_full_minus_half": 0.016666666666666666,
+        "run_series_mean_by_repeat": [
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334
+        ]
+      }
+    },
+    "random": {
+      "simple": {
+        "n_observations": 70,
+        "mean_half_budget_kill_rate": 0.6702380952380952,
+        "mean_full_budget_kill_rate": 0.7059523809523809,
+        "mean_gain_full_minus_half": 0.03571428571428571,
+        "run_series_mean_by_repeat": [
+          0.6071428571428571,
+          0.8214285714285714,
+          0.8214285714285714,
+          0.6785714285714286,
+          0.6785714285714286,
+          0.6785714285714286,
+          0.5595238095238095,
+          0.75,
+          0.75,
+          0.7142857142857143
+        ]
+      },
+      "medium": {
+        "n_observations": 100,
+        "mean_half_budget_kill_rate": 0.72,
+        "mean_full_budget_kill_rate": 0.7466666666666667,
+        "mean_gain_full_minus_half": 0.026666666666666665,
+        "run_series_mean_by_repeat": [
+          0.7066666666666668,
+          0.8066666666666666,
+          0.8733333333333334,
+          0.7733333333333333,
+          0.6733333333333333,
+          0.7066666666666668,
+          0.7066666666666668,
+          0.7733333333333333,
+          0.6733333333333333,
+          0.7733333333333333
+        ]
+      },
+      "complex": {
+        "n_observations": 60,
+        "mean_half_budget_kill_rate": 0.75,
+        "mean_full_budget_kill_rate": 0.775,
+        "mean_gain_full_minus_half": 0.025,
+        "run_series_mean_by_repeat": [
+          0.75,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.75,
+          0.6666666666666666,
+          0.75,
+          0.75,
+          0.8333333333333334,
+          0.75,
+          0.8333333333333334
+        ]
+      }
+    },
+    "coverage_mean": {
+      "simple": {
+        "n_observations": 70,
+        "mean_half_budget_kill_rate": 0.8958333333333333,
+        "mean_full_budget_kill_rate": 0.9053571428571429,
+        "mean_gain_full_minus_half": 0.009523809523809525,
+        "run_series_mean_by_repeat": [
+          0.8571428571428571,
+          0.8928571428571429,
+          0.9285714285714286,
+          0.8928571428571429,
+          0.8928571428571429,
+          0.9285714285714286,
+          0.9642857142857143,
+          0.875,
+          0.8928571428571429,
+          0.9285714285714286
+        ]
+      },
+      "medium": {
+        "n_observations": 100,
+        "mean_half_budget_kill_rate": 0.8903333333333333,
+        "mean_full_budget_kill_rate": 0.9236666666666667,
+        "mean_gain_full_minus_half": 0.03333333333333333,
+        "run_series_mean_by_repeat": [
+          0.9099999999999999,
+          0.9099999999999999,
+          0.9433333333333334,
+          0.8933333333333333,
+          0.9266666666666665,
+          0.9433333333333334,
+          0.9533333333333334,
+          0.9266666666666665,
+          0.8766666666666666,
+          0.9533333333333334
+        ]
+      },
+      "complex": {
+        "n_observations": 60,
+        "mean_half_budget_kill_rate": 0.8125,
+        "mean_full_budget_kill_rate": 0.8291666666666667,
+        "mean_gain_full_minus_half": 0.016666666666666666,
+        "run_series_mean_by_repeat": [
+          0.7916666666666666,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334,
+          0.8333333333333334
+        ]
+      }
+    }
+  },
+  "pynguin_diagnostics": {
+    "mean_inputs_per_run": 11.15,
+    "std_inputs_per_run": 4.678286399565939,
+    "min_inputs_per_run": 2,
+    "max_inputs_per_run": 20
+  },
+  "validity": {
+    "all_sanity_checks_pass": true,
+    "n_sanity_checks": 7,
+    "n_passed": 7
+  },
+  "hypothesis_assessment": {
+    "hypothesis": "Coverage-guided input generation's fault detection effectiveness increases with mutation complexity versus random.",
+    "judgement": "not_supported",
+    "trend_slope": -0.07261904761904762,
+    "trend_p_value": 0.24181162572004206
+  }
+}
+\end{verbatim}

@@ -1,0 +1,39 @@
+\chapter{Discussion}
+
+\section{Answering the Research Question}
+
+The overarching research question investigated in this study is how various Bloom filter variants and HyperLogLog implementations balance accuracy and memory efficiency in streaming data environments. Through a sequence of methodically conducted experiments, this study aimed to unravel the dynamics of accuracy-memory trade-offs across these advanced algorithms.
+
+Experiment 1 primarily assessed the baseline capabilities of the standard HyperLogLog (HLL) algorithm, yielding insightful findings that the accuracy, measured by the relative standard error, conformed closely to theoretical expectations. Despite such adherence in accuracy, the experiment identified deviations from the anticipated memory usage, as the target of 1.5 KB was met only in configurations with smaller values of m (e.g., m=1024) but not for higher ones. The hypothesis was thus partially confirmed.
+
+Building on these results, Experiment 2 investigated whether a 6-bit packed-register implementation of HLL could provide more accurate assessments of memory usage, particularly for higher m values. This experiment corroborated the earlier discrepancies concerning memory estimates, elucidating that the theoretical memory consumption claims do not universally hold as m scales beyond 2048. The partially confirmed hypothesis emphasized that a true memory efficiency of 1.5 KB was achievable exclusively at m=2048 under this packed implementation.
+
+Experiment 3 extended the exploration by combining Autoscaling Bloom Filters (ABF) and standard HLL algorithms to potentially enhance the performance over standalone versions. The experiment demonstrated that, in terms of False Positive Rate (FPR), the combined approach consistently surpassed standalone ABF implementations at larger checkpoints. However, no superiority was observed regarding cardinality errors compared to standalone HLL. Hence, this hypothesis too was partially confirmed, indicating nuanced differential benefits when considering performance metrics concurrently.
+
+In summary, across all experiments, results manifestly illustrate that while specific configurations and hybrid approaches can offer performance advantages, achieving the ideal balance of accuracy and memory efficiency is inherently conditional, often limited by the constraints unique to each algorithm and dataset configuration.
+
+\section{Connecting Results to the Literature}
+
+The results of this study align with existing theoretical and empirical literature in key areas. The standard HyperLogLog, as implemented in Experiment 1, showcases a relative standard error closely consistent with Flajolet et al. (2007), affirming theoretical estimations of accuracy for cardinality above 10\textasciicircum{}9. However, the memory discrepancies exposed echo challenges recognized by Ertl (2017), who highlighted computational and memory trade-offs inherent in HLL techniques.
+
+In Experiment 2, the reported calculations for a 6-bit packed representation underscore the model's predicted alignment with Otmar Ertl's (2017, 2024) notations on minimization of biases and memory constraints using advanced HLL variations. Specifically, the experiments solidified the claim of space-efficient computations albeit questioned universal 1.5 KB viability beyond certain configurations.
+
+Experiment 3's exploration of ABF with standard HLL combines insights from Autoscaling approaches noted by Kleyko et al. (2017). This study’s combined approach confirmed assertions about improving FPR in dynamic conditions. However, its neutral impact on cardinality accuracy highlights the constraints posited by Karppa and Pagh (2022) regarding the complexity of obtaining both computational efficiency and expanded scalability.
+
+These findings exhibit a coherent narrative with Ertl and others’ literature, stressing that while current enhancements in algorithms realize theoretical accuracy, practical implementations necessitate meticulous balancing of memory demands and operational contexts—factors acknowledged in discussions by Luo et al. (2018) and others.
+
+\section{Limitations}
+
+This research acknowledges several limitations, both intrinsic to individual experiments and those shared across setups. A primary universal limitation is the use of synthetic data, restricting direct applicability to real-world streaming conditions known to exhibit non-ideal distributions or variances influenced by network traffic. This simulated fixing overlooked potential fluctuations affecting the operational memory and estimation accuracies in actual deployments.
+
+Experiment-specific limits include the baseline experiment's reliance on Python proxies for memory estimation, which may obscure optimized space utilization realizable through lower-level implementations. Moreover, Experiment 2's focused exploration within a selective range of m-values framed a limited span of practical resolutions, hampering broader extrapolation to configurations with moderate increases in register capacity.
+
+Furthermore, the sequential and conditional adaptation methodology, although methodologically sound, restricts instantaneous large-scale comparisons across varied implementations and fails to surmount real-time adaptive challenges highlighted in current Bayesian networks or machine-learned filters (Luo et al., 2018).
+
+\section{Recommendations for Future Research}
+
+In light of these findings, several pathways for future research emerge. Notably, extending experiments to incorporate additional real-world data patterns would aid in overcoming the limitations of synthetic environments and enrich practical relevance. Implementing true dynamically resizing ABFs, not bound solely by evictions as with the current study, could incisively unravel nuanced adaptation-effects on false-negative rates, a subject warranting more intricate scrutiny.
+
+Further detailed exploration involving lower-level language implementations would attenuate Python-related overheads, providing truer insights into memory profiles, potentially validating HLL estimates beyond current Python-proxy articulations. Additionally integrating alternative stream scenarios including non-uniform data distributions and real-world burstiness, could bridge an empirical gap detected between algorithmic assumptions and in-practice functionality.
+
+Ultimately, investing in rigorous benchmarking series on expanded registers, cardinality ranges, and detailed statistical interpretations could fortify theoretical advances alongside comprehensive deployment strategies—anchoring enhancements in hyper-log-log efficiency firmly within a nuanced understanding of stream data applications.

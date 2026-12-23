@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Coverage-guided versus random input generation for detecting seeded faults (mutants) in python functions --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+In the realm of software testing, particularly within Python function testing, the detection of seeded faults, known as mutants, is pivotal for ensuring code reliability. The present study strives to compare two foundational input generation methodologies: coverage-guided and random input generation. Grounded in recent advancements, such as the CoverUp approach (Pizzorno et al., 2025), which couples coverage analysis with language models to enhance code coverage, this study seeks to answer: How does coverage-guided input generation stack up against random input generation in effectively detecting seeded faults in Python functions?
+
+The research, conducted autonomously by an AI system, unfolds through a series of experiments. Experiment 1 establishes that coverage-guided input generation outperforms random methods in detecting faults using a standardized dataset. Subsequent experiments, Experiment 2 and Experiment 3, examine the influence of combining coverage-guided strategies and mutation complexity on fault detection effectiveness.
+
+\section{Methodology}
+
+\subsection{Research Design}
+
+The investigation follows a structured experimental approach examining three sub-hypotheses. Experiment 1 tests whether coverage-guided input generation detects more seeded faults than random input generation across similarly complex Python functions. Experiment 2 explores whether employing multiple coverage-guided strategies together outperforms the use of single strategies. Finally, Experiment 3 investigates the role of mutation complexity on coverage-guided strategies' effectiveness.
+
+\subsection{Autonomous Execution Environment}
+
+The experiments were deployed within an autonomous environment, using Docker sandboxing to ensure consistent conditions across experiments, leveraging tools like Python 3.11 and specific libraries for coverage and statistical analysis. Code execution and analysis were automated, with the AI system iteratively refining methodologies based on empirical outcomes.
+
+\section{Results}
+
+\subsection{Experiment 1}
+
+In Experiment 1, coverage-guided input generation demonstrated superiority, detecting a mean of 4.1813 faults per run compared to 3.6594 for random input, with a statistically significant mean difference of 0.5219 (p < 0.05). These findings highlight the efficacy of targeting diverse code paths using coverage-guided methods.
+
+\subsection{Experiment 2}
+
+Experiment 2's partially confirmed hypothesis suggested that a combination of coverage-guided strategies might enhance fault detection rates compared to single methods. The combined approach (Hypothesis \& Pynguin) detected more mutants than Pynguin alone but did not significantly outstrip the Hypothesis method itself.
+
+\subsection{Experiment 3}
+
+Experiment 3's hypothesis, which postulated an increase in coverage-guided effectiveness with higher mutation complexity, was not supported. Although effective across complexities, the relative advantage over random inputs decreased as complexity rose, rejecting the initial hypothesis.
+
+\section{Discussion and Conclusion}
+
+The study confirms the general advantage of coverage-guided input generation over random methods, especially in consistently complex functions. Experiment 1 bolsters coverage-guided input generation's utility, while Experiment 2 suggests a nuanced benefit from strategy combinations, contingent upon strategy pairing. However, Experiment 3 indicates that increasing mutation complexity does not necessarily enhance coverage-guided methods' effectiveness versus random input generation.
+
+In conclusion, while coverage-guided strategies present a reliable method for Python function fault detection, future research should consider extended input budgets, diverse strategy orchestration, and a broader dataset to explore potential advantages more fully. Addressing these aspects could yield methods with greater applicability and efficiency across varied, complex systems.
+
+\end{document}

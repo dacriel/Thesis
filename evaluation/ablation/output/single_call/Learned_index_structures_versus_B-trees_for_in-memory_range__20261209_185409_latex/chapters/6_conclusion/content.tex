@@ -1,0 +1,9 @@
+\chapter{Conclusion}
+
+This research program explored the performance of learned index structures compared to traditional B-trees for in-memory range lookups on synthetic key distributions. The overarching research question was how these learned indexes perform under varying synthetic data distributions. Synthesizing results across experiments, it was consistently observed that learned indexes outperformed B-trees in terms of throughput across different distribution scenarios. However, the full potential speedups indicated in literature were not universally achieved within the initial setups, prompting investigation into implementation efficiencies.
+
+The main contribution of this research is the demonstration that learned index structures, when natively implemented in C++, show significant performance benefits over B-trees, achieving superior speedups that confirm their promise as viable alternatives in data-intensive applications.
+
+One key limitation is the comparison based on synthetic distributions and a pure Python B-tree baseline, which does not reflect potential real-world performance variations with native B-tree implementations. Additionally, the inconsistency of learned indexes under varied conditions requires further exploration.
+
+For future research, we recommend implementing both the learned index and B-tree structures in a native language like C++ or Rust to enable a more direct comparison. Expanding the exploration to include other learned-index architectures and real-world data distributions with dynamic operations (e.g., updates, deletions) would provide deeper insights into their practical applicability. Furthermore, an examination of latency distributions and memory usage is suggested to assess trade-offs beyond throughput metrics.

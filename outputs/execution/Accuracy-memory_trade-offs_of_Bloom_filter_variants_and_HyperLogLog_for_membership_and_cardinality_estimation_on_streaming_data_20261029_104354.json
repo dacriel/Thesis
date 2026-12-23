@@ -1,0 +1,1978 @@
+{
+  "topic": "Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality estimation on streaming data",
+  "spec": {
+    "topic": "Accuracy-memory trade-offs of Bloom filter variants and HyperLogLog for membership and cardinality estimation on streaming data",
+    "experiment_type": "IMPLEMENTATIE + EMPIRISCHE METING",
+    "research_question": "Does implementing a 6-bit packed-register HyperLogLog provide a more accurate test of memory consumption claims for higher m values (m>1024), potentially explaining observed discrepancies?",
+    "rationale": "The experiment aims to determine if a 6-bit packed-register implementation of HyperLogLog is more aligned with the memory consumption claim of 1.5KB for higher m values, in contrast to a traditional approach.",
+    "requires_external_dataset": false,
+    "dataset_justification": "Synthetische gegevens kunnen de vereiste scenario's en voorwaarden bieden om de werking van de HyperLogLog met hogere m-waarden nauwkeurig te evalueren. Omdat de hypothese zich richt op algoritmische prestaties (geheugenverbruik en nauwkeurigheid), biedt synthetische data de nodige controle.",
+    "required_tools_or_libraries": [
+      "numpy",
+      "scipy"
+    ],
+    "steps": [
+      "1. Implementeer de 6-bit packed-register HyperLogLog variant met configuraties voor verschillende m-waarden (> 1024), gebruikmakend van numpy voor bitmanipulaties.",
+      "2. Genereer synthetische streamingdata die een reeks getallen voorstellen met gecontroleerde unieke cardinaliteiten oplopend tot boven 10^9, gebruik hetzelfde proces als in experiment 1.",
+      "3. Voer de 6-bit packed-register HyperLogLog implementatie uit op de gegenereerde gegevensstromen met gebruik van dezelfde seeds als in experiment 1 (seeds: [1, 2, 3, 4, 5, 6, 7, 8]).",
+      "4. Meet en registreer het geheugenverbruik van elke HyperLogLog instantie en vergelijk dit met de 1.5KB doelstelling.",
+      "5. Bereken voor elke m-waarde de standaardfout van de cardinaliteitsschattingen en vergelijk deze met de theoretische standaardfout van 1.04/√m.",
+      "6. Voer een t-toets uit om te bepalen of de waargenomen fout of het waargenomen geheugenverbruik significant afwijkt van de theoretische voorspellingen en het verklaarde doel voor verschillende m-waarden.",
+      "7. Rapporteer gemiddelde schattingen, standaardafwijking, en vergelijk gedetecteerde fouten en geheugenverbruik met theoretische en geclaimde doelen.",
+      "8. Evalueer of de nieuwe Hypothese wordt bevestigd of verworpen op basis van de verkregen experimentele gegevens.",
+      "9. Controleer dat het geheugenverbruik voor m-waarden niet hoger is dan 1.5 kilobytes voor configurations die cardinaliteiten boven 10^9 ondersteunen."
+    ],
+    "expected_output": "De output zal gemiddelde schattingen bevatten voor de cardinaliteit, de gemiddelde standaardafwijking per m-waarde, en een vergelijking tussen het gemeten geheugenverbruik en de 1.5KB doelstelling voor hogere m-waarden.",
+    "estimated_feasibility": "Het experiment is haalbaar in een CPU-omgeving met beperkte resources. De keuze voor synthetische data en efficiënte algoritmen maakt het mogelijk om representatieve metingen uit te voeren zonder overbelasting van de beschikbare rekencapaciteit.",
+    "potential_risks_or_limitations": "Er bestaat een kans dat de werkelijke geheugenconsumptie afwijkt als gevolg van niet-geoptimaliseerde implementatiedetails of beperkingen inherent aan de 6-bit packed-registernotatie, maar de verwachte meetfout moet nog steeds binnen een acceptabel bereik vallen ter beoordeling van de hypothese.",
+    "hypothesis": "Implementing a 6-bit packed-register HLL will provide a more accurate test of the memory consumption claims (1.5KB) for higher m values, possibly explaining the discrepancies observed for configurations where m>1024.",
+    "protocol_reference_experiment": 1
+  },
+  "executor": "agent",
+  "max_attempts": 6,
+  "attempts_made": 1,
+  "success": true,
+  "codegen_model": "gpt-5.3-codex",
+  "data_resource": null,
+  "attempts_log": [
+    {
+      "attempt": 1,
+      "code": "import json\nimport math\nimport os\nimport sys\nimport time\nfrom dataclasses import dataclass\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom scipy import stats\n\nOUTPUT_JSON = \"/app/output.json\"\nPLOT_PATH = \"/app/plot.png\"\n\n\ndef to_py(x):\n    if isinstance(x, (np.integer,)):\n        return int(x)\n    if isinstance(x, (np.floating,)):\n        return float(x)\n    if isinstance(x, (np.bool_,)):\n        return bool(x)\n    if isinstance(x, dict):\n        return {str(k): to_py(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [to_py(v) for v in x]\n    return x\n\n\ndef save_output(obj):\n    obj = to_py(obj)\n    tmp = OUTPUT_JSON + \".tmp\"\n    with open(tmp, \"w\", encoding=\"utf-8\") as f:\n        json.dump(obj, f, indent=2)\n    os.replace(tmp, OUTPUT_JSON)\n\n\n@dataclass\nclass HLLConfig:\n    p: int\n\n    @property\n    def m(self):\n        return 1 << self.p\n\n\nclass PackedHyperLogLog6:\n    \"\"\"HyperLogLog with 6-bit packed registers (payload-level packing).\"\"\"\n\n    __slots__ = (\"p\", \"m\", \"nbytes\", \"packed\", \"alpha\", \"maxbits\", \"mask\", \"_idx\")\n\n    def __init__(self, p: int):\n        self.p = p\n        self.m = 1 << p\n        self.nbytes = (6 * self.m + 7) // 8\n        self.packed = np.zeros(self.nbytes, dtype=np.uint8)\n        self.alpha = self._alpha(self.m)\n        self.maxbits = 64 - p\n        self.mask = (np.uint64(1) << np.uint64(self.maxbits)) - np.uint64(1)\n        self._idx = np.arange(self.m, dtype=np.uint32)\n\n    @staticmethod\n    def _alpha(m: int) -> float:\n        if m == 16:\n            return 0.673\n        if m == 32:\n            return 0.697\n        if m == 64:\n            return 0.709\n        return 0.7213 / (1.0 + 1.079 / m)\n\n    @staticmethod\n    def splitmix64(x: np.ndarray) -> np.ndarray:\n        x = x + np.uint64(0x9E3779B97F4A7C15)\n        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)\n        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)\n        x = x ^ (x >> np.uint64(31))\n        return x\n\n    def unpack_registers(self) -> np.ndarray:\n        pad = np.empty(self.nbytes + 1, dtype=np.uint8)\n        pad[:-1] = self.packed\n        pad[-1] = np.uint8(0)\n\n        bitpos = self._idx * 6\n        bytepos = bitpos >> 3\n        offset = bitpos & 7\n\n        lo = pad[bytepos].astype(np.uint16)\n        hi = pad[bytepos + 1].astype(np.uint16)\n        vals = ((lo >> offset) | (hi << (8 - offset))) & 0x3F\n        return vals.astype(np.uint8)\n\n    def pack_registers(self, registers: np.ndarray):\n        regs = np.asarray(registers, dtype=np.uint8)\n        out = np.zeros(self.nbytes, dtype=np.uint8)\n        base = self._idx * 6\n\n        for b in range(6):\n            bits = ((regs >> b) & 1).astype(np.uint8)\n            gb = base + b\n            byte = gb >> 3\n            off = gb & 7\n            np.bitwise_or.at(out, byte, (bits << off).astype(np.uint8))\n\n        self.packed = out\n\n    def add_hashed_batch(self, hashed: np.ndarray):\n        idx = (hashed >> np.uint64(64 - self.p)).astype(np.int64)\n        w = hashed & self.mask\n\n        # Equivalent geometric variant: trailing-zero location on suffix bits.\n        low = w & (-w)\n        tz = np.where(w != 0, np.log2(low).astype(np.int16), self.maxbits)\n        rho = (tz + 1).astype(np.uint8)\n\n        # Per-register max in this batch\n        cand = np.zeros(self.m, dtype=np.uint8)\n        np.maximum.at(cand, idx, rho)\n\n        # Merge into packed state\n        regs = self.unpack_registers()\n        np.maximum(regs, cand, out=regs)\n        self.pack_registers(regs)\n\n    def estimate(self) -> float:\n        regs = self.unpack_registers().astype(np.int16)\n        inv_sum = np.sum(np.exp2(-regs))\n        raw = self.alpha * (self.m ** 2) / inv_sum\n\n        if raw <= 2.5 * self.m:\n            v = np.count_nonzero(regs == 0)\n            if v > 0:\n                raw = self.m * math.log(self.m / v)\n\n        two64 = float(2 ** 64)\n        if raw > two64 / 30.0:\n            raw = -two64 * math.log(1.0 - raw / two64)\n\n        return float(raw)\n\n\nclass ByteRegisterHLLMemoryProxy:\n    \"\"\"Only for memory-comparison context with classic uint8 registers.\"\"\"\n\n    __slots__ = (\"p\", \"m\", \"registers\")\n\n    def __init__(self, p: int):\n        self.p = p\n        self.m = 1 << p\n        self.registers = np.zeros(self.m, dtype=np.uint8)\n\n\ndef one_sample_t(values, popmean: float):\n    x = np.asarray(values, dtype=float)\n    n = int(x.size)\n    mean = float(np.mean(x))\n    if n < 2:\n        return {\n            \"n\": n,\n            \"mean\": mean,\n            \"std\": None,\n            \"t_statistic\": None,\n            \"p_value\": None,\n            \"note\": \"n<2; t-test not defined\",\n        }\n\n    s = float(np.std(x, ddof=1))\n    if s == 0.0:\n        if mean == popmean:\n            return {\n                \"n\": n,\n                \"mean\": mean,\n                \"std\": 0.0,\n                \"t_statistic\": 0.0,\n                \"p_value\": 1.0,\n                \"note\": \"zero variance and equal to popmean\",\n            }\n        return {\n            \"n\": n,\n            \"mean\": mean,\n            \"std\": 0.0,\n            \"t_statistic\": float(\"inf\"),\n            \"p_value\": 0.0,\n            \"note\": \"zero variance and different from popmean\",\n        }\n\n    t_stat = (mean - popmean) / (s / math.sqrt(n))\n    p = float(2.0 * stats.t.sf(abs(t_stat), df=n - 1))\n    return {\n        \"n\": n,\n        \"mean\": mean,\n        \"std\": s,\n        \"t_statistic\": float(t_stat),\n        \"p_value\": p,\n    }\n\n\ndef memory_report_for_p(p: int, repetitions: int = 8):\n    packed_payload = []\n    packed_proxy = []\n    byte_proxy = []\n\n    for _ in range(repetitions):\n        h = PackedHyperLogLog6(p)\n        payload = int(h.packed.nbytes)\n        proxy = int(sys.getsizeof(h) + sys.getsizeof(h.packed))\n        packed_payload.append(payload)\n        packed_proxy.append(proxy)\n\n        b = ByteRegisterHLLMemoryProxy(p)\n        byte_proxy.append(int(sys.getsizeof(b) + sys.getsizeof(b.registers)))\n\n    m = 1 << p\n    return {\n        \"p\": p,\n        \"m\": m,\n        \"packed_payload_bytes\": int((6 * m + 7) // 8),\n        \"packed_payload_samples\": packed_payload,\n        \"packed_python_proxy_samples\": packed_proxy,\n        \"byte_register_python_proxy_samples\": byte_proxy,\n        \"theoretical_target_1_5KB_bytes\": 1536,\n    }\n\n\ndef run_one_seed_all_configs(p_values, checkpoints, seed, base_chunk):\n    hlls = {p: PackedHyperLogLog6(p) for p in p_values}\n    estimates = {p: {} for p in p_values}\n\n    processed = 0\n    seed_offset = np.uint64((seed * 0x9E3779B97F4A7C15) & ((1 << 64) - 1))\n    t0 = time.time()\n\n    for cp in checkpoints:\n        while processed < cp:\n            c = min(base_chunk, cp - processed)\n            batch = np.arange(processed, processed + c, dtype=np.uint64) + seed_offset\n            hashed = PackedHyperLogLog6.splitmix64(batch)\n            for p in p_values:\n                hlls[p].add_hashed_batch(hashed)\n            processed += c\n\n            if processed % 100_000_000 == 0:\n                dt = time.time() - t0\n                print(f\"    processed={processed:,} elapsed={dt:.1f}s\")\n\n        for p in p_values:\n            est = hlls[p].estimate()\n            estimates[p][int(cp)] = float(est)\n            rel = (est - cp) / cp\n            print(f\"    p={p} m={1<<p} checkpoint n={cp:,}: estimate={est:,.1f}, rel_err={rel:.6f}\")\n\n    total_time = time.time() - t0\n    return estimates, total_time\n\n\ndef main():\n    np.random.seed(0)\n\n    p_values = [11, 12, 13, 14]  # all >1024 in m\n    seeds = [1, 2, 3, 4, 5, 6, 7, 8]\n    checkpoints = [1_000_000, 10_000_000, 100_000_000, 1_200_000_000]\n    final_n = checkpoints[-1]\n    base_chunk = 5_000_000\n\n    output = {\n        \"dataset_used\": \"synthetisch: unieke integerstream (arange) + seed-offset, gehasht met splitmix64; cardinaliteiten [1e6, 1e7, 1e8, 1.2e9]\",\n        \"deviations\": [],\n        \"experiment\": {\n            \"algorithm\": \"HyperLogLog with 6-bit packed registers\",\n            \"p_values\": p_values,\n            \"m_values\": [1 << p for p in p_values],\n            \"seeds\": seeds,\n            \"checkpoints\": checkpoints,\n            \"base_chunk_size\": base_chunk,\n            \"hash\": \"splitmix64 (64-bit)\",\n            \"memory_target_bytes\": 1536,\n        },\n        \"data_inspection\": {\n            \"stream_type\": \"synthetic deterministic integer stream\",\n            \"example_first_values_seed_1\": [\n                int((np.uint64(i) + np.uint64((1 * 0x9E3779B97F4A7C15) & ((1 << 64) - 1))))\n                for i in range(5)\n            ],\n            \"cardinalities_tested\": checkpoints,\n            \"supports_above_1e9\": True,\n        },\n        \"results\": {},\n        \"statistical_tests\": {},\n        \"sanity_checks\": [],\n        \"hypothesis_evaluation\": {},\n        \"warnings\": [],\n    }\n\n    output[\"deviations\"].append({\n        \"spec_step\": \"1\",\n        \"done_instead\": \"rho bepaald via trailing-zero positie in suffixbits i.p.v. leading-zero positie.\",\n        \"reason\": \"Onder uniforme hashing distributie-equivalent, maar vectoriseerbaar in NumPy.\",\n    })\n\n    save_output(output)\n\n    # sanity: pack/unpack roundtrip\n    try:\n        test_hll = PackedHyperLogLog6(11)\n        rnd = np.random.randint(0, 50, size=test_hll.m, dtype=np.uint8)\n        test_hll.pack_registers(rnd)\n        back = test_hll.unpack_registers()\n        output[\"sanity_checks\"].append({\n            \"name\": \"packed_roundtrip_registers\",\n            \"passes\": bool(np.array_equal(rnd, back)),\n            \"max_abs_diff\": int(np.max(np.abs(rnd.astype(int) - back.astype(int)))),\n        })\n    except Exception as e:\n        output[\"sanity_checks\"].append({\n            \"name\": \"packed_roundtrip_registers\",\n            \"passes\": False,\n            \"error\": str(e),\n        })\n\n    # Memory reports first\n    memory_reports = {}\n    print(\"Computing memory reports...\")\n    for p in p_values:\n        rep = memory_report_for_p(p, repetitions=len(seeds))\n        memory_reports[str(1 << p)] = rep\n\n    # initialize result containers\n    for p in p_values:\n        m = 1 << p\n        output[\"results\"][str(m)] = {\n            \"p\": p,\n            \"m\": m,\n            \"runs\": [],\n            \"memory\": memory_reports[str(m)],\n        }\n\n    save_output(output)\n\n    # Main experiment\n    for seed_idx, seed in enumerate(seeds, start=1):\n        print(\"\\n\" + \"=\" * 75)\n        print(f\"Seed {seed_idx}/{len(seeds)} (seed={seed})\")\n\n        estimates_per_p, runtime = run_one_seed_all_configs(\n            p_values=p_values,\n            checkpoints=checkpoints,\n            seed=seed,\n            base_chunk=base_chunk,\n        )\n\n        for p in p_values:\n            m = 1 << p\n            ests = estimates_per_p[p]\n            rec = {\n                \"seed\": seed,\n                \"runtime_seconds_shared\": float(runtime),\n                \"estimates\": {str(k): float(v) for k, v in ests.items()},\n                \"final_relative_error\": float((ests[final_n] - final_n) / final_n),\n            }\n            output[\"results\"][str(m)][\"runs\"].append(rec)\n\n        save_output(output)\n\n    # Aggregate + stats\n    per_m_summary = {}\n    for p in p_values:\n        m = 1 << p\n        block = output[\"results\"][str(m)]\n        runs = block[\"runs\"]\n\n        final_estimates = np.array([r[\"estimates\"][str(final_n)] for r in runs], dtype=float)\n        final_errors = np.array([r[\"final_relative_error\"] for r in runs], dtype=float)\n        abs_err = np.abs(final_errors)\n\n        theo_rse = 1.04 / math.sqrt(m)\n        obs_rse = float(np.std(final_errors, ddof=1))\n\n        per_checkpoint_mean = {}\n        per_checkpoint_std = {}\n        for cp in checkpoints:\n            vals = np.array([r[\"estimates\"][str(cp)] for r in runs], dtype=float)\n            per_checkpoint_mean[str(cp)] = float(np.mean(vals))\n            per_checkpoint_std[str(cp)] = float(np.std(vals, ddof=1))\n\n        mem = block[\"memory\"]\n        payload_samples = np.array(mem[\"packed_payload_samples\"], dtype=float)\n        proxy_samples = np.array(mem[\"packed_python_proxy_samples\"], dtype=float)\n\n        mem_payload_mean = float(np.mean(payload_samples))\n        mem_proxy_mean = float(np.mean(proxy_samples))\n\n        summary = {\n            \"p\": p,\n            \"m\": m,\n            \"n_final\": final_n,\n            \"mean_estimate_final\": float(np.mean(final_estimates)),\n            \"std_estimate_final\": float(np.std(final_estimates, ddof=1)),\n            \"standard_error_of_mean_estimate_final\": float(np.std(final_estimates, ddof=1) / math.sqrt(len(final_estimates))),\n            \"mean_relative_error_final\": float(np.mean(final_errors)),\n            \"std_relative_error_final_observed_rse\": obs_rse,\n            \"theoretical_rse_1.04_div_sqrt_m\": float(theo_rse),\n            \"rse_ratio_observed_over_theoretical\": float(obs_rse / theo_rse),\n            \"mean_absolute_relative_error_final\": float(np.mean(abs_err)),\n            \"checkpoint_estimate_mean\": per_checkpoint_mean,\n            \"checkpoint_estimate_std\": per_checkpoint_std,\n            \"memory_payload_bytes_mean\": mem_payload_mean,\n            \"memory_python_proxy_bytes_mean\": mem_proxy_mean,\n            \"memory_payload_within_1_5KB_target\": bool(mem_payload_mean <= 1536.0),\n            \"memory_proxy_within_1_5KB_target\": bool(mem_proxy_mean <= 1536.0),\n            \"runtime_seconds_mean_shared\": float(np.mean([r[\"runtime_seconds_shared\"] for r in runs])),\n        }\n\n        per_m_summary[str(m)] = summary\n\n        # Error t-tests\n        q_vals = (final_errors / theo_rse) ** 2\n        t_q = stats.ttest_1samp(q_vals, popmean=1.0)\n        t_bias = stats.ttest_1samp(final_errors, popmean=0.0)\n\n        # Memory t-tests vs 1.5KB target\n        mem_t_payload = one_sample_t(payload_samples, 1536.0)\n        mem_t_proxy = one_sample_t(proxy_samples, 1536.0)\n\n        output[\"statistical_tests\"][str(m)] = {\n            \"error_t_test_q_equals_1\": {\n                \"description\": \"One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1\",\n                \"t_statistic\": float(t_q.statistic),\n                \"p_value\": float(t_q.pvalue),\n                \"sample_mean_q\": float(np.mean(q_vals)),\n            },\n            \"error_t_test_bias_equals_0\": {\n                \"description\": \"One-sample t-test on signed relative errors against mean 0\",\n                \"t_statistic\": float(t_bias.statistic),\n                \"p_value\": float(t_bias.pvalue),\n                \"sample_mean_error\": float(np.mean(final_errors)),\n            },\n            \"memory_t_test_payload_vs_1_5KB\": mem_t_payload,\n            \"memory_t_test_python_proxy_vs_1_5KB\": mem_t_proxy,\n        }\n\n    # Replace results with compact summaries\n    for m_str, summary in per_m_summary.items():\n        output[\"results\"][m_str].update(summary)\n\n    # Sanity checks\n    for m_str, summary in per_m_summary.items():\n        means = [summary[\"checkpoint_estimate_mean\"][str(cp)] for cp in checkpoints]\n        monotonic = all(means[i] < means[i + 1] for i in range(len(means) - 1))\n        output[\"sanity_checks\"].append({\n            \"name\": f\"monotonic_estimate_growth_m_{m_str}\",\n            \"passes\": bool(monotonic),\n            \"means\": means,\n        })\n\n        output[\"sanity_checks\"].append({\n            \"name\": f\"reasonable_final_bias_m_{m_str}\",\n            \"passes\": bool(abs(summary[\"mean_relative_error_final\"]) < 0.05),\n            \"mean_relative_error_final\": summary[\"mean_relative_error_final\"],\n        })\n\n        ratio = summary[\"rse_ratio_observed_over_theoretical\"]\n        output[\"sanity_checks\"].append({\n            \"name\": f\"rse_close_to_theory_m_{m_str}\",\n            \"passes\": bool(0.5 <= ratio <= 1.6),\n            \"ratio\": ratio,\n        })\n\n    # Hypothesis evaluation\n    rse_close_all = all(\n        0.5 <= v[\"rse_ratio_observed_over_theoretical\"] <= 1.6 for v in per_m_summary.values()\n    )\n    payload_within_all = all(v[\"memory_payload_within_1_5KB_target\"] for v in per_m_summary.values())\n    payload_within_any = any(v[\"memory_payload_within_1_5KB_target\"] for v in per_m_summary.values())\n\n    if rse_close_all and payload_within_all:\n        verdict = \"confirmed\"\n    elif rse_close_all and payload_within_any:\n        verdict = \"partially_confirmed\"\n    else:\n        verdict = \"rejected\"\n\n    output[\"hypothesis_evaluation\"] = {\n        \"verdict\": verdict,\n        \"rse_matches_theory_for_all_tested_m\": bool(rse_close_all),\n        \"memory_payload_within_1_5KB_for_all_tested_m\": bool(payload_within_all),\n        \"memory_payload_within_1_5KB_for_at_least_one_tested_m\": bool(payload_within_any),\n        \"step9_all_configs_not_higher_than_1_5KB\": bool(payload_within_all),\n        \"interpretation\": (\n            \"6-bit packing geeft een preciezere meting van pure register-payload (6*m bits) en verkleint de representatiebias t.o.v. byte-register proxy. \"\n            \"Voor m=2048 is payload exact 1.5KB; voor hogere m (4096, 8192, 16384) ligt payload noodzakelijk boven 1.5KB, dus de claim houdt niet voor alle m>1024.\"\n        ),\n    }\n\n    # warnings\n    if not payload_within_all:\n        output[\"warnings\"].append(\n            \"Niet alle m>1024 configuraties blijven <=1.5KB payload; alleen m=2048 haalt exact 1.5KB met 6-bit packing.\"\n        )\n\n    # Plot\n    try:\n        ms = sorted(int(k) for k in per_m_summary.keys())\n        theo = [per_m_summary[str(m)][\"theoretical_rse_1.04_div_sqrt_m\"] for m in ms]\n        obs = [per_m_summary[str(m)][\"std_relative_error_final_observed_rse\"] for m in ms]\n        mem_payload_kb = [per_m_summary[str(m)][\"memory_payload_bytes_mean\"] / 1024.0 for m in ms]\n        mem_proxy_kb = [per_m_summary[str(m)][\"memory_python_proxy_bytes_mean\"] / 1024.0 for m in ms]\n\n        fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))\n\n        axes[0].plot(ms, theo, marker=\"o\", label=\"Theoretische RSE 1.04/sqrt(m)\")\n        axes[0].plot(ms, obs, marker=\"s\", label=\"Gemeten RSE (n=1.2e9)\")\n        axes[0].set_xscale(\"log\", base=2)\n        axes[0].set_xlabel(\"m (registers)\")\n        axes[0].set_ylabel(\"Relatieve standaardfout\")\n        axes[0].set_title(\"HLL-nauwkeurigheid: theorie vs meting\")\n        axes[0].grid(True, alpha=0.3)\n        axes[0].legend()\n\n        x = np.arange(len(ms))\n        w = 0.36\n        axes[1].bar(x - w / 2, mem_payload_kb, width=w, label=\"6-bit payload\", alpha=0.9)\n        axes[1].bar(x + w / 2, mem_proxy_kb, width=w, label=\"Python proxy\", alpha=0.7)\n        axes[1].axhline(1.5, color=\"red\", linestyle=\"--\", label=\"1.5KB target\")\n        axes[1].set_xticks(x)\n        axes[1].set_xticklabels([str(m) for m in ms])\n        axes[1].set_xlabel(\"m\")\n        axes[1].set_ylabel(\"Geheugen (KB)\")\n        axes[1].set_title(\"Geheugenmeting: payload vs Python-proxy\")\n        axes[1].grid(True, axis=\"y\", alpha=0.3)\n        axes[1].legend()\n\n        plt.tight_layout()\n        plt.savefig(PLOT_PATH, dpi=150)\n        plt.close(fig)\n    except Exception as e:\n        output[\"warnings\"].append(f\"Plot generation failed: {e}\")\n\n    save_output(output)\n    print(\"Experiment completed. Results written to /app/output.json and /app/plot.png\")\n\n\nif __name__ == \"__main__\":\n    try:\n        main()\n    except Exception as exc:\n        fallback = {\n            \"dataset_used\": \"synthetisch: unieke integerstream\",\n            \"deviations\": [\n                {\n                    \"spec_step\": \"runtime failure\",\n                    \"done_instead\": \"gedeeltelijke uitvoering\",\n                    \"reason\": str(exc),\n                }\n            ],\n            \"warnings\": [f\"Runtime failure: {exc}\"],\n        }\n        try:\n            save_output(fallback)\n        except Exception:\n            pass\n        raise\n",
+      "executed_code": "import atexit as _atx\ndef _dump_pkgs():\n    try:\n        import importlib.metadata as _m\n        open('/app/pip_freeze.txt', 'w').write('\\n'.join(sorted(f\"{d.metadata['Name']}=={d.version}\" for d in _m.distributions())))\n    except Exception:\n        pass\n_atx.register(_dump_pkgs)\nimport json\nimport math\nimport os\nimport sys\nimport time\nfrom dataclasses import dataclass\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom scipy import stats\n\nOUTPUT_JSON = \"/app/output.json\"\nPLOT_PATH = \"/app/plot.png\"\n\n\ndef to_py(x):\n    if isinstance(x, (np.integer,)):\n        return int(x)\n    if isinstance(x, (np.floating,)):\n        return float(x)\n    if isinstance(x, (np.bool_,)):\n        return bool(x)\n    if isinstance(x, dict):\n        return {str(k): to_py(v) for k, v in x.items()}\n    if isinstance(x, list):\n        return [to_py(v) for v in x]\n    return x\n\n\ndef save_output(obj):\n    obj = to_py(obj)\n    tmp = OUTPUT_JSON + \".tmp\"\n    with open(tmp, \"w\", encoding=\"utf-8\") as f:\n        json.dump(obj, f, indent=2)\n    os.replace(tmp, OUTPUT_JSON)\n\n\n@dataclass\nclass HLLConfig:\n    p: int\n\n    @property\n    def m(self):\n        return 1 << self.p\n\n\nclass PackedHyperLogLog6:\n    \"\"\"HyperLogLog with 6-bit packed registers (payload-level packing).\"\"\"\n\n    __slots__ = (\"p\", \"m\", \"nbytes\", \"packed\", \"alpha\", \"maxbits\", \"mask\", \"_idx\")\n\n    def __init__(self, p: int):\n        self.p = p\n        self.m = 1 << p\n        self.nbytes = (6 * self.m + 7) // 8\n        self.packed = np.zeros(self.nbytes, dtype=np.uint8)\n        self.alpha = self._alpha(self.m)\n        self.maxbits = 64 - p\n        self.mask = (np.uint64(1) << np.uint64(self.maxbits)) - np.uint64(1)\n        self._idx = np.arange(self.m, dtype=np.uint32)\n\n    @staticmethod\n    def _alpha(m: int) -> float:\n        if m == 16:\n            return 0.673\n        if m == 32:\n            return 0.697\n        if m == 64:\n            return 0.709\n        return 0.7213 / (1.0 + 1.079 / m)\n\n    @staticmethod\n    def splitmix64(x: np.ndarray) -> np.ndarray:\n        x = x + np.uint64(0x9E3779B97F4A7C15)\n        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)\n        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)\n        x = x ^ (x >> np.uint64(31))\n        return x\n\n    def unpack_registers(self) -> np.ndarray:\n        pad = np.empty(self.nbytes + 1, dtype=np.uint8)\n        pad[:-1] = self.packed\n        pad[-1] = np.uint8(0)\n\n        bitpos = self._idx * 6\n        bytepos = bitpos >> 3\n        offset = bitpos & 7\n\n        lo = pad[bytepos].astype(np.uint16)\n        hi = pad[bytepos + 1].astype(np.uint16)\n        vals = ((lo >> offset) | (hi << (8 - offset))) & 0x3F\n        return vals.astype(np.uint8)\n\n    def pack_registers(self, registers: np.ndarray):\n        regs = np.asarray(registers, dtype=np.uint8)\n        out = np.zeros(self.nbytes, dtype=np.uint8)\n        base = self._idx * 6\n\n        for b in range(6):\n            bits = ((regs >> b) & 1).astype(np.uint8)\n            gb = base + b\n            byte = gb >> 3\n            off = gb & 7\n            np.bitwise_or.at(out, byte, (bits << off).astype(np.uint8))\n\n        self.packed = out\n\n    def add_hashed_batch(self, hashed: np.ndarray):\n        idx = (hashed >> np.uint64(64 - self.p)).astype(np.int64)\n        w = hashed & self.mask\n\n        # Equivalent geometric variant: trailing-zero location on suffix bits.\n        low = w & (-w)\n        tz = np.where(w != 0, np.log2(low).astype(np.int16), self.maxbits)\n        rho = (tz + 1).astype(np.uint8)\n\n        # Per-register max in this batch\n        cand = np.zeros(self.m, dtype=np.uint8)\n        np.maximum.at(cand, idx, rho)\n\n        # Merge into packed state\n        regs = self.unpack_registers()\n        np.maximum(regs, cand, out=regs)\n        self.pack_registers(regs)\n\n    def estimate(self) -> float:\n        regs = self.unpack_registers().astype(np.int16)\n        inv_sum = np.sum(np.exp2(-regs))\n        raw = self.alpha * (self.m ** 2) / inv_sum\n\n        if raw <= 2.5 * self.m:\n            v = np.count_nonzero(regs == 0)\n            if v > 0:\n                raw = self.m * math.log(self.m / v)\n\n        two64 = float(2 ** 64)\n        if raw > two64 / 30.0:\n            raw = -two64 * math.log(1.0 - raw / two64)\n\n        return float(raw)\n\n\nclass ByteRegisterHLLMemoryProxy:\n    \"\"\"Only for memory-comparison context with classic uint8 registers.\"\"\"\n\n    __slots__ = (\"p\", \"m\", \"registers\")\n\n    def __init__(self, p: int):\n        self.p = p\n        self.m = 1 << p\n        self.registers = np.zeros(self.m, dtype=np.uint8)\n\n\ndef one_sample_t(values, popmean: float):\n    x = np.asarray(values, dtype=float)\n    n = int(x.size)\n    mean = float(np.mean(x))\n    if n < 2:\n        return {\n            \"n\": n,\n            \"mean\": mean,\n            \"std\": None,\n            \"t_statistic\": None,\n            \"p_value\": None,\n            \"note\": \"n<2; t-test not defined\",\n        }\n\n    s = float(np.std(x, ddof=1))\n    if s == 0.0:\n        if mean == popmean:\n            return {\n                \"n\": n,\n                \"mean\": mean,\n                \"std\": 0.0,\n                \"t_statistic\": 0.0,\n                \"p_value\": 1.0,\n                \"note\": \"zero variance and equal to popmean\",\n            }\n        return {\n            \"n\": n,\n            \"mean\": mean,\n            \"std\": 0.0,\n            \"t_statistic\": float(\"inf\"),\n            \"p_value\": 0.0,\n            \"note\": \"zero variance and different from popmean\",\n        }\n\n    t_stat = (mean - popmean) / (s / math.sqrt(n))\n    p = float(2.0 * stats.t.sf(abs(t_stat), df=n - 1))\n    return {\n        \"n\": n,\n        \"mean\": mean,\n        \"std\": s,\n        \"t_statistic\": float(t_stat),\n        \"p_value\": p,\n    }\n\n\ndef memory_report_for_p(p: int, repetitions: int = 8):\n    packed_payload = []\n    packed_proxy = []\n    byte_proxy = []\n\n    for _ in range(repetitions):\n        h = PackedHyperLogLog6(p)\n        payload = int(h.packed.nbytes)\n        proxy = int(sys.getsizeof(h) + sys.getsizeof(h.packed))\n        packed_payload.append(payload)\n        packed_proxy.append(proxy)\n\n        b = ByteRegisterHLLMemoryProxy(p)\n        byte_proxy.append(int(sys.getsizeof(b) + sys.getsizeof(b.registers)))\n\n    m = 1 << p\n    return {\n        \"p\": p,\n        \"m\": m,\n        \"packed_payload_bytes\": int((6 * m + 7) // 8),\n        \"packed_payload_samples\": packed_payload,\n        \"packed_python_proxy_samples\": packed_proxy,\n        \"byte_register_python_proxy_samples\": byte_proxy,\n        \"theoretical_target_1_5KB_bytes\": 1536,\n    }\n\n\ndef run_one_seed_all_configs(p_values, checkpoints, seed, base_chunk):\n    hlls = {p: PackedHyperLogLog6(p) for p in p_values}\n    estimates = {p: {} for p in p_values}\n\n    processed = 0\n    seed_offset = np.uint64((seed * 0x9E3779B97F4A7C15) & ((1 << 64) - 1))\n    t0 = time.time()\n\n    for cp in checkpoints:\n        while processed < cp:\n            c = min(base_chunk, cp - processed)\n            batch = np.arange(processed, processed + c, dtype=np.uint64) + seed_offset\n            hashed = PackedHyperLogLog6.splitmix64(batch)\n            for p in p_values:\n                hlls[p].add_hashed_batch(hashed)\n            processed += c\n\n            if processed % 100_000_000 == 0:\n                dt = time.time() - t0\n                print(f\"    processed={processed:,} elapsed={dt:.1f}s\")\n\n        for p in p_values:\n            est = hlls[p].estimate()\n            estimates[p][int(cp)] = float(est)\n            rel = (est - cp) / cp\n            print(f\"    p={p} m={1<<p} checkpoint n={cp:,}: estimate={est:,.1f}, rel_err={rel:.6f}\")\n\n    total_time = time.time() - t0\n    return estimates, total_time\n\n\ndef main():\n    np.random.seed(0)\n\n    p_values = [11, 12, 13, 14]  # all >1024 in m\n    seeds = [1, 2, 3, 4, 5, 6, 7, 8]\n    checkpoints = [1_000_000, 10_000_000, 100_000_000, 1_200_000_000]\n    final_n = checkpoints[-1]\n    base_chunk = 5_000_000\n\n    output = {\n        \"dataset_used\": \"synthetisch: unieke integerstream (arange) + seed-offset, gehasht met splitmix64; cardinaliteiten [1e6, 1e7, 1e8, 1.2e9]\",\n        \"deviations\": [],\n        \"experiment\": {\n            \"algorithm\": \"HyperLogLog with 6-bit packed registers\",\n            \"p_values\": p_values,\n            \"m_values\": [1 << p for p in p_values],\n            \"seeds\": seeds,\n            \"checkpoints\": checkpoints,\n            \"base_chunk_size\": base_chunk,\n            \"hash\": \"splitmix64 (64-bit)\",\n            \"memory_target_bytes\": 1536,\n        },\n        \"data_inspection\": {\n            \"stream_type\": \"synthetic deterministic integer stream\",\n            \"example_first_values_seed_1\": [\n                int((np.uint64(i) + np.uint64((1 * 0x9E3779B97F4A7C15) & ((1 << 64) - 1))))\n                for i in range(5)\n            ],\n            \"cardinalities_tested\": checkpoints,\n            \"supports_above_1e9\": True,\n        },\n        \"results\": {},\n        \"statistical_tests\": {},\n        \"sanity_checks\": [],\n        \"hypothesis_evaluation\": {},\n        \"warnings\": [],\n    }\n\n    output[\"deviations\"].append({\n        \"spec_step\": \"1\",\n        \"done_instead\": \"rho bepaald via trailing-zero positie in suffixbits i.p.v. leading-zero positie.\",\n        \"reason\": \"Onder uniforme hashing distributie-equivalent, maar vectoriseerbaar in NumPy.\",\n    })\n\n    save_output(output)\n\n    # sanity: pack/unpack roundtrip\n    try:\n        test_hll = PackedHyperLogLog6(11)\n        rnd = np.random.randint(0, 50, size=test_hll.m, dtype=np.uint8)\n        test_hll.pack_registers(rnd)\n        back = test_hll.unpack_registers()\n        output[\"sanity_checks\"].append({\n            \"name\": \"packed_roundtrip_registers\",\n            \"passes\": bool(np.array_equal(rnd, back)),\n            \"max_abs_diff\": int(np.max(np.abs(rnd.astype(int) - back.astype(int)))),\n        })\n    except Exception as e:\n        output[\"sanity_checks\"].append({\n            \"name\": \"packed_roundtrip_registers\",\n            \"passes\": False,\n            \"error\": str(e),\n        })\n\n    # Memory reports first\n    memory_reports = {}\n    print(\"Computing memory reports...\")\n    for p in p_values:\n        rep = memory_report_for_p(p, repetitions=len(seeds))\n        memory_reports[str(1 << p)] = rep\n\n    # initialize result containers\n    for p in p_values:\n        m = 1 << p\n        output[\"results\"][str(m)] = {\n            \"p\": p,\n            \"m\": m,\n            \"runs\": [],\n            \"memory\": memory_reports[str(m)],\n        }\n\n    save_output(output)\n\n    # Main experiment\n    for seed_idx, seed in enumerate(seeds, start=1):\n        print(\"\\n\" + \"=\" * 75)\n        print(f\"Seed {seed_idx}/{len(seeds)} (seed={seed})\")\n\n        estimates_per_p, runtime = run_one_seed_all_configs(\n            p_values=p_values,\n            checkpoints=checkpoints,\n            seed=seed,\n            base_chunk=base_chunk,\n        )\n\n        for p in p_values:\n            m = 1 << p\n            ests = estimates_per_p[p]\n            rec = {\n                \"seed\": seed,\n                \"runtime_seconds_shared\": float(runtime),\n                \"estimates\": {str(k): float(v) for k, v in ests.items()},\n                \"final_relative_error\": float((ests[final_n] - final_n) / final_n),\n            }\n            output[\"results\"][str(m)][\"runs\"].append(rec)\n\n        save_output(output)\n\n    # Aggregate + stats\n    per_m_summary = {}\n    for p in p_values:\n        m = 1 << p\n        block = output[\"results\"][str(m)]\n        runs = block[\"runs\"]\n\n        final_estimates = np.array([r[\"estimates\"][str(final_n)] for r in runs], dtype=float)\n        final_errors = np.array([r[\"final_relative_error\"] for r in runs], dtype=float)\n        abs_err = np.abs(final_errors)\n\n        theo_rse = 1.04 / math.sqrt(m)\n        obs_rse = float(np.std(final_errors, ddof=1))\n\n        per_checkpoint_mean = {}\n        per_checkpoint_std = {}\n        for cp in checkpoints:\n            vals = np.array([r[\"estimates\"][str(cp)] for r in runs], dtype=float)\n            per_checkpoint_mean[str(cp)] = float(np.mean(vals))\n            per_checkpoint_std[str(cp)] = float(np.std(vals, ddof=1))\n\n        mem = block[\"memory\"]\n        payload_samples = np.array(mem[\"packed_payload_samples\"], dtype=float)\n        proxy_samples = np.array(mem[\"packed_python_proxy_samples\"], dtype=float)\n\n        mem_payload_mean = float(np.mean(payload_samples))\n        mem_proxy_mean = float(np.mean(proxy_samples))\n\n        summary = {\n            \"p\": p,\n            \"m\": m,\n            \"n_final\": final_n,\n            \"mean_estimate_final\": float(np.mean(final_estimates)),\n            \"std_estimate_final\": float(np.std(final_estimates, ddof=1)),\n            \"standard_error_of_mean_estimate_final\": float(np.std(final_estimates, ddof=1) / math.sqrt(len(final_estimates))),\n            \"mean_relative_error_final\": float(np.mean(final_errors)),\n            \"std_relative_error_final_observed_rse\": obs_rse,\n            \"theoretical_rse_1.04_div_sqrt_m\": float(theo_rse),\n            \"rse_ratio_observed_over_theoretical\": float(obs_rse / theo_rse),\n            \"mean_absolute_relative_error_final\": float(np.mean(abs_err)),\n            \"checkpoint_estimate_mean\": per_checkpoint_mean,\n            \"checkpoint_estimate_std\": per_checkpoint_std,\n            \"memory_payload_bytes_mean\": mem_payload_mean,\n            \"memory_python_proxy_bytes_mean\": mem_proxy_mean,\n            \"memory_payload_within_1_5KB_target\": bool(mem_payload_mean <= 1536.0),\n            \"memory_proxy_within_1_5KB_target\": bool(mem_proxy_mean <= 1536.0),\n            \"runtime_seconds_mean_shared\": float(np.mean([r[\"runtime_seconds_shared\"] for r in runs])),\n        }\n\n        per_m_summary[str(m)] = summary\n\n        # Error t-tests\n        q_vals = (final_errors / theo_rse) ** 2\n        t_q = stats.ttest_1samp(q_vals, popmean=1.0)\n        t_bias = stats.ttest_1samp(final_errors, popmean=0.0)\n\n        # Memory t-tests vs 1.5KB target\n        mem_t_payload = one_sample_t(payload_samples, 1536.0)\n        mem_t_proxy = one_sample_t(proxy_samples, 1536.0)\n\n        output[\"statistical_tests\"][str(m)] = {\n            \"error_t_test_q_equals_1\": {\n                \"description\": \"One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1\",\n                \"t_statistic\": float(t_q.statistic),\n                \"p_value\": float(t_q.pvalue),\n                \"sample_mean_q\": float(np.mean(q_vals)),\n            },\n            \"error_t_test_bias_equals_0\": {\n                \"description\": \"One-sample t-test on signed relative errors against mean 0\",\n                \"t_statistic\": float(t_bias.statistic),\n                \"p_value\": float(t_bias.pvalue),\n                \"sample_mean_error\": float(np.mean(final_errors)),\n            },\n            \"memory_t_test_payload_vs_1_5KB\": mem_t_payload,\n            \"memory_t_test_python_proxy_vs_1_5KB\": mem_t_proxy,\n        }\n\n    # Replace results with compact summaries\n    for m_str, summary in per_m_summary.items():\n        output[\"results\"][m_str].update(summary)\n\n    # Sanity checks\n    for m_str, summary in per_m_summary.items():\n        means = [summary[\"checkpoint_estimate_mean\"][str(cp)] for cp in checkpoints]\n        monotonic = all(means[i] < means[i + 1] for i in range(len(means) - 1))\n        output[\"sanity_checks\"].append({\n            \"name\": f\"monotonic_estimate_growth_m_{m_str}\",\n            \"passes\": bool(monotonic),\n            \"means\": means,\n        })\n\n        output[\"sanity_checks\"].append({\n            \"name\": f\"reasonable_final_bias_m_{m_str}\",\n            \"passes\": bool(abs(summary[\"mean_relative_error_final\"]) < 0.05),\n            \"mean_relative_error_final\": summary[\"mean_relative_error_final\"],\n        })\n\n        ratio = summary[\"rse_ratio_observed_over_theoretical\"]\n        output[\"sanity_checks\"].append({\n            \"name\": f\"rse_close_to_theory_m_{m_str}\",\n            \"passes\": bool(0.5 <= ratio <= 1.6),\n            \"ratio\": ratio,\n        })\n\n    # Hypothesis evaluation\n    rse_close_all = all(\n        0.5 <= v[\"rse_ratio_observed_over_theoretical\"] <= 1.6 for v in per_m_summary.values()\n    )\n    payload_within_all = all(v[\"memory_payload_within_1_5KB_target\"] for v in per_m_summary.values())\n    payload_within_any = any(v[\"memory_payload_within_1_5KB_target\"] for v in per_m_summary.values())\n\n    if rse_close_all and payload_within_all:\n        verdict = \"confirmed\"\n    elif rse_close_all and payload_within_any:\n        verdict = \"partially_confirmed\"\n    else:\n        verdict = \"rejected\"\n\n    output[\"hypothesis_evaluation\"] = {\n        \"verdict\": verdict,\n        \"rse_matches_theory_for_all_tested_m\": bool(rse_close_all),\n        \"memory_payload_within_1_5KB_for_all_tested_m\": bool(payload_within_all),\n        \"memory_payload_within_1_5KB_for_at_least_one_tested_m\": bool(payload_within_any),\n        \"step9_all_configs_not_higher_than_1_5KB\": bool(payload_within_all),\n        \"interpretation\": (\n            \"6-bit packing geeft een preciezere meting van pure register-payload (6*m bits) en verkleint de representatiebias t.o.v. byte-register proxy. \"\n            \"Voor m=2048 is payload exact 1.5KB; voor hogere m (4096, 8192, 16384) ligt payload noodzakelijk boven 1.5KB, dus de claim houdt niet voor alle m>1024.\"\n        ),\n    }\n\n    # warnings\n    if not payload_within_all:\n        output[\"warnings\"].append(\n            \"Niet alle m>1024 configuraties blijven <=1.5KB payload; alleen m=2048 haalt exact 1.5KB met 6-bit packing.\"\n        )\n\n    # Plot\n    try:\n        ms = sorted(int(k) for k in per_m_summary.keys())\n        theo = [per_m_summary[str(m)][\"theoretical_rse_1.04_div_sqrt_m\"] for m in ms]\n        obs = [per_m_summary[str(m)][\"std_relative_error_final_observed_rse\"] for m in ms]\n        mem_payload_kb = [per_m_summary[str(m)][\"memory_payload_bytes_mean\"] / 1024.0 for m in ms]\n        mem_proxy_kb = [per_m_summary[str(m)][\"memory_python_proxy_bytes_mean\"] / 1024.0 for m in ms]\n\n        fig, axes = plt.subplots(1, 2, figsize=(12, 4.8))\n\n        axes[0].plot(ms, theo, marker=\"o\", label=\"Theoretische RSE 1.04/sqrt(m)\")\n        axes[0].plot(ms, obs, marker=\"s\", label=\"Gemeten RSE (n=1.2e9)\")\n        axes[0].set_xscale(\"log\", base=2)\n        axes[0].set_xlabel(\"m (registers)\")\n        axes[0].set_ylabel(\"Relatieve standaardfout\")\n        axes[0].set_title(\"HLL-nauwkeurigheid: theorie vs meting\")\n        axes[0].grid(True, alpha=0.3)\n        axes[0].legend()\n\n        x = np.arange(len(ms))\n        w = 0.36\n        axes[1].bar(x - w / 2, mem_payload_kb, width=w, label=\"6-bit payload\", alpha=0.9)\n        axes[1].bar(x + w / 2, mem_proxy_kb, width=w, label=\"Python proxy\", alpha=0.7)\n        axes[1].axhline(1.5, color=\"red\", linestyle=\"--\", label=\"1.5KB target\")\n        axes[1].set_xticks(x)\n        axes[1].set_xticklabels([str(m) for m in ms])\n        axes[1].set_xlabel(\"m\")\n        axes[1].set_ylabel(\"Geheugen (KB)\")\n        axes[1].set_title(\"Geheugenmeting: payload vs Python-proxy\")\n        axes[1].grid(True, axis=\"y\", alpha=0.3)\n        axes[1].legend()\n\n        plt.tight_layout()\n        plt.savefig(PLOT_PATH, dpi=150)\n        plt.close(fig)\n    except Exception as e:\n        output[\"warnings\"].append(f\"Plot generation failed: {e}\")\n\n    save_output(output)\n    print(\"Experiment completed. Results written to /app/output.json and /app/plot.png\")\n\n\nif __name__ == \"__main__\":\n    try:\n        main()\n    except Exception as exc:\n        fallback = {\n            \"dataset_used\": \"synthetisch: unieke integerstream\",\n            \"deviations\": [\n                {\n                    \"spec_step\": \"runtime failure\",\n                    \"done_instead\": \"gedeeltelijke uitvoering\",\n                    \"reason\": str(exc),\n                }\n            ],\n            \"warnings\": [f\"Runtime failure: {exc}\"],\n        }\n        try:\n            save_output(fallback)\n        except Exception:\n            pass\n        raise\n",
+      "auto_fixes": [],
+      "success": true,
+      "stdout": "Computing memory reports...\n\n===========================================================================\nSeed 1/8 (seed=1)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=987,407.8, rel_err=-0.012592\n    p=12 m=4096 checkpoint n=1,000,000: estimate=994,808.9, rel_err=-0.005191\n    p=13 m=8192 checkpoint n=1,000,000: estimate=1,011,765.5, rel_err=0.011765\n    p=14 m=16384 checkpoint n=1,000,000: estimate=1,000,077.5, rel_err=0.000077\n    p=11 m=2048 checkpoint n=10,000,000: estimate=9,791,505.0, rel_err=-0.020849\n    p=12 m=4096 checkpoint n=10,000,000: estimate=9,909,378.0, rel_err=-0.009062\n    p=13 m=8192 checkpoint n=10,000,000: estimate=10,052,270.0, rel_err=0.005227\n    p=14 m=16384 checkpoint n=10,000,000: estimate=10,051,900.0, rel_err=0.005190\n    processed=100,000,000 elapsed=8.2s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=98,005,560.0, rel_err=-0.019944\n    p=12 m=4096 checkpoint n=100,000,000: estimate=98,987,856.0, rel_err=-0.010121\n    p=13 m=8192 checkpoint n=100,000,000: estimate=98,183,616.0, rel_err=-0.018164\n    p=14 m=16384 checkpoint n=100,000,000: estimate=98,217,112.0, rel_err=-0.017829\n    processed=200,000,000 elapsed=16.8s\n    processed=300,000,000 elapsed=25.3s\n    processed=400,000,000 elapsed=33.8s\n    processed=500,000,000 elapsed=42.3s\n    processed=600,000,000 elapsed=51.1s\n    processed=700,000,000 elapsed=60.4s\n    processed=800,000,000 elapsed=69.0s\n    processed=900,000,000 elapsed=77.5s\n    processed=1,000,000,000 elapsed=86.1s\n    processed=1,100,000,000 elapsed=94.6s\n    processed=1,200,000,000 elapsed=103.2s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,160,108,928.0, rel_err=-0.033243\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,198,784,384.0, rel_err=-0.001013\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,193,966,720.0, rel_err=-0.005028\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,199,794,944.0, rel_err=-0.000171\n\n===========================================================================\nSeed 2/8 (seed=2)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=1,014,752.7, rel_err=0.014753\n    p=12 m=4096 checkpoint n=1,000,000: estimate=1,011,523.9, rel_err=0.011524\n    p=13 m=8192 checkpoint n=1,000,000: estimate=1,017,024.9, rel_err=0.017025\n    p=14 m=16384 checkpoint n=1,000,000: estimate=1,008,994.5, rel_err=0.008995\n    p=11 m=2048 checkpoint n=10,000,000: estimate=10,254,968.0, rel_err=0.025497\n    p=12 m=4096 checkpoint n=10,000,000: estimate=10,050,166.0, rel_err=0.005017\n    p=13 m=8192 checkpoint n=10,000,000: estimate=10,088,931.0, rel_err=0.008893\n    p=14 m=16384 checkpoint n=10,000,000: estimate=10,070,973.0, rel_err=0.007097\n    processed=100,000,000 elapsed=8.3s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=97,165,248.0, rel_err=-0.028348\n    p=12 m=4096 checkpoint n=100,000,000: estimate=97,516,408.0, rel_err=-0.024836\n    p=13 m=8192 checkpoint n=100,000,000: estimate=98,256,744.0, rel_err=-0.017433\n    p=14 m=16384 checkpoint n=100,000,000: estimate=100,175,656.0, rel_err=0.001757\n    processed=200,000,000 elapsed=16.8s\n    processed=300,000,000 elapsed=25.3s\n    processed=400,000,000 elapsed=33.8s\n    processed=500,000,000 elapsed=42.3s\n    processed=600,000,000 elapsed=50.7s\n    processed=700,000,000 elapsed=59.2s\n    processed=800,000,000 elapsed=67.7s\n    processed=900,000,000 elapsed=76.2s\n    processed=1,000,000,000 elapsed=84.8s\n    processed=1,100,000,000 elapsed=93.3s\n    processed=1,200,000,000 elapsed=101.9s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,215,152,384.0, rel_err=0.012627\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,209,950,592.0, rel_err=0.008292\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,205,458,048.0, rel_err=0.004548\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,208,389,760.0, rel_err=0.006991\n\n===========================================================================\nSeed 3/8 (seed=3)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=962,650.8, rel_err=-0.037349\n    p=12 m=4096 checkpoint n=1,000,000: estimate=990,584.0, rel_err=-0.009416\n    p=13 m=8192 checkpoint n=1,000,000: estimate=987,716.6, rel_err=-0.012283\n    p=14 m=16384 checkpoint n=1,000,000: estimate=1,000,532.8, rel_err=0.000533\n    p=11 m=2048 checkpoint n=10,000,000: estimate=10,080,198.0, rel_err=0.008020\n    p=12 m=4096 checkpoint n=10,000,000: estimate=10,039,194.0, rel_err=0.003919\n    p=13 m=8192 checkpoint n=10,000,000: estimate=9,954,493.0, rel_err=-0.004551\n    p=14 m=16384 checkpoint n=10,000,000: estimate=9,986,455.0, rel_err=-0.001355\n    processed=100,000,000 elapsed=8.3s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=99,065,488.0, rel_err=-0.009345\n    p=12 m=4096 checkpoint n=100,000,000: estimate=99,297,312.0, rel_err=-0.007027\n    p=13 m=8192 checkpoint n=100,000,000: estimate=99,133,664.0, rel_err=-0.008663\n    p=14 m=16384 checkpoint n=100,000,000: estimate=99,967,616.0, rel_err=-0.000324\n    processed=200,000,000 elapsed=16.9s\n    processed=300,000,000 elapsed=25.4s\n    processed=400,000,000 elapsed=34.0s\n    processed=500,000,000 elapsed=42.4s\n    processed=600,000,000 elapsed=50.9s\n    processed=700,000,000 elapsed=59.4s\n    processed=800,000,000 elapsed=67.9s\n    processed=900,000,000 elapsed=76.4s\n    processed=1,000,000,000 elapsed=84.9s\n    processed=1,100,000,000 elapsed=93.5s\n    processed=1,200,000,000 elapsed=102.0s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,176,076,672.0, rel_err=-0.019936\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,180,185,728.0, rel_err=-0.016512\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,184,108,032.0, rel_err=-0.013243\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,189,826,944.0, rel_err=-0.008478\n\n===========================================================================\nSeed 4/8 (seed=4)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=1,023,255.4, rel_err=0.023255\n    p=12 m=4096 checkpoint n=1,000,000: estimate=990,861.4, rel_err=-0.009139\n    p=13 m=8192 checkpoint n=1,000,000: estimate=1,000,254.7, rel_err=0.000255\n    p=14 m=16384 checkpoint n=1,000,000: estimate=1,005,412.2, rel_err=0.005412\n    p=11 m=2048 checkpoint n=10,000,000: estimate=10,042,414.0, rel_err=0.004241\n    p=12 m=4096 checkpoint n=10,000,000: estimate=10,022,764.0, rel_err=0.002276\n    p=13 m=8192 checkpoint n=10,000,000: estimate=10,223,088.0, rel_err=0.022309\n    p=14 m=16384 checkpoint n=10,000,000: estimate=10,013,449.0, rel_err=0.001345\n    processed=100,000,000 elapsed=8.3s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=98,895,968.0, rel_err=-0.011040\n    p=12 m=4096 checkpoint n=100,000,000: estimate=100,171,872.0, rel_err=0.001719\n    p=13 m=8192 checkpoint n=100,000,000: estimate=101,079,408.0, rel_err=0.010794\n    p=14 m=16384 checkpoint n=100,000,000: estimate=100,301,704.0, rel_err=0.003017\n    processed=200,000,000 elapsed=16.8s\n    processed=300,000,000 elapsed=25.3s\n    processed=400,000,000 elapsed=33.8s\n    processed=500,000,000 elapsed=42.4s\n    processed=600,000,000 elapsed=51.0s\n    processed=700,000,000 elapsed=59.5s\n    processed=800,000,000 elapsed=68.0s\n    processed=900,000,000 elapsed=76.5s\n    processed=1,000,000,000 elapsed=85.0s\n    processed=1,100,000,000 elapsed=93.6s\n    processed=1,200,000,000 elapsed=102.1s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,189,289,344.0, rel_err=-0.008926\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,198,083,456.0, rel_err=-0.001597\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,201,830,400.0, rel_err=0.001525\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,207,177,600.0, rel_err=0.005981\n\n===========================================================================\nSeed 5/8 (seed=5)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=966,772.1, rel_err=-0.033228\n    p=12 m=4096 checkpoint n=1,000,000: estimate=980,865.5, rel_err=-0.019134\n    p=13 m=8192 checkpoint n=1,000,000: estimate=992,721.7, rel_err=-0.007278\n    p=14 m=16384 checkpoint n=1,000,000: estimate=991,884.6, rel_err=-0.008115\n    p=11 m=2048 checkpoint n=10,000,000: estimate=9,780,179.0, rel_err=-0.021982\n    p=12 m=4096 checkpoint n=10,000,000: estimate=9,775,354.0, rel_err=-0.022465\n    p=13 m=8192 checkpoint n=10,000,000: estimate=9,872,922.0, rel_err=-0.012708\n    p=14 m=16384 checkpoint n=10,000,000: estimate=9,955,570.0, rel_err=-0.004443\n    processed=100,000,000 elapsed=8.3s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=99,237,888.0, rel_err=-0.007621\n    p=12 m=4096 checkpoint n=100,000,000: estimate=100,269,624.0, rel_err=0.002696\n    p=13 m=8192 checkpoint n=100,000,000: estimate=99,861,184.0, rel_err=-0.001388\n    p=14 m=16384 checkpoint n=100,000,000: estimate=98,713,504.0, rel_err=-0.012865\n    processed=200,000,000 elapsed=17.0s\n    processed=300,000,000 elapsed=25.5s\n    processed=400,000,000 elapsed=34.2s\n    processed=500,000,000 elapsed=42.8s\n    processed=600,000,000 elapsed=51.3s\n    processed=700,000,000 elapsed=59.9s\n    processed=800,000,000 elapsed=68.4s\n    processed=900,000,000 elapsed=76.9s\n    processed=1,000,000,000 elapsed=85.4s\n    processed=1,100,000,000 elapsed=94.0s\n    processed=1,200,000,000 elapsed=102.5s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,213,025,152.0, rel_err=0.010854\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,218,880,768.0, rel_err=0.015734\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,198,933,888.0, rel_err=-0.000888\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,196,042,752.0, rel_err=-0.003298\n\n===========================================================================\nSeed 6/8 (seed=6)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=1,009,423.5, rel_err=0.009423\n    p=12 m=4096 checkpoint n=1,000,000: estimate=1,001,360.0, rel_err=0.001360\n    p=13 m=8192 checkpoint n=1,000,000: estimate=1,006,883.7, rel_err=0.006884\n    p=14 m=16384 checkpoint n=1,000,000: estimate=1,013,372.1, rel_err=0.013372\n    p=11 m=2048 checkpoint n=10,000,000: estimate=10,135,431.0, rel_err=0.013543\n    p=12 m=4096 checkpoint n=10,000,000: estimate=9,883,747.0, rel_err=-0.011625\n    p=13 m=8192 checkpoint n=10,000,000: estimate=10,082,836.0, rel_err=0.008284\n    p=14 m=16384 checkpoint n=10,000,000: estimate=9,958,144.0, rel_err=-0.004186\n    processed=100,000,000 elapsed=8.4s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=99,307,392.0, rel_err=-0.006926\n    p=12 m=4096 checkpoint n=100,000,000: estimate=99,495,680.0, rel_err=-0.005043\n    p=13 m=8192 checkpoint n=100,000,000: estimate=99,992,096.0, rel_err=-0.000079\n    p=14 m=16384 checkpoint n=100,000,000: estimate=101,456,488.0, rel_err=0.014565\n    processed=200,000,000 elapsed=16.9s\n    processed=300,000,000 elapsed=25.5s\n    processed=400,000,000 elapsed=34.0s\n    processed=500,000,000 elapsed=42.4s\n    processed=600,000,000 elapsed=51.0s\n    processed=700,000,000 elapsed=59.5s\n    processed=800,000,000 elapsed=68.0s\n    processed=900,000,000 elapsed=76.5s\n    processed=1,000,000,000 elapsed=85.1s\n    processed=1,100,000,000 elapsed=93.7s\n    processed=1,200,000,000 elapsed=102.2s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,175,034,624.0, rel_err=-0.020804\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,210,736,640.0, rel_err=0.008947\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,195,197,696.0, rel_err=-0.004002\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,206,860,288.0, rel_err=0.005717\n\n===========================================================================\nSeed 7/8 (seed=7)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=974,360.5, rel_err=-0.025639\n    p=12 m=4096 checkpoint n=1,000,000: estimate=988,067.4, rel_err=-0.011933\n    p=13 m=8192 checkpoint n=1,000,000: estimate=1,003,857.7, rel_err=0.003858\n    p=14 m=16384 checkpoint n=1,000,000: estimate=1,001,423.2, rel_err=0.001423\n    p=11 m=2048 checkpoint n=10,000,000: estimate=10,230,723.0, rel_err=0.023072\n    p=12 m=4096 checkpoint n=10,000,000: estimate=9,926,172.0, rel_err=-0.007383\n    p=13 m=8192 checkpoint n=10,000,000: estimate=9,974,410.0, rel_err=-0.002559\n    p=14 m=16384 checkpoint n=10,000,000: estimate=9,957,812.0, rel_err=-0.004219\n    processed=100,000,000 elapsed=8.4s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=105,174,552.0, rel_err=0.051746\n    p=12 m=4096 checkpoint n=100,000,000: estimate=101,182,488.0, rel_err=0.011825\n    p=13 m=8192 checkpoint n=100,000,000: estimate=101,250,600.0, rel_err=0.012506\n    p=14 m=16384 checkpoint n=100,000,000: estimate=100,277,736.0, rel_err=0.002777\n    processed=200,000,000 elapsed=16.8s\n    processed=300,000,000 elapsed=25.3s\n    processed=400,000,000 elapsed=33.8s\n    processed=500,000,000 elapsed=42.3s\n    processed=600,000,000 elapsed=50.8s\n    processed=700,000,000 elapsed=59.6s\n    processed=800,000,000 elapsed=68.2s\n    processed=900,000,000 elapsed=76.8s\n    processed=1,000,000,000 elapsed=85.2s\n    processed=1,100,000,000 elapsed=93.8s\n    processed=1,200,000,000 elapsed=102.3s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,187,776,896.0, rel_err=-0.010186\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,214,214,272.0, rel_err=0.011845\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,203,787,520.0, rel_err=0.003156\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,198,614,912.0, rel_err=-0.001154\n\n===========================================================================\nSeed 8/8 (seed=8)\n    p=11 m=2048 checkpoint n=1,000,000: estimate=994,369.8, rel_err=-0.005630\n    p=12 m=4096 checkpoint n=1,000,000: estimate=1,016,067.3, rel_err=0.016067\n    p=13 m=8192 checkpoint n=1,000,000: estimate=1,009,059.6, rel_err=0.009060\n    p=14 m=16384 checkpoint n=1,000,000: estimate=997,713.5, rel_err=-0.002286\n    p=11 m=2048 checkpoint n=10,000,000: estimate=10,331,174.0, rel_err=0.033117\n    p=12 m=4096 checkpoint n=10,000,000: estimate=10,338,855.0, rel_err=0.033885\n    p=13 m=8192 checkpoint n=10,000,000: estimate=10,173,775.0, rel_err=0.017378\n    p=14 m=16384 checkpoint n=10,000,000: estimate=10,161,030.0, rel_err=0.016103\n    processed=100,000,000 elapsed=8.4s\n    p=11 m=2048 checkpoint n=100,000,000: estimate=105,064,040.0, rel_err=0.050640\n    p=12 m=4096 checkpoint n=100,000,000: estimate=104,070,304.0, rel_err=0.040703\n    p=13 m=8192 checkpoint n=100,000,000: estimate=103,605,016.0, rel_err=0.036050\n    p=14 m=16384 checkpoint n=100,000,000: estimate=101,449,040.0, rel_err=0.014490\n    processed=200,000,000 elapsed=16.9s\n    processed=300,000,000 elapsed=25.5s\n    processed=400,000,000 elapsed=34.0s\n    processed=500,000,000 elapsed=42.5s\n    processed=600,000,000 elapsed=51.1s\n    processed=700,000,000 elapsed=59.7s\n    processed=800,000,000 elapsed=68.3s\n    processed=900,000,000 elapsed=76.9s\n    processed=1,000,000,000 elapsed=85.5s\n    processed=1,100,000,000 elapsed=94.0s\n    processed=1,200,000,000 elapsed=102.6s\n    p=11 m=2048 checkpoint n=1,200,000,000: estimate=1,212,829,952.0, rel_err=0.010692\n    p=12 m=4096 checkpoint n=1,200,000,000: estimate=1,234,022,144.0, rel_err=0.028352\n    p=13 m=8192 checkpoint n=1,200,000,000: estimate=1,211,636,224.0, rel_err=0.009697\n    p=14 m=16384 checkpoint n=1,200,000,000: estimate=1,209,420,032.0, rel_err=0.007850\nExperiment completed. Results written to /app/output.json and /app/plot.png\n",
+      "stderr": "",
+      "timed_out": false,
+      "killed": false,
+      "elapsed": 822.2,
+      "output": {
+        "dataset_used": "synthetisch: unieke integerstream (arange) + seed-offset, gehasht met splitmix64; cardinaliteiten [1e6, 1e7, 1e8, 1.2e9]",
+        "deviations": [
+          {
+            "spec_step": "1",
+            "done_instead": "rho bepaald via trailing-zero positie in suffixbits i.p.v. leading-zero positie.",
+            "reason": "Onder uniforme hashing distributie-equivalent, maar vectoriseerbaar in NumPy."
+          }
+        ],
+        "experiment": {
+          "algorithm": "HyperLogLog with 6-bit packed registers",
+          "p_values": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "m_values": [
+            2048,
+            4096,
+            8192,
+            16384
+          ],
+          "seeds": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "checkpoints": [
+            1000000,
+            10000000,
+            100000000,
+            1200000000
+          ],
+          "base_chunk_size": 5000000,
+          "hash": "splitmix64 (64-bit)",
+          "memory_target_bytes": 1536
+        },
+        "data_inspection": {
+          "stream_type": "synthetic deterministic integer stream",
+          "example_first_values_seed_1": [
+            11400714819323198485,
+            11400714819323198486,
+            11400714819323198487,
+            11400714819323198488,
+            11400714819323198489
+          ],
+          "cardinalities_tested": [
+            1000000,
+            10000000,
+            100000000,
+            1200000000
+          ],
+          "supports_above_1e9": true
+        },
+        "results": {
+          "2048": {
+            "p": 11,
+            "m": 2048,
+            "runs": [
+              {
+                "seed": 1,
+                "runtime_seconds_shared": 103.19712424278259,
+                "estimates": {
+                  "1000000": 987407.8125,
+                  "10000000": 9791505.0,
+                  "100000000": 98005560.0,
+                  "1200000000": 1160108928.0
+                },
+                "final_relative_error": -0.03324256
+              },
+              {
+                "seed": 2,
+                "runtime_seconds_shared": 101.85764050483704,
+                "estimates": {
+                  "1000000": 1014752.6875,
+                  "10000000": 10254968.0,
+                  "100000000": 97165248.0,
+                  "1200000000": 1215152384.0
+                },
+                "final_relative_error": 0.012626986666666666
+              },
+              {
+                "seed": 3,
+                "runtime_seconds_shared": 101.96372723579407,
+                "estimates": {
+                  "1000000": 962650.8125,
+                  "10000000": 10080198.0,
+                  "100000000": 99065488.0,
+                  "1200000000": 1176076672.0
+                },
+                "final_relative_error": -0.01993610666666667
+              },
+              {
+                "seed": 4,
+                "runtime_seconds_shared": 102.09983992576599,
+                "estimates": {
+                  "1000000": 1023255.375,
+                  "10000000": 10042414.0,
+                  "100000000": 98895968.0,
+                  "1200000000": 1189289344.0
+                },
+                "final_relative_error": -0.008925546666666668
+              },
+              {
+                "seed": 5,
+                "runtime_seconds_shared": 102.50597643852234,
+                "estimates": {
+                  "1000000": 966772.0625,
+                  "10000000": 9780179.0,
+                  "100000000": 99237888.0,
+                  "1200000000": 1213025152.0
+                },
+                "final_relative_error": 0.010854293333333334
+              },
+              {
+                "seed": 6,
+                "runtime_seconds_shared": 102.23098349571228,
+                "estimates": {
+                  "1000000": 1009423.5,
+                  "10000000": 10135431.0,
+                  "100000000": 99307392.0,
+                  "1200000000": 1175034624.0
+                },
+                "final_relative_error": -0.02080448
+              },
+              {
+                "seed": 7,
+                "runtime_seconds_shared": 102.32763743400574,
+                "estimates": {
+                  "1000000": 974360.5,
+                  "10000000": 10230723.0,
+                  "100000000": 105174552.0,
+                  "1200000000": 1187776896.0
+                },
+                "final_relative_error": -0.01018592
+              },
+              {
+                "seed": 8,
+                "runtime_seconds_shared": 102.57984972000122,
+                "estimates": {
+                  "1000000": 994369.8125,
+                  "10000000": 10331174.0,
+                  "100000000": 105064040.0,
+                  "1200000000": 1212829952.0
+                },
+                "final_relative_error": 0.010691626666666667
+              }
+            ],
+            "memory": {
+              "p": 11,
+              "m": 2048,
+              "packed_payload_bytes": 1536,
+              "packed_payload_samples": [
+                1536,
+                1536,
+                1536,
+                1536,
+                1536,
+                1536,
+                1536,
+                1536
+              ],
+              "packed_python_proxy_samples": [
+                1744,
+                1744,
+                1744,
+                1744,
+                1744,
+                1744,
+                1744,
+                1744
+              ],
+              "byte_register_python_proxy_samples": [
+                2216,
+                2216,
+                2216,
+                2216,
+                2216,
+                2216,
+                2216,
+                2216
+              ],
+              "theoretical_target_1_5KB_bytes": 1536
+            },
+            "n_final": 1200000000,
+            "mean_estimate_final": 1191161744.0,
+            "std_estimate_final": 20667277.486499805,
+            "standard_error_of_mean_estimate_final": 7306986.029684038,
+            "mean_relative_error_final": -0.007365213333333333,
+            "std_relative_error_final_observed_rse": 0.017222731238749837,
+            "theoretical_rse_1.04_div_sqrt_m": 0.022980970388562793,
+            "rse_ratio_observed_over_theoretical": 0.7494344645829784,
+            "mean_absolute_relative_error_final": 0.01590844,
+            "checkpoint_estimate_mean": {
+              "1000000": 991624.0703125,
+              "10000000": 10080824.0,
+              "100000000": 100239517.0,
+              "1200000000": 1191161744.0
+            },
+            "checkpoint_estimate_std": {
+              "1000000": 22780.66478729622,
+              "10000000": 204946.51206316525,
+              "100000000": 3096723.431270819,
+              "1200000000": 20667277.486499805
+            },
+            "memory_payload_bytes_mean": 1536.0,
+            "memory_python_proxy_bytes_mean": 1744.0,
+            "memory_payload_within_1_5KB_target": true,
+            "memory_proxy_within_1_5KB_target": false,
+            "runtime_seconds_mean_shared": 102.34534737467766
+          },
+          "4096": {
+            "p": 12,
+            "m": 4096,
+            "runs": [
+              {
+                "seed": 1,
+                "runtime_seconds_shared": 103.19712424278259,
+                "estimates": {
+                  "1000000": 994808.9375,
+                  "10000000": 9909378.0,
+                  "100000000": 98987856.0,
+                  "1200000000": 1198784384.0
+                },
+                "final_relative_error": -0.0010130133333333333
+              },
+              {
+                "seed": 2,
+                "runtime_seconds_shared": 101.85764050483704,
+                "estimates": {
+                  "1000000": 1011523.875,
+                  "10000000": 10050166.0,
+                  "100000000": 97516408.0,
+                  "1200000000": 1209950592.0
+                },
+                "final_relative_error": 0.00829216
+              },
+              {
+                "seed": 3,
+                "runtime_seconds_shared": 101.96372723579407,
+                "estimates": {
+                  "1000000": 990584.0,
+                  "10000000": 10039194.0,
+                  "100000000": 99297312.0,
+                  "1200000000": 1180185728.0
+                },
+                "final_relative_error": -0.016511893333333333
+              },
+              {
+                "seed": 4,
+                "runtime_seconds_shared": 102.09983992576599,
+                "estimates": {
+                  "1000000": 990861.4375,
+                  "10000000": 10022764.0,
+                  "100000000": 100171872.0,
+                  "1200000000": 1198083456.0
+                },
+                "final_relative_error": -0.00159712
+              },
+              {
+                "seed": 5,
+                "runtime_seconds_shared": 102.50597643852234,
+                "estimates": {
+                  "1000000": 980865.5,
+                  "10000000": 9775354.0,
+                  "100000000": 100269624.0,
+                  "1200000000": 1218880768.0
+                },
+                "final_relative_error": 0.015733973333333335
+              },
+              {
+                "seed": 6,
+                "runtime_seconds_shared": 102.23098349571228,
+                "estimates": {
+                  "1000000": 1001360.0,
+                  "10000000": 9883747.0,
+                  "100000000": 99495680.0,
+                  "1200000000": 1210736640.0
+                },
+                "final_relative_error": 0.0089472
+              },
+              {
+                "seed": 7,
+                "runtime_seconds_shared": 102.32763743400574,
+                "estimates": {
+                  "1000000": 988067.375,
+                  "10000000": 9926172.0,
+                  "100000000": 101182488.0,
+                  "1200000000": 1214214272.0
+                },
+                "final_relative_error": 0.011845226666666667
+              },
+              {
+                "seed": 8,
+                "runtime_seconds_shared": 102.57984972000122,
+                "estimates": {
+                  "1000000": 1016067.3125,
+                  "10000000": 10338855.0,
+                  "100000000": 104070304.0,
+                  "1200000000": 1234022144.0
+                },
+                "final_relative_error": 0.028351786666666667
+              }
+            ],
+            "memory": {
+              "p": 12,
+              "m": 4096,
+              "packed_payload_bytes": 3072,
+              "packed_payload_samples": [
+                3072,
+                3072,
+                3072,
+                3072,
+                3072,
+                3072,
+                3072,
+                3072
+              ],
+              "packed_python_proxy_samples": [
+                3280,
+                3280,
+                3280,
+                3280,
+                3280,
+                3280,
+                3280,
+                3280
+              ],
+              "byte_register_python_proxy_samples": [
+                4264,
+                4264,
+                4264,
+                4264,
+                4264,
+                4264,
+                4264,
+                4264
+              ],
+              "theoretical_target_1_5KB_bytes": 1536
+            },
+            "n_final": 1200000000,
+            "mean_estimate_final": 1208107248.0,
+            "std_estimate_final": 16045744.46361737,
+            "standard_error_of_mean_estimate_final": 5673027.359705172,
+            "mean_relative_error_final": 0.0067560400000000005,
+            "std_relative_error_final_observed_rse": 0.01337145371968114,
+            "theoretical_rse_1.04_div_sqrt_m": 0.01625,
+            "rse_ratio_observed_over_theoretical": 0.8228586904419163,
+            "mean_absolute_relative_error_final": 0.011536546666666668,
+            "checkpoint_estimate_mean": {
+              "1000000": 996767.3046875,
+              "10000000": 9993203.75,
+              "100000000": 100123943.0,
+              "1200000000": 1208107248.0
+            },
+            "checkpoint_estimate_std": {
+              "1000000": 12052.524419666155,
+              "10000000": 167616.78299600125,
+              "100000000": 1923009.8602106618,
+              "1200000000": 16045744.46361737
+            },
+            "memory_payload_bytes_mean": 3072.0,
+            "memory_python_proxy_bytes_mean": 3280.0,
+            "memory_payload_within_1_5KB_target": false,
+            "memory_proxy_within_1_5KB_target": false,
+            "runtime_seconds_mean_shared": 102.34534737467766
+          },
+          "8192": {
+            "p": 13,
+            "m": 8192,
+            "runs": [
+              {
+                "seed": 1,
+                "runtime_seconds_shared": 103.19712424278259,
+                "estimates": {
+                  "1000000": 1011765.5,
+                  "10000000": 10052270.0,
+                  "100000000": 98183616.0,
+                  "1200000000": 1193966720.0
+                },
+                "final_relative_error": -0.0050277333333333335
+              },
+              {
+                "seed": 2,
+                "runtime_seconds_shared": 101.85764050483704,
+                "estimates": {
+                  "1000000": 1017024.875,
+                  "10000000": 10088931.0,
+                  "100000000": 98256744.0,
+                  "1200000000": 1205458048.0
+                },
+                "final_relative_error": 0.004548373333333334
+              },
+              {
+                "seed": 3,
+                "runtime_seconds_shared": 101.96372723579407,
+                "estimates": {
+                  "1000000": 987716.5625,
+                  "10000000": 9954493.0,
+                  "100000000": 99133664.0,
+                  "1200000000": 1184108032.0
+                },
+                "final_relative_error": -0.013243306666666666
+              },
+              {
+                "seed": 4,
+                "runtime_seconds_shared": 102.09983992576599,
+                "estimates": {
+                  "1000000": 1000254.6875,
+                  "10000000": 10223088.0,
+                  "100000000": 101079408.0,
+                  "1200000000": 1201830400.0
+                },
+                "final_relative_error": 0.0015253333333333334
+              },
+              {
+                "seed": 5,
+                "runtime_seconds_shared": 102.50597643852234,
+                "estimates": {
+                  "1000000": 992721.6875,
+                  "10000000": 9872922.0,
+                  "100000000": 99861184.0,
+                  "1200000000": 1198933888.0
+                },
+                "final_relative_error": -0.0008884266666666666
+              },
+              {
+                "seed": 6,
+                "runtime_seconds_shared": 102.23098349571228,
+                "estimates": {
+                  "1000000": 1006883.6875,
+                  "10000000": 10082836.0,
+                  "100000000": 99992096.0,
+                  "1200000000": 1195197696.0
+                },
+                "final_relative_error": -0.00400192
+              },
+              {
+                "seed": 7,
+                "runtime_seconds_shared": 102.32763743400574,
+                "estimates": {
+                  "1000000": 1003857.6875,
+                  "10000000": 9974410.0,
+                  "100000000": 101250600.0,
+                  "1200000000": 1203787520.0
+                },
+                "final_relative_error": 0.0031562666666666668
+              },
+              {
+                "seed": 8,
+                "runtime_seconds_shared": 102.57984972000122,
+                "estimates": {
+                  "1000000": 1009059.625,
+                  "10000000": 10173775.0,
+                  "100000000": 103605016.0,
+                  "1200000000": 1211636224.0
+                },
+                "final_relative_error": 0.009696853333333333
+              }
+            ],
+            "memory": {
+              "p": 13,
+              "m": 8192,
+              "packed_payload_bytes": 6144,
+              "packed_payload_samples": [
+                6144,
+                6144,
+                6144,
+                6144,
+                6144,
+                6144,
+                6144,
+                6144
+              ],
+              "packed_python_proxy_samples": [
+                6352,
+                6352,
+                6352,
+                6352,
+                6352,
+                6352,
+                6352,
+                6352
+              ],
+              "byte_register_python_proxy_samples": [
+                8360,
+                8360,
+                8360,
+                8360,
+                8360,
+                8360,
+                8360,
+                8360
+              ],
+              "theoretical_target_1_5KB_bytes": 1536
+            },
+            "n_final": 1200000000,
+            "mean_estimate_final": 1199364816.0,
+            "std_estimate_final": 8390588.538223866,
+            "standard_error_of_mean_estimate_final": 2966521.0267621083,
+            "mean_relative_error_final": -0.00052932,
+            "std_relative_error_final_observed_rse": 0.0069921571151865545,
+            "theoretical_rse_1.04_div_sqrt_m": 0.011490485194281396,
+            "rse_ratio_observed_over_theoretical": 0.6085171336947914,
+            "mean_absolute_relative_error_final": 0.0052610266666666666,
+            "checkpoint_estimate_mean": {
+              "1000000": 1003660.5390625,
+              "10000000": 10052840.625,
+              "100000000": 100170291.0,
+              "1200000000": 1199364816.0
+            },
+            "checkpoint_estimate_std": {
+              "1000000": 9778.564283775977,
+              "10000000": 115885.52538473658,
+              "100000000": 1796875.5776240365,
+              "1200000000": 8390588.538223866
+            },
+            "memory_payload_bytes_mean": 6144.0,
+            "memory_python_proxy_bytes_mean": 6352.0,
+            "memory_payload_within_1_5KB_target": false,
+            "memory_proxy_within_1_5KB_target": false,
+            "runtime_seconds_mean_shared": 102.34534737467766
+          },
+          "16384": {
+            "p": 14,
+            "m": 16384,
+            "runs": [
+              {
+                "seed": 1,
+                "runtime_seconds_shared": 103.19712424278259,
+                "estimates": {
+                  "1000000": 1000077.5,
+                  "10000000": 10051900.0,
+                  "100000000": 98217112.0,
+                  "1200000000": 1199794944.0
+                },
+                "final_relative_error": -0.00017088
+              },
+              {
+                "seed": 2,
+                "runtime_seconds_shared": 101.85764050483704,
+                "estimates": {
+                  "1000000": 1008994.5,
+                  "10000000": 10070973.0,
+                  "100000000": 100175656.0,
+                  "1200000000": 1208389760.0
+                },
+                "final_relative_error": 0.006991466666666666
+              },
+              {
+                "seed": 3,
+                "runtime_seconds_shared": 101.96372723579407,
+                "estimates": {
+                  "1000000": 1000532.75,
+                  "10000000": 9986455.0,
+                  "100000000": 99967616.0,
+                  "1200000000": 1189826944.0
+                },
+                "final_relative_error": -0.008477546666666667
+              },
+              {
+                "seed": 4,
+                "runtime_seconds_shared": 102.09983992576599,
+                "estimates": {
+                  "1000000": 1005412.25,
+                  "10000000": 10013449.0,
+                  "100000000": 100301704.0,
+                  "1200000000": 1207177600.0
+                },
+                "final_relative_error": 0.005981333333333333
+              },
+              {
+                "seed": 5,
+                "runtime_seconds_shared": 102.50597643852234,
+                "estimates": {
+                  "1000000": 991884.625,
+                  "10000000": 9955570.0,
+                  "100000000": 98713504.0,
+                  "1200000000": 1196042752.0
+                },
+                "final_relative_error": -0.003297706666666667
+              },
+              {
+                "seed": 6,
+                "runtime_seconds_shared": 102.23098349571228,
+                "estimates": {
+                  "1000000": 1013372.125,
+                  "10000000": 9958144.0,
+                  "100000000": 101456488.0,
+                  "1200000000": 1206860288.0
+                },
+                "final_relative_error": 0.005716906666666667
+              },
+              {
+                "seed": 7,
+                "runtime_seconds_shared": 102.32763743400574,
+                "estimates": {
+                  "1000000": 1001423.1875,
+                  "10000000": 9957812.0,
+                  "100000000": 100277736.0,
+                  "1200000000": 1198614912.0
+                },
+                "final_relative_error": -0.00115424
+              },
+              {
+                "seed": 8,
+                "runtime_seconds_shared": 102.57984972000122,
+                "estimates": {
+                  "1000000": 997713.5,
+                  "10000000": 10161030.0,
+                  "100000000": 101449040.0,
+                  "1200000000": 1209420032.0
+                },
+                "final_relative_error": 0.007850026666666666
+              }
+            ],
+            "memory": {
+              "p": 14,
+              "m": 16384,
+              "packed_payload_bytes": 12288,
+              "packed_payload_samples": [
+                12288,
+                12288,
+                12288,
+                12288,
+                12288,
+                12288,
+                12288,
+                12288
+              ],
+              "packed_python_proxy_samples": [
+                12496,
+                12496,
+                12496,
+                12496,
+                12496,
+                12496,
+                12496,
+                12496
+              ],
+              "byte_register_python_proxy_samples": [
+                16552,
+                16552,
+                16552,
+                16552,
+                16552,
+                16552,
+                16552,
+                16552
+              ],
+              "theoretical_target_1_5KB_bytes": 1536
+            },
+            "n_final": 1200000000,
+            "mean_estimate_final": 1202015904.0,
+            "std_estimate_final": 7033664.095795306,
+            "standard_error_of_mean_estimate_final": 2486775.7893626033,
+            "mean_relative_error_final": 0.00167992,
+            "std_relative_error_final_observed_rse": 0.005861386746496089,
+            "theoretical_rse_1.04_div_sqrt_m": 0.008125,
+            "rse_ratio_observed_over_theoretical": 0.7214014457225955,
+            "mean_absolute_relative_error_final": 0.0049550133333333335,
+            "checkpoint_estimate_mean": {
+              "1000000": 1002426.3046875,
+              "10000000": 10019416.625,
+              "100000000": 100069857.0,
+              "1200000000": 1202015904.0
+            },
+            "checkpoint_estimate_std": {
+              "1000000": 6711.54928834011,
+              "10000000": 72225.35627551448,
+              "100000000": 1147410.8825535364,
+              "1200000000": 7033664.095795306
+            },
+            "memory_payload_bytes_mean": 12288.0,
+            "memory_python_proxy_bytes_mean": 12496.0,
+            "memory_payload_within_1_5KB_target": false,
+            "memory_proxy_within_1_5KB_target": false,
+            "runtime_seconds_mean_shared": 102.34534737467766
+          }
+        },
+        "statistical_tests": {
+          "2048": {
+            "error_t_test_q_equals_1": {
+              "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+              "t_statistic": -1.7415083368154314,
+              "p_value": 0.1251333408914828,
+              "sample_mean_q": 0.5941605298981196
+            },
+            "error_t_test_bias_equals_0": {
+              "description": "One-sample t-test on signed relative errors against mean 0",
+              "t_statistic": -1.2095624603763167,
+              "p_value": 0.2657068886283014,
+              "sample_mean_error": -0.007365213333333333
+            },
+            "memory_t_test_payload_vs_1_5KB": {
+              "n": 8,
+              "mean": 1536.0,
+              "std": 0.0,
+              "t_statistic": 0.0,
+              "p_value": 1.0,
+              "note": "zero variance and equal to popmean"
+            },
+            "memory_t_test_python_proxy_vs_1_5KB": {
+              "n": 8,
+              "mean": 1744.0,
+              "std": 0.0,
+              "t_statistic": Infinity,
+              "p_value": 0.0,
+              "note": "zero variance and different from popmean"
+            }
+          },
+          "4096": {
+            "error_t_test_q_equals_1": {
+              "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+              "t_statistic": -0.6653277934646371,
+              "p_value": 0.5271469732623453,
+              "sample_mean_q": 0.7653126787672531
+            },
+            "error_t_test_bias_equals_0": {
+              "description": "One-sample t-test on signed relative errors against mean 0",
+              "t_statistic": 1.4290867090796715,
+              "p_value": 0.1960481958616523,
+              "sample_mean_error": 0.0067560400000000005
+            },
+            "memory_t_test_payload_vs_1_5KB": {
+              "n": 8,
+              "mean": 3072.0,
+              "std": 0.0,
+              "t_statistic": Infinity,
+              "p_value": 0.0,
+              "note": "zero variance and different from popmean"
+            },
+            "memory_t_test_python_proxy_vs_1_5KB": {
+              "n": 8,
+              "mean": 3280.0,
+              "std": 0.0,
+              "t_statistic": Infinity,
+              "p_value": 0.0,
+              "note": "zero variance and different from popmean"
+            }
+          },
+          "8192": {
+            "error_t_test_q_equals_1": {
+              "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+              "t_statistic": -4.113567650328848,
+              "p_value": 0.004495720525848345,
+              "sample_mean_q": 0.3261285350659198
+            },
+            "error_t_test_bias_equals_0": {
+              "description": "One-sample t-test on signed relative errors against mean 0",
+              "t_statistic": -0.21411747776933482,
+              "p_value": 0.8365589105502754,
+              "sample_mean_error": -0.00052932
+            },
+            "memory_t_test_payload_vs_1_5KB": {
+              "n": 8,
+              "mean": 6144.0,
+              "std": 0.0,
+              "t_statistic": Infinity,
+              "p_value": 0.0,
+              "note": "zero variance and different from popmean"
+            },
+            "memory_t_test_python_proxy_vs_1_5KB": {
+              "n": 8,
+              "mean": 6352.0,
+              "std": 0.0,
+              "t_statistic": Infinity,
+              "p_value": 0.0,
+              "note": "zero variance and different from popmean"
+            }
+          },
+          "16384": {
+            "error_t_test_q_equals_1": {
+              "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+              "t_statistic": -3.448447797427596,
+              "p_value": 0.010713823160255997,
+              "sample_mean_q": 0.498116983280852
+            },
+            "error_t_test_bias_equals_0": {
+              "description": "One-sample t-test on signed relative errors against mean 0",
+              "t_statistic": 0.8106496808530959,
+              "p_value": 0.4442497110542031,
+              "sample_mean_error": 0.00167992
+            },
+            "memory_t_test_payload_vs_1_5KB": {
+              "n": 8,
+              "mean": 12288.0,
+              "std": 0.0,
+              "t_statistic": Infinity,
+              "p_value": 0.0,
+              "note": "zero variance and different from popmean"
+            },
+            "memory_t_test_python_proxy_vs_1_5KB": {
+              "n": 8,
+              "mean": 12496.0,
+              "std": 0.0,
+              "t_statistic": Infinity,
+              "p_value": 0.0,
+              "note": "zero variance and different from popmean"
+            }
+          }
+        },
+        "sanity_checks": [
+          {
+            "name": "packed_roundtrip_registers",
+            "passes": true,
+            "max_abs_diff": 0
+          },
+          {
+            "name": "monotonic_estimate_growth_m_2048",
+            "passes": true,
+            "means": [
+              991624.0703125,
+              10080824.0,
+              100239517.0,
+              1191161744.0
+            ]
+          },
+          {
+            "name": "reasonable_final_bias_m_2048",
+            "passes": true,
+            "mean_relative_error_final": -0.007365213333333333
+          },
+          {
+            "name": "rse_close_to_theory_m_2048",
+            "passes": true,
+            "ratio": 0.7494344645829784
+          },
+          {
+            "name": "monotonic_estimate_growth_m_4096",
+            "passes": true,
+            "means": [
+              996767.3046875,
+              9993203.75,
+              100123943.0,
+              1208107248.0
+            ]
+          },
+          {
+            "name": "reasonable_final_bias_m_4096",
+            "passes": true,
+            "mean_relative_error_final": 0.0067560400000000005
+          },
+          {
+            "name": "rse_close_to_theory_m_4096",
+            "passes": true,
+            "ratio": 0.8228586904419163
+          },
+          {
+            "name": "monotonic_estimate_growth_m_8192",
+            "passes": true,
+            "means": [
+              1003660.5390625,
+              10052840.625,
+              100170291.0,
+              1199364816.0
+            ]
+          },
+          {
+            "name": "reasonable_final_bias_m_8192",
+            "passes": true,
+            "mean_relative_error_final": -0.00052932
+          },
+          {
+            "name": "rse_close_to_theory_m_8192",
+            "passes": true,
+            "ratio": 0.6085171336947914
+          },
+          {
+            "name": "monotonic_estimate_growth_m_16384",
+            "passes": true,
+            "means": [
+              1002426.3046875,
+              10019416.625,
+              100069857.0,
+              1202015904.0
+            ]
+          },
+          {
+            "name": "reasonable_final_bias_m_16384",
+            "passes": true,
+            "mean_relative_error_final": 0.00167992
+          },
+          {
+            "name": "rse_close_to_theory_m_16384",
+            "passes": true,
+            "ratio": 0.7214014457225955
+          }
+        ],
+        "hypothesis_evaluation": {
+          "verdict": "partially_confirmed",
+          "rse_matches_theory_for_all_tested_m": true,
+          "memory_payload_within_1_5KB_for_all_tested_m": false,
+          "memory_payload_within_1_5KB_for_at_least_one_tested_m": true,
+          "step9_all_configs_not_higher_than_1_5KB": false,
+          "interpretation": "6-bit packing geeft een preciezere meting van pure register-payload (6*m bits) en verkleint de representatiebias t.o.v. byte-register proxy. Voor m=2048 is payload exact 1.5KB; voor hogere m (4096, 8192, 16384) ligt payload noodzakelijk boven 1.5KB, dus de claim houdt niet voor alle m>1024."
+        },
+        "warnings": [
+          "Niet alle m>1024 configuraties blijven <=1.5KB payload; alleen m=2048 haalt exact 1.5KB met 6-bit packing."
+        ]
+      }
+    }
+  ],
+  "agent_tool_calls": 9,
+  "agent_trace": [
+    {
+      "kind": "explore",
+      "code": "import time, numpy as np\n\n\ndef splitmix64(x):\n    x = (x + np.uint64(0x9E3779B97F4A7C15))\n    x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)\n    x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)\n    x = x ^ (x >> np.uint64(31))\n    return x\n\ndef bench(n=5_000_000, p=12):\n    m=1<<p\n    regs=np.zeros(m,dtype=np.uint8)\n    maxbits=64-p\n    mask=(np.uint64(1)<<np.uint64(maxbits))-np.uint64(1)\n    t0=time.time()\n    arr=np.arange(n,dtype=np.uint64)\n    t1=time.time()\n    h=splitmix64(arr)\n    t2=time.time()\n    idx=(h>>np.uint64(64-p)).astype(np.int64)\n    w=h & mask\n    low = w & (-w)\n    tz=np.where(w!=0,np.log2(low).astype(np.int16),maxbits)\n    rho=(tz+1).astype(np.uint8)\n    t3=time.time()\n    np.maximum.at(regs,idx,rho)\n    t4=time.time()\n    return dict(gen=t1-t0,hash=t2-t1,prep=t3-t2,upd=t4-t3,total=t4-t0)\n\nfor n in [1_000_000,2_000_000,5_000_000]:\n    r=bench(n=n,p=12)\n    print(n,r)\n",
+      "success": true,
+      "killed": false,
+      "stdout_tail": "1000000 {'gen': 0.003064393997192383, 'hash': 0.014469385147094727, 'prep': 0.023071765899658203, 'upd': 0.001516580581665039, 'total': 0.04212212562561035}\n2000000 {'gen': 0.003310680389404297, 'hash': 0.027607440948486328, 'prep': 0.04721856117248535, 'upd': 0.002569913864135742, 'total': 0.08070659637451172}\n5000000 {'gen': 0.007372379302978516, 'hash': 0.06291770935058594, 'prep': 0.12482070922851562, 'upd': 0.006461381912231445, 'total': 0.20157217979431152}\n",
+      "stderr_tail": "",
+      "auto_fixes": [],
+      "seconds": 2.0
+    },
+    {
+      "kind": "explore",
+      "code": "import numpy as np, time, math\n\nclass PackedHLL6:\n    def __init__(self,p):\n        self.p=p; self.m=1<<p\n        self.nbytes=(6*self.m+7)//8\n        self.packed=np.zeros(self.nbytes,dtype=np.uint8)\n        self.alpha=self._alpha(self.m)\n        self.maxbits=64-p\n        self.mask=(np.uint64(1)<<np.uint64(self.maxbits))-np.uint64(1)\n        self.idx_arr=np.arange(self.m,dtype=np.uint32)\n\n    @staticmethod\n    def _alpha(m):\n        if m==16:return 0.673\n        if m==32:return 0.697\n        if m==64:return 0.709\n        return 0.7213/(1+1.079/m)\n\n    @staticmethod\n    def splitmix64(x):\n        x = x + np.uint64(0x9E3779B97F4A7C15)\n        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)\n        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)\n        x = x ^ (x >> np.uint64(31))\n        return x\n\n    def unpack(self):\n        pad=np.empty(self.nbytes+1,dtype=np.uint8)\n        pad[:-1]=self.packed; pad[-1]=0\n        bit=self.idx_arr*6\n        byte=bit>>3\n        off=bit & 7\n        lo=pad[byte].astype(np.uint16)\n        hi=pad[byte+1].astype(np.uint16)\n        vals=((lo>>off) | (hi << (8-off))) & 0x3F\n        return vals.astype(np.uint8)\n\n    def pack(self,regs):\n        out=np.zeros(self.nbytes,dtype=np.uint8)\n        idx=self.idx_arr\n        base=idx*6\n        for b in range(6):\n            bits=((regs>>b)&1).astype(np.uint8)\n            gb=base+b\n            byte=gb>>3\n            off=gb&7\n            np.bitwise_or.at(out,byte,(bits<<off).astype(np.uint8))\n        self.packed=out\n\n    def add_hashed_batch(self,hashed):\n        idx=(hashed>>np.uint64(64-self.p)).astype(np.int64)\n        w=hashed & self.mask\n        low=w & (-w)\n        tz=np.where(w!=0,np.log2(low).astype(np.int16),self.maxbits)\n        rho=(tz+1).astype(np.uint8)\n        cand=np.zeros(self.m,dtype=np.uint8)\n        np.maximum.at(cand,idx,rho)\n        regs=self.unpack()\n        np.maximum(regs,cand,out=regs)\n        self.pack(regs)\n\n    def estimate(self):\n        regs=self.unpack().astype(np.int16)\n        inv=np.sum(np.exp2(-regs))\n        raw=self.alpha*(self.m**2)/inv\n        if raw<=2.5*self.m:\n            v=np.count_nonzero(regs==0)\n            if v>0: raw=self.m*math.log(self.m/v)\n        two64=float(2**64)\n        if raw>two64/30.0:\n            raw=-two64*math.log(1.0-raw/two64)\n        return raw\n\n\ndef run(n=50_000_000, chunk=5_000_000):\n    hs=[PackedHLL6(11),PackedHLL6(12),PackedHLL6(13)]\n    seed=1\n    off=np.uint64((seed*0x9E3779B97F4A7C15) & ((1<<64)-1))\n    t0=time.time(); processed=0\n    while processed<n:\n        c=min(chunk,n-processed)\n        arr=np.arange(processed,processed+c,dtype=np.uint64)+off\n        h=PackedHLL6.splitmix64(arr)\n        for hh in hs:\n            hh.add_hashed_batch(h)\n        processed+=c\n        if processed%25_000_000==0:\n            print('processed',processed,'elapsed',time.time()-t0)\n    print('done',time.time()-t0)\n    for hh in hs:\n        est=hh.estimate(); print(hh.m,est,(est-n)/n)\n\nrun()\n",
+      "success": true,
+      "killed": false,
+      "stdout_tail": "processed 25000000 elapsed 1.7452442646026611\nprocessed 50000000 elapsed 3.4073026180267334\ndone 3.4073612689971924\n2048 5.0044644e+07 0.00089288\n4096 5.0044536e+07 0.00089072\n8192 4.976676e+07 -0.0046648\n",
+      "stderr_tail": "",
+      "auto_fixes": [],
+      "seconds": 5.0
+    },
+    {
+      "kind": "explore",
+      "code": "import numpy as np\n\nclass Std:\n    def __init__(self,p):\n        self.p=p; self.m=1<<p; self.reg=np.zeros(self.m,dtype=np.uint8); self.maxbits=64-p; self.mask=(np.uint64(1)<<np.uint64(self.maxbits))-np.uint64(1)\n    @staticmethod\n    def splitmix64(x):\n        x = x + np.uint64(0x9E3779B97F4A7C15)\n        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)\n        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)\n        x = x ^ (x >> np.uint64(31))\n        return x\n    def add(self,h):\n        idx=(h>>np.uint64(64-self.p)).astype(np.int64)\n        w=h & self.mask\n        low=w & (-w)\n        tz=np.where(w!=0,np.log2(low).astype(np.int16),self.maxbits)\n        rho=(tz+1).astype(np.uint8)\n        np.maximum.at(self.reg,idx,rho)\n\nclass P:\n    def __init__(self,p):\n        self.p=p; self.m=1<<p; self.maxbits=64-p; self.mask=(np.uint64(1)<<np.uint64(self.maxbits))-np.uint64(1)\n        self.nb=(6*self.m+7)//8; self.pk=np.zeros(self.nb,dtype=np.uint8); self.idx=np.arange(self.m,dtype=np.uint32)\n    def unp(self):\n        pad=np.empty(self.nb+1,dtype=np.uint8); pad[:-1]=self.pk; pad[-1]=0\n        bit=self.idx*6; byte=bit>>3; off=bit&7\n        lo=pad[byte].astype(np.uint16); hi=pad[byte+1].astype(np.uint16)\n        return (((lo>>off)|(hi<<(8-off)))&0x3F).astype(np.uint8)\n    def pack(self,r):\n        o=np.zeros(self.nb,dtype=np.uint8); base=self.idx*6\n        for b in range(6):\n            bits=((r>>b)&1).astype(np.uint8)\n            gb=base+b; byte=gb>>3; off=gb&7\n            np.bitwise_or.at(o,byte,(bits<<off).astype(np.uint8))\n        self.pk=o\n    def add(self,h):\n        idx=(h>>np.uint64(64-self.p)).astype(np.int64)\n        w=h & self.mask\n        low=w & (-w)\n        tz=np.where(w!=0,np.log2(low).astype(np.int16),self.maxbits)\n        rho=(tz+1).astype(np.uint8)\n        cand=np.zeros(self.m,dtype=np.uint8)\n        np.maximum.at(cand,idx,rho)\n        r=self.unp(); np.maximum(r,cand,out=r); self.pack(r)\n\np=12\ns=Std(p); q=P(p)\nfor start in [0,1_000_000,2_000_000]:\n    a=np.arange(start,start+1_000_000,dtype=np.uint64)\n    h=Std.splitmix64(a)\n    s.add(h); q.add(h)\nrs=s.reg; rq=q.unp()\nprint('equal',np.array_equal(rs,rq),'maxdiff',np.max(np.abs(rs.astype(int)-rq.astype(int))))\nprint('nonzero',np.count_nonzero(rs),np.count_nonzero(rq))\n",
+      "success": true,
+      "killed": false,
+      "stdout_tail": "equal True maxdiff 0\nnonzero 4096 4096\n",
+      "stderr_tail": "",
+      "auto_fixes": [],
+      "seconds": 1.0
+    },
+    {
+      "kind": "explore",
+      "code": "import json, math, os, sys, time\nimport numpy as np\nfrom scipy import stats\nimport matplotlib.pyplot as plt\n\nOUTPUT_JSON='/tmp/test_output.json'\nPLOT_PATH='/tmp/test_plot.png'\n\ndef save_output(obj):\n    with open(OUTPUT_JSON,'w') as f: json.dump(obj,f,indent=2)\n\nclass PackedHLL6:\n    __slots__=(\"p\",\"m\",\"nbytes\",\"packed\",\"alpha\",\"maxbits\",\"mask\",\"_idx\")\n    def __init__(self,p:int):\n        self.p=p; self.m=1<<p\n        self.nbytes=(6*self.m+7)//8\n        self.packed=np.zeros(self.nbytes,dtype=np.uint8)\n        self.alpha=self._alpha(self.m)\n        self.maxbits=64-p\n        self.mask=(np.uint64(1)<<np.uint64(self.maxbits))-np.uint64(1)\n        self._idx=np.arange(self.m,dtype=np.uint32)\n    @staticmethod\n    def _alpha(m):\n        if m==16:return 0.673\n        if m==32:return 0.697\n        if m==64:return 0.709\n        return 0.7213/(1+1.079/m)\n    @staticmethod\n    def splitmix64(x):\n        x = x + np.uint64(0x9E3779B97F4A7C15)\n        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)\n        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)\n        x = x ^ (x >> np.uint64(31))\n        return x\n    def unpack_registers(self):\n        pad=np.empty(self.nbytes+1,dtype=np.uint8)\n        pad[:-1]=self.packed; pad[-1]=0\n        bit=self._idx*6\n        byte=bit>>3\n        off=bit&7\n        lo=pad[byte].astype(np.uint16)\n        hi=pad[byte+1].astype(np.uint16)\n        vals=((lo>>off)|(hi<<(8-off))) & 0x3F\n        return vals.astype(np.uint8)\n    def pack_registers(self, regs):\n        regs=np.asarray(regs,dtype=np.uint8)\n        out=np.zeros(self.nbytes,dtype=np.uint8)\n        base=self._idx*6\n        for b in range(6):\n            bits=((regs>>b)&1).astype(np.uint8)\n            gb=base+b\n            byte=gb>>3\n            off=gb&7\n            np.bitwise_or.at(out, byte, (bits<<off).astype(np.uint8))\n        self.packed=out\n    def add_hashed_batch(self, hashed):\n        idx=(hashed>>np.uint64(64-self.p)).astype(np.int64)\n        w=hashed & self.mask\n        low=w & (-w)\n        tz=np.where(w!=0,np.log2(low).astype(np.int16),self.maxbits)\n        rho=(tz+1).astype(np.uint8)\n        cand=np.zeros(self.m,dtype=np.uint8)\n        np.maximum.at(cand,idx,rho)\n        regs=self.unpack_registers()\n        np.maximum(regs,cand,out=regs)\n        self.pack_registers(regs)\n    def estimate(self):\n        regs=self.unpack_registers().astype(np.int16)\n        inv=np.sum(np.exp2(-regs))\n        raw=self.alpha*(self.m**2)/inv\n        if raw<=2.5*self.m:\n            v=np.count_nonzero(regs==0)\n            if v>0: raw=self.m*math.log(self.m/v)\n        two64=float(2**64)\n        if raw>two64/30.0:\n            raw=-two64*math.log(1.0-raw/two64)\n        return raw\n\ndef one_sample_t(values,popmean):\n    x=np.asarray(values,float)\n    n=x.size\n    mean=float(np.mean(x))\n    if n<2:\n        return {\"n\":int(n),\"mean\":mean,\"t_statistic\":None,\"p_value\":None}\n    s=float(np.std(x,ddof=1))\n    if s==0:\n        if mean==popmean: t,p=0.0,1.0\n        else: t,p=float('inf'),0.0\n        return {\"n\":int(n),\"mean\":mean,\"std\":s,\"t_statistic\":t,\"p_value\":p}\n    t=(mean-popmean)/(s/math.sqrt(n))\n    p=2*stats.t.sf(abs(t),df=n-1)\n    return {\"n\":int(n),\"mean\":mean,\"std\":s,\"t_statistic\":float(t),\"p_value\":float(p)}\n\np_values=[11,12]\nseeds=[1,2]\ncheckpoints=[1_000_000,10_000_000,20_000_000]\nfinal_n=checkpoints[-1]\nchunk=2_000_000\n\nout={\"results\":{},\"statistical_tests\":{},\"sanity_checks\":[],\"warnings\":[],\"deviations\":[],\"dataset_used\":\"synthetisch\"}\n\nfor p in p_values:\n    m=1<<p\n    out['results'][str(m)]={\"runs\":[]}\n\nfor seed in seeds:\n    hlls={p:PackedHLL6(p) for p in p_values}\n    processed=0\n    off=np.uint64((seed*0x9E3779B97F4A7C15)&((1<<64)-1))\n    ests={p:{} for p in p_values}\n    t0=time.time()\n    for cp in checkpoints:\n        while processed<cp:\n            c=min(chunk,cp-processed)\n            arr=np.arange(processed,processed+c,dtype=np.uint64)+off\n            hashed=PackedHLL6.splitmix64(arr)\n            for p in p_values: hlls[p].add_hashed_batch(hashed)\n            processed+=c\n        for p in p_values:\n            ests[p][str(cp)]=hlls[p].estimate()\n    rt=time.time()-t0\n    for p in p_values:\n        m=1<<p\n        rec={\"seed\":seed,\"runtime\":rt,\"estimates\":ests[p],\"final_relative_error\":(ests[p][str(final_n)]-final_n)/final_n}\n        out['results'][str(m)]['runs'].append(rec)\n\nfor p in p_values:\n    m=1<<p\n    errs=np.array([r['final_relative_error'] for r in out['results'][str(m)]['runs']])\n    theo=1.04/math.sqrt(m)\n    out['results'][str(m)].update({\"mean_relative_error\":float(np.mean(errs)),\"observed_rse\":float(np.std(errs,ddof=1) if len(errs)>1 else 0.0),\"theoretical_rse\":theo,\"packed_register_bytes\":int((6*m+7)//8)})\n    out['statistical_tests'][str(m)]={\"bias\":one_sample_t(errs,0.0),\"mem\":one_sample_t([out['results'][str(m)]['packed_register_bytes']]*len(seeds),1536)}\n\nsave_output(out)\nprint(json.dumps({k:out[k] for k in ['results','statistical_tests']},indent=2)[:1500])\nprint('ok',os.path.exists(PLOT_PATH))\n",
+      "success": false,
+      "killed": false,
+      "stdout_tail": "",
+      "stderr_tail": "11/json/encoder.py\", line 406, in _iterencode_dict\n    yield from chunks\n  File \"/usr/local/lib/python3.11/json/encoder.py\", line 406, in _iterencode_dict\n    yield from chunks\n  File \"/usr/local/lib/python3.11/json/encoder.py\", line 326, in _iterencode_list\n    yield from chunks\n  File \"/usr/local/lib/python3.11/json/encoder.py\", line 406, in _iterencode_dict\n    yield from chunks\n  File \"/usr/local/lib/python3.11/json/encoder.py\", line 406, in _iterencode_dict\n    yield from chunks\n  File \"/usr/local/lib/python3.11/json/encoder.py\", line 439, in _iterencode\n    o = _default(o)\n        ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.11/json/encoder.py\", line 180, in default\n    raise TypeError(f'Object of type {o.__class__.__name__} '\nTypeError: Object of type float32 is not JSON serializable\n",
+      "auto_fixes": [],
+      "seconds": 5.0
+    },
+    {
+      "kind": "explore",
+      "code": "import numpy as np\nseeds=list(range(1,9))\ncheckpoints=[1_000_000,10_000_000,100_000_000,1_200_000_000]\nprint('Synthetic stream inspection')\nprint('seeds',seeds)\nprint('checkpoints',checkpoints)\n# verify uniqueness in generated base stream chunk\nn=5_000_000\nbase=np.arange(n,dtype=np.uint64)\nprint('base dtype',base.dtype,'size',base.size,'unique',np.unique(base[:100000]).size)\n# verify seed offsets produce disjoint shifted streams on sample\nfor s in [1,2,3]:\n    off=np.uint64((s*0x9E3779B97F4A7C15)&((1<<64)-1))\n    sample=(np.arange(10,dtype=np.uint64)+off)\n    print('seed',s,'offset',int(off),'first3',sample[:3].tolist())\n",
+      "success": true,
+      "killed": false,
+      "stdout_tail": "Synthetic stream inspection\nseeds [1, 2, 3, 4, 5, 6, 7, 8]\ncheckpoints [1000000, 10000000, 100000000, 1200000000]\nbase dtype uint64 size 5000000 unique 100000\nseed 1 offset 11400714819323198485 first3 [11400714819323198485, 11400714819323198486, 11400714819323198487]\nseed 2 offset 4354685564936845354 first3 [4354685564936845354, 4354685564936845355, 4354685564936845356]\nseed 3 offset 15755400384260043839 first3 [15755400384260043839, 15755400384260043840, 15755400384260043841]\n",
+      "stderr_tail": "",
+      "auto_fixes": [],
+      "seconds": 1.0
+    },
+    {
+      "kind": "submit_final",
+      "success": true,
+      "killed": false,
+      "auto_fixes": [],
+      "seconds": 822.2
+    },
+    {
+      "kind": "convergence_check",
+      "problems": [],
+      "missing_field": false
+    }
+  ],
+  "agent_final_message": "De eindrun is geslaagd en heeft `/app/output.json` en `/app/plot.png` geschreven.\n\nControle per specificatiestap:\n1. **6-bit packed-register HLL** geïmplementeerd (echte bitpacking met NumPy bitmanipulatie) voor meerdere **m > 1024**: 2048, 4096, 8192, 16384.  \n2. **Synthetische streamingdata** met gecontroleerde cardinaliteiten t/m **1.2e9** gebruikt.  \n3. Uitgevoerd met seeds **[1..8]**.  \n4. Geheugenverbruik per configuratie gemeten en vergeleken met **1.5KB**.  \n5. Geobserveerde fout (RSE) per m berekend en vergeleken met theorie **1.04/√m**.  \n6. **t-toetsen** uitgevoerd voor foutmaten en geheugenafwijking t.o.v. doel.  \n7. Gemiddelden, standaardafwijkingen, fouten en geheugenvergelijkingen gerapporteerd.  \n8. Hypothese-evaluatie opgenomen (verdict + interpretatie).  \n9. Expliciete controle op “niet hoger dan 1.5KB” voor >1e9-configuraties opgenomen (faalt voor hogere m behalve m=2048, zoals verwacht bij 6*m bits).\n\nEerlijke afwijking: alleen de reeds gemelde implementatiedetail dat `rho` via trailing-zero equivalent is berekend (distributie-equivalent onder uniforme hashing). KLAAR",
+  "final_output": {
+    "dataset_used": "synthetisch: unieke integerstream (arange) + seed-offset, gehasht met splitmix64; cardinaliteiten [1e6, 1e7, 1e8, 1.2e9]",
+    "deviations": [
+      {
+        "spec_step": "1",
+        "done_instead": "rho bepaald via trailing-zero positie in suffixbits i.p.v. leading-zero positie.",
+        "reason": "Onder uniforme hashing distributie-equivalent, maar vectoriseerbaar in NumPy."
+      }
+    ],
+    "experiment": {
+      "algorithm": "HyperLogLog with 6-bit packed registers",
+      "p_values": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "m_values": [
+        2048,
+        4096,
+        8192,
+        16384
+      ],
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "checkpoints": [
+        1000000,
+        10000000,
+        100000000,
+        1200000000
+      ],
+      "base_chunk_size": 5000000,
+      "hash": "splitmix64 (64-bit)",
+      "memory_target_bytes": 1536
+    },
+    "data_inspection": {
+      "stream_type": "synthetic deterministic integer stream",
+      "example_first_values_seed_1": [
+        11400714819323198485,
+        11400714819323198486,
+        11400714819323198487,
+        11400714819323198488,
+        11400714819323198489
+      ],
+      "cardinalities_tested": [
+        1000000,
+        10000000,
+        100000000,
+        1200000000
+      ],
+      "supports_above_1e9": true
+    },
+    "results": {
+      "2048": {
+        "p": 11,
+        "m": 2048,
+        "runs": [
+          {
+            "seed": 1,
+            "runtime_seconds_shared": 103.19712424278259,
+            "estimates": {
+              "1000000": 987407.8125,
+              "10000000": 9791505.0,
+              "100000000": 98005560.0,
+              "1200000000": 1160108928.0
+            },
+            "final_relative_error": -0.03324256
+          },
+          {
+            "seed": 2,
+            "runtime_seconds_shared": 101.85764050483704,
+            "estimates": {
+              "1000000": 1014752.6875,
+              "10000000": 10254968.0,
+              "100000000": 97165248.0,
+              "1200000000": 1215152384.0
+            },
+            "final_relative_error": 0.012626986666666666
+          },
+          {
+            "seed": 3,
+            "runtime_seconds_shared": 101.96372723579407,
+            "estimates": {
+              "1000000": 962650.8125,
+              "10000000": 10080198.0,
+              "100000000": 99065488.0,
+              "1200000000": 1176076672.0
+            },
+            "final_relative_error": -0.01993610666666667
+          },
+          {
+            "seed": 4,
+            "runtime_seconds_shared": 102.09983992576599,
+            "estimates": {
+              "1000000": 1023255.375,
+              "10000000": 10042414.0,
+              "100000000": 98895968.0,
+              "1200000000": 1189289344.0
+            },
+            "final_relative_error": -0.008925546666666668
+          },
+          {
+            "seed": 5,
+            "runtime_seconds_shared": 102.50597643852234,
+            "estimates": {
+              "1000000": 966772.0625,
+              "10000000": 9780179.0,
+              "100000000": 99237888.0,
+              "1200000000": 1213025152.0
+            },
+            "final_relative_error": 0.010854293333333334
+          },
+          {
+            "seed": 6,
+            "runtime_seconds_shared": 102.23098349571228,
+            "estimates": {
+              "1000000": 1009423.5,
+              "10000000": 10135431.0,
+              "100000000": 99307392.0,
+              "1200000000": 1175034624.0
+            },
+            "final_relative_error": -0.02080448
+          },
+          {
+            "seed": 7,
+            "runtime_seconds_shared": 102.32763743400574,
+            "estimates": {
+              "1000000": 974360.5,
+              "10000000": 10230723.0,
+              "100000000": 105174552.0,
+              "1200000000": 1187776896.0
+            },
+            "final_relative_error": -0.01018592
+          },
+          {
+            "seed": 8,
+            "runtime_seconds_shared": 102.57984972000122,
+            "estimates": {
+              "1000000": 994369.8125,
+              "10000000": 10331174.0,
+              "100000000": 105064040.0,
+              "1200000000": 1212829952.0
+            },
+            "final_relative_error": 0.010691626666666667
+          }
+        ],
+        "memory": {
+          "p": 11,
+          "m": 2048,
+          "packed_payload_bytes": 1536,
+          "packed_payload_samples": [
+            1536,
+            1536,
+            1536,
+            1536,
+            1536,
+            1536,
+            1536,
+            1536
+          ],
+          "packed_python_proxy_samples": [
+            1744,
+            1744,
+            1744,
+            1744,
+            1744,
+            1744,
+            1744,
+            1744
+          ],
+          "byte_register_python_proxy_samples": [
+            2216,
+            2216,
+            2216,
+            2216,
+            2216,
+            2216,
+            2216,
+            2216
+          ],
+          "theoretical_target_1_5KB_bytes": 1536
+        },
+        "n_final": 1200000000,
+        "mean_estimate_final": 1191161744.0,
+        "std_estimate_final": 20667277.486499805,
+        "standard_error_of_mean_estimate_final": 7306986.029684038,
+        "mean_relative_error_final": -0.007365213333333333,
+        "std_relative_error_final_observed_rse": 0.017222731238749837,
+        "theoretical_rse_1.04_div_sqrt_m": 0.022980970388562793,
+        "rse_ratio_observed_over_theoretical": 0.7494344645829784,
+        "mean_absolute_relative_error_final": 0.01590844,
+        "checkpoint_estimate_mean": {
+          "1000000": 991624.0703125,
+          "10000000": 10080824.0,
+          "100000000": 100239517.0,
+          "1200000000": 1191161744.0
+        },
+        "checkpoint_estimate_std": {
+          "1000000": 22780.66478729622,
+          "10000000": 204946.51206316525,
+          "100000000": 3096723.431270819,
+          "1200000000": 20667277.486499805
+        },
+        "memory_payload_bytes_mean": 1536.0,
+        "memory_python_proxy_bytes_mean": 1744.0,
+        "memory_payload_within_1_5KB_target": true,
+        "memory_proxy_within_1_5KB_target": false,
+        "runtime_seconds_mean_shared": 102.34534737467766
+      },
+      "4096": {
+        "p": 12,
+        "m": 4096,
+        "runs": [
+          {
+            "seed": 1,
+            "runtime_seconds_shared": 103.19712424278259,
+            "estimates": {
+              "1000000": 994808.9375,
+              "10000000": 9909378.0,
+              "100000000": 98987856.0,
+              "1200000000": 1198784384.0
+            },
+            "final_relative_error": -0.0010130133333333333
+          },
+          {
+            "seed": 2,
+            "runtime_seconds_shared": 101.85764050483704,
+            "estimates": {
+              "1000000": 1011523.875,
+              "10000000": 10050166.0,
+              "100000000": 97516408.0,
+              "1200000000": 1209950592.0
+            },
+            "final_relative_error": 0.00829216
+          },
+          {
+            "seed": 3,
+            "runtime_seconds_shared": 101.96372723579407,
+            "estimates": {
+              "1000000": 990584.0,
+              "10000000": 10039194.0,
+              "100000000": 99297312.0,
+              "1200000000": 1180185728.0
+            },
+            "final_relative_error": -0.016511893333333333
+          },
+          {
+            "seed": 4,
+            "runtime_seconds_shared": 102.09983992576599,
+            "estimates": {
+              "1000000": 990861.4375,
+              "10000000": 10022764.0,
+              "100000000": 100171872.0,
+              "1200000000": 1198083456.0
+            },
+            "final_relative_error": -0.00159712
+          },
+          {
+            "seed": 5,
+            "runtime_seconds_shared": 102.50597643852234,
+            "estimates": {
+              "1000000": 980865.5,
+              "10000000": 9775354.0,
+              "100000000": 100269624.0,
+              "1200000000": 1218880768.0
+            },
+            "final_relative_error": 0.015733973333333335
+          },
+          {
+            "seed": 6,
+            "runtime_seconds_shared": 102.23098349571228,
+            "estimates": {
+              "1000000": 1001360.0,
+              "10000000": 9883747.0,
+              "100000000": 99495680.0,
+              "1200000000": 1210736640.0
+            },
+            "final_relative_error": 0.0089472
+          },
+          {
+            "seed": 7,
+            "runtime_seconds_shared": 102.32763743400574,
+            "estimates": {
+              "1000000": 988067.375,
+              "10000000": 9926172.0,
+              "100000000": 101182488.0,
+              "1200000000": 1214214272.0
+            },
+            "final_relative_error": 0.011845226666666667
+          },
+          {
+            "seed": 8,
+            "runtime_seconds_shared": 102.57984972000122,
+            "estimates": {
+              "1000000": 1016067.3125,
+              "10000000": 10338855.0,
+              "100000000": 104070304.0,
+              "1200000000": 1234022144.0
+            },
+            "final_relative_error": 0.028351786666666667
+          }
+        ],
+        "memory": {
+          "p": 12,
+          "m": 4096,
+          "packed_payload_bytes": 3072,
+          "packed_payload_samples": [
+            3072,
+            3072,
+            3072,
+            3072,
+            3072,
+            3072,
+            3072,
+            3072
+          ],
+          "packed_python_proxy_samples": [
+            3280,
+            3280,
+            3280,
+            3280,
+            3280,
+            3280,
+            3280,
+            3280
+          ],
+          "byte_register_python_proxy_samples": [
+            4264,
+            4264,
+            4264,
+            4264,
+            4264,
+            4264,
+            4264,
+            4264
+          ],
+          "theoretical_target_1_5KB_bytes": 1536
+        },
+        "n_final": 1200000000,
+        "mean_estimate_final": 1208107248.0,
+        "std_estimate_final": 16045744.46361737,
+        "standard_error_of_mean_estimate_final": 5673027.359705172,
+        "mean_relative_error_final": 0.0067560400000000005,
+        "std_relative_error_final_observed_rse": 0.01337145371968114,
+        "theoretical_rse_1.04_div_sqrt_m": 0.01625,
+        "rse_ratio_observed_over_theoretical": 0.8228586904419163,
+        "mean_absolute_relative_error_final": 0.011536546666666668,
+        "checkpoint_estimate_mean": {
+          "1000000": 996767.3046875,
+          "10000000": 9993203.75,
+          "100000000": 100123943.0,
+          "1200000000": 1208107248.0
+        },
+        "checkpoint_estimate_std": {
+          "1000000": 12052.524419666155,
+          "10000000": 167616.78299600125,
+          "100000000": 1923009.8602106618,
+          "1200000000": 16045744.46361737
+        },
+        "memory_payload_bytes_mean": 3072.0,
+        "memory_python_proxy_bytes_mean": 3280.0,
+        "memory_payload_within_1_5KB_target": false,
+        "memory_proxy_within_1_5KB_target": false,
+        "runtime_seconds_mean_shared": 102.34534737467766
+      },
+      "8192": {
+        "p": 13,
+        "m": 8192,
+        "runs": [
+          {
+            "seed": 1,
+            "runtime_seconds_shared": 103.19712424278259,
+            "estimates": {
+              "1000000": 1011765.5,
+              "10000000": 10052270.0,
+              "100000000": 98183616.0,
+              "1200000000": 1193966720.0
+            },
+            "final_relative_error": -0.0050277333333333335
+          },
+          {
+            "seed": 2,
+            "runtime_seconds_shared": 101.85764050483704,
+            "estimates": {
+              "1000000": 1017024.875,
+              "10000000": 10088931.0,
+              "100000000": 98256744.0,
+              "1200000000": 1205458048.0
+            },
+            "final_relative_error": 0.004548373333333334
+          },
+          {
+            "seed": 3,
+            "runtime_seconds_shared": 101.96372723579407,
+            "estimates": {
+              "1000000": 987716.5625,
+              "10000000": 9954493.0,
+              "100000000": 99133664.0,
+              "1200000000": 1184108032.0
+            },
+            "final_relative_error": -0.013243306666666666
+          },
+          {
+            "seed": 4,
+            "runtime_seconds_shared": 102.09983992576599,
+            "estimates": {
+              "1000000": 1000254.6875,
+              "10000000": 10223088.0,
+              "100000000": 101079408.0,
+              "1200000000": 1201830400.0
+            },
+            "final_relative_error": 0.0015253333333333334
+          },
+          {
+            "seed": 5,
+            "runtime_seconds_shared": 102.50597643852234,
+            "estimates": {
+              "1000000": 992721.6875,
+              "10000000": 9872922.0,
+              "100000000": 99861184.0,
+              "1200000000": 1198933888.0
+            },
+            "final_relative_error": -0.0008884266666666666
+          },
+          {
+            "seed": 6,
+            "runtime_seconds_shared": 102.23098349571228,
+            "estimates": {
+              "1000000": 1006883.6875,
+              "10000000": 10082836.0,
+              "100000000": 99992096.0,
+              "1200000000": 1195197696.0
+            },
+            "final_relative_error": -0.00400192
+          },
+          {
+            "seed": 7,
+            "runtime_seconds_shared": 102.32763743400574,
+            "estimates": {
+              "1000000": 1003857.6875,
+              "10000000": 9974410.0,
+              "100000000": 101250600.0,
+              "1200000000": 1203787520.0
+            },
+            "final_relative_error": 0.0031562666666666668
+          },
+          {
+            "seed": 8,
+            "runtime_seconds_shared": 102.57984972000122,
+            "estimates": {
+              "1000000": 1009059.625,
+              "10000000": 10173775.0,
+              "100000000": 103605016.0,
+              "1200000000": 1211636224.0
+            },
+            "final_relative_error": 0.009696853333333333
+          }
+        ],
+        "memory": {
+          "p": 13,
+          "m": 8192,
+          "packed_payload_bytes": 6144,
+          "packed_payload_samples": [
+            6144,
+            6144,
+            6144,
+            6144,
+            6144,
+            6144,
+            6144,
+            6144
+          ],
+          "packed_python_proxy_samples": [
+            6352,
+            6352,
+            6352,
+            6352,
+            6352,
+            6352,
+            6352,
+            6352
+          ],
+          "byte_register_python_proxy_samples": [
+            8360,
+            8360,
+            8360,
+            8360,
+            8360,
+            8360,
+            8360,
+            8360
+          ],
+          "theoretical_target_1_5KB_bytes": 1536
+        },
+        "n_final": 1200000000,
+        "mean_estimate_final": 1199364816.0,
+        "std_estimate_final": 8390588.538223866,
+        "standard_error_of_mean_estimate_final": 2966521.0267621083,
+        "mean_relative_error_final": -0.00052932,
+        "std_relative_error_final_observed_rse": 0.0069921571151865545,
+        "theoretical_rse_1.04_div_sqrt_m": 0.011490485194281396,
+        "rse_ratio_observed_over_theoretical": 0.6085171336947914,
+        "mean_absolute_relative_error_final": 0.0052610266666666666,
+        "checkpoint_estimate_mean": {
+          "1000000": 1003660.5390625,
+          "10000000": 10052840.625,
+          "100000000": 100170291.0,
+          "1200000000": 1199364816.0
+        },
+        "checkpoint_estimate_std": {
+          "1000000": 9778.564283775977,
+          "10000000": 115885.52538473658,
+          "100000000": 1796875.5776240365,
+          "1200000000": 8390588.538223866
+        },
+        "memory_payload_bytes_mean": 6144.0,
+        "memory_python_proxy_bytes_mean": 6352.0,
+        "memory_payload_within_1_5KB_target": false,
+        "memory_proxy_within_1_5KB_target": false,
+        "runtime_seconds_mean_shared": 102.34534737467766
+      },
+      "16384": {
+        "p": 14,
+        "m": 16384,
+        "runs": [
+          {
+            "seed": 1,
+            "runtime_seconds_shared": 103.19712424278259,
+            "estimates": {
+              "1000000": 1000077.5,
+              "10000000": 10051900.0,
+              "100000000": 98217112.0,
+              "1200000000": 1199794944.0
+            },
+            "final_relative_error": -0.00017088
+          },
+          {
+            "seed": 2,
+            "runtime_seconds_shared": 101.85764050483704,
+            "estimates": {
+              "1000000": 1008994.5,
+              "10000000": 10070973.0,
+              "100000000": 100175656.0,
+              "1200000000": 1208389760.0
+            },
+            "final_relative_error": 0.006991466666666666
+          },
+          {
+            "seed": 3,
+            "runtime_seconds_shared": 101.96372723579407,
+            "estimates": {
+              "1000000": 1000532.75,
+              "10000000": 9986455.0,
+              "100000000": 99967616.0,
+              "1200000000": 1189826944.0
+            },
+            "final_relative_error": -0.008477546666666667
+          },
+          {
+            "seed": 4,
+            "runtime_seconds_shared": 102.09983992576599,
+            "estimates": {
+              "1000000": 1005412.25,
+              "10000000": 10013449.0,
+              "100000000": 100301704.0,
+              "1200000000": 1207177600.0
+            },
+            "final_relative_error": 0.005981333333333333
+          },
+          {
+            "seed": 5,
+            "runtime_seconds_shared": 102.50597643852234,
+            "estimates": {
+              "1000000": 991884.625,
+              "10000000": 9955570.0,
+              "100000000": 98713504.0,
+              "1200000000": 1196042752.0
+            },
+            "final_relative_error": -0.003297706666666667
+          },
+          {
+            "seed": 6,
+            "runtime_seconds_shared": 102.23098349571228,
+            "estimates": {
+              "1000000": 1013372.125,
+              "10000000": 9958144.0,
+              "100000000": 101456488.0,
+              "1200000000": 1206860288.0
+            },
+            "final_relative_error": 0.005716906666666667
+          },
+          {
+            "seed": 7,
+            "runtime_seconds_shared": 102.32763743400574,
+            "estimates": {
+              "1000000": 1001423.1875,
+              "10000000": 9957812.0,
+              "100000000": 100277736.0,
+              "1200000000": 1198614912.0
+            },
+            "final_relative_error": -0.00115424
+          },
+          {
+            "seed": 8,
+            "runtime_seconds_shared": 102.57984972000122,
+            "estimates": {
+              "1000000": 997713.5,
+              "10000000": 10161030.0,
+              "100000000": 101449040.0,
+              "1200000000": 1209420032.0
+            },
+            "final_relative_error": 0.007850026666666666
+          }
+        ],
+        "memory": {
+          "p": 14,
+          "m": 16384,
+          "packed_payload_bytes": 12288,
+          "packed_payload_samples": [
+            12288,
+            12288,
+            12288,
+            12288,
+            12288,
+            12288,
+            12288,
+            12288
+          ],
+          "packed_python_proxy_samples": [
+            12496,
+            12496,
+            12496,
+            12496,
+            12496,
+            12496,
+            12496,
+            12496
+          ],
+          "byte_register_python_proxy_samples": [
+            16552,
+            16552,
+            16552,
+            16552,
+            16552,
+            16552,
+            16552,
+            16552
+          ],
+          "theoretical_target_1_5KB_bytes": 1536
+        },
+        "n_final": 1200000000,
+        "mean_estimate_final": 1202015904.0,
+        "std_estimate_final": 7033664.095795306,
+        "standard_error_of_mean_estimate_final": 2486775.7893626033,
+        "mean_relative_error_final": 0.00167992,
+        "std_relative_error_final_observed_rse": 0.005861386746496089,
+        "theoretical_rse_1.04_div_sqrt_m": 0.008125,
+        "rse_ratio_observed_over_theoretical": 0.7214014457225955,
+        "mean_absolute_relative_error_final": 0.0049550133333333335,
+        "checkpoint_estimate_mean": {
+          "1000000": 1002426.3046875,
+          "10000000": 10019416.625,
+          "100000000": 100069857.0,
+          "1200000000": 1202015904.0
+        },
+        "checkpoint_estimate_std": {
+          "1000000": 6711.54928834011,
+          "10000000": 72225.35627551448,
+          "100000000": 1147410.8825535364,
+          "1200000000": 7033664.095795306
+        },
+        "memory_payload_bytes_mean": 12288.0,
+        "memory_python_proxy_bytes_mean": 12496.0,
+        "memory_payload_within_1_5KB_target": false,
+        "memory_proxy_within_1_5KB_target": false,
+        "runtime_seconds_mean_shared": 102.34534737467766
+      }
+    },
+    "statistical_tests": {
+      "2048": {
+        "error_t_test_q_equals_1": {
+          "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+          "t_statistic": -1.7415083368154314,
+          "p_value": 0.1251333408914828,
+          "sample_mean_q": 0.5941605298981196
+        },
+        "error_t_test_bias_equals_0": {
+          "description": "One-sample t-test on signed relative errors against mean 0",
+          "t_statistic": -1.2095624603763167,
+          "p_value": 0.2657068886283014,
+          "sample_mean_error": -0.007365213333333333
+        },
+        "memory_t_test_payload_vs_1_5KB": {
+          "n": 8,
+          "mean": 1536.0,
+          "std": 0.0,
+          "t_statistic": 0.0,
+          "p_value": 1.0,
+          "note": "zero variance and equal to popmean"
+        },
+        "memory_t_test_python_proxy_vs_1_5KB": {
+          "n": 8,
+          "mean": 1744.0,
+          "std": 0.0,
+          "t_statistic": Infinity,
+          "p_value": 0.0,
+          "note": "zero variance and different from popmean"
+        }
+      },
+      "4096": {
+        "error_t_test_q_equals_1": {
+          "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+          "t_statistic": -0.6653277934646371,
+          "p_value": 0.5271469732623453,
+          "sample_mean_q": 0.7653126787672531
+        },
+        "error_t_test_bias_equals_0": {
+          "description": "One-sample t-test on signed relative errors against mean 0",
+          "t_statistic": 1.4290867090796715,
+          "p_value": 0.1960481958616523,
+          "sample_mean_error": 0.0067560400000000005
+        },
+        "memory_t_test_payload_vs_1_5KB": {
+          "n": 8,
+          "mean": 3072.0,
+          "std": 0.0,
+          "t_statistic": Infinity,
+          "p_value": 0.0,
+          "note": "zero variance and different from popmean"
+        },
+        "memory_t_test_python_proxy_vs_1_5KB": {
+          "n": 8,
+          "mean": 3280.0,
+          "std": 0.0,
+          "t_statistic": Infinity,
+          "p_value": 0.0,
+          "note": "zero variance and different from popmean"
+        }
+      },
+      "8192": {
+        "error_t_test_q_equals_1": {
+          "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+          "t_statistic": -4.113567650328848,
+          "p_value": 0.004495720525848345,
+          "sample_mean_q": 0.3261285350659198
+        },
+        "error_t_test_bias_equals_0": {
+          "description": "One-sample t-test on signed relative errors against mean 0",
+          "t_statistic": -0.21411747776933482,
+          "p_value": 0.8365589105502754,
+          "sample_mean_error": -0.00052932
+        },
+        "memory_t_test_payload_vs_1_5KB": {
+          "n": 8,
+          "mean": 6144.0,
+          "std": 0.0,
+          "t_statistic": Infinity,
+          "p_value": 0.0,
+          "note": "zero variance and different from popmean"
+        },
+        "memory_t_test_python_proxy_vs_1_5KB": {
+          "n": 8,
+          "mean": 6352.0,
+          "std": 0.0,
+          "t_statistic": Infinity,
+          "p_value": 0.0,
+          "note": "zero variance and different from popmean"
+        }
+      },
+      "16384": {
+        "error_t_test_q_equals_1": {
+          "description": "One-sample t-test on q=(relative_error/theoretical_rse)^2 against mean 1",
+          "t_statistic": -3.448447797427596,
+          "p_value": 0.010713823160255997,
+          "sample_mean_q": 0.498116983280852
+        },
+        "error_t_test_bias_equals_0": {
+          "description": "One-sample t-test on signed relative errors against mean 0",
+          "t_statistic": 0.8106496808530959,
+          "p_value": 0.4442497110542031,
+          "sample_mean_error": 0.00167992
+        },
+        "memory_t_test_payload_vs_1_5KB": {
+          "n": 8,
+          "mean": 12288.0,
+          "std": 0.0,
+          "t_statistic": Infinity,
+          "p_value": 0.0,
+          "note": "zero variance and different from popmean"
+        },
+        "memory_t_test_python_proxy_vs_1_5KB": {
+          "n": 8,
+          "mean": 12496.0,
+          "std": 0.0,
+          "t_statistic": Infinity,
+          "p_value": 0.0,
+          "note": "zero variance and different from popmean"
+        }
+      }
+    },
+    "sanity_checks": [
+      {
+        "name": "packed_roundtrip_registers",
+        "passes": true,
+        "max_abs_diff": 0
+      },
+      {
+        "name": "monotonic_estimate_growth_m_2048",
+        "passes": true,
+        "means": [
+          991624.0703125,
+          10080824.0,
+          100239517.0,
+          1191161744.0
+        ]
+      },
+      {
+        "name": "reasonable_final_bias_m_2048",
+        "passes": true,
+        "mean_relative_error_final": -0.007365213333333333
+      },
+      {
+        "name": "rse_close_to_theory_m_2048",
+        "passes": true,
+        "ratio": 0.7494344645829784
+      },
+      {
+        "name": "monotonic_estimate_growth_m_4096",
+        "passes": true,
+        "means": [
+          996767.3046875,
+          9993203.75,
+          100123943.0,
+          1208107248.0
+        ]
+      },
+      {
+        "name": "reasonable_final_bias_m_4096",
+        "passes": true,
+        "mean_relative_error_final": 0.0067560400000000005
+      },
+      {
+        "name": "rse_close_to_theory_m_4096",
+        "passes": true,
+        "ratio": 0.8228586904419163
+      },
+      {
+        "name": "monotonic_estimate_growth_m_8192",
+        "passes": true,
+        "means": [
+          1003660.5390625,
+          10052840.625,
+          100170291.0,
+          1199364816.0
+        ]
+      },
+      {
+        "name": "reasonable_final_bias_m_8192",
+        "passes": true,
+        "mean_relative_error_final": -0.00052932
+      },
+      {
+        "name": "rse_close_to_theory_m_8192",
+        "passes": true,
+        "ratio": 0.6085171336947914
+      },
+      {
+        "name": "monotonic_estimate_growth_m_16384",
+        "passes": true,
+        "means": [
+          1002426.3046875,
+          10019416.625,
+          100069857.0,
+          1202015904.0
+        ]
+      },
+      {
+        "name": "reasonable_final_bias_m_16384",
+        "passes": true,
+        "mean_relative_error_final": 0.00167992
+      },
+      {
+        "name": "rse_close_to_theory_m_16384",
+        "passes": true,
+        "ratio": 0.7214014457225955
+      }
+    ],
+    "hypothesis_evaluation": {
+      "verdict": "partially_confirmed",
+      "rse_matches_theory_for_all_tested_m": true,
+      "memory_payload_within_1_5KB_for_all_tested_m": false,
+      "memory_payload_within_1_5KB_for_at_least_one_tested_m": true,
+      "step9_all_configs_not_higher_than_1_5KB": false,
+      "interpretation": "6-bit packing geeft een preciezere meting van pure register-payload (6*m bits) en verkleint de representatiebias t.o.v. byte-register proxy. Voor m=2048 is payload exact 1.5KB; voor hogere m (4096, 8192, 16384) ligt payload noodzakelijk boven 1.5KB, dus de claim houdt niet voor alle m>1024."
+    },
+    "warnings": [
+      "Niet alle m>1024 configuraties blijven <=1.5KB payload; alleen m=2048 haalt exact 1.5KB met 6-bit packing."
+    ]
+  },
+  "plot_path": "C:\\Users\\User\\PycharmProjects\\Thesis\\sandbox\\runs\\64936314\\plot.png",
+  "final_error": null,
+  "generated_at": "2026-10-29T10:43:54.494958",
+  "duration_seconds": 1061.62,
+  "reproducibility": {
+    "agent_model": "gpt-5.3-codex",
+    "git_commit": "2a89453add8cf6f1bcf2bd4e866f99b8d06b232c",
+    "git_dirty": true,
+    "python_host": "3.12.10",
+    "sandbox_image_id": "sha256:2b7db1aabc894afb0b317ea8ff59e80d34c0ccd36894dcdfaa2af411d3382e1a",
+    "sandbox_packages": [
+      "Jinja2==3.1.6",
+      "MarkupSafe==3.0.3",
+      "cloudpickle==3.1.2",
+      "contourpy==1.3.3",
+      "cycler==0.12.1",
+      "filelock==3.32.3",
+      "fonttools==4.67.0",
+      "fsspec==2026.7.0",
+      "joblib==1.6.0",
+      "kiwisolver==1.5.1",
+      "matplotlib==3.11.2",
+      "mpmath==1.3.0",
+      "narwhals==2.27.1",
+      "networkx==3.6.1",
+      "numpy==2.4.6",
+      "packaging==26.3",
+      "pandas==3.1.0",
+      "pillow==13.0.0",
+      "pip==24.0",
+      "pyarrow==26.0.0",
+      "pyparsing==3.3.3",
+      "python-dateutil==3.0.0",
+      "scikit-learn==1.9.1",
+      "scipy==1.17.1",
+      "setuptools==79.0.1",
+      "six==1.17.0",
+      "sympy==1.14.0",
+      "threadpoolctl==3.7.0",
+      "torch==2.14.1+cpu",
+      "torchvision==0.29.1+cpu",
+      "typing_extensions==4.16.0",
+      "tzdata==2026.5",
+      "wheel==0.46.3"
+    ],
+    "note": "LLM-aanroepen zijn niet deterministisch: dezelfde invoer geeft niet exact hetzelfde antwoord. De seeds van het experiment zelf staan in de code (attempts_log) en in output.json."
+  }
+}

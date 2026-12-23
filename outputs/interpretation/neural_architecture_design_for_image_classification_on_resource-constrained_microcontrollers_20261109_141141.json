@@ -1,0 +1,160 @@
+{
+  "topic": "neural architecture design for image classification on resource-constrained microcontrollers",
+  "generated_at": "2026-11-09T14:11:41.927377",
+  "spec": {
+    "topic": "neural architecture design for image classification on resource-constrained microcontrollers",
+    "experiment_type": "COMPARATIEVE BENCHMARKING",
+    "research_question": "Does optimizing MobileNet architecture using a custom parameter pruning method result in a 20% reduction in model size and a 4% increase in accuracy on the Visual Wake Words task?",
+    "rationale": "To directly test the hypothesis, we need to investigate the effects of parameter pruning on the MobileNet architecture for a specific task, the Visual Wake Words, assessing both the changes in model size and accuracy improvements.",
+    "requires_external_dataset": true,
+    "dataset_justification": "The Visual Wake Words task requires a dataset that represents real-world environments and conditions that the model is expected to perform on. Thus, a real dataset is needed to accurately simulate deployment conditions and validate the hypothesis.",
+    "required_tools_or_libraries": [
+      "torch",
+      "torchvision",
+      "numpy",
+      "torchprune"
+    ],
+    "steps": [
+      "1. Verifieer dat de Visual Wake Words dataset beschikbaar is op Hugging Face; indien niet gevonden, val terug op een eigen gemaakte subset van COCO die overeenkomt met de Visual Wake Words vereisten.",
+      "2. Laad de Visual Wake Words dataset en splits deze in training-, validatie- en testsets met respectievelijk 70%, 15%, en 15% van de voorbeelden, waarbij de originele klasseverdeling wordt behouden.",
+      "3. Implementeer de standaard MobileNet-architectuur in PyTorch vanuit scratch of rechtstreeks vanuit torchvision, afhankelijk van beschikbaarheid.",
+      "4. Train de standaard MobileNet op de trainingsset met behulp van een geschikt optimalisatiemechanisme en learning rate schema tot convergentie (bepaald door early stopping op de validatieloss).",
+      "5. Pas een parameter pruning methode toe op de MobileNet-architectuur met behulp van 'torchprune', gericht op het reduceren van het aantal parameters terwijl de nauwkeurigheid behouden blijft.",
+      "6. Train de geoptimaliseerde MobileNet-architectuur met pruning op dezelfde trainingsset met precies dezelfde hyperparameterinstellingen en tot convergentie.",
+      "7. Evalueer beide modellen (de standaard en de geoptimaliseerde) op de niet gebruikte testset, noteer de modelgrootte en nauwkeurigheid.",
+      "8. Herhaal de trainings- en evaluatiesets voor beide modellen over 10 verschillende seeds voor robuustheid en om de variabiliteit te beoordelen.",
+      "9. Bereken de gemiddelde en standaarddeviatie van modelgrootte en nauwkeurigheid voor beide architecturen over alle trials.",
+      "10. Voer een gepaarde t-test uit met een significatieniveau van 0.05 om te beoordelen of het verschil in modelgrootte en nauwkeurigheid statistisch significant is. Gebruik een geschikte correctiemethode zoals Bonferroni indien er meerdere vergelijkingen worden gemaakt.",
+      "11. Valideer dat het standaardmodel duidelijk boven kans/prestatie van triviale baseline scoort op de testset en dat de training convergerend was (geen verbeteringen meer in de validatieloss)."
+    ],
+    "expected_output": "Een gedetailleerde vergelijking van de gemiddelde modelgrootte en nauwkeurigheid van de standaard versus geoptimaliseerde MobileNet, inclusief statistische significantie van de verschillen.",
+    "estimated_feasibility": "Het experiment is haalbaar binnen de gegeven CPU-beperkingen. MobileNet is een relatief lichtgewicht model op zich, en door een subset van de dataset te gebruiken, moet de rekentijd acceptabel zijn. Het optimalisatieproces via parameter pruning past binnen de experimentenschaal.",
+    "potential_risks_or_limitations": "De effectiviteit van de parameter pruning methode moet worden gecontroleerd; het is mogelijk dat deze methode niet de verwachte reductie in modelgrootte of toename in nauwkeurigheid oplevert. Eventuele verschillen in dataseteigenschappen kunnen de generaliseerbaarheid van de evaluaties beïnvloeden.",
+    "hypothesis": "Optimizing MobileNet architecture for microcontrollers using the CNN Analyzer tool will result in at least a 20% reduction in model size and a 4% increase in accuracy, as demonstrated on the Visual Wake Words task."
+  },
+  "execution_success": true,
+  "attempts_made": 1,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Nee in deze uitvoering: pruning van MobileNetV2 gaf wel een sterke modelreductie maar geen accuracystijging. Op de COCO-gebaseerde Visual Wake Words-stijl taak daalde de gemiddelde testaccuraatheid van 0.7192 (baseline) naar 0.5725 (pruned), dus -14.67 procentpunt, terwijl het gemiddelde aantal niet-nul parameters daalde van 2,226,434 naar 1,363,323.1 (-38.77%).",
+    "hypothesis_verdict": {
+      "verdict": "verworpen",
+      "explanation": "De hypothese vereiste tegelijk >=20% modelreductie en +4 procentpunt accuraatheid. Alleen de modelreductie werd gehaald (38.77%), maar de accuraatheid ging significant achteruit (-14.67 pp; paired t-test p_bonferroni=9.215e-05). Dus de gecombineerde hypothese wordt niet ondersteund."
+    },
+    "key_findings": [
+      "Gemiddelde testaccuraatheid: baseline 0.7192 +/- 0.0395 vs pruned 0.5725 +/- 0.0530 (verschil -14.67 pp).",
+      "Niet-nul parameters: baseline 2,226,434 vs pruned 1,363,323.1, wat neerkomt op 38.77% reductie.",
+      "Accuraatheidsverschil is statistisch significant (paired t=-7.2913, p=4.61e-05; Bonferroni p=9.22e-05).",
+      "Grootteverschil (niet-nul parameters) is statistisch significant (paired t=-26.0535, p=8.72e-10; Bonferroni p=1.74e-09).",
+      "Dense state_dict-grootte bleef 8.7218 MB voor beide modellen (0% reductie), dus winst zit in sparsity, niet in dense opslagformaat."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code gebruikt `list_datasets(...)` met VWW-queries en zet fallback; output `hf_vww_usable: false` en `fallback: Construct Visual Wake Words-style ... from COCO`."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Stratified splits via `train_test_split(... stratify=labels ...)`; output `train_n:560, val_n:120, test_n:120` en vergelijkbare person-ratio's (0.5393/0.5417/0.5333)."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "`make_mobilenet`: `models.mobilenet_v2(...)` en classifier vervangen naar 2 klassen."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "Baseline training via `train_to_convergence(...)` met early stopping op validatieloss (`bad_epochs >= PATIENCE`)."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Pruning met torchprune UniNet in `apply_torchprune_uninet` (`UniNet(...).compress(keep_ratio=0.6)`)."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Pruned model traint met dezelfde `train_to_convergence` functie en identieke globale hyperparameters (LR, epochs, patience, optimizer)."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "Per seed worden test accuracy/loss en modelgrootte-maten opgeslagen: `test_accuracy`, `nonzero_params`, `dense_state_dict_size_mb` voor baseline en pruned."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "`SEEDS = list(range(10))` en loop over 10 seeds; output bevat 10 `per_seed` records."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "Aggregatie in `summary` met `accuracy_mean/std`, `nonzero_params_mean/std`, `dense_model_size_mb_mean/std`."
+      },
+      {
+        "step": "10",
+        "status": "geimplementeerd",
+        "evidence": "`ttest_rel` gebruikt voor accuracy en nonzero params; Bonferroni-correctie in `multiple_comparison_correction` met `num_comparisons: 2`."
+      },
+      {
+        "step": "11",
+        "status": "geimplementeerd",
+        "evidence": "`sanity_checks` bevat `baseline_above_majority_chance: passes true` en convergentiecheck `convergence_not_too_close_to_epoch_limit: passes true`."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle 11 geplande stappen zijn uitgevoerd, inclusief conditionele fallback van VWW naar COCO-subset, 10 seeds, statistische toetsing met Bonferroni en sanity/convergentiechecks. Geen niet-gerapporteerde afwijkingen aangetroffen."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "Baseline boven kans/triviale baseline",
+          "observed": "Baseline accuracy mean 0.7192; majority-chance 0.5333; sanity check `baseline_above_majority_chance` = true.",
+          "ok": true
+        },
+        {
+          "check": "Echt geleerd / geconvergeerd",
+          "observed": "Trainingsloss daalt sterk in beide condities (bv. baseline seed0 0.6797->0.0839; pruned seed0 0.6996->0.1362). `convergence_not_too_close_to_epoch_limit` = true met baseline_fraction=0.0 en pruned_fraction=0.0.",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen en spreiding",
+          "observed": "10 seeds uitgevoerd; niet-nul standaarddeviaties voor accuracy (baseline sd 0.0395, pruned sd 0.0530).",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "Alle 4 sanity checks hebben `passes: true`.",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting is methodologisch bruikbaar voor de uitgevoerde vergelijking: baseline presteert duidelijk boven triviaal niveau, training toont duidelijke loss-daling en convergentiechecks slagen, en er zijn voldoende herhalingen voor paired t-tests."
+    },
+    "limitations": [
+      "De eigenlijke Visual Wake Words dataset werd niet gebruikt; er is een COCO val2017-gebaseerde VWW-stijl proxy gebruikt.",
+      "Slechts een subset van 800 beelden is gebruikt, wat generaliseerbaarheid beperkt.",
+      "Modelgroottewinst zit in niet-nul parameters/sparsity; dense opslaggrootte (`state_dict`) daalde niet (0%).",
+      "Geen on-device microcontroller metingen van latency/RAM/energie (CPU-only sandbox).",
+      "Vooraf gekend risico bevestigd: pruningmethode kan accuracyafname geven i.p.v. verbetering."
+    ],
+    "confidence_caveat": "Deze resultaten wegen sterk als bewijs dat de pipeline en statistische vergelijking werken en dat UniNet-pruning hier een duidelijke sparsitywinst maar accuraciteitsverlies geeft; ze zijn minder sterk voor claims over de officiële Visual Wake Words benchmark of echte microcontroller-deployment.",
+    "suggested_next_steps": [
+      "Voer hetzelfde protocol uit op de echte VWW-dataset (of een verifieerbare equivalent) met grotere trainingsset.",
+      "Rapporteer extra modelgrootte-metrieken die deployment weerspiegelen (gecomprimeerde sparse representatie, TFLite Micro footprint, RAM/flash).",
+      "Test meerdere pruningsterktes en schema's (iteratief/fine-grained/structured) om de accuracy-size trade-off curve te bepalen.",
+      "Meet op echte MCU-hardware latency, piekgeheugen en energie om de resource-constrained claim direct te toetsen."
+    ],
+    "quality_gate": {
+      "passed": true,
+      "reason": "volledig trouw aan de specificatie"
+    },
+    "duration_seconds": 56.08
+  }
+}

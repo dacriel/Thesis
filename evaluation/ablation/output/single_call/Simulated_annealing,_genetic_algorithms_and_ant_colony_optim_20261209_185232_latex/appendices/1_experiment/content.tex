@@ -1,0 +1,1826 @@
+\chapter{Experiment 1: Code and Raw Results}
+
+\section{Hypothesis}
+Under equal compute budgets, genetic algorithms outperform simulated annealing and ant colony optimization in terms of solution quality for the Traveling Salesman Problem.
+
+\section{Experiment Code}
+The following code was autonomously generated and executed (in an isolated sandbox) to run this experiment.
+
+\begin{verbatim}
+import json
+import time
+import traceback
+import urllib.request
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+# ============================================================
+# Config
+# ============================================================
+TIME_BUDGET_SECONDS = 8.0
+DOUBLE_BUDGET_FACTOR = 2.0
+EVAL_BUDGET_PER_RUN = 10_000_000  # equal iteration/evaluation cap for all algorithms
+SEEDS = list(range(10))
+ALPHA = 0.05
+CONVERGENCE_MATERIAL_THRESHOLD_PCT = 1.0
+TSPLIB_URL = "https://raw.githubusercontent.com/rhgrant10/tsplib95/master/archives/problems/tsp/berlin52.tsp"
+
+output = {
+    "dataset_used": "",
+    "deviations": [],
+    "warnings": [],
+    "experiment": {},
+    "dataset_verification": {},
+    "results": {},
+    "convergence_analysis": {},
+    "history_aggregates": {},
+    "sanity_checks": []
+}
+
+
+def write_output():
+    with open('/app/output.json', 'w') as f:
+        json.dump(output, f, indent=2)
+
+
+def tour_length(route, D):
+    return float(D[route, np.roll(route, -1)].sum())
+
+
+def parse_tsplib_euc2d(tsp_text):
+    lines = [ln.rstrip("\n") for ln in tsp_text.splitlines() if ln.strip() != ""]
+    metadata = {}
+    for ln in lines:
+        if ln.strip() == "NODE_COORD_SECTION":
+            break
+        if ":" in ln:
+            k, v = ln.split(":", 1)
+            metadata[k.strip().upper()] = v.strip()
+
+    if "NODE_COORD_SECTION" not in lines:
+        raise ValueError("NODE_COORD_SECTION not found in TSPLIB file")
+
+    start_idx = lines.index("NODE_COORD_SECTION") + 1
+    coords = []
+    node_ids = []
+    for ln in lines[start_idx:]:
+        s = ln.strip()
+        if s == "EOF":
+            break
+        parts = s.split()
+        if len(parts) < 3:
+            continue
+        node_ids.append(int(float(parts[0])))
+        coords.append((float(parts[1]), float(parts[2])))
+
+    if len(coords) == 0:
+        raise ValueError("No coordinates parsed from TSPLIB file")
+
+    coords = np.array(coords, dtype=float)
+    return metadata, node_ids, coords
+
+
+def build_distance_matrix_euc2d_rounded(coords):
+    D = np.sqrt(((coords[:, None, :] - coords[None, :, :]) ** 2).sum(axis=2))
+    D = np.rint(D).astype(float)  # TSPLIB EUC_2D rounding
+    np.fill_diagonal(D, 0.0)
+    return D
+
+
+def nearest_neighbor_route(start, D):
+    n = D.shape[0]
+    unvisited = np.ones(n, dtype=bool)
+    unvisited[start] = False
+    route = [start]
+    for _ in range(n - 1):
+        i = route[-1]
+        cand = np.where(unvisited)[0]
+        nxt = int(cand[np.argmin(D[i, cand])])
+        route.append(nxt)
+        unvisited[nxt] = False
+    return np.array(route, dtype=int)
+
+
+def ordered_crossover(p1, p2, rng):
+    n = len(p1)
+    a, b = sorted(rng.integers(0, n, 2))
+    if a == b:
+        b = min(n, a + 1)
+    child = np.full(n, -1, dtype=int)
+    child[a:b] = p1[a:b]
+    used = np.zeros(n, dtype=bool)
+    used[child[a:b]] = True
+    fill = p2[~used[p2]]
+    idx = 0
+    for k in list(range(0, a)) + list(range(b, n)):
+        child[k] = fill[idx]
+        idx += 1
+    return child
+
+
+def two_opt_once(route, D, rng, tries=3):
+    best = route.copy()
+    best_len = tour_length(best, D)
+    n = len(route)
+    for _ in range(tries):
+        i, j = sorted(rng.integers(0, n, 2))
+        if i == j:
+            continue
+        cand = best.copy()
+        cand[i:j + 1] = cand[i:j + 1][::-1]
+        cand_len = tour_length(cand, D)
+        if cand_len < best_len:
+            best, best_len = cand, cand_len
+    return best, best_len
+
+
+def record_checkpoint(hist_t, hist_b, elapsed, current_best, next_cp, interval, total_time):
+    while next_cp <= total_time + 1e-12 and elapsed >= next_cp:
+        hist_t.append(float(next_cp))
+        hist_b.append(float(current_best))
+        next_cp += interval
+    return next_cp
+
+
+def run_sa(seed, D, total_time, eval_cap, temp_start=10000.0, temp_end=1e-3):
+    rng = np.random.default_rng(seed)
+    n = D.shape[0]
+
+    current = rng.permutation(n)
+    current_len = tour_length(current, D)
+    best = current.copy()
+    best_len = current_len
+    initial_distance = float(current_len)
+
+    t0 = time.perf_counter()
+    evals = 1
+    iters = 0
+
+    hist_t = [0.0]
+    hist_b = [best_len]
+    interval = max(0.2, total_time / 40)
+    next_cp = interval
+
+    while evals < eval_cap and (time.perf_counter() - t0) < total_time:
+        iters += 1
+        i, j = sorted(rng.integers(0, n, 2))
+        if i == j:
+            continue
+
+        cand = current.copy()
+        cand[i:j + 1] = cand[i:j + 1][::-1]
+        cand_len = tour_length(cand, D)
+        evals += 1
+
+        frac = min(1.0, (time.perf_counter() - t0) / total_time)
+        T = temp_start * ((temp_end / temp_start) ** frac)
+        delta = cand_len - current_len
+
+        if delta < 0 or rng.random() < np.exp(-delta / max(T, 1e-12)):
+            current, current_len = cand, cand_len
+            if current_len < best_len:
+                best, best_len = current.copy(), current_len
+
+        elapsed = time.perf_counter() - t0
+        next_cp = record_checkpoint(hist_t, hist_b, elapsed, best_len, next_cp, interval, total_time)
+
+    elapsed = time.perf_counter() - t0
+    next_cp = record_checkpoint(hist_t, hist_b, elapsed, best_len, next_cp, interval, total_time)
+    if hist_t[-1] < total_time:
+        hist_t.append(float(total_time))
+        hist_b.append(float(best_len))
+
+    return {
+        "best_distance": float(best_len),
+        "best_route": best.tolist(),
+        "history_times": hist_t,
+        "history_best": hist_b,
+        "evals": int(evals),
+        "iterations": int(iters),
+        "runtime_seconds": float(elapsed),
+        "initial_distance": initial_distance,
+        "hit_eval_cap": bool(evals >= eval_cap)
+    }
+
+
+def run_ga(seed, D, total_time, eval_cap,
+           pop_size=80, mutation_prob=0.35, inversion_prob=0.25, local_search_prob=0.30):
+    rng = np.random.default_rng(seed)
+    n = D.shape[0]
+
+    # Mixed initialization: nearest-neighbor based + random permutations
+    population = []
+    nn_count = min(12, pop_size)
+    for s in rng.choice(n, size=nn_count, replace=False):
+        route = nearest_neighbor_route(int(s), D)
+        if rng.random() < 0.5:
+            i, j = sorted(rng.integers(0, n, 2))
+            if i != j:
+                route[i:j + 1] = route[i:j + 1][::-1]
+        population.append(route)
+    while len(population) < pop_size:
+        population.append(rng.permutation(n))
+    population = np.array(population, dtype=int)
+
+    fitness = np.array([tour_length(ind, D) for ind in population], dtype=float)
+    evals = int(pop_size)
+
+    best_idx = int(np.argmin(fitness))
+    best_route = population[best_idx].copy()
+    best_len = float(fitness[best_idx])
+    initial_distance = float(best_len)  # best in initial population
+    generation = 0
+
+    t0 = time.perf_counter()
+    hist_t = [0.0]
+    hist_b = [best_len]
+    interval = max(0.2, total_time / 40)
+    next_cp = interval
+
+    while evals < eval_cap and (time.perf_counter() - t0) < total_time:
+        generation += 1
+        order = np.argsort(fitness)
+        if fitness[order[0]] < best_len:
+            best_len = float(fitness[order[0]])
+            best_route = population[order[0]].copy()
+
+        new_pop = [
+            population[order[0]].copy(),
+            population[order[1]].copy(),
+            population[order[2]].copy(),
+            population[order[3]].copy(),
+        ]
+
+        while len(new_pop) < pop_size and evals < eval_cap and (time.perf_counter() - t0) < total_time:
+            idx = rng.choice(pop_size, 12, replace=False)
+            p1_group = idx[:6]
+            p2_group = idx[6:]
+            p1 = population[p1_group[np.argmin(fitness[p1_group])]]
+            p2 = population[p2_group[np.argmin(fitness[p2_group])]]
+
+            child = ordered_crossover(p1, p2, rng)
+
+            if rng.random() < mutation_prob:
+                i, j = rng.integers(0, n, 2)
+                child[i], child[j] = child[j], child[i]
+
+            if rng.random() < inversion_prob:
+                i, j = sorted(rng.integers(0, n, 2))
+                if i != j:
+                    child[i:j + 1] = child[i:j + 1][::-1]
+
+            if rng.random() < local_search_prob:
+                child, _ = two_opt_once(child, D, rng, tries=3)
+
+            new_pop.append(child)
+
+        population = np.array(new_pop, dtype=int)
+        fitness = np.array([tour_length(ind, D) for ind in population], dtype=float)
+        evals += len(population)
+
+        elapsed = time.perf_counter() - t0
+        next_cp = record_checkpoint(hist_t, hist_b, elapsed, best_len, next_cp, interval, total_time)
+
+    elapsed = time.perf_counter() - t0
+    next_cp = record_checkpoint(hist_t, hist_b, elapsed, best_len, next_cp, interval, total_time)
+    if hist_t[-1] < total_time:
+        hist_t.append(float(total_time))
+        hist_b.append(float(best_len))
+
+    return {
+        "best_distance": float(best_len),
+        "best_route": best_route.tolist(),
+        "history_times": hist_t,
+        "history_best": hist_b,
+        "evals": int(evals),
+        "iterations": int(generation),
+        "runtime_seconds": float(elapsed),
+        "initial_distance": initial_distance,
+        "hit_eval_cap": bool(evals >= eval_cap)
+    }
+
+
+def run_aco(seed, D, total_time, eval_cap,
+            ants=30, alpha=1.0, beta=4.5, rho=0.45, q=120.0):
+    rng = np.random.default_rng(seed)
+    n = D.shape[0]
+
+    eta = 1.0 / (D + 1e-9)
+    np.fill_diagonal(eta, 0.0)
+    tau = np.ones((n, n), dtype=float)
+
+    # explicit initial state for sanity check consistency
+    initial_route = rng.permutation(n)
+    initial_distance = float(tour_length(initial_route, D))
+    best_len = initial_distance
+    best_route = initial_route.copy()
+
+    t0 = time.perf_counter()
+    evals = 0
+    iteration = 0
+
+    hist_t = [0.0]
+    hist_b = [best_len]
+    interval = max(0.2, total_time / 40)
+    next_cp = interval
+
+    while evals < eval_cap and (time.perf_counter() - t0) < total_time:
+        iteration += 1
+        tours = []
+        lengths = []
+
+        for _ in range(ants):
+            if evals >= eval_cap or (time.perf_counter() - t0) >= total_time:
+                break
+
+            start = int(rng.integers(n))
+            unvisited = np.ones(n, dtype=bool)
+            unvisited[start] = False
+            tour = [start]
+
+            for _k in range(n - 1):
+                i = tour[-1]
+                cand = np.where(unvisited)[0]
+                probs = (tau[i, cand] ** alpha) * (eta[i, cand] ** beta)
+                s = probs.sum()
+                if s <= 0 or not np.isfinite(s):
+                    nxt = int(rng.choice(cand))
+                else:
+                    nxt = int(rng.choice(cand, p=probs / s))
+                tour.append(nxt)
+                unvisited[nxt] = False
+
+            tour = np.array(tour, dtype=int)
+            length = tour_length(tour, D)
+            evals += 1
+
+            tours.append(tour)
+            lengths.append(length)
+
+            if length < best_len:
+                best_len = float(length)
+                best_route = tour.copy()
+
+        # Evaporation
+        tau *= (1.0 - rho)
+
+        # Deposit from best 20% ants this iteration
+        if lengths:
+            top_k = max(1, len(lengths) // 5)
+            top_idx = np.argsort(lengths)[:top_k]
+            for idx in top_idx:
+                tour = tours[idx]
+                length = lengths[idx]
+                dep = q / length
+                a = tour
+                b = np.roll(tour, -1)
+                tau[a, b] += dep
+                tau[b, a] += dep
+
+        elapsed = time.perf_counter() - t0
+        next_cp = record_checkpoint(hist_t, hist_b, elapsed, best_len, next_cp, interval, total_time)
+
+    elapsed = time.perf_counter() - t0
+    next_cp = record_checkpoint(hist_t, hist_b, elapsed, best_len, next_cp, interval, total_time)
+    if hist_t[-1] < total_time:
+        hist_t.append(float(total_time))
+        hist_b.append(float(best_len))
+
+    return {
+        "best_distance": float(best_len),
+        "best_route": best_route.tolist(),
+        "history_times": hist_t,
+        "history_best": hist_b,
+        "evals": int(evals),
+        "iterations": int(iteration),
+        "runtime_seconds": float(elapsed),
+        "initial_distance": initial_distance,
+        "hit_eval_cap": bool(evals >= eval_cap)
+    }
+
+
+def interp_history_to_grid(times, values, grid):
+    t = np.array(times, dtype=float)
+    v = np.array(values, dtype=float)
+    if len(t) == 0:
+        return np.full_like(grid, np.nan, dtype=float)
+    order = np.argsort(t)
+    t = t[order]
+    v = v[order]
+    # enforce finite values by forward fill
+    for i in range(1, len(v)):
+        if not np.isfinite(v[i]):
+            v[i] = v[i - 1]
+    if not np.isfinite(v[0]):
+        finite = np.where(np.isfinite(v))[0]
+        if len(finite) > 0:
+            v[:finite[0]] = v[finite[0]]
+        else:
+            v[:] = np.nan
+    return np.interp(grid, t, v)
+
+
+try:
+    print("[1/9] Dataset existence verificatie en inladen (TSPLIB berlin52)...")
+    with urllib.request.urlopen(TSPLIB_URL, timeout=60) as resp:
+        tsp_text = resp.read().decode('utf-8')
+
+    metadata, node_ids, coords = parse_tsplib_euc2d(tsp_text)
+    D = build_distance_matrix_euc2d_rounded(coords)
+    n_cities = D.shape[0]
+
+    output["dataset_used"] = (
+        f"echt: TSPLIB berlin52 via {TSPLIB_URL} "
+        f"({n_cities} steden, EUC_2D afgeronde afstanden)"
+    )
+    output["dataset_verification"] = {
+        "source_url": TSPLIB_URL,
+        "instance_name": metadata.get("NAME", "berlin52"),
+        "type": metadata.get("TYPE", "TSP"),
+        "dimension": int(metadata.get("DIMENSION", n_cities)),
+        "parsed_n_cities": int(n_cities),
+        "edge_weight_type": metadata.get("EDGE_WEIGHT_TYPE", "EUC_2D"),
+        "has_coordinates": True,
+        "coordinates_head": coords[:5].tolist(),
+        "distance_matrix_shape": list(D.shape),
+        "distance_symmetric": bool(np.allclose(D, D.T)),
+        "distance_diagonal_zero": bool(np.allclose(np.diag(D), 0.0))
+    }
+
+    output["experiment"] = {
+        "topic": "Simulated annealing, genetic algorithms and ant colony optimisation for TSP under equal compute budgets",
+        "research_question": "Do genetic algorithms outperform simulated annealing and ant colony optimization in terms of solution quality for the TSP under equal compute budgets?",
+        "n_runs_per_algorithm": len(SEEDS),
+        "seeds": SEEDS,
+        "compute_budget": {
+            "time_budget_seconds_per_run": TIME_BUDGET_SECONDS,
+            "evaluation_budget_per_run": EVAL_BUDGET_PER_RUN,
+            "double_budget_factor_for_convergence": DOUBLE_BUDGET_FACTOR,
+            "note": "Same time and evaluation caps are applied to all algorithms; runtime target is time cap."
+        },
+        "algorithms": {
+            "SA": {"temp_start": 10000.0, "temp_end": 1e-3, "move": "random segment inversion"},
+            "GA": {"population_size": 80, "mutation_prob": 0.35, "inversion_prob": 0.25, "local_search_prob": 0.30, "selection": "tournament", "crossover": "ordered crossover"},
+            "ACO": {"ants": 30, "alpha": 1.0, "beta": 4.5, "rho": 0.45, "q": 120.0}
+        }
+    }
+    write_output()
+
+    print("[2/9] Baseline (nearest-neighbor) berekenen...")
+    nn_lengths = []
+    for s in range(n_cities):
+        nn_route = nearest_neighbor_route(s, D)
+        nn_lengths.append(tour_length(nn_route, D))
+    nn_baseline = float(np.mean(nn_lengths))
+    print(f"Nearest-neighbor baseline (gemiddeld over {n_cities} starts): {nn_baseline:.2f}")
+
+    algorithms = {
+        "SA": run_sa,
+        "GA": run_ga,
+        "ACO": run_aco
+    }
+
+    detailed_runs = {alg: [] for alg in algorithms}
+
+    print("[3/9] Hoofdbenchmark: 10 seeds per algoritme met gelijke compute budgetten...")
+    for alg_name, fn in algorithms.items():
+        print(f"--- Start algoritme: {alg_name} ---")
+        for idx, seed in enumerate(SEEDS, start=1):
+            t_seed_start = time.perf_counter()
+            result = fn(seed, D, TIME_BUDGET_SECONDS, EVAL_BUDGET_PER_RUN)
+            detailed_runs[alg_name].append({"seed": seed, **result})
+            elapsed_seed = time.perf_counter() - t_seed_start
+
+            print(
+                f"{alg_name} seed {seed} ({idx}/{len(SEEDS)}): "
+                f"best={result['best_distance']:.2f}, "
+                f"runtime={result['runtime_seconds']:.3f}s (wall {elapsed_seed:.3f}s), "
+                f"evals={result['evals']}, iterations={result['iterations']}, "
+                f"hit_eval_cap={result['hit_eval_cap']}"
+            )
+
+            # Tussentijds wegschrijven
+            partial = {
+                a: [r["best_distance"] for r in detailed_runs[a]]
+                for a in algorithms
+            }
+            output["results"]["partial_best_distances"] = partial
+            write_output()
+
+    print("[4/9] Statistische analyse (paired t-tests + Holm-Bonferroni)...")
+    per_alg_distances = {
+        alg: np.array([r["best_distance"] for r in detailed_runs[alg]], dtype=float)
+        for alg in algorithms
+    }
+
+    summary = {}
+    for alg, vals in per_alg_distances.items():
+        summary[alg] = {
+            "mean_distance": float(np.mean(vals)),
+            "std_distance": float(np.std(vals, ddof=1)),
+            "min_distance": float(np.min(vals)),
+            "max_distance": float(np.max(vals))
+        }
+
+    # paired t-tests (two-sided)
+    t_ga_sa = stats.ttest_rel(per_alg_distances["GA"], per_alg_distances["SA"])
+    t_ga_aco = stats.ttest_rel(per_alg_distances["GA"], per_alg_distances["ACO"])
+
+    comparisons = [
+        {
+            "name": "GA_vs_SA",
+            "p_value": float(t_ga_sa.pvalue),
+            "t_stat": float(t_ga_sa.statistic),
+            "mean_diff_GA_minus_other": float(np.mean(per_alg_distances["GA"] - per_alg_distances["SA"])),
+            "direction": "GA_better_if_negative"
+        },
+        {
+            "name": "GA_vs_ACO",
+            "p_value": float(t_ga_aco.pvalue),
+            "t_stat": float(t_ga_aco.statistic),
+            "mean_diff_GA_minus_other": float(np.mean(per_alg_distances["GA"] - per_alg_distances["ACO"])),
+            "direction": "GA_better_if_negative"
+        }
+    ]
+
+    # Holm-Bonferroni correction
+    ordered = sorted(comparisons, key=lambda x: x["p_value"])
+    m = len(ordered)
+    for i, c in enumerate(ordered):
+        threshold = ALPHA / (m - i)
+        c["holm_threshold"] = float(threshold)
+        c["significant"] = bool(c["p_value"] <= threshold)
+
+    holm_map = {c["name"]: c for c in ordered}
+    comparisons_out = [holm_map["GA_vs_SA"], holm_map["GA_vs_ACO"]]
+
+    per_seed_records = []
+    for i, seed in enumerate(SEEDS):
+        per_seed_records.append({
+            "seed": int(seed),
+            "SA": float(per_alg_distances["SA"][i]),
+            "GA": float(per_alg_distances["GA"][i]),
+            "ACO": float(per_alg_distances["ACO"][i])
+        })
+    per_seed_df = pd.DataFrame(per_seed_records)
+
+    print("[5/9] Convergentie-analyse op ALLE 10 seeds (B vs 2B)...")
+    convergence_detail = {}
+    for alg_name, fn in algorithms.items():
+        improvements = []
+        print(f"Convergentiecheck {alg_name} ...")
+        for seed in SEEDS:
+            ext = fn(seed, D, TIME_BUDGET_SECONDS * DOUBLE_BUDGET_FACTOR, EVAL_BUDGET_PER_RUN * int(DOUBLE_BUDGET_FACTOR))
+            grid = np.linspace(0, TIME_BUDGET_SECONDS * DOUBLE_BUDGET_FACTOR, 121)
+            curve = interp_history_to_grid(ext["history_times"], ext["history_best"], grid)
+
+            idx_base = int(np.searchsorted(grid, TIME_BUDGET_SECONDS, side='left'))
+            if idx_base >= len(grid):
+                idx_base = len(grid) - 1
+
+            best_at_base = float(curve[idx_base])
+            best_at_double = float(curve[-1])
+            rel_impr = (best_at_base - best_at_double) / max(best_at_base, 1e-9) * 100.0
+            improvements.append(float(rel_impr))
+
+            print(
+                f"  seed {seed}: best@B={best_at_base:.2f}, "
+                f"best@2B={best_at_double:.2f}, improvement={rel_impr:.4f}%"
+            )
+
+            # tussentijds resultaat wegschrijven
+            output["convergence_analysis"][f"partial_{alg_name}"] = {
+                "checked_seeds": int(len(improvements)),
+                "improvements_percent_B_to_2B": [float(x) for x in improvements]
+            }
+            write_output()
+
+        improvements_arr = np.array(improvements, dtype=float)
+        mean_impr = float(np.mean(improvements_arr))
+        median_impr = float(np.median(improvements_arr))
+        frac_over_threshold = float(np.mean(improvements_arr > CONVERGENCE_MATERIAL_THRESHOLD_PCT))
+
+        convergence_detail[alg_name] = {
+            "improvements_percent_B_to_2B": [float(x) for x in improvements],
+            "mean_improvement_percent": mean_impr,
+            "median_improvement_percent": median_impr,
+            "fraction_seeds_above_threshold": frac_over_threshold,
+            "passes_material_change_threshold": bool(
+                (mean_impr <= CONVERGENCE_MATERIAL_THRESHOLD_PCT) and
+                (median_impr <= CONVERGENCE_MATERIAL_THRESHOLD_PCT) and
+                (frac_over_threshold <= 0.2)
+            )
+        }
+
+    convergence_pass = all(v["passes_material_change_threshold"] for v in convergence_detail.values())
+
+    print("[6/9] Geaggregeerde convergentiecurves voor hoofdbenchmark...")
+    grid = np.linspace(0.0, TIME_BUDGET_SECONDS, 81)
+    mean_curves = {}
+    std_curves = {}
+    for alg in algorithms:
+        curves = []
+        for r in detailed_runs[alg]:
+            curves.append(interp_history_to_grid(r["history_times"], r["history_best"], grid))
+        curves = np.array(curves)
+        mean_curves[alg] = np.nanmean(curves, axis=0)
+        std_curves[alg] = np.nanstd(curves, axis=0, ddof=1)
+
+    print("[7/9] Sanity checks...")
+    sanity_checks = []
+
+    # 1) Alle methoden beter dan simpele baseline
+    for alg in algorithms:
+        mean_alg = float(np.mean(per_alg_distances[alg]))
+        sanity_checks.append({
+            "name": f"{alg}_better_than_nearest_neighbor_baseline",
+            "passes": bool(mean_alg < nn_baseline),
+            "algorithm_mean": mean_alg,
+            "nearest_neighbor_baseline": nn_baseline
+        })
+
+    # 2) Verbetering van initial state -> best
+    for alg in algorithms:
+        initials = np.array([r["initial_distance"] for r in detailed_runs[alg]], dtype=float)
+        finals = np.array([r["best_distance"] for r in detailed_runs[alg]], dtype=float)
+        rel_improvements = (initials - finals) / np.maximum(initials, 1e-9) * 100.0
+        mean_rel_impr = float(np.mean(rel_improvements))
+        sanity_checks.append({
+            "name": f"{alg}_search_improves_over_initial_state",
+            "passes": bool(mean_rel_impr > 1.0),
+            "mean_relative_improvement_percent": mean_rel_impr,
+            "per_seed_relative_improvement_percent": [float(x) for x in rel_improvements]
+        })
+
+    # 3) Budget fairness: runtimes dicht bij target en evaluatiecap niet geraakt
+    fairness_ok = True
+    fairness_details = {}
+    for alg in algorithms:
+        runtimes = np.array([r["runtime_seconds"] for r in detailed_runs[alg]], dtype=float)
+        eval_hits = np.array([1 if r["hit_eval_cap"] else 0 for r in detailed_runs[alg]], dtype=int)
+        mean_rt = float(np.mean(runtimes))
+        min_rt = float(np.min(runtimes))
+        max_rt = float(np.max(runtimes))
+        all_close = bool(np.all(np.abs(runtimes - TIME_BUDGET_SECONDS) <= 0.20))
+        no_eval_hit = bool(np.sum(eval_hits) == 0)
+        passes = bool(all_close and no_eval_hit)
+        fairness_ok = fairness_ok and passes
+        fairness_details[alg] = {
+            "mean_runtime_seconds": mean_rt,
+            "min_runtime_seconds": min_rt,
+            "max_runtime_seconds": max_rt,
+            "all_runs_within_0p20s_of_time_budget": all_close,
+            "num_runs_hitting_eval_cap": int(np.sum(eval_hits)),
+            "passes": passes
+        }
+
+    sanity_checks.append({
+        "name": "equal_compute_budget_enforced",
+        "passes": bool(fairness_ok),
+        "details": fairness_details
+    })
+
+    # 4) Convergence sanity
+    sanity_checks.append({
+        "name": "convergence_B_to_2B_material_change_check",
+        "passes": bool(convergence_pass),
+        "threshold_percent": CONVERGENCE_MATERIAL_THRESHOLD_PCT,
+        "details": convergence_detail
+    })
+
+    print("[8/9] Plot maken (/app/plot.png)...")
+    try:
+        fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+
+        # Convergentiecurves
+        for alg in ["SA", "GA", "ACO"]:
+            axes[0].plot(grid, mean_curves[alg], label=alg)
+            axes[0].fill_between(
+                grid,
+                mean_curves[alg] - std_curves[alg],
+                mean_curves[alg] + std_curves[alg],
+                alpha=0.15
+            )
+        axes[0].set_title('Gemiddelde beste afstand vs tijd (10 seeds)')
+        axes[0].set_xlabel('Tijd (s)')
+        axes[0].set_ylabel('Beste gevonden tourlengte (lager is beter)')
+        axes[0].grid(True, alpha=0.3)
+        axes[0].legend()
+
+        # Eindkwaliteit distributie
+        data = [per_alg_distances["SA"], per_alg_distances["GA"], per_alg_distances["ACO"]]
+        axes[1].boxplot(data, labels=['SA', 'GA', 'ACO'], showmeans=True)
+        axes[1].set_title('Eindkwaliteit over 10 seeds')
+        axes[1].set_ylabel('Beste gevonden tourlengte')
+        axes[1].grid(True, axis='y', alpha=0.3)
+
+        plt.tight_layout()
+        plt.savefig('/app/plot.png', dpi=150)
+        plt.close(fig)
+    except Exception as e:
+        output["warnings"].append(f"Plotgeneratie mislukte: {repr(e)}")
+        print("WAARSCHUWING: plotgeneratie mislukte", repr(e))
+
+    print("[9/9] Resultaten bundelen...")
+    best_alg = min(summary.items(), key=lambda kv: kv[1]["mean_distance"])[0]
+
+    # Hypothesis-specific interpretation
+    ga_better_than_sa = summary["GA"]["mean_distance"] < summary["SA"]["mean_distance"]
+    ga_better_than_aco = summary["GA"]["mean_distance"] < summary["ACO"]["mean_distance"]
+    ga_sig_vs_sa = comparisons_out[0]["significant"]
+    ga_sig_vs_aco = comparisons_out[1]["significant"]
+
+    if ga_better_than_sa and ga_better_than_aco and ga_sig_vs_sa and ga_sig_vs_aco:
+        hypothesis_conclusion = "supported"
+    elif (not ga_better_than_sa) and (not ga_better_than_aco) and ga_sig_vs_sa and ga_sig_vs_aco:
+        hypothesis_conclusion = "rejected"
+    else:
+        hypothesis_conclusion = "inconclusive"
+
+    output["results"] = {
+        "per_seed_distances": per_seed_df.to_dict(orient='records'),
+        "summary": summary,
+        "paired_t_tests_holm_bonferroni": {
+            "alpha": ALPHA,
+            "comparisons": comparisons_out
+        },
+        "best_algorithm_by_mean": best_alg,
+        "hypothesis_conclusion": hypothesis_conclusion
+    }
+
+    output["convergence_analysis"] = {
+        "criterion": (
+            f"Per algorithm: mean and median improvement from B to 2B <= {CONVERGENCE_MATERIAL_THRESHOLD_PCT}% "
+            f"and <=20% seeds above threshold"
+        ),
+        "base_budget_seconds": TIME_BUDGET_SECONDS,
+        "double_budget_seconds": TIME_BUDGET_SECONDS * DOUBLE_BUDGET_FACTOR,
+        "seeds_checked": SEEDS,
+        "details": convergence_detail,
+        "all_algorithms_pass": bool(convergence_pass)
+    }
+
+    output["history_aggregates"] = {
+        "time_grid_seconds": [float(x) for x in grid],
+        "mean_best_distance": {alg: [float(x) for x in curve] for alg, curve in mean_curves.items()},
+        "std_best_distance": {alg: [float(x) for x in curve] for alg, curve in std_curves.items()}
+    }
+
+    output["sanity_checks"] = sanity_checks
+
+    # Scientific warnings / limitations
+    if hypothesis_conclusion != "supported":
+        output["warnings"].append(
+            "Hypothese dat GA beter presteert dan zowel SA als ACO wordt niet ondersteund in deze opzet."
+        )
+    if not convergence_pass:
+        output["warnings"].append(
+            "Convergentiecriterium (B->2B) faalt voor minstens één algoritme; interpretatie met voorzichtigheid."
+        )
+    output["warnings"].append(
+        "Beperking: slechts één TSP-instantie (berlin52) getest; generaliseerbaarheid naar andere instance-typen/groottes is beperkt."
+    )
+
+    write_output()
+    print("Klaar. output.json en plot.png zijn geschreven.")
+
+except Exception as e:
+    print("FATALE FOUT:", repr(e))
+    print(traceback.format_exc())
+    output["warnings"].append(f"Fatale fout: {repr(e)}")
+    output["warnings"].append(traceback.format_exc())
+    if output.get("dataset_used", "") == "":
+        output["dataset_used"] = "onbekend door fout vóór datasetselectie"
+    write_output()
+
+\end{verbatim}
+
+\section{Raw Results Data}
+The raw contents of \texttt{output.json} as written by the experiment code above.
+
+\begin{verbatim}
+{
+  "dataset_used": "echt: TSPLIB berlin52 via https://raw.githubusercontent.com/rhgrant10/tsplib95/master/archives/problems/tsp/berlin52.tsp (52 steden, EUC_2D afgeronde afstanden)",
+  "deviations": [],
+  "warnings": [
+    "Hypothese dat GA beter presteert dan zowel SA als ACO wordt niet ondersteund in deze opzet.",
+    "Beperking: slechts één TSP-instantie (berlin52) getest; generaliseerbaarheid naar andere instance-typen/groottes is beperkt."
+  ],
+  "experiment": {
+    "topic": "Simulated annealing, genetic algorithms and ant colony optimisation for TSP under equal compute budgets",
+    "research_question": "Do genetic algorithms outperform simulated annealing and ant colony optimization in terms of solution quality for the TSP under equal compute budgets?",
+    "n_runs_per_algorithm": 10,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "compute_budget": {
+      "time_budget_seconds_per_run": 8.0,
+      "evaluation_budget_per_run": 10000000,
+      "double_budget_factor_for_convergence": 2.0,
+      "note": "Same time and evaluation caps are applied to all algorithms; runtime target is time cap."
+    },
+    "algorithms": {
+      "SA": {
+        "temp_start": 10000.0,
+        "temp_end": 0.001,
+        "move": "random segment inversion"
+      },
+      "GA": {
+        "population_size": 80,
+        "mutation_prob": 0.35,
+        "inversion_prob": 0.25,
+        "local_search_prob": 0.3,
+        "selection": "tournament",
+        "crossover": "ordered crossover"
+      },
+      "ACO": {
+        "ants": 30,
+        "alpha": 1.0,
+        "beta": 4.5,
+        "rho": 0.45,
+        "q": 120.0
+      }
+    }
+  },
+  "dataset_verification": {
+    "source_url": "https://raw.githubusercontent.com/rhgrant10/tsplib95/master/archives/problems/tsp/berlin52.tsp",
+    "instance_name": "berlin52",
+    "type": "TSP",
+    "dimension": 52,
+    "parsed_n_cities": 52,
+    "edge_weight_type": "EUC_2D",
+    "has_coordinates": true,
+    "coordinates_head": [
+      [
+        565.0,
+        575.0
+      ],
+      [
+        25.0,
+        185.0
+      ],
+      [
+        345.0,
+        750.0
+      ],
+      [
+        945.0,
+        685.0
+      ],
+      [
+        845.0,
+        655.0
+      ]
+    ],
+    "distance_matrix_shape": [
+      52,
+      52
+    ],
+    "distance_symmetric": true,
+    "distance_diagonal_zero": true
+  },
+  "results": {
+    "per_seed_distances": [
+      {
+        "seed": 0,
+        "SA": 7542.0,
+        "GA": 7998.0,
+        "ACO": 7658.0
+      },
+      {
+        "seed": 1,
+        "SA": 7623.0,
+        "GA": 8068.0,
+        "ACO": 7802.0
+      },
+      {
+        "seed": 2,
+        "SA": 7774.0,
+        "GA": 7657.0,
+        "ACO": 7543.0
+      },
+      {
+        "seed": 3,
+        "SA": 7542.0,
+        "GA": 8213.0,
+        "ACO": 7768.0
+      },
+      {
+        "seed": 4,
+        "SA": 7542.0,
+        "GA": 7991.0,
+        "ACO": 7656.0
+      },
+      {
+        "seed": 5,
+        "SA": 7542.0,
+        "GA": 8103.0,
+        "ACO": 7570.0
+      },
+      {
+        "seed": 6,
+        "SA": 7745.0,
+        "GA": 7944.0,
+        "ACO": 7706.0
+      },
+      {
+        "seed": 7,
+        "SA": 7760.0,
+        "GA": 7657.0,
+        "ACO": 7663.0
+      },
+      {
+        "seed": 8,
+        "SA": 7706.0,
+        "GA": 7732.0,
+        "ACO": 7569.0
+      },
+      {
+        "seed": 9,
+        "SA": 7542.0,
+        "GA": 7542.0,
+        "ACO": 7657.0
+      }
+    ],
+    "summary": {
+      "SA": {
+        "mean_distance": 7631.8,
+        "std_distance": 102.94205489821283,
+        "min_distance": 7542.0,
+        "max_distance": 7774.0
+      },
+      "GA": {
+        "mean_distance": 7890.5,
+        "std_distance": 226.27576587478876,
+        "min_distance": 7542.0,
+        "max_distance": 8213.0
+      },
+      "ACO": {
+        "mean_distance": 7659.2,
+        "std_distance": 84.35744055966715,
+        "min_distance": 7543.0,
+        "max_distance": 7802.0
+      }
+    },
+    "paired_t_tests_holm_bonferroni": {
+      "alpha": 0.05,
+      "comparisons": [
+        {
+          "name": "GA_vs_SA",
+          "p_value": 0.020685664277183564,
+          "t_stat": 2.8007975848214612,
+          "mean_diff_GA_minus_other": 258.7,
+          "direction": "GA_better_if_negative",
+          "holm_threshold": 0.05,
+          "significant": true
+        },
+        {
+          "name": "GA_vs_ACO",
+          "p_value": 0.005060008804831994,
+          "t_stat": 3.681967167153541,
+          "mean_diff_GA_minus_other": 231.3,
+          "direction": "GA_better_if_negative",
+          "holm_threshold": 0.025,
+          "significant": true
+        }
+      ]
+    },
+    "best_algorithm_by_mean": "SA",
+    "hypothesis_conclusion": "rejected"
+  },
+  "convergence_analysis": {
+    "criterion": "Per algorithm: mean and median improvement from B to 2B <= 1.0% and <=20% seeds above threshold",
+    "base_budget_seconds": 8.0,
+    "double_budget_seconds": 16.0,
+    "seeds_checked": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "details": {
+      "SA": {
+        "improvements_percent_B_to_2B": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean_improvement_percent": 0.0,
+        "median_improvement_percent": 0.0,
+        "fraction_seeds_above_threshold": 0.0,
+        "passes_material_change_threshold": true
+      },
+      "GA": {
+        "improvements_percent_B_to_2B": [
+          0.21255313828457112,
+          0.08676251859196826,
+          0.0,
+          0.0,
+          0.0,
+          0.8021720350487473,
+          0.0,
+          1.5018936920464934,
+          0.0,
+          0.0
+        ],
+        "mean_improvement_percent": 0.260338138397178,
+        "median_improvement_percent": 0.0,
+        "fraction_seeds_above_threshold": 0.1,
+        "passes_material_change_threshold": true
+      },
+      "ACO": {
+        "improvements_percent_B_to_2B": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean_improvement_percent": 0.0,
+        "median_improvement_percent": 0.0,
+        "fraction_seeds_above_threshold": 0.0,
+        "passes_material_change_threshold": true
+      }
+    },
+    "all_algorithms_pass": true
+  },
+  "history_aggregates": {
+    "time_grid_seconds": [
+      0.0,
+      0.1,
+      0.2,
+      0.30000000000000004,
+      0.4,
+      0.5,
+      0.6000000000000001,
+      0.7000000000000001,
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2000000000000002,
+      1.3,
+      1.4000000000000001,
+      1.5,
+      1.6,
+      1.7000000000000002,
+      1.8,
+      1.9000000000000001,
+      2.0,
+      2.1,
+      2.2,
+      2.3000000000000003,
+      2.4000000000000004,
+      2.5,
+      2.6,
+      2.7,
+      2.8000000000000003,
+      2.9000000000000004,
+      3.0,
+      3.1,
+      3.2,
+      3.3000000000000003,
+      3.4000000000000004,
+      3.5,
+      3.6,
+      3.7,
+      3.8000000000000003,
+      3.9000000000000004,
+      4.0,
+      4.1000000000000005,
+      4.2,
+      4.3,
+      4.4,
+      4.5,
+      4.6000000000000005,
+      4.7,
+      4.800000000000001,
+      4.9,
+      5.0,
+      5.1000000000000005,
+      5.2,
+      5.300000000000001,
+      5.4,
+      5.5,
+      5.6000000000000005,
+      5.7,
+      5.800000000000001,
+      5.9,
+      6.0,
+      6.1000000000000005,
+      6.2,
+      6.300000000000001,
+      6.4,
+      6.5,
+      6.6000000000000005,
+      6.7,
+      6.800000000000001,
+      6.9,
+      7.0,
+      7.1000000000000005,
+      7.2,
+      7.300000000000001,
+      7.4,
+      7.5,
+      7.6000000000000005,
+      7.7,
+      7.800000000000001,
+      7.9,
+      8.0
+    ],
+    "mean_best_distance": {
+      "SA": [
+        29464.4,
+        26424.3,
+        23384.2,
+        23258.85,
+        23133.5,
+        22881.95,
+        22630.4,
+        22502.75,
+        22375.1,
+        22128.35,
+        21881.6,
+        21550.75,
+        21219.9,
+        20601.1,
+        19982.3,
+        19079.45,
+        18176.6,
+        17061.499999999996,
+        15946.399999999998,
+        14736.449999999997,
+        13526.5,
+        12593.3,
+        11660.099999999997,
+        10797.749999999996,
+        9935.399999999998,
+        9459.05,
+        8982.7,
+        8588.9,
+        8195.1,
+        8016.4,
+        7837.7,
+        7755.1,
+        7672.5,
+        7656.4,
+        7640.3,
+        7636.75,
+        7633.2,
+        7632.55,
+        7631.9,
+        7631.85,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8,
+        7631.8
+      ],
+      "GA": [
+        8612.6,
+        8358.85,
+        8105.1,
+        8036.9,
+        7968.7,
+        7943.75,
+        7918.8,
+        7912.8,
+        7906.8,
+        7906.35,
+        7905.9,
+        7905.9,
+        7905.9,
+        7905.0,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7904.1,
+        7901.1,
+        7898.1,
+        7897.25,
+        7896.4,
+        7896.4,
+        7896.4,
+        7896.4,
+        7896.4,
+        7896.4,
+        7896.4,
+        7896.4,
+        7896.4,
+        7893.7,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7891.0,
+        7890.75,
+        7890.5,
+        7890.5,
+        7890.5,
+        7890.5,
+        7890.5,
+        7890.5,
+        7890.5,
+        7890.5,
+        7890.5
+      ],
+      "ACO": [
+        29464.4,
+        19107.4,
+        8750.4,
+        8383.45,
+        8016.5,
+        7933.55,
+        7850.6,
+        7829.95,
+        7809.3,
+        7786.45,
+        7763.6,
+        7753.0,
+        7742.4,
+        7738.15,
+        7733.9,
+        7718.65,
+        7703.4,
+        7699.25,
+        7695.1,
+        7688.65,
+        7682.2,
+        7676.75,
+        7671.3,
+        7671.3,
+        7671.3,
+        7671.3,
+        7671.3,
+        7665.25,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2,
+        7659.2
+      ]
+    },
+    "std_best_distance": {
+      "SA": [
+        1599.1896698015528,
+        931.1009373615492,
+        678.4794764766286,
+        617.9381059440968,
+        625.0644855621787,
+        533.8938955135811,
+        631.1041822780838,
+        516.2892842196127,
+        506.47242987375154,
+        509.5001390251691,
+        620.2718400472131,
+        568.8759506449734,
+        694.6848126228809,
+        475.70805706394714,
+        674.1709394178557,
+        512.4086612374065,
+        831.9619649425748,
+        726.0146157084047,
+        941.0879283514834,
+        494.6488344719345,
+        398.142422870119,
+        352.0897297249351,
+        575.9387409554355,
+        360.92429569401645,
+        308.82328639890767,
+        191.13061996678837,
+        242.69324488149874,
+        192.9135960878744,
+        202.6241457587038,
+        156.22025050122878,
+        156.48077624210978,
+        123.06046391013572,
+        106.05265987549143,
+        104.15687954021836,
+        109.21441703771937,
+        106.80154233176806,
+        104.58893079310279,
+        103.81245108367301,
+        103.06465069179744,
+        103.0032496790487,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283,
+        102.94205489821283
+      ],
+      "GA": [
+        362.5677561198427,
+        313.2334104856065,
+        273.62157566001014,
+        259.0657145290446,
+        267.73122924140006,
+        245.12357994375907,
+        228.08224637422157,
+        227.2211600083838,
+        227.07502431281748,
+        227.4904210437588,
+        227.91394574853612,
+        227.91394574853612,
+        227.91394574853612,
+        227.14019165851442,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        226.39957302668807,
+        224.17426257266914,
+        222.33180909022744,
+        221.880755011435,
+        221.4614087274701,
+        221.4614087274701,
+        221.4614087274701,
+        221.4614087274701,
+        221.4614087274701,
+        221.4614087274701,
+        221.4614087274701,
+        221.4614087274701,
+        221.4614087274701,
+        224.1215196172727,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        227.07169694956602,
+        226.6727021255292,
+        226.27576587478876,
+        226.27576587478876,
+        226.27576587478876,
+        226.27576587478876,
+        226.27576587478876,
+        226.27576587478876,
+        226.27576587478876,
+        226.27576587478876,
+        226.27576587478876
+      ],
+      "ACO": [
+        1599.1896698015528,
+        770.0861351534356,
+        137.89867455651793,
+        140.2048996607782,
+        200.54384391781596,
+        139.42569705760846,
+        118.69681265027015,
+        109.01616852559074,
+        108.40771805242159,
+        90.40478416544116,
+        81.01193327734707,
+        86.0326165539042,
+        94.27524713424103,
+        92.9007983460494,
+        92.71036140103818,
+        83.01741785111524,
+        80.12795323037328,
+        77.14173463322058,
+        76.32598217878073,
+        78.44886869802521,
+        84.474585264182,
+        79.73401964587568,
+        78.56921930515934,
+        78.56921930515934,
+        78.56921930515934,
+        78.56921930515934,
+        78.56921930515934,
+        80.3054066257891,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715,
+        84.35744055966715
+      ]
+    }
+  },
+  "sanity_checks": [
+    {
+      "name": "SA_better_than_nearest_neighbor_baseline",
+      "passes": true,
+      "algorithm_mean": 7631.8,
+      "nearest_neighbor_baseline": 9375.576923076924
+    },
+    {
+      "name": "GA_better_than_nearest_neighbor_baseline",
+      "passes": true,
+      "algorithm_mean": 7890.5,
+      "nearest_neighbor_baseline": 9375.576923076924
+    },
+    {
+      "name": "ACO_better_than_nearest_neighbor_baseline",
+      "passes": true,
+      "algorithm_mean": 7659.2,
+      "nearest_neighbor_baseline": 9375.576923076924
+    },
+    {
+      "name": "SA_search_improves_over_initial_state",
+      "passes": true,
+      "mean_relative_improvement_percent": 74.02152974016681,
+      "per_seed_relative_improvement_percent": [
+        73.19257837492003,
+        74.16194963224079,
+        72.2931071352199,
+        74.419156802225,
+        75.78034682080926,
+        74.51424323319704,
+        72.40924797834064,
+        71.81768658071546,
+        74.79392908543765,
+        76.83305175856243
+      ]
+    },
+    {
+      "name": "GA_search_improves_over_initial_state",
+      "passes": true,
+      "mean_relative_improvement_percent": 8.327361375775908,
+      "per_seed_relative_improvement_percent": [
+        11.7900077203044,
+        8.815551537070524,
+        6.690226663417012,
+        7.176763110307414,
+        9.151887221464301,
+        9.159192825112108,
+        10.216998191681736,
+        6.405084952939738,
+        5.776261272239824,
+        8.091640263222033
+      ]
+    },
+    {
+      "name": "ACO_search_improves_over_initial_state",
+      "passes": true,
+      "mean_relative_improvement_percent": 73.93783989589768,
+      "per_seed_relative_improvement_percent": [
+        72.780265870477,
+        73.55523167135546,
+        73.1164017392544,
+        73.65261337041686,
+        75.41425818882466,
+        74.4196262629676,
+        72.54818139717146,
+        72.1699654984565,
+        75.2420515504383,
+        76.4798034096145
+      ]
+    },
+    {
+      "name": "equal_compute_budget_enforced",
+      "passes": true,
+      "details": {
+        "SA": {
+          "mean_runtime_seconds": 8.000022626699955,
+          "min_runtime_seconds": 8.000004592000096,
+          "max_runtime_seconds": 8.000063474999934,
+          "all_runs_within_0p20s_of_time_budget": true,
+          "num_runs_hitting_eval_cap": 0,
+          "passes": true
+        },
+        "GA": {
+          "mean_runtime_seconds": 8.000428687199882,
+          "min_runtime_seconds": 8.000076176999755,
+          "max_runtime_seconds": 8.00073298999996,
+          "all_runs_within_0p20s_of_time_budget": true,
+          "num_runs_hitting_eval_cap": 0,
+          "passes": true
+        },
+        "ACO": {
+          "mean_runtime_seconds": 8.000664356199831,
+          "min_runtime_seconds": 8.000161051999385,
+          "max_runtime_seconds": 8.000986523999927,
+          "all_runs_within_0p20s_of_time_budget": true,
+          "num_runs_hitting_eval_cap": 0,
+          "passes": true
+        }
+      }
+    },
+    {
+      "name": "convergence_B_to_2B_material_change_check",
+      "passes": true,
+      "threshold_percent": 1.0,
+      "details": {
+        "SA": {
+          "improvements_percent_B_to_2B": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_improvement_percent": 0.0,
+          "median_improvement_percent": 0.0,
+          "fraction_seeds_above_threshold": 0.0,
+          "passes_material_change_threshold": true
+        },
+        "GA": {
+          "improvements_percent_B_to_2B": [
+            0.21255313828457112,
+            0.08676251859196826,
+            0.0,
+            0.0,
+            0.0,
+            0.8021720350487473,
+            0.0,
+            1.5018936920464934,
+            0.0,
+            0.0
+          ],
+          "mean_improvement_percent": 0.260338138397178,
+          "median_improvement_percent": 0.0,
+          "fraction_seeds_above_threshold": 0.1,
+          "passes_material_change_threshold": true
+        },
+        "ACO": {
+          "improvements_percent_B_to_2B": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mean_improvement_percent": 0.0,
+          "median_improvement_percent": 0.0,
+          "fraction_seeds_above_threshold": 0.0,
+          "passes_material_change_threshold": true
+        }
+      }
+    }
+  ]
+}
+\end{verbatim}

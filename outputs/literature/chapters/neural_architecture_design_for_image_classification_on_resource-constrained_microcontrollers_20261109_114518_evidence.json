@@ -1,0 +1,871 @@
+[
+  {
+    "cite_as": "(Howard et al., 2017)",
+    "title": "MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications",
+    "year": 2017,
+    "paper_id": "https://arxiv.org/abs/1704.04861",
+    "subsections": [
+      "Traditional Neural Architectures for Microcontrollers"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 27258,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "MobileNets utilize depthwise separable convolutions to create lightweight neural networks. This technique separates the convolution operation into a depthwise convolution (applying a single filter per input channel) and a 1x1 pointwise convolution (combining the outputs of the depthwise convolution). The architecture introduces two hyperparameters, width multiplier and resolution multiplier, to effectively reduce the model size and computational load without significant loss of accuracy. The width multiplier thins the network uniformly at each layer, while the resolution multiplier reduces the input image size and thus the computational requirements across the network.",
+    "results": "MobileNet achieves 70.6% accuracy on ImageNet with only 569 million Mult-Adds and 4.2 million parameters, compared to VGG16's 71.5% accuracy with 15.3 billion Mult-Adds and 138 million parameters. A reduced MobileNet (width multiplier of 0.5 and resolution of 160) achieves 60.2% accuracy with 76 million Mult-Adds, while Squeezenet reaches 57.5% with 1700 million Mult-Adds. MobileNet models demonstrate a strong balance of efficiency and performance across a range of applications, including fine-grained recognition and object detection.",
+    "key_numbers": [
+      {
+        "metric": "ImageNet Accuracy",
+        "value": "70.6%",
+        "condition": "1.0 MobileNet-224"
+      },
+      {
+        "metric": "Million Mult-Adds",
+        "value": "569",
+        "condition": "1.0 MobileNet-224"
+      },
+      {
+        "metric": "Million Parameters",
+        "value": "4.2",
+        "condition": "1.0 MobileNet-224"
+      },
+      {
+        "metric": "ImageNet Accuracy",
+        "value": "68.4%",
+        "condition": "0.75 MobileNet-224"
+      },
+      {
+        "metric": "Million Mult-Adds",
+        "value": "325",
+        "condition": "0.75 MobileNet-224"
+      },
+      {
+        "metric": "ImageNet Accuracy",
+        "value": "57.2%",
+        "condition": "AlexNet"
+      },
+      {
+        "metric": "Million Mult-Adds",
+        "value": "720",
+        "condition": "AlexNet"
+      },
+      {
+        "metric": "Mean AP",
+        "value": "88.7%",
+        "condition": "1.0 MobileNet-224 (Face attributes)"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Brockmann et al., 2024)",
+    "title": "Optimizing Convolutional Neural Networks for Image Classification on Resource-Constrained Microcontroller Units",
+    "year": 2024,
+    "paper_id": "https://doi.org/10.3390/computers13070173",
+    "subsections": [
+      "Traditional Neural Architectures for Microcontrollers",
+      "Lightweight Convolutional Neural Networks",
+      "Efficiency-Oriented Architectures",
+      "Empirical Studies on Resource-Constrained Image Classification"
+    ],
+    "peer_reviewed": true,
+    "venue": "Computers",
+    "cited_by_count": 22,
+    "full_text_read": false,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The paper introduces a systematic strategy for scaling down CNN model architectures to efficiently operate on MCUs. This method involves using the CNN Analyzer, a dashboard-based tool that provides layer-wise insights on model architecture scaling factors influencing model size, peak memory, and inference time. This tool is used to develop additional scaling factors for model architectures like MobileNet v1, v2, v3, and ShuffleNet v2.",
+    "results": "The optimized versions of the CNN architectures show a reduction in model size by 20.5% while enhancing the accuracy by 4.0% over the MobileNet v1 provided in the MLPerf Tiny Benchmark on the Visual Wake Words task. These outcomes illustrate the feasibility and benefits of the proposed scaling strategy in resource-constrained environments.",
+    "key_numbers": [
+      {
+        "metric": "model size reduction",
+        "value": "20.5%",
+        "condition": "Optimized MobileNet v1"
+      },
+      {
+        "metric": "accuracy increase",
+        "value": "4.0%",
+        "condition": "Optimized MobileNet v1"
+      },
+      {
+        "metric": "RAM",
+        "value": "2 KB to 512 KB",
+        "condition": "MCUs constraints"
+      },
+      {
+        "metric": "ROM",
+        "value": "32 KB to 2 MB",
+        "condition": "MCUs constraints"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Zhang et al., 2018)",
+    "title": "ShuffleNet: An Extremely Efficient Convolutional Neural Network for Mobile Devices",
+    "year": 2018,
+    "paper_id": "https://arxiv.org/abs/1707.01083",
+    "subsections": [
+      "Lightweight Convolutional Neural Networks"
+    ],
+    "peer_reviewed": true,
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "cited_by_count": 10272,
+    "full_text_read": true,
+    "reliable": false,
+    "unresolved_issues": [
+      "ShuffleNet achieved a top-1 error rate that was 7.8% lower than MobileNet under a 40 MFLOPs constraint on ImageNet.",
+      "Classification error improvement - 7.8%, condition: ShuffleNet vs MobileNet at 40 MFLOPs"
+    ],
+    "relevance": 5,
+    "methodology": "ShuffleNet introduces two key innovations: pointwise group convolution and channel shuffle, to reduce the computational complexity of standard 1×1 convolutions. Group convolutions lessen the computational load, while channel shuffle ensures information flows across feature channels. The ShuffleNet architecture is constructed using these operations, allowing for more feature map channels given a fixed computational budget, which is crucial for maintaining performance in small networks.",
+    "results": "ShuffleNet achieved a top-1 error rate that was 7.8% lower than MobileNet under a 40 MFLOPs constraint on ImageNet. It achieved a 13x speedup over AlexNet on ARM-based devices while maintaining comparable accuracy. The implementation showed that ShuffleNet could outperform other architectures with similar computational budgets.",
+    "key_numbers": [
+      {
+        "metric": "ImageNet top-1 error",
+        "value": "32.4%",
+        "condition": "ShuffleNet 1x (g=8) at 140 MFLOPs"
+      },
+      {
+        "metric": "Speedup over AlexNet",
+        "value": "13x",
+        "condition": "ARM-based mobile device actual speedup"
+      },
+      {
+        "metric": "Classification error",
+        "value": "41.6%",
+        "condition": "ShuffleNet 0.5x (g=4) at 38 MFLOPs"
+      },
+      {
+        "metric": "Classification error improvement",
+        "value": "7.8%",
+        "condition": "ShuffleNet vs MobileNet at 40 MFLOPs"
+      },
+      {
+        "metric": "mAP",
+        "value": "18.7%",
+        "condition": "ShuffleNet 2x (g=3, 300× image)"
+      },
+      {
+        "metric": "mAP",
+        "value": "14.5%",
+        "condition": "ShuffleNet 1x (g=3, 300× image)"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Fedorov et al., 2019)",
+    "title": "SpArSe: Sparse Architecture Search for CNNs on Resource-Constrained Microcontrollers",
+    "year": 2019,
+    "paper_id": "https://arxiv.org/abs/1905.12107",
+    "subsections": [
+      "Lightweight Convolutional Neural Networks",
+      "Efficiency-Oriented Architectures"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 131,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "The proposed Sparse Architecture Search (SpArSe) framework combines neural architecture search with pruning, allowing for the automatic design of CNNs that fit within MCU memory constraints. SpArSe simultaneously optimizes CNN architectures for validation accuracy, model size, and working memory. The method involves a multi-objective Bayesian optimization process that explores a large search space including connectivity, kernel size, number of channels, and training hyperparameters, while leveraging structured and unstructured pruning to satisfy memory constraints.",
+    "results": "SpArSe was able to produce CNN models that are smaller and more accurate than existing methods on all tested datasets. On the CIFAR10-binary dataset, the method achieved an accuracy of 73.84% with a working memory usage of 1.28 KB and a model size of 0.78 KB, outperforming Bonsai's highest accuracy models within similar memory constraints. The results demonstrate that SpArSe outperforms existing baselines in achieving a balance of accuracy and resource usage.",
+    "key_numbers": [
+      {
+        "metric": "Accuracy",
+        "value": "73.84%",
+        "condition": "CIFAR10-binary with working memory 1.28 KB"
+      },
+      {
+        "metric": "Model Size",
+        "value": "0.78 KB",
+        "condition": "CIFAR10-binary with high accuracy"
+      }
+    ],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Ghanathe et al., 2022)",
+    "title": "T-RECX: Tiny-Resource Efficient Convolutional neural networks with early-eXit",
+    "year": 2022,
+    "paper_id": "https://arxiv.org/abs/2207.06613",
+    "subsections": [
+      "Lightweight Convolutional Neural Networks"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 2,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "T-RECX introduces an early-exit architecture tailored for tiny-CNNs, leveraging a single early-exit block composed of pointwise and depthwise convolution layers to manage feature dimensions and extraction. A joint training method with a weighted loss function balances the optimization between early and final exits to mitigate disruptions in neuron co-adaptations. To further enhance final class accuracy, the model uses early-view assisted classification where learned features from early exits support final-layer decisions, minimizing network overthinking.",
+    "results": "T-RECX achieves an average 31.58% FLOPS reduction at the cost of a 1% accuracy trade-off. The early-exit standalone accuracies are 73.3% for Resnet, 88.5% for DS-CNN, and 80.46% for Mobilenet. Significant enhancements in accuracy over non-early-exit baselines are observed, notably up to 8.9% FLOPS reduction for Resnet without compromising baseline accuracy. Early-view assistance improves standalone final-exit accuracy by 0.6% for Resnet and by more for others.",
+    "key_numbers": [
+      {
+        "metric": "FLOPS reduction",
+        "value": "31.58%",
+        "condition": "1% accuracy trade-off, average across models"
+      },
+      {
+        "metric": "Standalone Early-exit Accuracy",
+        "value": "73.3%",
+        "condition": "Resnet"
+      },
+      {
+        "metric": "Standalone Early-exit Accuracy",
+        "value": "88.5%",
+        "condition": "DS-CNN"
+      },
+      {
+        "metric": "Standalone Early-exit Accuracy",
+        "value": "80.46%",
+        "condition": "Mobilenet"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "85.81%",
+        "condition": "Mobilenet baseline"
+      },
+      {
+        "metric": "Params",
+        "value": "28.2K",
+        "condition": "DS-CNN with early-exit"
+      },
+      {
+        "metric": "FLOPS",
+        "value": "3.45",
+        "condition": "DS-CNN at 1% accuracy tradeoff"
+      },
+      {
+        "metric": "Accuracy improvement",
+        "value": "up to 0.6%",
+        "condition": "Resnet final-exit with early-view"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Iandola et al., 2016)",
+    "title": "SqueezeNet: AlexNet-level accuracy with 50x fewer parameters and <0.5MB model size",
+    "year": 2016,
+    "paper_id": "https://arxiv.org/abs/1602.07360",
+    "subsections": [
+      "Lightweight Convolutional Neural Networks"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 9052,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "SqueezeNet is designed using three main strategies: (1) Replace 3x3 filters with 1x1 filters to reduce the number of parameters, (2) Decrease the number of input channels to 3x3 filters using squeeze layers, and (3) Delay downsampling in the network to retain large activation maps, which can lead to higher accuracy. SqueezeNet is built primarily around the 'Fire module', which consists of a squeeze layer with 1x1 filters, followed by an expand layer with a mix of 1x1 and 3x3 filters. The model is evaluated with and without additional model compression techniques such as Deep Compression.",
+    "results": "SqueezeNet achieves AlexNet-level accuracy with significantly fewer parameters, achieving a 50x reduction in model size compared to AlexNet, from 240MB to 4.8MB initially, and further to 0.47MB using deep compression techniques with 6-bit quantization, achieving compression by 510x with no drop in accuracy. These enhancements make SqueezeNet suitable for deployment in resource-constrained environments without sacrificing performance.",
+    "key_numbers": [
+      {
+        "metric": "Model size reduction",
+        "value": "50x",
+        "condition": "Compared to AlexNet"
+      },
+      {
+        "metric": "Model size after compression",
+        "value": "0.47MB",
+        "condition": "Using Deep Compression (6-bit)"
+      },
+      {
+        "metric": "Top-1 ImageNet Accuracy",
+        "value": "57.5%",
+        "condition": "SqueezeNet without compression"
+      },
+      {
+        "metric": "Top-5 ImageNet Accuracy",
+        "value": "80.3%",
+        "condition": "SqueezeNet without compression"
+      },
+      {
+        "metric": "Top-1 Accuracy Increase",
+        "value": "2.9 percentage-points",
+        "condition": "With simple bypass connections"
+      },
+      {
+        "metric": "Top-5 Accuracy Increase",
+        "value": "2.2 percentage-points",
+        "condition": "With simple bypass connections"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Garavagno et al., 2026)",
+    "title": "An affordable hardware-aware neural architecture search for deploying convolutional neural networks on ultra-low-power computing platforms",
+    "year": 2026,
+    "paper_id": "https://arxiv.org/abs/2606.16290",
+    "subsections": [
+      "Neural Architecture Search"
+    ],
+    "peer_reviewed": true,
+    "venue": "IEEE Sensors Letters",
+    "cited_by_count": 20,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "The proposed HW-NAS employs a constrained cell-wise search space to adapt to the hardware limitations of ultra-low-power MCUs. The search strategy and optimization problem are designed to be executable on embedded systems, avoiding resource-heavy requirements like GPU usage. The optimization problem involves maximizing validation accuracy within constraints on RAM, Flash memory, and MAC operations. A derivative-free technique is utilized to solve this problem, focusing on early stopping to manage computation costs efficiently. Candidate solutions in the search space are represented by parameters defining the number of kernels in the first convolutional layer and the number of sequential cells.",
+    "results": "The proposed HW-NAS successfully adapted CNN architectures to fit the constraints of ultra-low-power MCUs, achieving state-of-the-art results on the Visual Wake Words dataset with accuracies of up to 77% using the L4 MCU target. When compared to existing methods like MCUNet and Micronets, the HW-NAS provided competitive accuracy with significantly lower resource requirements, e.g., 28.5 kiB RAM and 23.7 kiB Flash. The search strategy was notably faster, completing in 3:17 hours on a CPU without GPU assistance. Tests on a Raspberry Pi 4 confirmed its feasibility on embedded systems with limited resources.",
+    "key_numbers": [
+      {
+        "metric": "Accuracy",
+        "value": "77%",
+        "condition": "Visual Wake Words on L4 MCU"
+      },
+      {
+        "metric": "RAM",
+        "value": "28.5 kiB",
+        "condition": "Visual Wake Words on L4 MCU"
+      },
+      {
+        "metric": "Flash",
+        "value": "23.7 kiB",
+        "condition": "Visual Wake Words on L4 MCU"
+      },
+      {
+        "metric": "MAC",
+        "value": "1.27 MM",
+        "condition": "Visual Wake Words on L4 MCU"
+      },
+      {
+        "metric": "Search Time",
+        "value": "3:17 CPU / 1:08 GPU",
+        "condition": "Visual Wake Words on L4 MCU"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "86.9%",
+        "condition": "Melanoma Skin Cancer on L0 MCU"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "91.8%",
+        "condition": "Melanoma Skin Cancer on L4 MCU"
+      },
+      {
+        "metric": "Search Time",
+        "value": "34:29",
+        "condition": "Raspberry Pi 4 for L4 MCU target"
+      },
+      {
+        "metric": "Early Stopping Epochs",
+        "value": "3",
+        "condition": "Visual Wake Words dataset search"
+      }
+    ],
+    "limitations": "The authors mention that large datasets could pose a problem if the search is to be executed on embedded systems. Additionally, while the HW-NAS is effective for ultra-low-power MCUs, it may not achieve competitive results on high-performance MCUs where traditional NAS might offer better performance."
+  },
+  {
+    "cite_as": "(Qiao et al., 2024)",
+    "title": "MicroNAS: Zero-Shot Neural Architecture Search for MCUs",
+    "year": 2024,
+    "paper_id": "https://arxiv.org/abs/2401.08996",
+    "subsections": [
+      "Neural Architecture Search"
+    ],
+    "peer_reviewed": true,
+    "venue": "Design, Automation, and Test in Europe",
+    "cited_by_count": 8,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "The authors propose MicroNAS, using a zero-shot NAS framework tailored for MCUs. It couples neural network analysis with target MCU constraints, avoiding costly training by employing zero-cost proxies such as neural tangent kernel spectrum, linear region count, and hardware performance proxies. A pruning-based search algorithm further enhances efficiency without significant computational costs. The zero-shot framework generalizes search over a cell-based architecture, each represented as a directed acyclic graph.",
+    "results": "MicroNAS achieved up to 1104× improvement in search efficiency over prior works, with models executing over 3.23× faster in MCU inference while maintaining similar accuracy. The latency-guided search provided a latency advantage between 1.59× to 3.23× over TE-NAS with minimal performance trade-offs. Compared to µNAS, significant improvements were noted, with MicroNAS discovering models approximately 1104× faster in search time (in GPU hours) with a 6.2% better-performed efficiency.",
+    "key_numbers": [
+      {
+        "metric": "Search efficiency improvement",
+        "value": "1104×",
+        "condition": "compared to prior works"
+      },
+      {
+        "metric": "Inference speed improvement",
+        "value": "3.23×",
+        "condition": "MCU inference"
+      },
+      {
+        "metric": "Latency advantage",
+        "value": "1.59× to 3.23×",
+        "condition": "TE-NAS comparison"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "93.78",
+        "condition": "TE-NAS on CIFAR-10"
+      },
+      {
+        "metric": "Approximately better-performed efficiency",
+        "value": "6.2%",
+        "condition": "compared to µNAS"
+      }
+    ],
+    "limitations": "Not mentioned in the text."
+  },
+  {
+    "cite_as": "(Lomurno et al., 2024)",
+    "title": "POMONAG: Pareto-Optimal Many-Objective Neural Architecture Generator",
+    "year": 2024,
+    "paper_id": "https://arxiv.org/abs/2409.20447",
+    "subsections": [
+      "Neural Architecture Search"
+    ],
+    "peer_reviewed": true,
+    "venue": "Genetic and Evolutionary Computation Conference Companion (GECCO Companion)",
+    "cited_by_count": 5,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "POMONAG extends the DiffusionNAG framework by incorporating a many-objective diffusion process. This involves the use of auxiliary Performance Predictor models to estimate the number of parameters, multiply-accumulate operations (MACs), and inference latency, alongside accuracy, guiding the diffusion process towards Pareto-optimal solutions. The model also integrates an expanded Meta-Dataset and employs Pareto Front Filtering to refine the generated architectures. The embeddings used for conditional generation are refined to enhance dataset-aware synthesis.",
+    "results": "POMONAG consistently outperforms existing methods across the datasets considered. On NASBench201, POMONAG achieved 81.89% average accuracy with significant reductions in model parameters (-90%) and MACs (-93%) compared to DiffusionNAG. On MobileNetV3, POMONAG showed improvements with an accuracy of 89.96% while reducing parameters by 24% and MACs by 10%. These results demonstrate POMONAG's ability to balance accuracy with computational efficiency.",
+    "key_numbers": [
+      {
+        "metric": "Accuracy",
+        "value": "81.89%",
+        "condition": "NASBench201, POMONAGAcc"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "95.42%",
+        "condition": "CIFAR10, NASBench201, POMONAGAcc"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "89.96%",
+        "condition": "MobileNetV3, POMONAGAcc"
+      },
+      {
+        "metric": "Parameters reduction",
+        "value": "90%",
+        "condition": "NASBench201, POMONAGEff vs DiffusionNAG"
+      },
+      {
+        "metric": "MACs reduction",
+        "value": "93%",
+        "condition": "NASBench201, POMONAGEff vs DiffusionNAG"
+      }
+    ],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Liberis et al., 2020)",
+    "title": "$μ$NAS: Constrained Neural Architecture Search for Microcontrollers",
+    "year": 2020,
+    "paper_id": "https://arxiv.org/abs/2010.14246",
+    "subsections": [
+      "Neural Architecture Search",
+      "Efficiency-Oriented Architectures"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 18,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "µNAS employs a constrained multiobjective NAS algorithm tailored for MCU-level architectures. It explores a highly granular search space, which provides flexibility over layer connectivity and hyperparameters, essential for the tight resource constraints of MCUs. During the search, µNAS uses a detailed model of resource usage, accounting accurately for peak memory usage, model size, and latency based on the MCU's architecture. Aging evolution (AE) is used as the search algorithm to evolve candidate architectures, supported by structured pruning to remove redundant model features and optimize performance.",
+    "results": "µNAS was able to improve the top-1 classification accuracy by up to 4.8%, reduce the memory footprint by 4–13×, and decrease MACs by at least 2×, outperforming many existing baselines. On datasets like MNIST and Chars74K (binary version), it enhanced accuracy compared to models with similar resource usage. For Speech Commands, it discovered models that matched or exceeded the performance of larger models while being significantly more resource-efficient in terms of MACs. However, for CIFAR-10's full dataset, µNAS did not surpass the outperforming methods beyond binary classification tasks.",
+    "key_numbers": [
+      {
+        "metric": "Peak memory usage",
+        "value": "488 B",
+        "condition": "MNIST µNAS"
+      },
+      {
+        "metric": "Model size",
+        "value": "480",
+        "condition": "MNIST µNAS"
+      },
+      {
+        "metric": "MACs",
+        "value": "28.6 K",
+        "condition": "MNIST µNAS"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "99.19%",
+        "condition": "MNIST µNAS"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "77.49%",
+        "condition": "CIFAR-10 (binary) µNAS"
+      },
+      {
+        "metric": "Model size",
+        "value": "685",
+        "condition": "CIFAR-10 (binary) µNAS"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "81.20%",
+        "condition": "Chars74K (binary) µNAS"
+      },
+      {
+        "metric": "Model size",
+        "value": "390",
+        "condition": "Chars74K (binary) µNAS"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "95.58%",
+        "condition": "Speech Commands µNAS"
+      },
+      {
+        "metric": "Model size",
+        "value": "37 K",
+        "condition": "Speech Commands µNAS"
+      }
+    ],
+    "limitations": "The search with aging evolution is slow to converge due to the highly granular search space and the time-intensive training of each candidate model from scratch. While µNAS is effective for finding small models, it requires extended search times, especially for larger datasets like CIFAR-10. Future improvements could involve optimizing the search process, possibly through methods like weight sharing or surrogate models."
+  },
+  {
+    "cite_as": "(Khan et al., 2026)",
+    "title": "ENAS: An Efficient Hardware-Aware Neural Architecture Search Framework for TinyML on Resource-Constrained Microcontrollers",
+    "year": 2026,
+    "paper_id": "https://arxiv.org/abs/2609.30272",
+    "subsections": [
+      "Neural Architecture Search"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 0,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "ENAS is built on the NanoNAS framework and operates as a CPU-only, hardware-aware NAS system without requiring GPUs. It introduces a three-stage hybrid search strategy: random sampling, top-K candidate selection, and mutation with persistent cross-run caching to reduce redundant evaluations. ENAS eliminates the need for expensive TFLite conversion through a lightweight, static analytical estimator for RAM, Flash, and MACC constraints, which significantly cuts down on candidate evaluation time. The framework also broadens the NanoNAS search space to include standard, depthwise-separable, and bottleneck blocks with skip connections, thus enabling a richer architectural representation suited for microcontroller deployment.",
+    "results": "ENAS achieves a mean search-time speedup of 2.41× on Visual Wake Words and 1.70× on Melanoma Cancer benchmarks compared to the NanoNAS baseline. These speedups are statistically significant with p-values less than 10^-8. The accuracy achieved on an STM32H743-based microcontroller is 79.4%, outperforming the CPU-only baseline by 2.6 percentage points. Resource analysis shows ENAS-selected models use substantially less peak activation RAM (~0.38× the RAM at matched accuracy) compared to NanoNAS, although at the cost of higher Flash and MACC usage.",
+    "key_numbers": [
+      {
+        "metric": "Mean search-time speedup (VWW)",
+        "value": "2.41×",
+        "condition": "ENAS compared to NanoNAS"
+      },
+      {
+        "metric": "Mean search-time speedup (Melanoma Cancer)",
+        "value": "1.70×",
+        "condition": "ENAS compared to NanoNAS"
+      },
+      {
+        "metric": "Test accuracy (STM32H743)",
+        "value": "79.4%",
+        "condition": "ENAS"
+      },
+      {
+        "metric": "Mean accuracy reduction (VWW)",
+        "value": "0.79 pp",
+        "condition": "ENAS compared to NanoNAS"
+      },
+      {
+        "metric": "Mean accuracy reduction (Cancer)",
+        "value": "1.31 pp",
+        "condition": "ENAS compared to NanoNAS"
+      },
+      {
+        "metric": "Peak activation RAM usage (VWW)",
+        "value": "0.30×",
+        "condition": "ENAS compared to NanoNAS"
+      },
+      {
+        "metric": "Peak activation RAM usage (Cancer)",
+        "value": "0.21×",
+        "condition": "ENAS compared to NanoNAS"
+      }
+    ],
+    "limitations": "(i) Search budget limits: ENAS was not evaluated under an extended search budget matched to NanoNAS’s longer runtime; (ii) Modality constraints: The validation is limited to image datasets; (iii) Baseline scope: The study excludes heavy GPU-based NAS frameworks; (iv) Proxy validation: Actual on-board power measurements are needed; (v) Search space and mechanics: The mutation mechanism discards infeasible candidates rather than resampling; (vi) Flash estimation accuracy: The analytical Flash estimate under-predicts actual measurements."
+  },
+  {
+    "cite_as": "(Faheem, 2025)",
+    "title": "Energy Efficient Neural Architectures for TinyML Applications",
+    "year": 2025,
+    "paper_id": "https://doi.org/10.38124/ijsrmt.v4i5.531",
+    "subsections": [
+      "Efficiency-Oriented Architectures"
+    ],
+    "peer_reviewed": true,
+    "venue": "International Journal of Scientific Research and Modern Technology.",
+    "cited_by_count": 0,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "The study reviews existing academic literature rather than conducting new experiments, focusing on energy-efficient neural network models suitable for low-power embedded systems. It evaluates model compression techniques such as quantization and pruning, and the use of NAS. The paper examines specialized hardware accelerators and optimized frameworks to decrease energy consumption during model deployment. Key architectures like MobileNet, SqueezeNet, and EfficientNet are analyzed for their suitability in TinyML. The study emphasizes post-training quantization, knowledge distillation, and co-design of hardware-software solutions.",
+    "results": "Significant reductions in model size and power consumption were achieved. For instance, MobileNetV2 (quantized) achieved under 1% accuracy drop with <5 mW power and <100 ms inference time. EfficientNet-Lite (int8) maintained state-of-the-art accuracy with minimal loss using ~5 mW power. Pruning with quantization achieved models with <200 KB size and ~2-3 mW power consumption. The CMSIS-NN optimized models showed a >40% reduction in energy usage and up to 4× speed improvement. Experiments cited from other studies note efficiency in processing time and energy use tailored to specific hardware constraints.",
+    "key_numbers": [
+      {
+        "metric": "Accuracy drop",
+        "value": "<1%",
+        "condition": "MobileNetV2 (quantized)"
+      },
+      {
+        "metric": "Power consumption",
+        "value": "<5 mW",
+        "condition": "MobileNetV2 (quantized)"
+      },
+      {
+        "metric": "Inference time",
+        "value": "<100 ms",
+        "condition": "MobileNetV2 (quantized)"
+      },
+      {
+        "metric": "Power consumption",
+        "value": "~5 mW",
+        "condition": "EfficientNet-Lite (int8)"
+      },
+      {
+        "metric": "Size",
+        "value": "<200 KB",
+        "condition": "Pruning + Quantization Combo"
+      },
+      {
+        "metric": "Power consumption",
+        "value": "~2-3 mW",
+        "condition": "Pruning + Quantization Combo"
+      },
+      {
+        "metric": "Speedup",
+        "value": "Up to 4×",
+        "condition": "CMSIS-NN optimized models"
+      },
+      {
+        "metric": "Energy reduction",
+        "value": "40%+",
+        "condition": "CMSIS-NN optimized models"
+      }
+    ],
+    "limitations": "The paper mentions the absence of standardized benchmarks for comparing TinyML performance across different hardware, leading to varying test evaluations due to differences in instruction sets, memory, and power capabilities. There's difficulty in automated optimization system development, relying too much on manually crafting compression schedules and model parameters, which hinders broader deployment in commercial settings."
+  },
+  {
+    "cite_as": "(Lin et al., 2020)",
+    "title": "MCUNet: Tiny Deep Learning on IoT Devices",
+    "year": 2020,
+    "paper_id": "https://arxiv.org/abs/2007.10319",
+    "subsections": [
+      "Efficiency-Oriented Architectures"
+    ],
+    "peer_reviewed": false,
+    "venue": null,
+    "cited_by_count": 467,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "MCUNet introduces a system-algorithm co-design framework that combines efficient neural architecture (TinyNAS) with a memory-efficient inference engine (TinyEngine). TinyNAS employs a two-stage neural architecture search to optimize for the constrained resources of different MCUs, automatically searching the best possible model configurations. TinyEngine complements this by using a model-adaptive memory scheduling approach and code generator-based compilation to optimize memory usage and inference speed. This co-design approach allows considerably larger models to fit within tiny MCU resources.",
+    "results": "MCUNet achieves a groundbreaking 70.7% top-1 ImageNet accuracy on a commercial microcontroller. It reduces peak SRAM by 3.5× and Flash usage by 5.7× compared to MobileNetV2, while achieving the same level of accuracy. In wake word applications, it runs 2.4-3.4× faster with 3.7-4.1× smaller peak SRAM than state-of-the-art solutions. For object detection on Pasval VOC, MCUNet improves mAP by 20% under tight memory constraints, highlighting its effectiveness across various AI tasks.",
+    "key_numbers": [
+      {
+        "metric": "ImageNet Top-1 Accuracy",
+        "value": "70.7%",
+        "condition": "STM32H743 MCU"
+      },
+      {
+        "metric": "SRAM Reduction",
+        "value": "3.5x",
+        "condition": "Compared to MobileNetV2"
+      },
+      {
+        "metric": "Flash Usage Reduction",
+        "value": "5.7x",
+        "condition": "Compared to MobileNetV2"
+      },
+      {
+        "metric": "Inference Speed",
+        "value": "2.4-3.4x faster",
+        "condition": "Visual & Audio wake words tasks"
+      },
+      {
+        "metric": "Peak SRAM Reduction",
+        "value": "3.7-4.1x smaller",
+        "condition": "Visual & Audio wake words tasks"
+      },
+      {
+        "metric": "Object Detection mAP Improvement",
+        "value": "20%",
+        "condition": "Pascal VOC dataset"
+      }
+    ],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Shaifullizan et al., 2025)",
+    "title": "Performance Evaluation of Image Classification Models on Resource-Constrained STM32 Microcontrollers",
+    "year": 2025,
+    "paper_id": "https://doi.org/10.47772/ijriss.2025.910000238",
+    "subsections": [
+      "Empirical Studies on Resource-Constrained Image Classification"
+    ],
+    "peer_reviewed": true,
+    "venue": "International Journal of Research and Innovation in Social Science",
+    "cited_by_count": 0,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 5,
+    "methodology": "The study employed a small, augmented dataset where images were captured at resolutions of 1080p and 480p for five different microcontroller boards. A compact CNN architecture was developed with three convolutional layers and quantised to int8 for deployment. It used the STM32CubeIDE and STM32-AI command line tools for conversion and model deployment on STM32 hardware. The evaluation involved varying input resolutions and deployment strategies to analyze their impact on classification accuracy, memory footprint, latency, and power consumption.",
+    "results": "For four board classes, accuracies exceeded 95% at both resolutions, with ESP8266-01 accuracy increasing from 65.7% at 1080p to 92.3% at 480p. RAM usage dropped from 761 kB to 610 kB, and Flash from 1.42 MB to 1.20 MB without accuracy loss. Latency and power consumption reduced by 5-35% and ~20% with 480p resolution, respectively. These results underline the benefits of model quantisation and resolution adjustments for balancing performance and resource use on microcontrollers.",
+    "key_numbers": [
+      {
+        "metric": "Accuracy",
+        "value": "98.5%",
+        "condition": "Arduino Uno, 1080p"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "97.8%",
+        "condition": "Arduino Uno, 480p"
+      },
+      {
+        "metric": "Latency",
+        "value": "30.5 ms",
+        "condition": "Arduino Uno, 480p"
+      },
+      {
+        "metric": "Power Consumption",
+        "value": "152 mW",
+        "condition": "Arduino Uno, 480p"
+      },
+      {
+        "metric": "RAM Usage",
+        "value": "610 kB",
+        "condition": "STM32CubeIDE"
+      },
+      {
+        "metric": "Flash Usage",
+        "value": "1,200 kB",
+        "condition": "STM32CubeIDE"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "65.7%",
+        "condition": "ESP8266-01, 1080p"
+      },
+      {
+        "metric": "Accuracy",
+        "value": "92.3%",
+        "condition": "ESP8266-01, 480p"
+      },
+      {
+        "metric": "Latency",
+        "value": "41.2 ms",
+        "condition": "ESP8266-01, 480p"
+      },
+      {
+        "metric": "Power Consumption",
+        "value": "178 mW",
+        "condition": "ESP8266-01, 480p"
+      }
+    ],
+    "limitations": "Two main limitations are noted: the small dataset size and the outdated CNN architecture used, which may not reflect the latest advancements in TinyML. These limitations affect the generalizability of the results, suggesting future research should involve larger datasets and more advanced neural network architectures like MobileNet or ShuffleNet."
+  },
+  {
+    "cite_as": "(Novac et al., 2021)",
+    "title": "Quantization and Deployment of Deep Neural Networks on Microcontrollers",
+    "year": 2021,
+    "paper_id": "https://arxiv.org/abs/2105.13331",
+    "subsections": [
+      "Empirical Studies on Resource-Constrained Image Classification"
+    ],
+    "peer_reviewed": true,
+    "venue": "Sensors",
+    "cited_by_count": 250,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "The researchers propose a new open-source framework, called MicroAI, for the end-to-end process of training, quantization, and deployment of DNNs on microcontrollers. MicroAI supports both single-precision 32-bit floating-point and fixed-point on 8- and 16-bit integers. It allows for both post-training quantization and quantization-aware training to compensate for potential accuracy loss. The framework is designed to be extensible for specific use cases and is compared against existing solutions like TensorFlow Lite for Microcontrollers and STM32Cube.AI. Quantization is performed with a focus on uniform versus non-uniform scale factors, and the quantization-aware training uses simulated low-precision data during the forward pass, while backpropagation utilizes full-precision data.",
+    "results": "The framework's 16-bit quantization (int16) achieves the same accuracy as the 32-bit floating-point baseline across various network sizes. Quantization-aware training for 8-bit integers (int8) results in a smaller accuracy drop than post-training 8-bit quantization. For the UCI-HAR dataset, the int16 quantization maintains baseline accuracy, while int8 achieves slightly lower accuracy. The paper compares MicroAI's efficiency with existing frameworks, highlighting its competitive inference time and power efficiency metrics. Exact figures from evaluations, such as specific accuracy scores or resource usage metrics, are not included in the provided text.",
+    "key_numbers": [],
+    "limitations": "Not mentioned in the text"
+  },
+  {
+    "cite_as": "(Groh et al., 2026)",
+    "title": "EdgeVolution: democratizing multi-objective neural architecture search and end-to-end deployment on microcontrollers",
+    "year": 2026,
+    "paper_id": "https://doi.org/10.1038/s44172-026-00708-2",
+    "subsections": [
+      "Empirical Studies on Resource-Constrained Image Classification"
+    ],
+    "peer_reviewed": true,
+    "venue": "Communications Engineering",
+    "cited_by_count": 0,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "EdgeVolution employs a hardware-in-the-loop platform to perform multi-objective optimization and NAS, specifically designed for microcontrollers. It uses an evolutionary search strategy based on a genetic algorithm to explore neural network architectures that balance performance metrics like accuracy, inference speed, and power consumption with hardware constraints. The framework integrates real-time on-device performance measurements into the optimization, adapting the architecture development to the specific hardware capabilities during the NAS process. EdgeVolution is built modularly, allowing it to use various search methods and hardware targets by leveraging Python and Zephyr RTOS for live deployment.",
+    "results": "The CIFAR-10 dataset results demonstrated fitness values stabilizing around 0.5 for microcontroller models, while validation accuracy for models optimized for nRF52840 and nRF5340 approached the EfficientNetB0 baseline. In inference time, nRF52833 reached around 10 ms, whereas nRF52840 and nRF5340 converged towards approximately 1000 ms. Some models achieved validation accuracies between 0.75 and 0.8 using hardware-specific optimizations on Speech Commands, highlighting the impact of detailed architecture-tuned adaptations. The study also indicated the shortcomings of using proxy metrics for optimization when compared to real hardware evaluations.",
+    "key_numbers": [
+      {
+        "metric": "Validation Accuracy",
+        "value": "0.75",
+        "condition": "nRF52833 on Speech Commands"
+      },
+      {
+        "metric": "Inference Time",
+        "value": "10 ms",
+        "condition": "nRF52833 on CIFAR-10"
+      },
+      {
+        "metric": "Energy Consumption",
+        "value": "~0.5 mJ",
+        "condition": "Final generations on DaLiAc dataset"
+      },
+      {
+        "metric": "Validation Accuracy",
+        "value": "0.83",
+        "condition": "DaLiAc dataset for nRF5340"
+      }
+    ],
+    "limitations": "The authors mention that model training constitutes the majority of optimization time, acting as a bottleneck for larger datasets. While attempts are made to reduce this through surrogate models and hardware lookup tables, they acknowledge not integrating zero-shot or one-shot evaluation approaches in this study, which could further minimize computational costs in NAS contexts. They also highlight potential application beyond microcontrollers to emergent computing platforms, which are not fully explored within the current iteration."
+  },
+  {
+    "cite_as": "(Careem et al., 2026)",
+    "title": "An Optimized Deep Neural Network Model for Image Classification in Resource-constrained Environments",
+    "year": 2026,
+    "paper_id": "https://doi.org/10.5815/ijisa.2026.02.05",
+    "subsections": [
+      "Empirical Studies on Resource-Constrained Image Classification"
+    ],
+    "peer_reviewed": true,
+    "venue": "International Journal of Intelligent Systems and Applications",
+    "cited_by_count": 0,
+    "full_text_read": true,
+    "reliable": true,
+    "unresolved_issues": [],
+    "relevance": 4,
+    "methodology": "GRMobiNet, a novel deep neural network model, leverages MobileNet as its baseline and incorporates optimization techniques such as depthwise separable convolutions, compound scaling, global average pooling, and quantization. These techniques are employed to optimize the model’s performance specifically for RCEs. The model utilizes transfer learning, building on pre-trained weights from large datasets like ImageNet-1K. The architecture is then fine-tuned on ImageNet-10, a subset of ImageNet-1K, featuring 10 distinct image categories, which enhances its ability to classify images efficiently within defined resource constraints.",
+    "results": "The GRMobiNet model meets its performance objectives by achieving a computational complexity of 3.2 million parameters and a memory utilization of 12.6 megabytes. It boasts an accuracy claim of 92%, yet this figure lacks comparison to baseline models in the document. The paper highlights that these metrics validate GRMobiNet's capability for efficient deployment in RCEs, providing a scalable solution for these constrained settings. While these results indicate the model's efficiency, the specific accuracy of 92% needs further comparison validation against existing models like MobileNet to confirm its relative performance benefit.",
+    "key_numbers": [
+      {
+        "metric": "number of parameters",
+        "value": "3.2 million",
+        "condition": "GRMobiNet"
+      },
+      {
+        "metric": "memory utilization",
+        "value": "12.6 megabytes",
+        "condition": "GRMobiNet"
+      },
+      {
+        "metric": "prediction accuracy",
+        "value": "92%",
+        "condition": "GRMobiNet"
+      }
+    ],
+    "limitations": "Not mentioned in the text"
+  }
+]

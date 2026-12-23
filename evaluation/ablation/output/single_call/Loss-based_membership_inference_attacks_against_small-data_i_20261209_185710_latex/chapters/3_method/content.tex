@@ -1,0 +1,43 @@
+\chapter{Method}
+
+This research investigates the effects of weight decay and label smoothing on the vulnerability of small-data image classifiers to loss-based membership inference attacks (MIA). The methodological approach consists of a series of interconnected experiments, each autonomously designed and executed by an AI research system. These experiments aim to address the overarching research question by exploring three distinct hypotheses in sequence. The initial hypothesis establishes a baseline effect of weight decay, the second investigates the effects of various weight decay strengths, and the third, a redesign of the second, aims to account for prior null results by further refining the analysis of weight decay strength. Conducted adaptively, each experiment’s outcome determined the subsequent step, allowing either progression to further exploration, hypothesis adaptation based on unexpected findings, or redesigns following invalid measurements.
+
+\section{Experiment 1: Weight Decay Baseline}
+
+\textbf{Hypothesis:} Weight decay in small-data image classifiers will significantly reduce the success rate of loss-based MIAs compared to models without weight decay.
+
+\textbf{Research Design/Type:} Comparative Benchmarking
+
+\textbf{Data (Dataset Justification):} The CIFAR-10 dataset was used for its relevance to the vulnerabilities being tested in image classifiers. The use of a real-world dataset is essential to capture the nuances affecting attack success rates.
+
+\textbf{Experimental Setup:} The experiment implemented a small Convolutional Neural Network (CNN) on CIFAR-10, comparing performance with and without weight decay. Each model was trained to convergence using early stopping, and an attacker evaluated MIA success based on loss values. A baseline advantage was gauged without weight decay, followed by testing weight-decayed models. Paired t-tests assessed the significance of differences in attack success rates, a metric based on adversary advantage across ten initializer seeds.
+
+\textbf{Results:} The hypothesis was rejected as weight decay slightly increased the success rate of attacks, with no significant difference found (t = -0.3122, p = 0.7620). This unexpected result prompted an adaptation in the next experimental hypothesis, focusing on various weight decay levels.
+
+\section{Experiment 2: Exploring Weight Decay Strengths}
+
+\textbf{Hypothesis:} Multiple weight decay strengths would clarify the relationship between weight decay magnitude and adversary’s advantage in MIAs, explaining the earlier null result.
+
+\textbf{Research Design/Type:} Empirical evaluation of weight decay variations on MIA vulnerability.
+
+\textbf{Data (Dataset Justification):} As with experiment 1, CIFAR-10 was deemed essential for a meaningful measurement of model performance and attack efficacy.
+
+\textbf{Experimental Setup:} This experiment extended the first by introducing five distinct weight decay configurations (0, 1e-5, 1e-4, 1e-3, 1e-2), training models with each configuration. The process included a comprehensive approach to evaluating attacker success using loss values. It also planned an ANOVA to discern statistical differences across configurations, with post-hoc tests if needed.
+
+\textbf{Outcome:} Unfortunately, the experiment was unsuccessful due to premature termination during execution, obstructing the completion of required statistical analyses. As a result, a redesign was necessary to produce valid results.
+
+\section{Experiment 3: Redesigned Multiple Weight Decay Experiment}
+
+\textbf{Hypothesis:} The same as Experiment 2, this attempt sought to mitigate prior issues by limiting runtime and optimizing execution conditions.
+
+\textbf{Research Design/Type:} Similar empirical evaluation, redesigned following invalidation.
+
+\textbf{Data (Dataset Justification):} Consistent dataset choice, CIFAR-10, due to its pertinence in real-world model evaluations.
+
+\textbf{Experimental Setup:} The setup intended to further explore varied weight decay strengths and included a detailed strategy to rectify prior premature stops, such as optimized data loading and stepwise logging for runtime efficiency.
+
+\textbf{Outcome:} This final experimental attempt failed due to a technical infrastructure problem related to Docker connectivity, preventing execution of the redesigned experiment and collection of insightful results.
+
+\subsection{Conclusion on Autonomous Execution}
+
+All experiments were autonomously designed and executed by the AI research system, which operated within a sandbox environment to ensure safe implementation. The system attempted automatic error recovery; however, issues such as infrastructure connectivity (Docker API failures) limited its ability to resolve certain failures. The adaptively guided sequence of experiments successfully demonstrated autonomous iterative refinement, albeit not all intended insights were gathered due to infrastructural constraints and unforeseen computational terminations. Future steps include refining runtime environmental setups and more robust infrastructural checks to enhance resilience against such operational obstacles.

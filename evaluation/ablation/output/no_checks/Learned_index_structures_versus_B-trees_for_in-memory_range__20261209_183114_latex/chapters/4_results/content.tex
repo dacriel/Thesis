@@ -1,0 +1,157 @@
+\chapter{Results}
+
+This chapter reports the outcomes of the 3 experiments in the order in which they were executed; their interpretation follows in the Discussion.
+
+\section{Experiment 1: Synthetic Learned Index vs B-tree QPS}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{llllll}
+\hline
+Condition & Mean Speedup & Std Dev & n & Paired Test \texttt{p-value} & Holm-adjusted \texttt{p-value} \\
+\hline
+Uniform, 1,000,000 keys & 6.4812 & 0.1083 & 12 & 1.0 & 1.0 \\
+Uniform, 10,000,000 keys & 6.4941 & 0.1826 & 12 & 1.0 & 1.0 \\
+Normal, 1,000,000 keys & 6.3712 & 0.2309 & 12 & 1.0 & 1.0 \\
+Normal, 10,000,000 keys & 6.4451 & 0.1078 & 12 & 1.0 & 1.0 \\
+Exponential, 1,000,000 keys & 6.4790 & 0.1078 & 12 & 1.0 & 1.0 \\
+Exponential, 10,000,000 keys & 6.2920 & 0.1022 & 12 & 1.0 & 1.0 \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 1 evaluated the throughput performance of synthetic learned index structures against B-trees under various synthetic key distributions, specifically uniform, normal, and exponential. The test results were collected for dataset sizes of 1,000,000 and 10,000,000 keys, each repeated for 12 iterations. A significant finding from the experiment was that the learned index structures consistently outperformed B-trees for in-memory range lookups. The gathered data revealed that the mean speedups for the learned index structures ranged from 6.2920 to 6.4941 across all conditions, with corresponding standard deviations between 0.1022 and 0.2309. Despite these improvements, the hypothesis claiming at least a 9.8x speedup was not supported. In all conditions, the paired test for the thresholded hypothesis (\texttt{learned > 9.8× B-tree}) yielded a \texttt{p-value} of 1.0, which remained the same after the Holm adjustment, reinforcing the inability of the learned index to reach the specified speedup benchmark. These results led to the overall rejection of the hypothesis, despite the significant throughput advantage of learned indices over B-trees.
+
+\subsection{Statistical tests and sanity checks}
+
+In Experiment 1, the hypothesis posited that learned index structures would outperform B-trees for synthetic key distributions during in-memory range lookups, specifically achieving a throughput improvement of at least 9.8 times. The experiment utilized synthetically generated key distributions: uniform, normal, and exponential, across dataset sizes of 1,000,000 and 10,000,000 keys.
+
+The overall throughput for the learned index was 230,339.0587 QPS (std=16,453.2541) compared to 35,831.2207 QPS (std=2,292.7367) for the B-tree over 72 runs. The mean speedup achieved by the learned index was 6.4271 times (std=0.1607). A paired one-sided t-test between the learned index and the B-tree indicated significance with \textbackslash{}( t=115.2294 \textbackslash{}) and \textbackslash{}( p=0.0 \textbackslash{}). However, when testing for the learned index to achieve at least 9.8 times the B-tree's throughput, the hypothesis was not supported, returning \textbackslash{}( t=-113.4803 \textbackslash{}), \textbackslash{}( p=1.0 \textbackslash{}), and Holm-adjusted \textbackslash{}( p=1.0 \textbackslash{}).
+
+For specific conditions, speedup values for mean throughput ranged from 6.292 to 6.4941 across different distributions and dataset sizes, with p-values consistently at 1.0 after Holm correction, indicating that the 9.8x threshold was not met in any condition.
+
+Sanity-check results were reported as successful. The integrity checks showed a measured B-tree point-lookup QPS of 244,441.1643, although native level matching failed, behavioral alignment passed. The verdict of the hypothesis was rejected, primarily due to the failure to achieve the stipulated 9.8x improvement despite the learned index performing significantly better than the B-tree.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis posited that learned index structures would demonstrate significantly higher throughput than B-trees for in-memory range lookups under synthetic key distributions, achieving a performance improvement of at least 9.8 times. This hypothesis was ultimately rejected. Despite the significant increase in throughput for learned index structures over B-trees, with a mean of 230,339.0587 QPS compared to 35,831.2207 QPS for B-trees (resulting in a significant one-sided paired t-test with \texttt{t=115.2294} and \texttt{p=0.0}), the required improvement threshold of 9.8 times was not met. The overall mean speedup was only 6.4271x, with paired tests for achieving at least 9.8x improvement consistently failing, yielding \texttt{p-values} of 1.0 across different conditions and distributions. As a result, while performance gains were evident, they were insufficient to confirm the hypothesis as originally stated.
+
+\section{Experiment 2: C++ learned index vs Python B-tree}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{lllll}
+\hline
+Condition & Mean Speedup & Standard Deviation & p-value Learned > B-tree & p-value Learned > 9.8x B-tree \\
+\hline
+Uniform, 1,000,000 keys & 41.707 & 0.8686 & 0.0 & 0.0 \\
+Uniform, 10,000,000 keys & 32.8789 & 0.7770 & 0.0 & 0.0 \\
+Normal, 1,000,000 keys & 43.4901 & 2.2754 & 0.0 & 0.0 \\
+Normal, 10,000,000 keys & 30.2517 & 3.7361 & 0.0 & 0.0 \\
+Exponential, 1,000,000 keys & 41.5992 & 0.9124 & 0.0 & 0.0 \\
+Exponential, 10,000,000 keys & 28.331 & 1.2352 & 0.0 & 0.0 \\
+\hline
+\end{tabular}
+\end{center}
+
+Experiment 2 provided a robust analysis comparing the C++ learned index to the Python B-tree across six distinct conditions, emanating from the combination of three synthetic key distributions (uniform, normal, and exponential) and two dataset scales (1,000,000 and 10,000,000 keys). Each condition was evaluated via multiple metrics, most prominently the mean speedup and statistical significance values.
+
+For uniform distribution with 1,000,000 keys, the C++ learned index achieved a mean speedup of 41.707 with a standard deviation of 0.8686. Similarly, when increased to 10,000,000 keys, a slightly reduced mean speedup of 32.8789 with a standard deviation of 0.7770 was recorded.
+
+Under the normal distribution, performance for 1,000,000 keys reached a mean speedup of 43.4901 with a standard deviation of 2.2754, while extending to 10,000,000 keys resulted in a speedup of 30.2517 with a standard deviation of 3.7361.
+
+Comparatively, with an exponential distribution, the speedups recorded were 41.5992 for 1,000,000 keys and 28.331 for 10,000,000 keys, with standard deviations of 0.9124 and 1.2352, respectively.
+
+Crucially, for all conditions across the datasets, the hypothesis that the learned index's performance was statistically greater than both the baseline B-tree and a 9.8x B-tree benchmark was confirmed with p-values equal to 0.0.
+
+\subsection{Statistical tests and sanity checks}
+
+Experiment 2 rigorously tested the hypothesis that the performance of learned index structures could achieve closer to a 9.8 times speedup over B-trees when implemented in a native language such as C++. Utilizing synthetically generated key distributions—uniform, normal, and exponential—and two dataset sizes, the study conducted 72 mixed-workload runs, each consistently displaying significant speed improvements.
+
+Statistical evaluations revealed an average mixed-workload speedup of 36.3763x overall, significantly surpassing the target 9.8x improvement. The paired t-test results for learned index throughput exceeding B-tree throughput showed a t-statistic of 36.6866 with a p-value of 0.0, confirming superior performance in learned indices. Similarly, testing showed significant results for the hypothesis learned > 9.8x B-tree with a t-statistic of 29.5396 and a p-value of 0.0.
+
+Sanity checks further validated these findings. Exactness checks against NumPy ground truth were satisfied, and checksum equality was maintained across all iterations. The benchmark confirmed that overall mean speedup was consistently greater than 1.0, and B-tree mean throughput for range\_size 1 exceeded that for range\_size 10000 under all conditions. These outcomes, alongside the statistically confirmed results, led to the ultimate confirmation of the hypothesis: the native C++ learned index notably outperformed the Python B-tree baseline, affirming the anticipated performance threshold of a 9.8x improvement.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis posited that implementing learned index structures in a native language such as C++ could enhance performance relative to B-trees, potentially achieving a speedup closer to 9.8x under similar synthetic key distributions. This hypothesis was confirmed by the experiment's results. The C++ learned index significantly outperformed the Python B-tree across all tested conditions, with an overall mean speedup of 36.3763x, which notably exceeded the 9.8x threshold. Statistical significance was demonstrated through paired t-tests, with a t-statistic of 29.5396 and a p-value of 0.0, clearly supporting the hypothesis. It is important to note that while the comparison was between a C++ learned index and a Python B-tree, the results achieved underscore the potential performance benefits of native implementations.
+
+\section{Experiment 3: Synthetic Learned Index vs B-tree}
+
+\subsection{Main results}
+
+\begin{center}
+\begin{tabular}{lllllll}
+\hline
+Condition & Mean (Learned) & Mean (B-tree) & Mean Difference & Speedup & P-value & Adjusted P-value \\
+\hline
+All conditions combined & 1,439,751.6267 & 21,540.6764 & 1,418,210.9502 & 66.3852x & 0.0 & 0.0 \\
+Transformed datasets & 1,485,849.3807 & N/A & 1,450,849.3807 & N/A & 0.0 & 0.0 \\
+Non-transformed datasets & 1,352,934.0894 & N/A & 1,352,934.0894 & N/A & 0.0 & 0.0 \\
+Uniform, n\_keys=1,000,000, transformation=rank & N/A & N/A & N/A & 82.5495x & N/A & N/A \\
+Uniform, n\_keys=1,000,000, transformation=none & N/A & N/A & N/A & 72.4532x & N/A & N/A \\
+Uniform, n\_keys=10,000,000, transformation=none & N/A & N/A & N/A & 57.4671x & N/A & N/A \\
+\hline
+\end{tabular}
+\end{center}
+
+The results of Experiment 3, as presented in the table, reveal significant differences in query performance between the synthetic learned index and the B-tree across varying synthetic key distributions and transformations. Overall, the learned index demonstrated a substantial mean throughput of 1,439,751.6267 queries per second, compared to the significantly lower 21,540.6764 queries per second achieved by the B-tree. This translates into an overall mean speedup of 66.3852 times in favor of the learned index.
+
+The differences in mean query performance were statistically significant, with paired tests yielding a mean difference of 1,418,210.9502 queries per second and a p-value of 0.0, underlining the superior throughput of the learned index structures. This trend persisted for both transformed and non-transformed datasets, where p-values remained at 0.0, confirming that the improvements in performance were consistent across these different settings. In particular conditions, such as the uniform distribution with 1,000,000 keys and rank transformation, the learned index achieved a peak mean speedup of 82.5495 times, underscoring its adaptability in scenarios with transformed data.
+
+Despite these performance gains, the hypothesis regarding the consistency of the learned index's performance was not supported. The coefficient of variation (CV) comparisons showed a CV of 0.2001 for the learned index versus 0.0488 for the B-tree, indicating greater variability in the learned index's performance across conditions.
+
+\subsection{Statistical tests and sanity checks}
+
+In Experiment 3, synthetic key distributions, namely uniform, normal, and exponential, were used to evaluate the adaptability and query performance of learned index structures compared to B-trees. The experiment focused on both transformed and non-transformed datasets to assess the effect of distribution transformation techniques on performance.
+
+The results showed a clear and significant performance advantage for the learned index over B-trees. The overall mean throughput for the learned index was 1,439,751.6267 queries per second (qps), markedly higher than the 21,540.6764 qps achieved by the B-tree. The mean speedup across all tested conditions was 66.3852 times, with a range from 38.8238 to 84.8069 times. The paired t-tests produced a t-statistic of 72.6762 and a p-value of 0.0, confirming the statistical significance of the observed performance differences at a significance level of 0.05.
+
+Sanity checks confirmed the overall validity of the experimental setup, with successful verification of generator monotonicity and checksum equality among others. The results demonstrated significant improvements in throughput even for transformed datasets, with a one-sided paired test t-statistic of 56.9624 and similarly significant p-value of 0.0.
+
+However, the consistency of the learned index performance was less than that of B-trees, as indicated by a coefficient of variation (CV) across condition means of 0.2001 for learned indices compared to 0.0488 for B-trees. Consequently, the hypothesis regarding greater performance adaptability was supported, but the claim of increased consistency was not upheld.
+
+The overall conclusion was partially supportive of the hypothesis, with substantial throughput superiority but without corresponding consistency enhancements.
+
+\subsection{Outcome for the hypothesis}
+
+The hypothesis of Experiment 3 posited that learned index structures would exhibit greater adaptability and consistent query performance across varying synthetic key distributions compared to B-trees, particularly in scenarios employing distribution transformation techniques as proposed by Wu et al. (2022). The hypothesis was partially confirmed. While the throughput advantage of the learned index over the B-tree was significant across all tested distributions and transformations (e.g., mean difference of 1,418,210.9502 qps, t-statistic of 72.6762, p-value of 0.0 over all conditions), the claim of more consistent performance was not supported. The coefficient of variation (CV) for the learned index was 0.2001, substantially higher than the B-tree's CV of 0.0488, indicating less consistency in the learned index's performance.
+
+\section{Overview across experiments}
+
+\begin{center}
+\begin{tabular}{lllll}
+\hline
+Experiment & Hypothesis & Data Setup Description & Main Outcome & Verdict \\
+\hline
+Experiment 1 & Learned index > 9.8x B-tree QPS & Synthetic keys: uniform, normal, exponential (1M, 10M keys) & Mean speedup 6.4271x & Rejected \\
+Experiment 2 & C++ index > 9.8x Python B-tree & Synthetic keys: uniform, normal, exponential (1M, 10M keys) & Mean speedup 36.3763x & Confirmed \\
+Experiment 3 & Learned index better adaptability \& consistency & Synthetic keys w/ transformations: none, rank, log (1M, 10M keys) & Mean speedup 66.3852x, inconsistent CV & Partially confirmed \\
+\hline
+\end{tabular}
+\end{center}
+
+In Experiment 1, the hypothesis that learned index structures would exhibit a speedup of at least 9.8x over B-trees was rejected, with results indicating an average speedup of around 6.4271x under synthetic key distributions. The mean throughput for learned index was 230,339.0587 qps compared to 35,831.2207 qps for B-trees. Experiment 2 differed in both implementation and performance, confirming the hypothesis that a learned index implemented in C++ would achieve significant speedup over a Python B-tree, reaching a mean speedup of 36.3763x. This was statistically significant, surpassing the 9.8x threshold. In Experiment 3, it was observed that learned index structures displayed superior adaptability with a high significant speedup of 66.3852x, even when using transformed datasets. However, consistency across conditions was not supported as the coefficient of variation for learned indexes was higher than for B-trees. These findings in Experiment 2 and 3 are not directly comparable to Experiment 1 due to different implementations and performance conditions.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp1.png}
+\caption{Experiment 1: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:1}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp2.png}
+\caption{Experiment 2: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:2}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/plot_exp3.png}
+\caption{Experiment 3: Visualization generated by the experiment code itself as part of its output.}
+\label{fig:3}
+\end{figure}

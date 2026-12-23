@@ -1,0 +1,146 @@
+{
+  "topic": "Simulated annealing, genetic algorithms and ant colony optimisation for the travelling salesman problem under equal compute budgets",
+  "generated_at": "2026-10-29T17:01:54.793912",
+  "spec": {
+    "topic": "Simulated annealing, genetic algorithms and ant colony optimisation for the travelling salesman problem under equal compute budgets",
+    "experiment_type": "Comparative Benchmarking",
+    "research_question": "Do genetic algorithms outperform simulated annealing and ant colony optimization in terms of solution quality for the Traveling Salesman Problem under equal compute budgets?",
+    "rationale": "The hypothesis suggests that genetic algorithms achieve better solution quality compared to simulated annealing and ant colony optimization for the Traveling Salesman Problem when restricted by the same compute budget. By systematically comparing these approaches under controlled compute constraints, we can validate or refute this hypothesis.",
+    "requires_external_dataset": true,
+    "dataset_justification": "A real-world dataset of cities and distances is needed because the Traveling Salesman Problem inherently deals with geographical routing and optimal pathfinding in realistic scenarios.",
+    "required_tools_or_libraries": [
+      "numpy",
+      "scipy",
+      "matplotlib",
+      "pandas"
+    ],
+    "steps": [
+      "1. Verify that a dataset with real-world cities and distances exists on public repositories such as from tsplib or similar; if not found, simulate city locations and calculate Euclidean distances.",
+      "2. Implement or obtain implementations of genetic algorithms, simulated annealing, and ant colony optimization for solving the Traveling Salesman Problem.",
+      "3. Define a fixed compute budget in terms of CPU time (e.g., total execution time restricted to 1 hour) and iterations, distributed equally across all three algorithms.",
+      "4. For each algorithm, run it 10 times with different random seeds to account for variability. Ensure each run uses the same compute constraints.",
+      "5. Measure the solution quality in terms of the total traveled distance for the optimal path found by each algorithm.",
+      "6. Use statistical analysis, such as paired t-tests, to compare the performance of genetic algorithms against simulated annealing and ant colony optimization, applying a Holm-Bonferroni correction for multiple comparisons.",
+      "7. Collect and report the average and standard deviation of solution qualities for each algorithm, and determine if any observed differences are statistically significant.",
+      "8. Ensure convergence is attained by verifying that additional compute time does not materially alter solution quality for each method.",
+      "9. Visualize the comparative performance using plots to illustrate convergence and solution quality achieved by each algorithm over time."
+    ],
+    "expected_output": "Statistical analysis and visualization determining if genetic algorithms statistically outperform simulated annealing and ant colony optimization under equal compute budgets, including mean solution quality, standard deviations, and significance of differences.",
+    "estimated_feasibility": "The experiment is feasible on CPU with the specified constraints and is expected to provide informative results, as each algorithm can handle moderate-sized TSP instances within the compute limits.",
+    "potential_risks_or_limitations": "There are potential risks related to obtaining a suitable real-world dataset, and the implementations' efficiency could affect the ability to handle larger instances within the compute budget. Estimate may limit the generalizability to smaller TSP instances due to computational limits.",
+    "hypothesis": "Under equal compute budgets, genetic algorithms outperform simulated annealing and ant colony optimization in terms of solution quality for the Traveling Salesman Problem."
+  },
+  "execution_success": true,
+  "attempts_made": 2,
+  "interpretation": {
+    "experiment_succeeded": true,
+    "answer_to_research_question": "Nee. Onder gelijke compute-budgetten (8 s per run, 10 seeds) presteerde GA slechter dan zowel SA als ACO op berlin52. Gemiddelde tourlengtes: SA 7631.8, ACO 7659.2, GA 7890.5 (lager is beter). De gepaarde toetsen tonen dat GA significant slechter is dan SA (GA−SA = +258.7, p=0.0207, Holm-significant) en dan ACO (GA−ACO = +231.3, p=0.00506, Holm-significant).",
+    "hypothesis_verdict": {
+      "verdict": "verworpen",
+      "explanation": "De hypothese voorspelde dat GA beter zou zijn dan SA en ACO. In de resultaten is GA juist slechter in gemiddelde oplossingkwaliteit (7890.5 vs 7631.8 en 7659.2), en beide verschillen zijn statistisch significant na Holm-Bonferroni."
+    },
+    "key_findings": [
+      "Beste algoritme op gemiddelde tourlengte: SA (7631.8), gevolgd door ACO (7659.2), dan GA (7890.5).",
+      "Gepaarde t-testen met Holm-correctie: GA vs SA p=0.0207 (significant), GA vs ACO p=0.00506 (significant), met positieve mean_diff (GA slechter).",
+      "Convergentiecheck B->2B slaagt voor alle methoden (all_algorithms_pass=true); extra tijd veranderde resultaten nauwelijks.",
+      "Equal-budget sanity check slaagt: alle runs rond 8 s en geen run raakte de evaluatiecap."
+    ],
+    "step_checklist": [
+      {
+        "step": "1",
+        "status": "geimplementeerd",
+        "evidence": "Code downloadt TSPLIB berlin52 via `urllib.request.urlopen(TSPLIB_URL)`; output `dataset_used` en `dataset_verification.source_url` bevestigen echte TSPLIB-dataset."
+      },
+      {
+        "step": "2",
+        "status": "geimplementeerd",
+        "evidence": "Drie implementaties aanwezig: `run_sa`, `run_ga`, `run_aco`."
+      },
+      {
+        "step": "3",
+        "status": "geimplementeerd",
+        "evidence": "`TIME_BUDGET_SECONDS = 8.0` en `EVAL_BUDGET_PER_RUN = 10_000_000` worden identiek doorgegeven aan alle algoritmes; sanity check `equal_compute_budget_enforced` = true."
+      },
+      {
+        "step": "4",
+        "status": "geimplementeerd",
+        "evidence": "`SEEDS = list(range(10))`; loop per algoritme over alle 10 seeds; output bevat 10 `per_seed_distances` per algoritme."
+      },
+      {
+        "step": "5",
+        "status": "geimplementeerd",
+        "evidence": "Oplossingskwaliteit gemeten als tourlengte via `tour_length(...)`; opgeslagen als `best_distance` en gerapporteerd in `results.summary`."
+      },
+      {
+        "step": "6",
+        "status": "geimplementeerd",
+        "evidence": "Gebruik van `stats.ttest_rel` voor GA_vs_SA en GA_vs_ACO plus Holm-Bonferroni-drempels (`holm_threshold`, `significant`) in `paired_t_tests_holm_bonferroni`."
+      },
+      {
+        "step": "7",
+        "status": "geimplementeerd",
+        "evidence": "`summary` bevat `mean_distance` en `std_distance`; significantie gerapporteerd in `paired_t_tests_holm_bonferroni.comparisons`."
+      },
+      {
+        "step": "8",
+        "status": "geimplementeerd",
+        "evidence": "Convergentieanalyse B vs 2B in stap [5/9]; output `convergence_analysis.details` en `all_algorithms_pass: true`."
+      },
+      {
+        "step": "9",
+        "status": "geimplementeerd",
+        "evidence": "Plotcode maakt twee visualisaties (convergentiecurves + boxplot) en slaat op als `/app/plot.png`; stdout: `plot.png ... geschreven`."
+      }
+    ],
+    "undeclared_deviations": [],
+    "gap_impacts": [],
+    "fidelity_to_specification": {
+      "assessment": "volledig",
+      "explanation": "Alle geplande kernstappen zijn uitgevoerd en gedocumenteerd in code/output; er zijn geen niet-gemelde afwijkingen gevonden."
+    },
+    "measurement_validity": {
+      "valid": true,
+      "checks": [
+        {
+          "check": "Baseline boven triviale baseline",
+          "observed": "Nearest-neighbor baseline = 9375.58; SA/GA/ACO gemiddelden = 7631.8/7890.5/7659.2 (allemaal beter).",
+          "ok": true
+        },
+        {
+          "check": "Echt geleerd/geconvergeerd",
+          "observed": "Convergentiecheck B->2B: SA mean 0.0%, GA mean 0.2603% (median 0.0%, 10% seeds >1%), ACO mean 0.0%; `all_algorithms_pass=true`.",
+          "ok": true
+        },
+        {
+          "check": "Herhalingen/seeds voldoende voor gebruikte statistiek",
+          "observed": "10 gepaarde runs per vergelijking; niet-nul spreiding (bv. std: SA 102.94, GA 226.28, ACO 84.36).",
+          "ok": true
+        },
+        {
+          "check": "Sanity checks aanwezig en geslaagd",
+          "observed": "Veld `sanity_checks` aanwezig; alle checks hebben `passes: true`.",
+          "ok": true
+        }
+      ],
+      "explanation": "De meting toetst de hypothese adequaat binnen deze opzet: gelijke budgetten, meerdere seeds, passende gepaarde testen en geslaagde convergentie/sanity checks. Validiteit is wel beperkt tot de geteste instantie."
+    },
+    "limitations": [
+      "Slechts één TSP-instantie getest (berlin52), dus beperkte generaliseerbaarheid naar andere groottes/structuren.",
+      "Relatief klein aantal herhalingen (10 seeds) geeft beperkte statistische power buiten grote effecten.",
+      "Korte absolute tijdsbudgetten (8 s) en één vaste hyperparameterinstelling per algoritme; resultaten kunnen veranderen bij andere tuning/budgetregimes.",
+      "Vooraf ingeschat risico rond dataset/compute blijft relevant voor grotere of moeilijkere instanties."
+    ],
+    "confidence_caveat": "Deze resultaten wegen sterk voor de concrete setting (berlin52, 8 s, deze implementaties en hyperparameters): daar wordt de hypothese duidelijk verworpen. Ze zijn vooral proof-of-evidence voor deze configuratie, niet voldoende om algemene claims over alle TSP-instanties te maken.",
+    "suggested_next_steps": [
+      "Herhaal op meerdere TSPLIB-instanties (verschillende n en structuur) en rapporteer geaggregeerde effectgroottes per instance-familie.",
+      "Voer robuustheidsanalyse uit over budgetniveaus (bv. 2 s, 8 s, 30 s, 120 s) om regime-afhankelijkheid te testen.",
+      "Doe systematische hyperparametertuning per methode (of vooraf gelijkwaardig tuningbudget) om oneerlijke default-instellingen te vermijden.",
+      "Verhoog aantal seeds (bv. 30+) en voeg naast t-test ook niet-parametrische toets (Wilcoxon) en betrouwbaarheidsintervallen toe."
+    ],
+    "quality_gate": {
+      "passed": true,
+      "reason": "volledig trouw aan de specificatie"
+    },
+    "duration_seconds": 47.65
+  }
+}

@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\title{Accuracy-memory trade-offs of bloom filter variants and hyperloglog for membership and cardinality estimation on streaming data --- Extended Abstract}
+\author{Autonomous AI Research System}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+In the context of ever-growing streaming data, efficient data structures are essential for accurate and memory-efficient data processing. Bloom Filters and HyperLogLog are prominent techniques for approximate membership and cardinality tests, respectively. HyperLogLog, introduced by Flajolet et al. (2007), is known for its near-optimal cardinality estimation with minimal space usage. Bloom Filters have undergone transformations to reduce false positive rates, as examined by Luo et al. (2018). This study, executed entirely by an AI research system, investigates the balance between accuracy and memory efficiency of various Bloom filter variants and HyperLogLog implementations in streaming environments. The research question: How do these data structures balance accuracy and memory efficiency? This question is explored through a series of experiments, each building on previous findings to enhance data structure implementations.
+
+\section{Methodology}
+
+The research comprised three main experiments:
+
+\subsection{Experiment 1: HLL Accuracy-Memory Tradeoff}
+
+This experiment assessed the accuracy-memory tradeoff of the standard HyperLogLog (HLL) algorithm. Using a synthetic integer dataset with controlled cardinalities up to 1.2 billion, the study validated the claimed standard error performance of \textbackslash{}(1.04/\textbackslash{}sqrt\{m\}\textbackslash{}) using diverse register configurations (\textbackslash{}(m=1024\textbackslash{}), \textbackslash{}(4096\textbackslash{}), and \textbackslash{}(16384\textbackslash{})).
+
+\subsection{Experiment 2: 6-bit Packed-Register HLL}
+
+Following the findings of Experiment 1, Experiment 2 shifted focus to a 6-bit packed-register HLL to analyze memory efficiency for larger \textbackslash{}(m\textbackslash{}) values and see if the 1.5KB memory target could be consistently achieved across configurations ranging from \textbackslash{}(m=2048\textbackslash{}) to \textbackslash{}(32768\textbackslash{}).
+
+\subsection{Experiment 3: Combined ABF and HLL}
+
+This experiment evaluated the combined advantage of Autoscaling Bloom Filters (ABF) with standard HyperLogLog algorithms for reducing false positives and ensuring accurate cardinality estimation in streaming environments. This study aimed to determine the performance enhancements when integrating ABF and HLL.
+
+The experiments were conducted autonomously using Python in a Docker sandbox environment, with quality control ensured by an AI-driven judge model.
+
+\section{Results}
+
+\subsection{Experiment 1}
+
+The standard HLL algorithm achieved the expected standard error, but only with \textbackslash{}(m=1024\textbackslash{}) did it meet the memory efficiency target of 1.5KB, requiring significantly more memory for larger \textbackslash{}(m\textbackslash{}) values. The accuracy aligned with theoretical expectations, but memory constraints were not universally met for all configurations.
+
+\subsection{Experiment 2}
+
+The 6-bit packed-register HLL provided an accurate measure of memory usage, affirming that only \textbackslash{}(m=2048\textbackslash{}) met the 1.5KB memory target. Memory consumption increased linearly with \textbackslash{}(m\textbackslash{}), maintaining precise but consistent calculations across configurations.
+
+\subsection{Experiment 3}
+
+The combined ABF+HLL approach successfully reduced false positive rates compared to standalone ABF implementations. However, it did not surpass the standalone HLL in cardinality estimation accuracy. Memory usage was efficient and stayed well below specified limits across various checks.
+
+\section{Discussion and Conclusion}
+
+The research confirmed that while standard and 6-bit packed-register HLL algorithms achieve remarkable accuracy, their memory efficiency remains a challenge for higher \textbackslash{}(m\textbackslash{}) configurations. Only specific cases met the 1.5KB memory target, raising questions about scalability for extensive datasets. The combined approach of ABF+HLL demonstrated effectiveness in reducing false positives but did not improve cardinality estimation accuracy over standalone HLLs.
+
+In conclusion, the study highlights the significance of precision in accuracy-memory evaluations of data structures. Future research should explore optimized packing strategies and further examine the synergy between different data structures to enhance overall efficiency. These findings underscore a current limitation in achieving a universally effective balance between accuracy and memory efficiency in large-scale streaming data environments.
+
+\end{document}

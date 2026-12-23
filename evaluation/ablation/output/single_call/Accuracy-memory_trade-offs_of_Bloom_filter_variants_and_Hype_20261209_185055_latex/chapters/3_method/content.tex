@@ -1,0 +1,43 @@
+\chapter{Method}
+
+The overarching aim of this research was to evaluate the accuracy-memory efficiency trade-offs of various Bloom filter variants and HyperLogLog (HLL) implementations in streaming data environments. The approach was to conduct a series of experiments, each building on the previous, to delve deeper into specific aspects of these algorithms. The experiments were conducted sequentially, adapting the focus based on initial findings to thoroughly analyze and compare the performance of these data structures under controlled conditions.
+
+\section{Experiment 1: Baseline HyperLogLog Trade-off}
+
+The first experiment tested the hypothesis that the standard HyperLogLog algorithm, using a stochastic averaging approach as per Flajolet et al. (2007), achieves a standard error of 1.04/√m with approximately 1.5 KB memory usage for cardinalities above \textbackslash{}(10\textasciicircum{}9\textbackslash{}). This experiment aimed to establish a baseline for memory-accuracy trade-offs in HyperLogLog, setting the stage for subsequent Bloom filter evaluations.
+
+\subsection{Experimental Design and Data}
+
+The experiment was classified as an implementation and empirical measurement type. It concluded that synthetic data provides sufficient cardinality control, making it suitable for assessing hypothesis accuracy. Steps included generating a dataset simulating unique cardinalities above \textbackslash{}(10\textasciicircum{}9\textbackslash{}), implementing the HyperLogLog algorithm, and measuring the cardinality estimation's accuracy and memory use through repeated iterations and statistical analysis.
+
+\subsection{Implementation and Findings}
+
+A Python implementation of the HyperLogLog algorithm, specifically tailored to manage different 'm' values, assessed cardinality estimation efficiency. The primary focus lay on comparing observed errors against theoretical predictions. The experiment was conducted with three different 'm' configurations (2\textasciicircum{}10, 2\textasciicircum{}12, 2\textasciicircum{}14), observing cardinality estimations of up to 1.2 billion. The execution required the precise formulation and statistical evaluation of results, especially given memory constraints. Ultimately, the hypothesis achieved partial confirmation: accuracy (RSE) aligned with theory across tested m-values, though the memory constraint of 1.5 KB was only met for m=1024.
+
+\section{Experiment 2: 6-bit Packed-Register Improvement}
+
+Following deviations identified in the first experiment, the second experiment explored a 6-bit packed-register implementation of HyperLogLog. This decision was based on discrepancies noted in memory utilization beyond m=1024, targeting explicit insights into theoretical assumptions about higher m-values.
+
+\subsection{Experimental Approach and Data}
+
+This experiment maintained the empirical measurement focus but with revised implementation. No external datasets were necessary, as synthetic data provided comprehensive control over specific variable conditions and maintained consistency with prior experimental setups.
+
+\subsection{Implementation and Outcomes}
+
+The newly designed 6-bit packed-register HyperLogLog, implemented for various m-values exceeding 1024, aimed to refine memory usage accuracy. The outcome indeed confirmed a linear 6*m bits pattern, with only m=2048 fitting within a 1.5 KB limit. While this substantiated the hypothesis that improved register management could clarify observed discrepancies, wider m-values (>2048) exceeded the 1.5 KB claim. Thus, while the 6-bit implementation more accurately measured memory usage, broader feasibility remained partly unsupported.
+
+\section{Experiment 3: Combined Approach Evaluation}
+
+The final experiment evaluated the hypothesis that combining Autoscaling Bloom Filters (ABF) with HyperLogLog would surpass stand-alone implementations' efficiency in terms of false positive rates and cardinality estimates. This stage utilized strategic insights gathered from previous experiments to better gauge comprehensive performance enhancements.
+
+\subsection{Design and Data Utilization}
+
+Conducted as a comparative benchmarking experiment, this phase again leveraged synthetic data, thanks to its reproducibility and control over cardinality and membership traits, crucial for a focused assessment of the combined model's performance against stand-alone approaches.
+
+\subsection{Execution and Results}
+
+The experiment amalgamated both ABF and HyperLogLog within a shared assessment framework. It confirmed reductions in false positive rates for combined implementations across higher checkpoints, though no cardinality estimation improvements were observed vis-à-vis stand-alone HyperLogLog. Metrics and paired t-tests revealed significant false positive improvements, affirming partial hypothesis confirmation. However, memory usage remained within limits for all configurations.
+
+\subsection{Autonomous Execution}
+
+Throughout these experiments, the integration of an AI research system facilitated autonomous design and execution of the experiments. This system generated code, managed experiment execution in a sandbox environment, and autonomously rectified any errors encountered during implementation. Each step demonstrated the system's ability to autonomously adapt and iterate based on previous results, showcasing a dynamic research methodology capable of evolving in real-time to optimize and refine data insights effectively.

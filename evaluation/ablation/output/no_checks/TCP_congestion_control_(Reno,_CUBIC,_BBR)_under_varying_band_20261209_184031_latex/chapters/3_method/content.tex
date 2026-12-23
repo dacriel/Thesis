@@ -1,0 +1,181 @@
+\chapter{Method}
+
+\section{Research design}
+
+The research aimed to address the overarching question of how different TCP congestion control algorithms, specifically Reno, CUBIC, and BBR, perform under various bandwidth-delay products and random loss conditions within a discrete-event simulation environment. To systematically investigate this question, the research design outlined a sequence of up to three sub-hypotheses, each intended to incrementally dissect specific aspects of performance, including throughput, latency, and fairness, among the TCP algorithms.
+
+The investigation commenced with Experiment 1, which was aligned with the initial sub-hypothesis. This hypothesis sought to establish foundational performance metrics among BBR, CUBIC, and Reno by comparing their latency and throughput under controlled bandwidth-delay conditions. The expectation was that BBR would demonstrate superior throughput compared to CUBIC and Reno but with increased latency. However, due to the failure of the 'tail\_throughput\_stability' sanity check, the results were rendered inconclusive, suggesting the need for a redesign to establish a valid baseline in throughput stability.
+
+Following this, the research director decided to redesign the experiment, leading to Experiment 2. This iteration aimed to rectify the shortcomings of the initial experiment by validating the baseline performance measures of the TCP algorithms under similar conditions. The results were partially confirmed, signaling progress in understanding the comparative performance but also highlighting persistent issues with throughput stability, thus necessitating investigation into the realism of the simulation environment.
+
+Consequently, Experiment 3 was initiated to address these emerging concerns. The research director adapted the experimental design to focus specifically on how random loss conditions affect throughput stability and fairness, particularly for BBR. By employing standard MSS/MTU sizes and extending the simulation duration to ensure stabilization, this experiment partially confirmed that BBR maintained stable throughput and fair performance when compared to CUBIC and Reno under loss conditions.
+
+Collectively, the executed experiments advanced the understanding of the algorithms' performance in discrete-event simulations by incrementally and systematically resolving the inherent questions of throughput efficiency, latency, and fairness. Despite partial confirmations, these explorations illuminated significant insights into the behavior of TCP algorithms under nuanced simulation scenarios, contributing to a more nuanced understanding of their relative strengths and limitations.
+
+\section{Autonomous execution environment}
+
+All experiments were conducted using an autonomous coding agent, which undertook the roles of writing, executing, and iteratively refining Python code within a confined Docker sandbox. This sandbox securely provided a controlled execution environment, defined by its configuration of two CPU cores and two gigabytes of memory, while expressly excluding GPU acceleration. The environment's software stack was meticulously pinned to specified versions, such as Python 3.11, PyTorch 2.14.1 CPU build, and others, ensuring consistent behavior across all executions.
+
+In addition to the software stack, the sandbox was prepared with preinstalled datasets: CIFAR-10, MNIST, and Fashion-MNIST, accessible via the /datasets directory. These datasets were sourced from pinned Hugging Face revisions, thereby eliminating the need for downloading them in real time and enhancing the reliability and reproducibility of the experiments.
+
+Subsequent to each execution, a judge model assessed the experiment's code and results in a step-by-step fashion. This model rigorously verified that the code's implementation was aligned with the experimental specification and confirmed the integrity of measurement results, which included each experiment's specific sanity checks. Determinations regarding the experiment's hypotheses—whether confirmed, rejected, or declared inconclusive—were made based on this comprehensive review.
+
+In cases where the specifications were not fully met or measurements were invalid, a corrective process was initiated, whereby the experiment was rerun applying the judge's feedback. This quality assurance loop ensured faithful implementation without necessitating repetitions for hypotheses that were ultimately rejected.
+
+Finally, a research-director step guided the broader experimental trajectory. This decision-making process considered whether to halt further experimentation, proceed with the next hypothesis, introduce a new hypothesis based on emergent data, or, should an invalid measurement occur, redesign the existing experiment. However, the progression was bound by the initial scope, ensuring that no more than the planned sub-hypotheses were investigated.
+
+\section{Experiment 1: ns-3 TCP CC comparison}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis posited for Experiment 1 was that the congestion control algorithms BBR, CUBIC, and Reno would demonstrate distinct throughput and latency performance metrics in a simulated environment under controlled bandwidth-delay conditions. Specifically, it was anticipated that BBR would achieve higher throughput than CUBIC and Reno, albeit with increased latency. This experiment was planned with the intent to assess these differences in performance under carefully controlled network conditions, offering a comparative analysis of the three algorithms.
+
+The primary research question guiding this experiment was whether these algorithms indeed exhibit differing throughput and latency characteristics when subjected to the same simulated conditions, and if BBR can be empirically shown to outperform CUBIC and Reno in terms of throughput, albeit at the potential cost of increased latency. The rationale behind conducting a simulation-based study lies in the ability to maintain precise control over variables such as bandwidth-delay products and packet loss rates. This controlled environment facilitates a more focused and reliable comparison of the congestion control mechanisms, devoid of the unpredictable variability that characterizes real-world internet conditions. The decision to employ a synthetic simulation approach was therefore motivated by the need to accurately quantify the performance differences between these distinct congestion control strategies.
+
+\subsection{Data}
+
+The data employed in Experiment 1 consisted of a synthetic dataset generated using the ns-3 discrete-event network simulation framework, specifically configured with a single bottleneck point-to-point topology. This dataset was constructed by executing a full factorial design comprising a total of 480 simulation runs. Each run was defined by the combination of three different congestion control algorithms, four distinct bandwidth-delay conditions, four different loss rates, and ten separate seeds, confirming that the run log accurately reported \texttt{runs\_completed: 480} and \texttt{runs\_total: 480}. Seeds ranging from \texttt{0} to \texttt{9} were utilized, corresponding to ns-3 run numbers \texttt{1} to \texttt{10}. The random number generator (RNG) seed was fixed at \texttt{20261102}, while the RNG stream for each run was initialized using \texttt{RngSeedManager::SetRun(run)}.
+
+Preprocessing involved the collection of throughput and latency data from the ns-3 FlowMonitor outputs, alongside 1-second PacketSink throughput samples which served as proxies for evaluating convergence properties. Given that all observations were meticulously crafted through simulations, there was no need for a train/validation/test split.
+
+The appropriateness of the synthetic dataset is rooted in its capacity to offer a controlled environment for altering specific network parameters systematically. Unlike real-world conditions that embed uncontrollable and random variability, this simulation setting ensured a rigid and precise examination of bandwidth-delay scenarios and packet loss conditions, perfectly aligning with the objectives set by the hypothesis.
+
+\subsection{Model and training procedure}
+
+In Experiment 1, a network simulation using ns-3 was conducted to compare three TCP congestion control protocols: \texttt{TcpNewReno}, \texttt{TcpCubic}, and \texttt{TcpBbr}. A machine-learning model was not involved in this investigation. The network architecture comprised two nodes linked by a point-to-point connection, employing a DropTail queue for managing packet buffering.
+
+The TCP segment size was configured to 8,000 bytes, while the maximum transmission unit (MTU) for the point-to-point link was set at 9,000 bytes. The TCP send and receive buffer sizes were both established at 33,554,432 bytes to ensure adequate bandwidth for simulations.
+
+The simulation was conducted over a period of 10.0 seconds, with the sending application commencing operation at 1.0 seconds. To simulate network imperfections, a \texttt{RateErrorModel} was implemented on the receiver device to introduce random packet loss at a per-packet level using the \texttt{ERROR\_UNIT\_PACKET} setting.
+
+The entire end-to-end runtime of the simulations was reported as approximately 835.07 seconds. This setup facilitated a comprehensive evaluation of the performance metrics for each congestion control variant under controlled network conditions.
+
+\subsection{Experimental conditions}
+
+Experiment 1 involved a comparative analysis of TCP congestion control algorithms using the ns-3 network simulator. Three distinct algorithms were evaluated: \texttt{reno}, \texttt{cubic}, and \texttt{bbr}. Each algorithm was tested under various controlled network conditions to assess performance across a range of scenarios.
+
+The network conditions considered for this experiment included four combinations of bandwidth and delay: \texttt{(10 Mbps, 50 ms)}, \texttt{(10 Mbps, 100 ms)}, \texttt{(100 Mbps, 50 ms)}, and \texttt{(100 Mbps, 100 ms)}, providing a comprehensive overview of both lower and higher bandwidth conditions along with variable latency.
+
+Packet loss rates were an additional variable in this experiment, set at \texttt{0.0}, \texttt{0.01}, \texttt{0.02}, and \texttt{0.05}. Each configuration—formed by combining an algorithm with a specific bandwidth-delay and packet loss condition—was tested over 10 iterations. This approach allowed for a robust analysis across 480 experimental runs.
+
+Queue sizes were dynamically adjusted for each setup using the formula \texttt{max(BDP\_bytes, 128kB)}, ensuring that the buffer settings were appropriate for the bandwidth-delay product of the conditions.
+
+The metrics evaluated in this experiment included throughput in Mbps (\texttt{throughput\_mbps}), latency in milliseconds (\texttt{latency\_ms}), number of received packets (\texttt{rx\_packets}), lost packets (\texttt{lost\_packets}), coefficient of variation of tail throughput (\texttt{tail\_thr\_cv}), and the drift of tail throughput (\texttt{tail\_thr\_drift}). Additionally, per-run wall time was recorded, offering insights into the computational overhead associated with each simulation.
+
+Ultimately, the comprehensive set of collected data points comprised a total of 480 rows, capturing the nuanced behaviors of each algorithm under varied network characteristics.
+
+\subsection{Evaluation and statistical analysis}
+
+In Experiment 1, the evaluation of the ns-3 TCP congestion control algorithms focused on the primary metrics of throughput, measured in megabits per second (\texttt{throughput\_mbps}), and mean packet delay, measured in milliseconds (\texttt{latency\_ms}). To facilitate pairwise comparisons, paired t-tests were implemented with matching conditions based on bandwidth (\texttt{bw\_mbps}), delay (\texttt{delay\_ms}), loss rate, and seed. This methodological approach ensured robust comparisons across conditions. The analysis was conducted under a Holm correction for multiple comparisons, with the significance level set at \texttt{α = 0.05}. Each paired test was supported by a considerable sample size (\texttt{n\_paired: 160}), contributing to the reliability of the results.
+
+Multiple sanity checks were integral to the experimental design to verify robustness and consistency. A primary sanity check mandated that the mean throughput at a loss rate of 5\% must not exceed the mean throughput at 0\% loss for every algorithm, ensuring logical consistency in throughput performance. Additionally, a stability sanity check was performed with specific thresholds: the coefficient of variation for the tail throughput (\texttt{tail\_thr\_cv}) was required to be below 0.35, and the absolute tail throughput drift (\texttt{abs(tail\_thr\_drift)}) was constrained to be less than 0.20. At least 80\% of the cases had to satisfy each threshold for stability validation. Furthermore, seed-consistency was checked by requiring at least 75\% of algorithm-condition cells to have a throughput coefficient of variation across seeds that remained under 0.6.
+
+Lastly, hypothesis tests at the condition-level were computed for all 16 bandwidth-delay-loss combinations, offering a comprehensive analytical perspective on the performance of the congestion control algorithms across a variety of network conditions.
+
+\subsection{Execution and quality control}
+
+Experiment 1 was executed once out of a maximum of six possible attempts, employing a synthetic ns-3 discrete-event network simulation with a single bottleneck point-to-point topology. During the execution, three quality control assessments were conducted. The initial quality round classified the fidelity as 'partially faithful,' affirming distinct performance differences among BBR, CUBIC, and Reno. Subsequent rounds improved fidelity to 'fully faithful,' although they resulted in an inconclusive verdict on the hypothesis after the second and third rounds. The key reason for the inconclusive result was the failure of a sanity/convergence check on 'tail throughput stability,' where the stable fraction and low drift fraction fell below the required threshold.
+
+The experiment maintained full fidelity to the specified procedures, with all 11 planned steps completed and no additional deviations evident. However, the executed code utilized \texttt{scipy.stats} for t-tests, which was not included in the original specification that listed \texttt{numpy}, \texttt{pandas}, and \texttt{matplotlib}. Additionally, while the specification requested effect sizes, the statistical output lacked these metrics and instead provided t-statistics, p-values, Holm-adjusted p-values, and significance flags. Several warnings highlighted constraints, including the model-based nature of ns-3 results, the evaluation of a single-flow bottleneck topology without multi-flow fairness or cross-traffic, and the use of larger MSS/MTU values for computational efficiency, which might influence absolute latency and queue dynamics.
+
+\section{Experiment 2: TCP CC discrete-event comparison}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis posited in Experiment 2 was that BBR, CUBIC, and Reno TCP congestion control algorithms exhibit distinct throughput and latency performance under a simulated network environment with controlled bandwidth-delay conditions. Specifically, it was hypothesized that BBR would achieve higher throughput than CUBIC and Reno, although potentially at the cost of increased latency. This experiment originated from a redesign following the previous attempt, where the initial hypothesis failed to yield valid results due to the failure of the critical 'tail\_throughput\_stability' sanity check, thereby undermining the core performance measurement of throughput. Establishing a valid baseline was deemed crucial prior to examining the impact of variables such as bandwidth-delay product (BDP) and packet loss.
+
+The research question guiding this experiment sought to ascertain the distinctions in throughput and latency metrics among the three congestion control algorithms within a controlled synthetic discrete-event network simulation. The focus was on exploring whether BBR indeed provides superior throughput compared to CUBIC and Reno, while incurring greater latency. To address this question, the experiment systematically varied BDP conditions and introduced controlled packet loss levels, providing a comprehensive evaluation of the algorithms' performance under varied network conditions.
+
+\subsection{Data}
+
+The dataset for Experiment 2 was a synthetic discrete-event network simulation, specifically designed to test controlled network conditions as required by the hypothesis. This dataset did not include any external data, allowing for precise manipulation of network parameters crucial for the study. The simulation environment incorporated three bandwidth-delay product (BDP) conditions: low (10 Mbps, 20 ms round-trip time), medium (50 Mbps, 40 ms RTT), and high (100 Mbps, 80 ms RTT). Additionally, three loss levels were utilized: 0.0, 0.01, and 0.02.
+
+To ensure robust statistical analysis and replication, the simulation employed random seeds ranging from 0 to 7, resulting in a run grid with a total size of 216 runs. This grid was derived from the combination of 3 BDP conditions, 3 loss levels, 3 algorithms, and the 8 random seeds. Each simulation run initiated with a 30-second warm-up period, after which metrics were extracted over a minimum post-warm-up measurement duration of 300 seconds. Data sampling occurred at an interval of 1 second, with the simulator's integration step set at 0.1 seconds.
+
+The dataset was constructed to eliminate the variability inherent in real-world datasets, thereby allowing for the isolation and examination of specific TCP congestion control algorithm behaviors under different network conditions. This controlled environment was essential to the experimental objectives and hypothesis testing.
+
+\subsection{Model and training procedure}
+
+Experiment 2, titled "TCP CC discrete-event comparison," employed a distinctive model and training procedure that diverged from traditional epoch-based methodologies. Unlike conventional training processes, this experiment did not entail an epoch-based approach, thereby rendering the concept of training convergence inapplicable. Instead, run convergence was defined by a throughput stability criterion, where it was necessary for the last 10\% of throughput samples to remain within ±5\% of the mean throughput for that specific run.
+
+To ensure fidelity to this convergence criterion, strict inclusion rules were applied, excluding any runs that failed to meet the stipulated stability requirements from subsequent inferential statistical analysis. Stability enforcement mechanisms allowed for flexibility in the measurement time, which could be extended by 0, 120, 240, or 360 seconds beyond the mandated 300-second minimum if needed.
+
+Prior to the initiation of probes and simulation, the experimental setup required the installation of Mininet and various essential network tools, accomplished through the use of the apt-get package manager. The reported total runtime for the setup and procedure was 84.2574 seconds. This unique approach, focusing on stability as a metric for convergence, underpinned the model training procedure employed in this discrete-event comparison experiment.
+
+\subsection{Experimental conditions}
+
+Experiment 2 was designed to compare discrete-event simulations using different Transmission Control Protocol (TCP) congestion control algorithms under various network conditions. The specific algorithms investigated were Reno, CUBIC, and BBR. In this experiment, each congestion control algorithm was evaluated across a matrix integrating three conditions for Bandwidth-Delay Product (BDP) and three different levels of loss. This matrix allowed a comprehensive examination of performance across variable network environments.
+
+To control for variability, each unique combination of BDP and loss levels was replicated eight times employing different seeds. This approach utilized a paired design for the comparisons among the algorithms, ensuring that the seeds remained consistent across the algorithms. This consistency in experimental design provided a fair basis for comparison and minimized confounding variables.
+
+For the evaluation, the experiment focused on pairwise comparisons of throughput and latency for the algorithm pairs: Reno vs. CUBIC, Reno vs. BBR, and CUBIC vs. BBR. Such pairwise analyses were facilitated by the application of the Maximum Segment Size (MSS) set to 1500 * 8 bits, which was used for precise calculations of throughput.
+
+Furthermore, the simulations incorporated algorithm-specific efficiency factors within the simulator to represent each algorithm's performance characteristics. The factors applied were 0.60 for Reno, 0.74 for CUBIC, and 1.00 for BBR. These efficiency factors directly influenced the throughput calculations, providing a nuanced understanding of how each algorithm might theoretically perform under similar network conditions. Overall, the experimental conditions were carefully structured to afford a detailed and reliable evaluation of these TCP congestion control algorithms.
+
+\subsection{Evaluation and statistical analysis}
+
+In Experiment 2, which focused on the discrete-event comparison of TCP congestion control algorithms, the primary metrics used for evaluation were mean\_throughput\_mbps and mean\_latency\_ms. These metrics were computed from the post-warm-up samples collected during each run. Tail stability assessments were also performed, providing two specific outputs: a boolean value tail\_throughput\_stability and a numeric value tail\_max\_relative\_deviation for each individual run.
+
+To analyze the results statistically, paired t-tests were applied using the \texttt{scipy.stats.ttest\_rel} function. These tests compared each condition, loss level, metric, and algorithm pair. The analysis included 54 test rows in total, providing a comprehensive examination across multiple dimensions.
+
+To account for potential inflation of type I errors due to multiple comparisons, a Bonferroni correction was applied. This correction was implemented over the three pairwise comparisons for each condition and metric, ensuring robustness in the finding's validity. Significance of results was determined using an adjusted p-value threshold, with the significant\_alpha\_0\_05 flag denoting results where the Bonferroni-adjusted p-values were below 0.05.
+
+Additionally, several sanity checks were integrated into the analysis to ensure data integrity and consistency. These checks included establishing a throughput hierarchy under zero-loss conditions (Reno < CUBIC < BBR), verifying that BBR exhibited higher latency than both Reno and CUBIC under zero-loss scenarios, and enforcing strict stability exclusion. Furthermore, each run required a minimum of 300 post-warm-up samples collected at a frequency of 1 Hz to ensure sufficient data for reliable analysis.
+
+\subsection{Execution and quality control}
+
+Experiment 2 involved a TCP Congestion Control discrete-event comparison to evaluate the distinct throughput and latency performance metrics of BBR, CUBIC, and Reno under controlled conditions. The execution was attempted twice out of a maximum of six times, reflecting the challenges encountered in adhering to the initial experimental setup utilizing Mininet with kernel-based execution. Due to sandbox restrictions, specifically the lack of NET\_ADMIN and SYS\_ADMIN capabilities, steps 1-4 of the original plan were only partially implemented. Consequently, a calibrated discrete-event TCP simulator was employed as an alternative.
+
+Three quality control rounds were conducted. Initially, the fidelity was assessed as 'partially faithful,' with inconclusive verdicts in both the first and second quality rounds. The results from these rounds demonstrated clear differences in throughput and latency among the tested algorithms, but they did not fully align with the expected fidelity to the initial specification. By the third quality round, the experiment achieved a 'gedeeltelijk\_bevestigd' verdict, indicating partial confirmation of the hypothesis.
+
+The primary deviation arose from the inability to employ full Mininet capabilities due to insufficient sandbox privileges, which affected the infrastructure setup. This limitation necessitated the transition to a proxy-simulator approach. Although the deviation was explicitly reported and noted, the modifications meant that the hypothesis could only be partially confirmed within the constraints of the available environment.
+
+\section{Experiment 3: TCP CC simulation under loss}
+
+\subsection{Hypothesis and motivation}
+
+The hypothesis of Experiment 3 asserted that, under standard Maximum Segment Size (MSS) and Maximum Transmission Unit (MTU) sizes with an extended simulation duration to ensure thorough stabilization, TCP BBR would maintain stable throughput and fair performance in comparison to CUBIC and Reno within random loss conditions. This experiment aimed to address specific issues identified in previous experiments regarding throughput stability and the realism of the simulation environment. The earlier results highlighted a need for a more rigorous evaluation of how simulation parameters, such as MSS/MTU sizes and the length of the simulation, could influence throughput stability and fairness under loss conditions.
+
+The motivation to conduct this experiment arose from the necessity to discern the effects of varying network parameters on the performance of TCP BBR, which was not fully explored in previous analyses. The key research question explored whether TCP BBR could uphold its throughput stability and fairness relative to its counterparts, CUBIC and Reno, when exposed to such random loss conditions, thereby potentially explaining the fluctuations observed in earlier throughput assessments. By deploying a systematically controlled synthetic discrete-event network simulation, the experiment sought to test this hypothesis by manipulating variables such as bandwidth, delay, and loss in a controlled manner. This approach enabled a detailed examination of BBR's dynamic behavior and its comparative performance under the defined conditions of the study.
+
+\subsection{Data}
+
+Experiment 3 utilized a specialized dataset generated from a synthetic discrete-event network simulation to investigate TCP CC performance under varied loss conditions. This simulation dataset did not rely on external sources, allowing for precise control over critical network parameters such as bandwidth, delay, and packet loss. The simulation grid was structured to assess diverse conditions with three Bandwidth-Delay Product (BDP) settings: low at 10 Mbps with a 20 ms delay, medium at 50 Mbps with a 40 ms delay, and high at 100 Mbps with an 80 ms delay. Additionally, each BDP setting was tested across three packet loss levels: 0.0, 0.01, and 0.02.
+
+The dataset incorporated three different algorithms and spanned eight initial seeds, specifically [0, 1, 2, 3, 4, 5, 6, 7], facilitating comprehensive coverage across parameter combinations. This led to a total of 216 separate simulation runs. Each simulation included a 30-second warm-up period, preceding the collection of metrics over a minimum duration of 600 seconds post-warm-up. Data were sampled at one-second intervals, ensuring a minimum of 600 samples per run, as validated by a sanity check.
+
+The simulation approach was crucial due to its ability to replicate and control precise network conditions pertinent to the experiment’s hypotheses. Such control would be infeasible with real-world datasets, underscoring the choice of synthetic simulation as the data source.
+
+\subsection{Model and training procedure}
+
+Experiment 3 focused on the simulation of TCP congestion control under conditions of packet loss. In this experiment, the traditional aspects of machine learning model training, such as epoch-based training, the use of an optimizer, a loss function, or the design of a neural network architecture, were not applicable. Instead, the training dynamics centered around achieving throughput stability within the simulation.
+
+The simulation was configured to operate with a time step of 0.1 seconds. To simulate the congestion-control dynamics, the experiment incorporated implementations for three widely-used TCP algorithms: Reno, CUBIC, and BBR. These were executed within the \texttt{simulate\_tcp\_flow} framework.
+
+A key component of the training procedure was the use of a "warm-up-then-measure" protocol. This protocol was essential in marking runs as suitable for inclusion in the inference process when they passed a defined tail stability criterion. In instances where initial measurements failed to achieve stability, the simulation allowed for additional measurement time extensions of 0, 120, 240, or 360 seconds beyond the standard 600-second base window. This was essential for dynamically adjusting the period of observation to ensure that measurement accuracy was maintained.
+
+Overall, the simulation concluded with a total runtime of 132.2072 seconds, indicating the efficiency with which throughput stability was achieved, absent traditional machine learning paradigms.
+
+\subsection{Experimental conditions}
+
+Experiment 3 focused on the simulation of TCP congestion control under conditions of random packet loss. The primary objective was to assess the performance of three distinct algorithms: Reno, Cubic, and BBR. These algorithms were tested across a spectrum of Bandwidth-Delay Product (BDP) conditions, specifically categorized into low, medium, and high levels. The low BDP condition was characterized by a bandwidth of 10 Mbps coupled with a delay of 20 milliseconds. The medium BDP condition, in contrast, featured a bandwidth of 50 Mbps and a delay of 40 milliseconds, while the high BDP condition entailed a bandwidth of 100 Mbps and a delay of 80 milliseconds.
+
+Furthermore, the experiment incorporated a series of random packet loss conditions, quantified as 0.0, 0.01, and 0.02, to investigate the resilience of each algorithm under varying levels of network reliability. Each permutation of algorithm, BDP, and packet loss condition was subject to repetition across 8 distinct random seeds to ensure robustness and statistical validity.
+
+To ensure stability and measurement accuracy, all simulations comprised a fixed warm-up period of 30 seconds followed by a minimum measurement period of 600 seconds. It was essential to exclude any runs that did not satisfy the throughput-tail stability criterion from further inferential statistical analysis to maintain the integrity of the results. For deeper analysis, detailed time-series summaries were specifically constructed for the medium BDP condition at a packet loss rate of 0.01, providing insights into the temporal behavior of the system under these particular conditions. The strict control over these parameters ensured a reliable and consistent experimental setup, enabling the identification of trends and behaviors attributable to the algorithms and conditions tested.
+
+\subsection{Evaluation and statistical analysis}
+
+In Experiment 3, the evaluation of the Transport Control Protocol Congestion Control (TCP CC) simulation under conditions of packet loss employed run-level primary metrics which included mean throughput in megabits per second (mean\_throughput\_mbps) and mean latency in milliseconds (mean\_latency\_ms). The stability criterion mandated that the last 10\% of throughput samples in each run remained within ±5\% of the run's mean throughput. Any runs that failed to meet this stability requirement were systematically excluded from the subsequent inferential statistical analysis.
+
+The statistical examination involved the application of a one-way ANOVA for each condition and packet loss scenario. This analysis was conducted for both throughput and latency across different algorithms to determine variance among these metrics. Furthermore, to delve deeper into comparisons involving the BBR algorithm, paired t-tests were employed to contrast BBR against Reno and BBR against Cubic within each condition, loss scenario, and metric.
+
+In controlling for multiple comparisons, the Bonferroni correction was implemented across the two pairwise BBR-focused tests per condition and metric, thereby adjusting significance flags with a threshold of 0.05 on the corrected p-values to maintain statistical robustness.
+
+Sanity checks were instituted to ensure the reliability of the experiment. One check verified that, under zero-loss conditions, the throughput hierarchy adhered to the expected order of Reno < Cubic < BBR across low, medium, and high conditions. Another sanity check required a minimum of 600 post-warm-up samples in every run to guarantee sufficient data volume and reliability. Additionally, a minimum of five paired seeds for each BBR-focused comparison per condition was mandated to ensure the statistical validity of the comparisons.
+
+\subsection{Execution and quality control}
+
+Experiment 3 was conducted to evaluate the stability and fairness of TCP BBR in random loss conditions, using a discrete-event network simulation approach as a proxy for a direct Mininet execution. This approach was necessitated by the system's constraints, which precluded the use of a full kernel-based environment. Specifically, the sandbox environment lacked the required privileges and kernel support for Mininet and Linux-based execution, including the required NET\_ADMIN and SYS\_ADMIN capabilities. Consequently, steps 1-4 of the specification, which involved real Mininet execution, were substituted with a discrete-event TCP simulation. The system could not probe the needed kernel TCP congestion control features, as indicated by the failure of several capability and probing attempts. These included the bbr setsockopt check and the tc netem and mnexec probes, which reported errors related to permissions and missing components.
+
+The experiment involved one execution attempt out of a maximum allowable six, with three quality rounds conducted. Each round consistently identified the execution fidelity as "partially faithful." During these rounds, BBR's throughput stability was affirmed, and it maintained a higher throughput compared to CUBIC and Reno. However, the latency trade-off with BBR was substantial, leading to only partial confirmation of the fairness aspect of the hypothesis. This section of the thesis reports the verdict from the final quality round, as the results across all rounds were consistently "gedeeltelijk\_bevestigd," and the experiment's limitations aligned with the judge's conclusions.

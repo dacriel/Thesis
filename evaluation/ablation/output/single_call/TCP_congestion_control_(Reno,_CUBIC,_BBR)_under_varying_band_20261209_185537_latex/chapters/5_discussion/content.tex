@@ -1,0 +1,27 @@
+\chapter{Discussion}
+
+\section{Addressing the Overarching Research Question}
+
+Across the three conducted experiments, our investigation explored the performance of TCP congestion control algorithms (Reno, CUBIC, and BBR) under varying bandwidth-delay products (BDP) and random loss conditions within a discrete-event simulation framework. The first experiment attempted to establish a baseline; however, it failed to conclusively support the hypothesis due to validity concerns stemming from a failed sanity check, leading to an inconclusive result. In contrast, the second experiment—despite leveraging an alternative simulator setup and experiencing constraints—partially confirmed the hypothesis by demonstrating that BBR achieves higher throughput than both CUBIC and Reno, albeit accompanied by higher latency. Finally, the third experiment further probed BBR's performance stability under standard MSS/MTU settings and extended durations, substantiating BBR's high and stable throughput relative to Reno and CUBIC, though its fairness remains questionable due to increased latency observered. Together, these findings indicate that while BBR can maintain superior throughput, this advantage is frequently offset by significant latency increases, thereby complicating its standing as a universally fair congestion control mechanism under varying network conditions.
+
+\section{Linking Findings to the Literature}
+
+Our results extend the current understanding of TCP protocol dynamics in several ways, corroborating and challenging prevailing insights found in the literature. Consistent with Abreu et al. (2025), our experiments demonstrated that BBR often outperformed CUBIC and Reno in terms of throughput, an alignment with previous empirical assessments demonstrating BBR's throughput capabilities. However, the present study also highlighted persistent latency concerns, echoing the limitations articulated by Ivanov (2020) and Claypool (2019), who both noted BBR's potential drawbacks in terms of latency and fairness within mixed network environments.
+
+Conversely, our results diverged from the analytical frameworks proposed by authors like Lakshman et al. (1997) and Mathis et al. (1997), which primarily depicted TCP's limitations arising from increased BDP and packet loss conditions. Such discrepancies might stem from differing simulation conditions or assumptions inherent in our discrete-event simulation model. Additionally, while studies like those by Lynn et al. (2020) have explored congestion control strategies prioritizing low latency applications, our experiments focused more broadly on stability and fairness.
+
+The obtained results from the third experiment also suggested that fairness concerns, particularly in terms of latency, remain pivotal issues warranting further enhancement. This conclusion resonates with the advancements suggested in recent congestion control endeavors like TCP D* and FaiRTT (Abrol et al., 2024), which aim to address fairness and adaptability challenges.
+
+\section{Acknowledging Limitations}
+
+Several limitations constraining our findings should be acknowledged. Chiefly, the use of discrete-event simulation throughout each experiment, while providing high controllability, inherently abstracted from real-world network complexities, thus limiting the external validity of our results. Notably, the first experiment failed to deliver conclusive outcomes due to stability issues, prompting a necessary redesign in subsequent experiments. Furthermore, limitations in experimental execution, such as the deviation from planned Mininet setups in experiments 2 and 3 due to permissions issues, meant that our findings could not fully replicate anticipated emulation conditions.
+
+Additionally, measured latency under simulated conditions—and particularly BBR's performance therein—revealed variability contingent on experimental configurations, which may be less reflective of implementations in practical networking scenarios.
+
+\section{Recommendations for Future Research}
+
+In light of partial confirmations and noted disparities across experiments and existing research, several avenues for future exploration are apparent. First, given the inconsistent results between BBR's throughput advantage and its associated latency penalties, future studies should seek to replicate our conditions within more concrete simulation frameworks (e.g., overcoming sandbox limitations to facilitate full Mininet and kernel-space exploration, enabling direct comparisons across real-world TCP stacks). Additionally, incorporating multi-flow scenarios and cross-traffic interactions could yield a comprehensive understanding of these protocols' fairness dynamics.
+
+Moreover, focusing on both throughput and latency explicitly within fairness analysis, coupled with establishing objective criteria to define 'fair' performance, should be applied consistently across variable network conditions. Finally, robust validations against a subset of real-world measurements are critical to refine theoretical predictors and enhance model validation accuracy.
+
+In conclusion, while BBR's promise remains evident within controlled settings, these experiments reiterate the importance of balancing multiple network performance metrics to pursue adaptable and equitable TCP congestion control solutions. Further research should embrace diverse methodologies to improve TCP frameworks and meet the demands of varied network environments.
