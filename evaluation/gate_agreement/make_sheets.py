@@ -1,4 +1,4 @@
-"""E3 -- Quality-gate agreement, deel 1: blinde labelbladen maken (28 okt 2026; zie het evaluatieplan).
+"""E2 -- Quality-gate agreement, deel 1: blinde labelbladen maken.
 
 Vraag: als de rechter + kwaliteitspoort een experimentronde aanvaardt of afwijst, zou een zorgvuldige mens
 hetzelfde beslissen?

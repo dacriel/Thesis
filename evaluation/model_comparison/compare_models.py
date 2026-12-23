@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 THESIS_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-for _sub in ["research_design", "pipeline", "grading", ""]:
+for _sub in ["research_design", "literature", "grading", ""]:
     sys.path.insert(0, os.path.join(THESIS_ROOT, _sub) if _sub else THESIS_ROOT)
 
 if hasattr(sys.stdout, "reconfigure"):

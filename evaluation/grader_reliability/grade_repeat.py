@@ -30,7 +30,7 @@ from grade_thesis import grade_thesis  # noqa: E402
 
 OUT = os.path.join(ROOT, "evaluation", "grader_reliability", "output")
 PROCESS = os.path.join(ROOT, "evaluation", "results_analysis", "output", "process_data.json")
-RUNS = [1, 2, 3, 8]          # the four theses of the human evaluation
+RUNS = [1, 2, 3, 8]          # four of the theses of the human evaluation
 FAKE_CITES = ["(Smith et al., 2019)", "(Johnson and Lee, 2021)", "(Garcia et al., 2018)"]
 
 

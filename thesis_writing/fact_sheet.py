@@ -3,7 +3,7 @@
 Aanleiding: de Method-/Results-hoofdstukken waren dun en bevatten fouten ("a synthetic setup due to dataset
 unavailability" terwijl het echte CIFAR-10 was), omdat het schrijfmodel zelf de details uit ~20k tekens code
 en ~60-150k tekens ruwe JSON moest opdiepen. Nu gebeurt dat in een aparte stap, met dezelfde aanpak als de
-literatuurstudie v2 (pipeline/literature_study.py, verify_key_numbers): een model extraheert concrete feiten
+literatuurstudie v2 (literature/literature_study.py, verify_key_numbers): een model extraheert concrete feiten
 uit spec + code + output, en elk getal in een feit moet deterministisch in die bronnen terug te vinden zijn,
 anders valt het feit weg. De schrijfstappen krijgen daarna enkel deze feiten (plus de feiten die de pipeline
 zelf kent: oorsprong van het experiment, beslissing van de onderzoeksdirecteur, uitvoeringspogingen,

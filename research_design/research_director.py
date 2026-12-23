@@ -29,7 +29,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "literature"))
 from llm_providers import get_client_and_model  # noqa: E402
 from openalex import title_similarity  # noqa: E402  (genormaliseerde tekstgelijkenis, 0-1)
 

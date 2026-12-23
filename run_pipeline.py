@@ -54,7 +54,7 @@ import paths  # noqa: E402
 # ---------------------------------------------------------
 
 THESIS_ROOT = Path(__file__).resolve().parent
-for _sub in ["pipeline", "research_design", "sandbox", "execution", "interpretation", "thesis_writing", "grading"]:
+for _sub in ["literature", "research_design", "sandbox", "execution", "interpretation", "thesis_writing", "grading"]:
     sys.path.insert(0, str(THESIS_ROOT / _sub))
 
 # Zie interpretation/interpret_results.py voor waarom dit nodig is: de Windows-

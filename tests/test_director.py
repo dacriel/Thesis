@@ -117,7 +117,7 @@ check("hervatten: directeur-beslissing uit checkpoint, zelfde verloop",
       (c2, rep2.get("director_decisions")))
 
 # ---- 3. OpenAlex: 429 -> wachten en opnieuw, geen fout ----
-sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+sys.path.insert(0, os.path.join(ROOT, "literature"))
 import openalex, urllib.error, io
 seq429 = iter([urllib.error.HTTPError("u", 429, "Too Many", {"Retry-After": "1"}, None),
                urllib.error.HTTPError("u", 429, "Too Many", {}, None), None])

@@ -1,10 +1,10 @@
-"""E1 -- Grounding audit (28 okt 2026; zie het evaluatieplan).
+"""E1 -- Grounding audit.
 
 Vraag: is elk getal en elke citatie in een gegenereerde thesis herleidbaar tot iets echts?
 
     python evaluation/grounding_audit/audit_thesis.py --run outputs/runs/<run>.json
     python evaluation/grounding_audit/audit_thesis.py --run outputs/runs/<run>.json --thesis outputs/writing_bench/<x>.json
-    python evaluation/grounding_audit/audit_thesis.py --text <baseline>.md          (E2: tekst zonder bronnen)
+    python evaluation/grounding_audit/audit_thesis.py --text <tekst>.md             (losse tekst zonder bronnen)
     python evaluation/grounding_audit/audit_thesis.py --score-claims <..._claims.csv>  (na het labelen)
 
 Drie delen:
@@ -20,7 +20,7 @@ Drie delen:
    ONDERSCHEIDENDE resultaatgetallen (kansniveau <= 20%); voor de rest wordt het kansniveau ernaast gemeld.
    Niet-herleidbare getallen zijn altijd een harde vlag. "Resultaatgetal" = met decimalen of gevolgd door %.
 2. Referenties: elke referentie wordt in OpenAlex (en zo nodig arXiv) op titel, eerste auteur en jaar
-   opgezocht (compare_baseline.verify_reference), plus een vlag voor niet-papers (figuren, datasets).
+   opgezocht (references.verify_reference), plus een vlag voor niet-papers (figuren, datasets).
    Drempel: 0 referenties die niet bestaan. Citaten in de tekst worden gekoppeld aan de referentielijst.
 3. Claims: een willekeurige steekproef van zinnen met een citatie, met het bewijs uit de bewijstabel ernaast,
    als CSV om met de hand te labelen (supported / partly / not_supported). --score-claims berekent daarna
@@ -237,11 +237,10 @@ def _save_cache(cache: dict):
 
 
 def check_references(references_text: str, cited_text: str, offline: bool = False) -> dict:
-    sys.path.insert(0, os.path.join(THESIS_ROOT, "evaluation", "baseline_comparison"))
-    import compare_baseline as cb
+    from references import extract_reference_entries, verify_reference
     from openalex import looks_like_non_paper
 
-    entries = cb.extract_reference_entries(references_text or "")
+    entries = extract_reference_entries(references_text or "")
     for e in entries:
         # De pipeline zet de titel cursief: die vorm is betrouwbaarder dan knippen op de eerste punt (een titel die
         # op een afkorting eindigt, zoals "... and PCSA.", nam anders de link en de noot mee in de zoekopdracht).
@@ -253,7 +252,7 @@ def check_references(references_text: str, cited_text: str, offline: bool = Fals
     for e in entries:
         key = f"{e['title']}|{e['first_author']}|{e['year']}"
         if key not in cache and not offline:
-            cache[key] = cb.verify_reference(e)
+            cache[key] = verify_reference(e)
             _save_cache(cache)
         res = cache.get(key) or {"status": "not_checked"}
         checked.append({**{k: e[k] for k in ("first_author", "year", "title")}, "status": res["status"],
@@ -263,7 +262,7 @@ def check_references(references_text: str, cited_text: str, offline: bool = Fals
     for c in checked:
         counts[c["status"]] = counts.get(c["status"], 0) + 1
     citations = sorted(set(intext_citations(cited_text)))
-    # Eigen koppeling (familienaam van de eerste auteur + jaar): die van compare_baseline aanvaardt enkel A-Z.
+    # Eigen koppeling op familienaam van de eerste auteur + jaar, ook met diakritische tekens.
     from openalex import normalize as _n
     linked = {}
     for c in citations:
@@ -387,7 +386,7 @@ def main():
     ap = argparse.ArgumentParser()
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--run", help="runverslag in outputs/runs/")
-    src.add_argument("--text", help="losse tekst (bv. een baseline) zonder bronnen")
+    src.add_argument("--text", help="losse tekst zonder bronnen")
     src.add_argument("--score-claims", help="gelabelde claims-CSV scoren")
     ap.add_argument("--thesis", help="andere thesis-JSON voor deze run (bv. uit outputs/writing_bench/)")
     ap.add_argument("--claims", type=int, default=30)

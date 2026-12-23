@@ -1,41 +1,27 @@
-# Secrets — NOOIT committen
+# Secrets: never commit
 .env
 
-# Python
+# Python and IDE
 venv/
 __pycache__/
 *.pyc
-
-# IDE
 .idea/
+.claude/
 
-# Office-lockbestanden (aangemaakt terwijl een .docx/.xlsx open staat)
-~$*.doc*
-~$*.xls*
+# Everything the pipeline generates (paths.py). The stored output of the eight evaluation runs is on the
+# branch evaluation-data.
+outputs/
 
-# Gedownloade PDF's: groot, herdownloadbaar, mogelijk copyright-gevoelig
-outputs/literature/pdfs/
+# Results, samples and labelling pages written by the evaluation scripts
+evaluation/*/output/
+evaluation/human_check/data.json
+evaluation/human_check/labelling.html
 
-# Uitgepakte LaTeX-projecten: de .zip ernaast bevat exact hetzelfde (en die gaat mee in het eindpakket).
-outputs/thesis/*_latex/
-outputs/writing_bench/*_latex/
-
-# Tussentijdse werkmappen van de sandbox (script.py + output.json + evt. plot per
-# poging) — puur scratch: de code+stdout+stderr+output van elke poging zit al
-# volledig in outputs/execution/*.json (attempts_log), en een eventuele plot wordt
-# door thesis_writing/write_thesis_chapters.py al gekopieerd naar het definitieve
-# thesisdocument. Niets hier is de enige kopie van iets waardevols.
+# Work folders of the sandbox, the test bench and the dry run
 sandbox/runs/
-
-# Gedeelde pip-cache van de sandbox-container (sandbox_runner.py) -- puur een
-# performance-cache van gedownloade wheels, hoort niet in git (kan groot
-# worden, en is triviaal opnieuw op te bouwen door gewoon opnieuw te draaien).
 sandbox/pip_cache/
-
-# Checkpoints voor het hervatten van een pipeline-run (run_pipeline.py --resume): groot en per run
-# herleidbaar uit de gewone output-mappen; niet in git.
-outputs/runs/checkpoints/
-outputs/runs/console_logs/
-
-# Werkmappen van de dry run (dry_run/run_dry_run.py): nep-output, enkel bewaard bij --keep of een mislukte run.
+tests/testbench/runs/
 dry_run/ws/
+
+# Office lock files
+~$*

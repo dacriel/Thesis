@@ -2,7 +2,7 @@
 import os, sys, json, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 os.chdir(ROOT)
-for sub in ["", "pipeline", "research_design"]:
+for sub in ["", "literature", "research_design"]:
     sys.path.insert(0, os.path.join(ROOT, sub))
 os.environ.setdefault("OPENAI_API_KEY", "sk-dummy-offline-test")
 import literature_study as ls

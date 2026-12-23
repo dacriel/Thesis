@@ -13,11 +13,11 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from topics import all_topic_subfields, EVALUATION_TOPICS  # noqa: E402
+from topics import EVALUATION_TOPICS  # noqa: E402
 from run_data import resolve, load_json, experiment_rounds  # noqa: E402
 from convergence import convergence_summary  # noqa: E402
 
-TOPIC_SUBFIELDS = all_topic_subfields()
+TOPIC_SUBFIELDS = dict(EVALUATION_TOPICS)
 
 # ---------------------------------------------------------
 # Procesevaluatie over de pipeline-runs zelf (nieuw, 18 september 2026).
@@ -225,15 +225,15 @@ def evaluate_run(report: dict) -> dict:
         # voor runs sinds de llm_providers.py-instrumentatie (22 sep); oudere
         # verslagen hebben dit veld niet, expliciet None i.p.v. stil weggelaten.
         "stage_usage": report.get("stage_usage"),
-        **_e5_run_fields(report),
+        **_e4_run_fields(report),
     }
 
 
 # ---------------------------------------------------------
-# E5 -- proces, kost en tijd (28 okt 2026; zie het evaluatieplan)
+# E4 -- proces, kost en tijd
 # ---------------------------------------------------------
 
-E5_THRESHOLDS = {"min_complete_share": 7 / 8, "max_median_cost_eur": 10.0, "max_median_hours": 12.0}
+E4_THRESHOLDS = {"min_complete_share": 7 / 8, "max_median_cost_eur": 10.0, "max_median_hours": 12.0}
 
 
 def _failure_cause(stages: dict) -> str | None:
@@ -253,7 +253,7 @@ def _completion(report: dict) -> str:
     return "failed"
 
 
-def _e5_run_fields(report: dict) -> dict:
+def _e4_run_fields(report: dict) -> dict:
     stages = report.get("stages", {})
     # Wandkloktijd = som van de stageduren: een hervatte run heeft een korte total_duration_seconds (enkel het
     # hervatte deel), maar de stages uit de checkpoints behouden hun oorspronkelijke duur.
@@ -295,7 +295,7 @@ def dedupe_resumed(per_run: list[dict]) -> list[dict]:
     return rest + list(by_id.values())
 
 
-def e5_summary(per_run: list[dict]) -> dict:
+def e4_summary(per_run: list[dict]) -> dict:
     n = len(per_run)
     completions = [r["completion"] for r in per_run]
     costs = [r["cost_eur"] for r in per_run if r["cost_eur"] is not None]
@@ -319,9 +319,9 @@ def e5_summary(per_run: list[dict]) -> dict:
         "mean_cost_usd_per_stage_type": {k: round(statistics.mean(v), 4) for k, v in sorted(stage_costs.items())},
         "git_commits": sorted({r["git_commit"] for r in per_run if r.get("git_commit")}),
         "pass": {
-            "complete_share": complete_share is not None and complete_share >= E5_THRESHOLDS["min_complete_share"],
-            "median_cost": median_cost is not None and median_cost <= E5_THRESHOLDS["max_median_cost_eur"],
-            "median_wall_clock": median_hours is not None and median_hours <= E5_THRESHOLDS["max_median_hours"],
+            "complete_share": complete_share is not None and complete_share >= E4_THRESHOLDS["min_complete_share"],
+            "median_cost": median_cost is not None and median_cost <= E4_THRESHOLDS["max_median_cost_eur"],
+            "median_wall_clock": median_hours is not None and median_hours <= E4_THRESHOLDS["max_median_hours"],
         },
     }
 
@@ -454,7 +454,7 @@ def evaluate_all_runs(folder: str = os.path.join("outputs", "runs"), since: str 
         "num_runs_evaluated": len(per_run),
         "filters": {"since": since, "evaluation_topics": evaluation_topics},
         "runs": per_run,
-        "e5": e5_summary(per_run),
+        "e4": e4_summary(per_run),
         "aggregate": {
             "final_status_counts": {s: statuses.count(s) for s in set(statuses)},
             "duration_seconds": {
@@ -497,14 +497,14 @@ def render_evaluation_markdown(evaluation: dict) -> str:
         f"functioneren van de PIPELINE-STAPPEN zelf, los van hoe goed het einddocument van "
         f"1 specifieke run gegradeerd werd (zie daarvoor grading/grade_thesis.py).*",
         "",
-        "## E5 -- proces, kost en tijd",
+        "## E4 -- proces, kost en tijd",
         "",
-        f"- Runs: {evaluation['e5']['n_runs']} (filters: {evaluation['filters']}); voltooiing: "
-        f"{evaluation['e5']['completion_counts']}",
-        f"- Kost per run (EUR): {evaluation['e5']['cost_eur']}",
-        f"- Wandkloktijd per run (uur, som van de stageduren): {evaluation['e5']['wall_clock_hours']}",
-        f"- Drempels (>= 7/8 compleet, mediaan <= EUR 10 en <= 12 u): {evaluation['e5']['pass']}",
-        *[f"- Niet compleet: {f['topic']} ({f['completion']}): {f['cause']}" for f in evaluation["e5"]["failure_causes"]],
+        f"- Runs: {evaluation['e4']['n_runs']} (filters: {evaluation['filters']}); voltooiing: "
+        f"{evaluation['e4']['completion_counts']}",
+        f"- Kost per run (EUR): {evaluation['e4']['cost_eur']}",
+        f"- Wandkloktijd per run (uur, som van de stageduren): {evaluation['e4']['wall_clock_hours']}",
+        f"- Drempels (>= 7/8 compleet, mediaan <= EUR 10 en <= 12 u): {evaluation['e4']['pass']}",
+        *[f"- Niet compleet: {f['topic']} ({f['completion']}): {f['cause']}" for f in evaluation["e4"]["failure_causes"]],
         "",
         "## Samenvatting over alle runs heen",
         "",

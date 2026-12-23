@@ -119,8 +119,7 @@ check("poort: volledig + conclusief -> gehaald", g["passed"], g)
 g = ir.enforce_consistency(base(fid="sterk_vereenvoudigd", steps=("ontbreekt", "ontbreekt", "geimplementeerd")), ok)["quality_gate"]
 check("poort: sterk vereenvoudigd -> niet gehaald", not g["passed"], g)
 # het echte oordeel van de validatierun (28 okt): zonder gap_impacts blijft het strikt afgewezen
-real = json.load(open("outputs/interpretation/Data_augmentation_strategies_for_improving_neural_network_generalization_"
-                      "on_image_classification_with_limited_training_data_20261028_191440.json", encoding="utf-8"))["interpretation"]
+real = json.load(open(os.path.join(ROOT, "tests", "fixtures", "interpretation_28_oct.json"), encoding="utf-8"))["interpretation"]
 check("poort: oordeel van 28 okt (zonder gap_impacts) blijft afgewezen", not ir.quality_gate(real)["passed"])
 
 print("\n" + ("ALLES OK" if not fails else f"{len(fails)} MISLUKT: {fails}"))

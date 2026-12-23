@@ -255,7 +255,7 @@ def markdown_body_to_latex(markdown_text: str, figures_dir_ref: str = "../../fig
 # ---------------------------------------------------------
 # Referenties: de al opgemaakte Markdown-referentielijst terug-parsen naar
 # gestructureerde velden (VEILIG, want het is ons EIGEN, deterministisch
-# gegenereerde formaat -- zie pipeline/literature_chapter.py, format_references())
+# gegenereerde formaat -- zie literature/literature_chapter.py, format_references())
 # ---------------------------------------------------------
 
 _REFERENCE_LINE_RE = re.compile(

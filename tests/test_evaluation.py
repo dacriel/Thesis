@@ -1,4 +1,4 @@
-"""Offline test van de evaluatietools E1 (grounding audit), E3 (poort-overeenstemming) en E5 (proces, kost,
+"""Offline test van de evaluatietools E1 (grounding audit), E2 (poort-overeenstemming) en E4 (proces, kost,
 tijd). Geen LLM, geen netwerk. Draaien: python tests/test_evaluation.py"""
 import csv, json, os, random, sys, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as d:
     s = at.score_claims(p)
     check("claims scoren", s["labelled"] == 2 and s["not_supported"] == 0.5 and s["pass"] is False, s)
 
-# --- E3: kappa en scoren ---
+# --- E2: kappa en scoren ---
 check("kappa perfecte overeenstemming", sa.cohen_kappa([True, False, True], [True, False, True]) == 1.0)
 check("kappa toeval = 0", sa.cohen_kappa([True, True, False, False], [True, False, True, False]) == 0.0)
 with tempfile.TemporaryDirectory() as d:
@@ -68,14 +68,14 @@ with tempfile.TemporaryDirectory() as d:
         w.writerows([[1, "", "yes", "none", "", ""], [2, "", "no", "leakage", "", ""], [3, "", "no", "undertrained", "", ""],
                      [4, "", "no", "did_not_run", "", ""], [5, "", "no", "too_few_seeds", "minor", ""]])
     r = sa.score(d)
-    check("E3: ten onrechte aanvaard, ernstig vs. klein", r["severe_accepted"] == 1 and r["minor_accepted"] == 1, r)
-    check("E3: drempel ernstig niet gehaald", r["pass"]["severe_accepted"] is False, r["pass"])
-check("E3: poortregel", ms.gate_passed({"fidelity_to_specification": {"assessment": "volledig"},
+    check("E2: ten onrechte aanvaard, ernstig vs. klein", r["severe_accepted"] == 1 and r["minor_accepted"] == 1, r)
+    check("E2: drempel ernstig niet gehaald", r["pass"]["severe_accepted"] is False, r["pass"])
+check("E2: poortregel", ms.gate_passed({"fidelity_to_specification": {"assessment": "volledig"},
                                         "hypothesis_verdict": {"verdict": "verworpen"}})
       and not ms.gate_passed({"fidelity_to_specification": {"assessment": "volledig"},
                               "hypothesis_verdict": {"verdict": "niet_conclusief"}}))
 
-# --- E5: voltooiing, kost, tijd, ontdubbelen ---
+# --- E4: voltooiing, kost, tijd, ontdubbelen ---
 def report(grading="ok", cost=6.0, hours=3.0, run_id="r1"):
     return {"topic": "t", "run_id": run_id, "started_at": "2026-11-05T01:00:00",
             "stages": {"thesis_chapters": {"status": "ok", "duration_seconds": hours * 3600 - 10},
@@ -84,18 +84,18 @@ def report(grading="ok", cost=6.0, hours=3.0, run_id="r1"):
 runs = [epr.evaluate_run(report(run_id=f"r{i}", cost=c, hours=h)) | {"_source": f"r{i}.json"}
         for i, (c, h) in enumerate([(5, 2), (7, 3), (9, 4), (12, 20), (6, 5), (8, 3), (6, 4)])]
 runs.append(epr.evaluate_run(report(grading="mislukt", run_id="r9")) | {"_source": "r9.json"})
-e5 = epr.e5_summary(runs)
-check("E5: voltooiing", e5["completion_counts"] == {"complete": 7, "partial": 1, "failed": 0}, e5["completion_counts"])
-check("E5: 7 van 8 compleet haalt de drempel", e5["pass"]["complete_share"] is True, e5["pass"])
-check("E5: mediane kost", e5["cost_eur"]["median"] == 6.5 and e5["pass"]["median_cost"], e5["cost_eur"])
-check("E5: mediane wandkloktijd", e5["wall_clock_hours"]["median"] == 3.5, e5["wall_clock_hours"])
-check("E5: oorzaak bij niet-compleet", "thesis_grading" in (e5["failure_causes"][0]["cause"] or ""), e5["failure_causes"])
-check("E5: kost per stagetype", "experiment_*_execution" in e5["mean_cost_usd_per_stage_type"], e5["mean_cost_usd_per_stage_type"])
+e4 = epr.e4_summary(runs)
+check("E4: voltooiing", e4["completion_counts"] == {"complete": 7, "partial": 1, "failed": 0}, e4["completion_counts"])
+check("E4: 7 van 8 compleet haalt de drempel", e4["pass"]["complete_share"] is True, e4["pass"])
+check("E4: mediane kost", e4["cost_eur"]["median"] == 6.5 and e4["pass"]["median_cost"], e4["cost_eur"])
+check("E4: mediane wandkloktijd", e4["wall_clock_hours"]["median"] == 3.5, e4["wall_clock_hours"])
+check("E4: oorzaak bij niet-compleet", "thesis_grading" in (e4["failure_causes"][0]["cause"] or ""), e4["failure_causes"])
+check("E4: kost per stagetype", "experiment_*_execution" in e4["mean_cost_usd_per_stage_type"], e4["mean_cost_usd_per_stage_type"])
 dup = epr.dedupe_resumed([{"run_id": "a", "_source": "x_20261026.json"}, {"run_id": "a", "_source": "x_20261027.json"},
                           {"run_id": None, "_source": "old.json"}])
 runs6 = runs[:5] + runs[-1:]
-check("E5: 5 van 6 haalt 7/8-drempel niet", epr.e5_summary(runs6)["pass"]["complete_share"] is False)
-check("E5: hervatte run één keer, laatste verslag", len(dup) == 2 and any(r["_source"] == "x_20261027.json" for r in dup), dup)
+check("E4: 5 van 6 haalt 7/8-drempel niet", epr.e4_summary(runs6)["pass"]["complete_share"] is False)
+check("E4: hervatte run één keer, laatste verslag", len(dup) == 2 and any(r["_source"] == "x_20261027.json" for r in dup), dup)
 
 print("\nALLES OK" if not fails else f"\n{len(fails)} MISLUKT: {fails}")
 sys.exit(1 if fails else 0)

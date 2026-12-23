@@ -5,7 +5,7 @@ Draaien: python tests/test_literature_selection.py"""
 import os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 os.chdir(ROOT)
-for sub in ("", "pipeline"):
+for sub in ("", "literature"):
     sys.path.insert(0, os.path.join(ROOT, sub))
 import openalex
 import run_chapter_pipeline as rcp

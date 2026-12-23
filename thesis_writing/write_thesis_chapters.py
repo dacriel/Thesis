@@ -857,7 +857,7 @@ def _set_chapter_heading(chapter_markdown: str, number: int, title: str) -> str:
     genummerde hoofdstuktitel -- conform de FEA-eis dat elk hoofdstuk een
     Arabisch cijfer + korte titel krijgt (zie 'Numbering' in de officiële
     lay-out). Werkt ook op de literatuurstudie, geschreven door een aparte
-    submodule (pipeline/generate_chapter.py) met een eigen titelformaat."""
+    submodule (literature/generate_chapter.py) met een eigen titelformaat."""
     stripped = chapter_markdown.lstrip()
     lines = stripped.split("\n", 1)
     rest = lines[1] if len(lines) > 1 else ""
@@ -932,7 +932,7 @@ def _build_list_of_abbreviations(abbreviations: list[dict]) -> str | None:
 
 def _split_literature_and_references(literature_text: str | None) -> tuple[str | None, str | None]:
     """Het opgeslagen literatuurstudie-bestand bevat de hoofdtekst GEVOLGD DOOR
-    een '## References'-blok (zie pipeline/literature_chapter.py,
+    een '## References'-blok (zie literature/literature_chapter.py,
     format_references() + run_pipeline.py, _write_and_save_literature_chapter()).
     Splitst dat in (hoofdtekst, referentieblok) zodat de referenties -- conform
     de officiële FEA-layout -- helemaal op het EINDE van het samengevoegde
@@ -949,7 +949,7 @@ def _split_literature_and_references(literature_text: str | None) -> tuple[str |
 
 
 def _evidence_table_for(literature_path: str | None) -> list[dict]:
-    """De bewijstabel van de literatuurstudie (<hoofdstuk>_evidence.json, zie pipeline/generate_chapter.py)."""
+    """De bewijstabel van de literatuurstudie (<hoofdstuk>_evidence.json, zie literature/generate_chapter.py)."""
     if not literature_path:
         return []
     path = literature_path[:-3] + "_evidence.json" if literature_path.endswith(".md") else None

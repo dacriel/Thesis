@@ -1,4 +1,4 @@
-"""E4, experiment part: fault injection on the judge, the consistency rules and the quality gate (December 2026).
+"""E3, experiment part: fault injection on the judge, the consistency rules and the quality gate (December 2026).
 
 Four executed experiments from the evaluation runs, each judged again by the frozen judge (interpret_results,
 including enforce_consistency and the quality gate): twice as they are (to see how stable the judge is), and

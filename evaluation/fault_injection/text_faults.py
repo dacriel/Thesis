@@ -1,4 +1,4 @@
-"""E4, text part: fault injection on the checks of the writing stage (December 2026).
+"""E3, text part: fault injection on the checks of the writing stage (December 2026).
 
 Takes the Results sections of the eight evaluation theses as they were finally written, plants one known
 fault at a time in a copy, and runs the same checks that the writing stage runs (writing_checks.py) on the

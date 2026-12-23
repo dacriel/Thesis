@@ -25,8 +25,7 @@ DATA_FILE_EXTENSIONS = (".json", ".jsonl", ".csv", ".parquet", ".txt")
 # model ooit bevestigd had dat de URL die het daarbij verzon ook echt bestaat. In de
 # praktijk leidde dat tot een placeholder-URL ("...") die voorspelbaar faalde.
 #
-# Deze module lost dat op zoals discover_dataset.py dat eerder deed (zie
-# archive/experiment/): ECHT zoeken en verifiëren via de Hugging Face Hub API
+# Deze module lost dat op door ECHT te zoeken en verifiëren via de Hugging Face Hub API
 # (list_datasets/list_repo_files, met een HEAD-request als laatste check) VOOR er
 # ooit code geschreven wordt — de code-generator krijgt daarna enkel nog een
 # concrete, al bevestigde URL, geen giswerk.
@@ -99,8 +98,7 @@ Antwoord UITSLUITEND met geldige JSON, zonder extra tekst: {{"search_terms": [".
 
 def _search_with_fallback(term: str, limit: int = 5) -> list:
     """
-    Zelfde query-verbredende fallback als in archive/experiment/discover_dataset.py:
-    de HF-zoekfunctie vereist dat alle woorden van de term overeenkomen, dus bij 0
+    Query-verbredende fallback: de HF-zoekfunctie vereist dat alle woorden van de term overeenkomen, dus bij 0
     resultaten wordt het laatste woord laten vallen tot er wel resultaten zijn.
     """
     words = term.split()

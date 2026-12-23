@@ -1,10 +1,10 @@
-"""E3 -- Quality-gate agreement, deel 2: menselijke labels vergelijken met de poort (28 okt 2026).
+"""E2 -- Quality-gate agreement, deel 2: labels vergelijken met de poort.
 
     python evaluation/gate_agreement/score_agreement.py evaluation/gate_agreement/output/<label>
                 [--second-rater labels_tweede.csv]
 
 Meet: Cohen's kappa tussen poort (aanvaardt / wijst af) en mens (valid yes / no), de verwarringsmatrix, en
-hoeveel eenheden met een ernstige of kleine fout de poort toch aanvaardde. Drempel (evaluatieplan):
+hoeveel eenheden met een ernstige of kleine fout de poort toch aanvaardde. Drempel:
 kappa >= 0.6, 0 ernstige fouten aanvaard, hoogstens 1 kleine. Met --second-rater ook de kappa tussen twee
 mensen op de eenheden die beiden labelden. Schrijft agreement.json + agreement.md in dezelfde map."""
 import argparse
@@ -87,7 +87,7 @@ def score(folder: str, second: str | None = None) -> dict:
 
 def render(result: dict) -> str:
     m = result["matrix"]
-    lines = ["# Quality-gate agreement (E3)", "",
+    lines = ["# Quality-gate agreement (E2)", "",
              f"Gelabeld: {result['labelled']} van {result['of']} eenheden.", "",
              "| | Mens: valid | Mens: niet valid |", "| --- | --- | --- |",
              f"| Poort aanvaardt | {m['gate_accept_human_valid']} | {m['gate_accept_human_invalid']} |",

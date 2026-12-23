@@ -58,8 +58,7 @@ class SandboxJob:
         if workdir:
             Path(workdir).mkdir(parents=True, exist_ok=True)
             cmd += ["-v", f"{Path(workdir).resolve()}:/work"]
-        # Netwerk: onbeperkt (bridge) of volledig dicht; zie archive/sandbox_network_allowlist/ voor de
-        # eerdere domein-allowlist die bewust is losgelaten.
+        # Netwerk: onbeperkt (bridge) of volledig dicht.
         cmd += ["--network", "bridge" if allow_network else "none", "-e", "PYTHONUNBUFFERED=1",
                 DOCKER_IMAGE, "python", "-u", "/app/script.py"]
 

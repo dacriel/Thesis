@@ -7,7 +7,7 @@ import re
 import sys
 
 THESIS_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-for _sub in ("", "execution", "thesis_writing", "pipeline"):
+for _sub in ("", "execution", "thesis_writing", "literature"):
     _p = os.path.join(THESIS_ROOT, _sub)
     if _p not in sys.path:
         sys.path.insert(0, _p)

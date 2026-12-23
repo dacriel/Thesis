@@ -14,14 +14,13 @@ def check(name, cond, extra=""):
     print(("OK   " if cond else "FAIL ") + name + ("" if cond else f"  -> {extra}"))
     if not cond: fails.append(name)
 
-E = ("outputs/execution/Data_augmentation_strategies_for_improving_neural_network_generalization_on_image_"
-     "classification_with_limited_training_data_")
-def load(ts):
-    with open(E + ts + ".json", encoding="utf-8") as f:
+FIXTURES = os.path.join(ROOT, "tests", "fixtures")
+def load(name):
+    with open(os.path.join(FIXTURES, name + ".json"), encoding="utf-8") as f:
         return json.load(f)
 
 # --- De drie experimenten van 26 okt, omgezet naar het nieuwe gestandaardiseerde veld ---
-ex1, ex2, ex3 = load("20261026_185211"), load("20261026_203435"), load("20261026_214556")
+ex1, ex2, ex3 = load("execution_1"), load("execution_2"), load("execution_3")
 o1 = ex1["final_output"]
 tc1 = {c: {"max_epochs": 8, "patience": 2, "best_epochs": [r["best_epoch"] for r in runs]}
        for c, runs in o1["per_run_details"].items()}
@@ -83,9 +82,7 @@ fb = rp._build_fidelity_feedback(i)
 check("feedback noemt niet_nodig-stap niet als tekort", "stap 1" not in fb and "stap 2" in fb, fb[:300])
 
 # Experiment 2, ronde 0 (26 okt): de echte checklist, met stap 1 zoals hij NU beoordeeld zou moeten worden
-with open("outputs/interpretation/Data_augmentation_strategies_for_improving_neural_network_generalization_on_image_"
-          "classification_with_limited_training_data_20261026_192922.json", encoding="utf-8") as f:
-    r0 = json.load(f)["interpretation"]
+r0 = load("interpretation_2_round_0")["interpretation"]
 check("exp 2 ronde 0 faalde destijds enkel op stap 1",
       [c["step"] for c in r0["step_checklist"] if c["status"] != "geimplementeerd"] == ["1"])
 r0n = copy.deepcopy(r0)

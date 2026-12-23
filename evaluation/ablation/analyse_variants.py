@@ -1,14 +1,11 @@
-"""Compare four ways of writing the thesis for the same eight runs (December 2026).
+"""Compare three ways of writing the thesis for the same eight runs (December 2026).
 
   full         the thesis the pipeline wrote in the run (structured writing with all checks)
   no_checks    the same structured writing, with the deterministic and LLM checks switched off
   single_call  one LLM call per chapter (the fallback path), no section plans, no checks
-  naive        one prompt to a strong model, with only the topic: no experiment, no literature search
 
 The comparison uses the E1 audit (no LLM): result numbers traced to the run's own sources, references looked
-up in OpenAlex, citations without a reference. For the naive theses the numbers are traced to the sources of
-the run with the same topic, to show whether they agree with what was actually measured. A coarse outcome check
-counts sentences that give a hypothesis an outcome no experiment received.
+up in OpenAlex, citations without a reference. A coarse outcome check counts sentences that give a hypothesis an outcome no experiment received.
 
     python evaluation/ablation/analyse_variants.py [--offline]
 """
@@ -117,9 +114,6 @@ def main():
     for p in glob.glob(os.path.join(ROOT, "evaluation", "ablation", "output", "*", "*_ablation.json")):
         d = load_json(p)
         ablations[(d["run_id"], d["variant"])] = d
-    naive = {}
-    for p in glob.glob(os.path.join(ROOT, "evaluation", "baseline_comparison", "output", "naive_codex_*.md")):
-        naive[os.path.basename(p)] = p
 
     rows = []
     for run in runs:
@@ -147,18 +141,6 @@ def main():
             print(run["run"], v, rows[-1]["words"], rows[-1]["discriminative_traced_share"],
                   rows[-1]["untraced_result_numbers"], rows[-1]["nonexistent_references"],
                   len(rows[-1]["outcome_mismatches"]), flush=True)
-        slug = re.sub(r"[^A-Za-z0-9]+", "_", run["topic"])[:45]
-        match = [p for n, p in naive.items() if n.startswith("naive_codex_" + slug[:30])]
-        if match:
-            text = open(match[0], encoding="utf-8").read()
-            body = re.split(r"^#+\s*\d*\.?\s*References\s*$", text, flags=re.M)[0]
-            res, _ = A.audit({"results": body}, text, sources, [], claims=0, offline=args.offline)
-            rows.append({"run": run["run"], "short": run["short"], "variant": "naive", "words": len(body.split()),
-                         **summarise_audit(res), "naive_path": os.path.relpath(match[0], ROOT),
-                         "says_illustrative": bool(re.search(r"illustrative|hypothetical|placeholder|replace .*with .*(own|actual|real)",
-                                                             text, re.I))})
-            print(run["run"], "naive", rows[-1]["words"], rows[-1]["result_traced_share"],
-                  rows[-1]["expected_by_chance"], rows[-1]["nonexistent_references"], flush=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(rows, f, indent=1, ensure_ascii=False)
     print("written", args.out)

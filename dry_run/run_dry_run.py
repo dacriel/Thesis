@@ -7,7 +7,7 @@ adaptieve directeur, agent-lus met de ECHTE Docker-sandbox, rechter + kwaliteits
 gedeeld protocol, gestructureerd schrijven met controles, LaTeX, beoordeling, eindpakket) en daarna een
 hervatting vanuit de checkpoints. Wat nep is: elk LLM-antwoord (dry_run/fake_llm.py), dat wel het verwachte
 formaat volgt en net als de echte API weigert wat niet in het contextvenster past. De literatuurstudie wordt
-niet opnieuw gezocht: het nieuwste hoofdstuk + bewijstabel van TOPIC worden in de werkmap gekopieerd.
+niet opnieuw gezocht: het bewaarde hoofdstuk + bewijstabel in dry_run/input/ worden in de werkmap gekopieerd.
 
 Alles gebeurt in een aparte werkmap (dry_run/ws/<tijdstempel>), zodat er geen nep-output in de
 echte outputs/-map belandt. Vereist: Docker Desktop draait en de image research-sandbox bestaat."""
@@ -41,9 +41,9 @@ def _prepare_workspace(keep_name: str) -> str:
     ws = os.path.join(ROOT, "dry_run", "ws", keep_name)
     os.makedirs(os.path.join(ws, paths.CHAPTERS), exist_ok=True)
     safe = TOPIC.replace(" ", "_").replace("/", "_")
-    chapters = sorted(glob.glob(os.path.join(ROOT, paths.CHAPTERS, f"{safe}_*.md")), key=os.path.getmtime)
+    chapters = sorted(glob.glob(os.path.join(ROOT, "dry_run", "input", f"{safe}_*.md")), key=os.path.getmtime)
     if not chapters:
-        raise SystemExit(f"Geen literatuurhoofdstuk voor '{TOPIC}' in {paths.CHAPTERS} -- nodig voor de dry run.")
+        raise SystemExit(f"Geen literatuurhoofdstuk voor '{TOPIC}' in dry_run/input/ -- nodig voor de dry run.")
     chapter = chapters[-1]
     shutil.copy2(chapter, os.path.join(ws, paths.CHAPTERS))
     evidence = chapter[:-3] + "_evidence.json"
