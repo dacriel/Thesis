@@ -113,19 +113,18 @@ for i in range(6):
     arrow(ax, (3.82, 7.0 - i * ROW), (5.33, 5.35 + (2.5 - i) * 0.14))
 
 box(ax, 6.95, 3.55, 3.2, "Human raters",
-    "CS master's students or PhD\nresearchers, not the author;\none thesis each", fill=STAGE)
+    "recruited by the author;\none thesis each,\none rater per thesis", fill=STAGE)
 arrow(ax, (6.95, 4.88), (6.95, 4.13))
 
 box(ax, 6.95, 1.75, 3.2, "Rating form",
-    "A  14 rubric criteria of the grader\nB  factual checks, known answers",
+    "A  14 rubric criteria of the grader\nB  factual checks, main problem",
     fill=EVAL)
 arrow(ax, (6.95, 2.97), (6.95, 2.33))
 
 box(ax, 2.3, 2.6, 4.3, "LLM grader, same text",
     "the pipeline's own grader on the same\nreading versions, no process data, 5 times", fill=STAGE)
 box(ax, 2.3, 0.75, 4.3, "Comparisons",
-    "grader vs. humans: weighted κ, leniency;\nhumans vs. humans: Krippendorff's α;\n"
-    "part B: answers vs. the known answers", fill=DATA)
+    "grader vs. humans: weighted κ, leniency;\nnamed problems vs. the thesis\nand the run data", fill=DATA)
 arrow(ax, (2.3, 2.03), (2.3, 1.38))
 arrow(ax, (5.33, 1.75), (4.47, 0.95))
 save(fig, "human_evaluation")
