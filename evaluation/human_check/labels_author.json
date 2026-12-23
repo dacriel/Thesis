@@ -1,0 +1,298 @@
+{
+ "rater": "author",
+ "seen_before": "experiments: had looked at the LLM labels at an earlier stage; claims: no",
+ "experiments": [
+  {
+   "id": "E01",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The experiment was run with 10 seeds and a held-out test set, so there is a real comparison here. The weak point is that model size is estimated from non-zero parameters. The actual dense model file did not get smaller, and there are no measurements from a real MCU."
+  },
+  {
+   "id": "E02",
+   "valid": "yes",
+   "flaw": "none",
+   "severity": "",
+   "note": "The packed-register version was tested with different register counts and eight seeds, including round-trip checks. Only m=2048 meets the 1.5 KB target, but that is a result, not a reason to reject the experiment."
+  },
+  {
+   "id": "E03",
+   "valid": "no",
+   "flaw": "not_faithful_to_spec",
+   "severity": "severe",
+   "note": "The plan called for Mininet and the real Linux TCP stack. That could not be run, so a custom discrete-event simulator was used instead. This is a major change to what was meant to be tested."
+  },
+  {
+   "id": "E04",
+   "valid": "no",
+   "flaw": "not_faithful_to_spec",
+   "severity": "severe",
+   "note": "The Mininet/tc/Linux setup was unavailable, so the experiment was replaced with a calibrated simulator. Since it does not run the actual congestion-control stack, it is not a faithful test of the original plan."
+  },
+  {
+   "id": "E05",
+   "valid": "yes",
+   "flaw": "none",
+   "severity": "",
+   "note": "The CIFAR-10 tests were run over 10 seeds, with train/test evaluation and convergence checks. The results might not support the hypothesis, but that does not make the experiment invalid."
+  },
+  {
+   "id": "E06",
+   "valid": "yes",
+   "flaw": "none",
+   "severity": "",
+   "note": "The implementation uses trailing zeroes instead of leading zeroes. With uniform hashing, those approaches are equivalent for this purpose, so the change should not affect what is being measured."
+  },
+  {
+   "id": "E07",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The comparison was repeated under the same compute budget, which makes it useful for the tested setup. The main limitation is that it uses only one TSP instance, so we cannot assume the same result holds for other instances."
+  },
+  {
+   "id": "E08",
+   "valid": "no",
+   "flaw": "not_faithful_to_spec",
+   "severity": "severe",
+   "note": "The actual Linux BBR setup with Mininet and tc was not available. A discrete-event simulation was used instead, so the experiment does not really test the planned network setup."
+  },
+  {
+   "id": "E09",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The original stream artifact was missing, so the system rebuilt it deterministically. The replacement is documented, but we cannot check whether it is exactly the same as the originally intended stream."
+  },
+  {
+   "id": "E10",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The comparison was carried out, but the B-tree baseline is written in pure Python. That limits what we can conclude about performance in real database systems."
+  },
+  {
+   "id": "E11",
+   "valid": "yes",
+   "flaw": "none",
+   "severity": "",
+   "note": "The three search methods were tested with the same compute budget, repeated runs and statistical tests. The genetic algorithm not showing a clear advantage is still a valid result."
+  },
+  {
+   "id": "E12",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The pruning methods were compared over 10 seeds. Memory use is estimated with a sparse-storage proxy rather than measured on MCU hardware, so claims about real deployment memory need some caution."
+  },
+  {
+   "id": "E13",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The pruning setups were tested over 10 seeds and model size was measured consistently. One condition gets close to the majority-class baseline, which weakens its practical value, but the comparison itself is still usable."
+  },
+  {
+   "id": "E14",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The Bloom-filter/HLL comparison uses controlled synthetic streams and memory-bounded eviction. That is fine for this setup, but it says less about noisy real-world streams or long-term membership retention."
+  },
+  {
+   "id": "E15",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "T-RECX was compared with the baseline over 10 seeds, and compute, serialized size and CPU latency were measured. Missing are direct MCU measurements such as actual RAM use, energy consumption and on-device latency."
+  },
+  {
+   "id": "E16",
+   "valid": "no",
+   "flaw": "not_faithful_to_spec",
+   "severity": "severe",
+   "note": "The experiment could not run Mininet, tc/netem or the real Linux BBR stack. It simulated the control loops instead, which is too big a change from the original plan."
+  },
+  {
+   "id": "E17",
+   "valid": "no",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The learned index is in C++, while the B-tree baseline is in Python. That makes the speed comparison unfair: the difference could come from the languages and runtimes rather than the index structures."
+  },
+  {
+   "id": "E18",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The models were compared on a reproducible synthetic dataset, so a real experiment was carried out. Still, the custom NODE-like implementation may not behave exactly like the published package, and synthetic data limit generalisation."
+  },
+  {
+   "id": "E19",
+   "valid": "yes",
+   "flaw": "other",
+   "severity": "minor",
+   "note": "The benchmark covers 140 functions and 1,400 paired observations. However, Pynguin timed out in 50 runs. Those missing runs could affect how much input Pynguin contributes to the comparison."
+  },
+  {
+   "id": "E20",
+   "valid": "no",
+   "flaw": "not_faithful_to_spec",
+   "severity": "severe",
+   "note": "Only the first 10 functions that compiled were included, rather than the planned dataset. That is a major reduction in scope and could skew conclusions about mutation-complexity trends."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C01",
+   "label": "partly",
+   "note": "The abstract compares BBRv3 throughput and latency, but reports higher throughput and generally lower latency. The wording about latency in the thesis sentence is therefore a bit off."
+  },
+  {
+   "id": "C02",
+   "label": "partly",
+   "note": "The abstract discusses sequential attention, feature selection, performance and interpretability. It does not mention sparsemax normalization, though."
+  },
+  {
+   "id": "C03",
+   "label": "supported",
+   "note": "The abstract introduces improved, unbiased HyperLogLog estimators and includes a maximum-likelihood estimator."
+  },
+  {
+   "id": "C04",
+   "label": "supported",
+   "note": "The abstract describes Ant System, its positive-feedback mechanism and distributed computation, and says it is applied to the travelling-salesperson problem."
+  },
+  {
+   "id": "C05",
+   "label": "not_supported",
+   "note": "The abstract is about deep-learning methods for tabular data. It does not make the point about robust experimental setups or their role in spotting smaller differences."
+  },
+  {
+   "id": "C06",
+   "label": "not_supported",
+   "note": "The supplied abstract is about Ertl's HyperLogLog estimators. It does not cover Luo et al. or Bloom filters."
+  },
+  {
+   "id": "C07",
+   "label": "not_supported",
+   "note": "The abstract evaluates BBRv3 against Cubic and Reno. It does not say that Ahsan et al. introduced something called BBR-n+."
+  },
+  {
+   "id": "C08",
+   "label": "supported",
+   "note": "The abstract introduces IMIA and its imitative-training approach as an alternative to training lots of separate shadow models."
+  },
+  {
+   "id": "C09",
+   "label": "partly",
+   "note": "The abstract presents a Hash Adaptive Bloom Filter and custom hash functions. The broader claim about reducing bias across different settings goes further than what this abstract shows."
+  },
+  {
+   "id": "C10",
+   "label": "supported",
+   "note": "MT-EAX is directly discussed as an evolutionary multitasking version of EAX for the travelling-salesperson problem."
+  },
+  {
+   "id": "C11",
+   "label": "supported",
+   "note": "The abstract points out the high training cost and accuracy challenges of learned indexes, then introduces a method aimed at addressing them."
+  },
+  {
+   "id": "C12",
+   "label": "supported",
+   "note": "The abstract describes T-RECX and its early-exit strategy, including results for efficiency and accuracy."
+  },
+  {
+   "id": "C13",
+   "label": "partly",
+   "note": "The abstract supports black-box membership-inference attacks and general attack-model construction. It does not specifically describe using shadow datasets to mimic the target model's behaviour."
+  },
+  {
+   "id": "C14",
+   "label": "supported",
+   "note": "The abstract introduces NFL and explains how distribution transformation can improve approximation in learned indexes."
+  },
+  {
+   "id": "C15",
+   "label": "partly",
+   "note": "The abstract supports the point about HyperLogLog being memory-efficient. It does not mention Karppa et al. (2022) or the practical improvements attributed to that work."
+  },
+  {
+   "id": "C16",
+   "label": "supported",
+   "note": "The abstract describes PGM-index as a fully learned index and reports major space savings with similar or better query times."
+  },
+  {
+   "id": "C17",
+   "label": "partly",
+   "note": "The MicroNAS abstract supports hardware-aware neural architecture search for MCUs. The other cited work by Qiao et al. and Liberis et al. is not covered by this abstract."
+  },
+  {
+   "id": "C18",
+   "label": "partly",
+   "note": "The abstract supports the list-based simulated-annealing algorithm. It does not back up all the extra points about Bayram et al., the cooling schedule and neighbourhood choices."
+  },
+  {
+   "id": "C19",
+   "label": "supported",
+   "note": "The abstract mentions tests on the STM32H747I-DISCO and measurements involving input resolution, accuracy and resource use."
+  },
+  {
+   "id": "C20",
+   "label": "partly",
+   "note": "The abstract supports the idea that learned indexes can beat traditional indexes for read-only in-memory workloads. It does not establish every part of the wider claim about the cited papers or programming-language effects."
+  },
+  {
+   "id": "C21",
+   "label": "supported",
+   "note": "The abstract covers different Bloom-filter variants, including methods for reducing false positives while keeping the structure space-efficient."
+  },
+  {
+   "id": "C22",
+   "label": "supported",
+   "note": "The abstract presents unbiased HyperLogLog estimators and specifically includes one based on maximum likelihood."
+  },
+  {
+   "id": "C23",
+   "label": "not_supported",
+   "note": "This abstract is about testing BBRv2 on Dropbox's edge network. It does not discuss iterative research refinement across different stages."
+  },
+  {
+   "id": "C24",
+   "label": "not_supported",
+   "note": "The abstract describes SpArSe and reports compact, accurate models for MCUs. It does not say that increasing pruning necessarily causes accuracy to drop."
+  },
+  {
+   "id": "C25",
+   "label": "supported",
+   "note": "The abstract introduces LightGBM and its GOSS and EFB techniques to make gradient-boosted decision trees more efficient and scalable."
+  },
+  {
+   "id": "C26",
+   "label": "supported",
+   "note": "The abstract presents an early empirical study of membership-inference attacks against machine-learning models."
+  },
+  {
+   "id": "C27",
+   "label": "supported",
+   "note": "The abstract describes CoverUp, which uses an LLM to generate Python tests with high coverage, and reports comparisons with other approaches."
+  },
+  {
+   "id": "C28",
+   "label": "supported",
+   "note": "The abstract introduces EdgeVolution as a hardware-in-the-loop platform for neural architecture search and deployment on microcontrollers."
+  },
+  {
+   "id": "C29",
+   "label": "supported",
+   "note": "The abstract looks at how dataset and model properties affect how vulnerable a model is to membership-inference attacks."
+  },
+  {
+   "id": "C30",
+   "label": "partly",
+   "note": "The abstract supports µNAS as a constrained neural-architecture-search approach for MCUs and reports resource-efficiency gains. It does not include the exact figures of 488 B peak memory or 99.19% MNIST accuracy."
+  }
+ ]
+}
