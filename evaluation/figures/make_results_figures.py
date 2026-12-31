@@ -257,39 +257,32 @@ def _arrow(ax, p, q):
 
 
 def fig_case_study():
-    fig, ax = plt.subplots(figsize=(6.3, 3.0))
-    ax.set_xlim(-0.75, 11.25)
-    ax.set_ylim(0.15, 5.0)
+    fig, ax = plt.subplots(figsize=(6.3, 2.35))
+    ax.set_xlim(-0.6, 11.25)
+    ax.set_ylim(0.1, 4.1)
     ax.axis("off")
     agent, judge, gate_fail, gate_pass = "#dbe7f3", "#fdf0d5", "#f6dccf", "#e3f1e3"
-    xs, w, h = [1.75, 5.5, 9.25], 3.5, 1.65
-    y0, y1 = 3.95, 1.05
-    ax.text(-0.45, y0, "First execution" + chr(10) + "1.6 h, 20 tool calls", rotation=90, ha="center",
-            va="center", fontsize=6.2, style="italic", color=MUTED)
-    ax.text(-0.45, y1, "Extra round" + chr(10) + "0.8 h, 51 tool calls", rotation=90, ha="center",
-            va="center", fontsize=6.2, style="italic", color=MUTED)
+    xs, w, h = [1.75, 5.5, 9.25], 3.4, 1.15
+    y0, y1 = 3.4, 0.8
+    for y, label in ((y0, "Round 1"), (y1, "Round 2")):
+        ax.text(-0.35, y, label, rotation=90, ha="center", va="center", fontsize=7.4, style="italic", color=MUTED)
     rows = [
-        (xs[0], y0, "Agent", ["torchprune swapped for L1 pruning", "backbone frozen (not reported)",
-                              "size measured on a sparse proxy;", "the saved model is 0 % smaller"], agent),
-        (xs[1], y0, "Judge: partially confirmed", ["size −29.5 % (proxy), acc. −0.29 pp",
-                                                   "fidelity: partial (step 5 replaced)", "2 undeclared deviations",
-                                                   "3 gaps that may change the result"], judge),
-        (xs[2], y0, "Quality gate: fails", ["the gaps may change the result,", "so the experiment runs again",
-                                            "with the judge's notes", "as feedback"], gate_fail),
-        (xs[0], y1, "Agent", ["all 11 planned steps implemented,", "with torchprune and full fine-tuning",
-                              "the saved model is 0 % smaller", "10 seeds, Bonferroni correction"], agent),
-        (xs[1], y1, "Judge: rejected", ["parameters −38.8 %, acc. −14.7 pp", "(paired t-test, p = 9.2e−5)",
-                                        "fidelity: full", "no undeclared deviations"], judge),
-        (xs[2], y1, "Quality gate: passes", ["this round goes into the thesis", "",
-                                             "director: adapt the programme", "(next: vary the pruning strength)"],
-         gate_pass),
+        (xs[0], y0, "Agent", "trains only the last layer", agent),
+        (xs[1], y0, "Judge: partially confirmed", "accuracy −0.29 points", judge),
+        (xs[2], y0, "Quality gate: fails", "runs again with feedback", gate_fail),
+        (xs[0], y1, "Agent", "follows the full design", agent),
+        (xs[1], y1, "Judge: rejected", "accuracy −14.7 points", judge),
+        (xs[2], y1, "Quality gate: passes", "goes into the thesis", gate_pass),
     ]
     for x, y, title, body, fill in rows:
-        _box(ax, x, y, w, h, title, chr(10).join(body), fill)
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.1",
+                                    fc=fill, ec="#333333", lw=0.9))
+        ax.text(x, y + 0.22, title, ha="center", va="center", fontsize=6.4, fontweight="bold")
+        ax.text(x, y - 0.25, body, ha="center", va="center", fontsize=6.4)
     for y in (y0, y1):
         _arrow(ax, (xs[0] + w / 2 + 0.02, y), (xs[1] - w / 2 - 0.02, y))
         _arrow(ax, (xs[1] + w / 2 + 0.02, y), (xs[2] - w / 2 - 0.02, y))
-    ym = (y0 - h / 2 + y1 + h / 2) / 2
+    ym = (y0 + y1) / 2
     ax.plot([xs[2], xs[2], xs[0]], [y0 - h / 2 - 0.02, ym, ym], color="#333333", lw=0.8)
     _arrow(ax, (xs[0], ym), (xs[0], y1 + h / 2 + 0.02))
     save(fig, "res_case_study")
