@@ -1,4 +1,4 @@
-﻿"""Figure 3.1: architecture of the pipeline (frozen version architecture-v1.1). Draws pipeline_overview.pdf
+"""Figure 3.1: architecture of the pipeline (frozen version architecture-v1.1). Draws pipeline_overview.pdf
 (for LaTeX) and a .png preview. Run from the repo root:  python evaluation/figures/make_pipeline_figure.py
 """
 import os
@@ -16,23 +16,26 @@ plt.rcParams.update({"font.family": "serif", "font.serif": ["DejaVu Serif"]})
 # Greyscale-friendly fills: main stages, per-experiment stages, support components, input/output.
 MAIN, EXP, SUPPORT, IO = "#dbe7f3", "#e3f1e3", "#f4f4f4", "#ffffff"
 EDGE = "#333333"
-TITLE_FS, BODY_FS, NOTE_FS = 8, 6.5, 6.4
+TITLE_FS, BODY_FS, NOTE_FS = 9, 7.6, 7.4
 
-W, H = 10, 15.6
+W, H = 10, 12.15
 fig, ax = plt.subplots(figsize=(6.3, 6.3 * H / W))
 ax.set_xlim(0, W)
 ax.set_ylim(0, H)
 ax.axis("off")
 
+BH = 0.86                   # height of a stage box
+MX, MW = 3.4, 5.0           # main column: centre and width (x from 0.9 to 5.9)
+SX, SW = 8.0, 2.6           # side column: centre and width (x from 6.7 to 9.3)
+ML, MR, SL, SR = MX - MW / 2, MX + MW / 2, SX - SW / 2, SX + SW / 2
 
-def box(x, y, w, h, title, body=None, fill=MAIN, title_fs=TITLE_FS):
+
+def box(x, y, w, title, body=None, fill=MAIN, h=BH):
     ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.12",
                                 fc=fill, ec=EDGE, lw=0.9))
+    ax.text(x, y + (0.17 if body else 0), title, ha="center", va="center", fontsize=TITLE_FS, fontweight="bold")
     if body:
-        ax.text(x, y + h / 2 - 0.2, title, ha="center", va="top", fontsize=title_fs, fontweight="bold")
-        ax.text(x, y + h / 2 - 0.55, body, ha="center", va="top", fontsize=BODY_FS, linespacing=1.4)
-    else:
-        ax.text(x, y, title, ha="center", va="center", fontsize=title_fs, fontweight="bold")
+        ax.text(x, y - 0.19, body, ha="center", va="center", fontsize=BODY_FS)
 
 
 def line(points):
@@ -43,96 +46,71 @@ def line(points):
                                  color=EDGE, shrinkA=0, shrinkB=1))
 
 
-def note(x, y, text, ha="left", color="#444444", weight="normal", style="italic", fs=NOTE_FS):
-    ax.text(x, y, text, ha=ha, va="center", fontsize=fs, style=style, color=color, linespacing=1.3,
-            fontweight=weight)
+def down(y1, y2, h1=BH, h2=BH):
+    line([(MX, y1 - h1 / 2 - 0.02), (MX, y2 + h2 / 2 + 0.02)])
 
 
-MX, MW = 3.4, 5.6           # main column: centre and width (x from 0.6 to 6.2)
-SX, SW = 8.15, 2.6          # side column: centre and width (x from 6.85 to 9.45)
-L, R = MX + MW / 2, SX - SW / 2  # inner edges of the gap between the columns
+def note(x, y, text, ha="left", **kw):
+    ax.text(x, y, text, ha=ha, va="center", fontsize=NOTE_FS, style="italic", color="#444444", **kw)
 
-# --- input ---------------------------------------------------------------------------------------
-box(MX, 15.05, 4.6, 0.55, "Input: research topic (one string)", fill=IO)
-line([(MX, 14.77), (MX, 14.35)])
 
-# --- literature review ---------------------------------------------------------------------------
-box(MX, 13.55, MW, 1.6, "Literature review",
-    "outline + seminal works, verified in OpenAlex\n"
-    "→ arXiv + OpenAlex search, relevance score 1–5\n"
-    "→ extraction, quotes + figures checked against the PDF\n"
-    "→ chapter + evidence table")
-note(6.4, 13.55, "not blocking: if it fails,\nthe run continues\nwithout literature")
-line([(MX, 12.75), (MX, 12.35)])
+Y_IN, Y_LIT, Y_PROG = 11.85, 10.8, 9.55
+Y_DES, Y_AG, Y_JU, Y_DIR = 7.85, 6.35, 5.1, 3.5
+Y_WR, Y_GR, Y_OUT = 2.1, 0.85, -0.2
 
-# --- research programme --------------------------------------------------------------------------
-box(MX, 11.9, MW, 0.9, "Research programme", "one overarching question, 3 planned sub-hypotheses")
-note(6.4, 11.9, "blocking: no hypothesis\n→ the run stops")
-line([(MX, 11.45), (MX, 10.72)])
+# --- before the experiments ------------------------------------------------------------------------
+box(MX, Y_IN, MW, "Input: research topic", fill=IO, h=0.5)
+down(Y_IN, Y_LIT, h1=0.5)
+box(MX, Y_LIT, MW, "Literature review", "verified papers and evidence table")
+down(Y_LIT, Y_PROG)
+box(MX, Y_PROG, MW, "Research programme", "main question and three hypotheses")
+down(Y_PROG, Y_DES)
 
-# --- per experiment (dashed container) -----------------------------------------------------------
-ax.add_patch(FancyBboxPatch((0.25, 3.95), 9.5, 7.2, boxstyle="round,pad=0.02,rounding_size=0.15",
-                            fc="none", ec="#777777", lw=0.9, ls=(0, (4, 3))))
-note(3.6, 10.95, "for each experiment, one at a time (at most 3)", fs=6.8)
+# --- per experiment (dashed container) ---------------------------------------------------------------
+ax.add_patch(FancyBboxPatch((0.2, Y_DIR - 0.63), 9.6, Y_DES - Y_DIR + 1.63,
+                            boxstyle="round,pad=0.02,rounding_size=0.15", fc="none", ec="#777777", lw=0.9,
+                            ls=(0, (4, 3))))
+note(9.6, Y_DES + 0.72, "for each experiment (at most 3)", ha="right")
 
-# design <-> validation
-box(MX, 10.15, MW, 1.1, "Experiment design",
-    "specification: steps, metrics, seeds,\ndecision rule, dataset choice", fill=EXP)
-box(SX, 10.15, SW, 1.1, "Validation", "9 criteria\n(4 core + 5 quality)", fill=SUPPORT)
-line([(L, 10.28), (R, 10.28)])
-line([(R, 10.02), (L, 10.02)])
-note((L + R) / 2, 9.75, "revise\n≤ 2×", ha="center", fs=6)
+box(MX, Y_DES, MW, "Experiment design", "steps, metrics and decision rule", fill=EXP)
+box(SX, Y_DES, SW, "Validation", "nine criteria", fill=SUPPORT)
+line([(MR + 0.02, Y_DES + 0.13), (SL - 0.02, Y_DES + 0.13)])
+line([(SL - 0.02, Y_DES - 0.13), (MR + 0.02, Y_DES - 0.13)])
+down(Y_DES, Y_AG)
 
-line([(MX, 9.6), (MX, 8.85)])
-note(MX + 0.12, 9.3, "approved")
+box(MX, Y_AG, MW, "Execution agent", "writes and runs the code", fill=EXP)
+box(SX, Y_AG, SW, "Docker sandbox", "2 CPU, 2 GB, no GPU", fill=SUPPORT)
+line([(MR + 0.02, Y_AG + 0.13), (SL - 0.02, Y_AG + 0.13)])
+line([(SL - 0.02, Y_AG - 0.13), (MR + 0.02, Y_AG - 0.13)])
+down(Y_AG, Y_JU)
 
-# agent <-> sandbox
-box(MX, 8.1, MW, 1.45, "Execution agent (gpt-5.3-codex)",
-    "tools: run_python · submit_final · check_job · kill_job\n"
-    "no time limit, monitors its own runs; checks every\n"
-    "step of the specification after a successful final run", fill=EXP)
-box(SX, 8.1, SW, 1.4, "Docker sandbox", "2 CPU · 2 GB · no GPU\nwrites output.json\n+ plot.png", fill=SUPPORT)
-line([(L, 8.27), (R, 8.27)])
-line([(R, 7.93), (L, 7.93)])
-note((L + R) / 2, 8.47, "code", ha="center", fs=6)
-note((L + R) / 2, 7.73, "result", ha="center", fs=6)
-
-# judge -> gate
-line([(MX, 7.375), (MX, 6.95)])
-box(MX, 6.4, MW, 1.1, "Judge (gpt-5.3-codex)",
-    "step checklist with evidence · undeclared deviations\n"
-    "measurement validity · hypothesis verdict", fill=EXP)
-box(SX, 6.25, SW, 1.7, "Quality gate",
-    "deterministic rule\n(Figure 3.2), never\nlooks at whether the\nhypothesis held", fill=SUPPORT)
-line([(L, 6.4), (R, 6.4)])
+box(MX, Y_JU, MW, "Judge", "fidelity, validity and verdict", fill=EXP)
+box(SX, Y_JU, SW, "Quality gate", "fixed rule in code", fill=SUPPORT)
+line([(MR + 0.02, Y_JU), (SL - 0.02, Y_JU)])
 
 # fail -> back to the agent (around the right side)
-line([(SX + SW / 2, 6.6), (9.62, 6.6), (9.62, 9.15), (L - 0.4, 9.15), (L - 0.4, 8.85)])
-note(7.95, 9.36, "fail → retry with feedback (≤ 2 extra rounds)", ha="center", fs=6)
+y_top = (Y_DES + Y_AG) / 2 - 0.08
+line([(SR + 0.02, Y_JU), (9.55, Y_JU), (9.55, y_top), (MR - 0.5, y_top), (MR - 0.5, Y_AG + BH / 2 + 0.02)])
+note(SX, y_top + 0.17, "fail: retry with feedback", ha="center")
 
 # pass (or best round) -> research director
-line([(SX, 5.4), (SX, 5.25), (MX, 5.25), (MX, 5.07)])
-note(MX + 0.12, 5.42, "pass, or the best round")
-box(MX, 4.6, MW, 0.9, "Research director", "stop · next planned · adapted · redesign")
+y_mid = (Y_JU + Y_DIR) / 2 - 0.12
+line([(SX, Y_JU - BH / 2 - 0.02), (SX, y_mid), (MX, y_mid), (MX, Y_DIR + BH / 2 + 0.02)])
+note(SX - 0.1, y_mid + 0.17, "pass, or best round", ha="right")
+box(MX, Y_DIR, MW, "Research director", "continue, adapt, redesign or stop")
 
 # loop back to the next design (left side)
-line([(0.6, 4.6), (0.42, 4.6), (0.42, 10.15), (0.6, 10.15)])
-ax.text(0.33, 7.3, "next experiment", rotation=90, ha="center", va="center", fontsize=6, style="italic",
-        color="#444444")
+line([(ML - 0.02, Y_DIR), (0.55, Y_DIR), (0.55, Y_DES), (ML - 0.02, Y_DES)])
+note(0.38, (Y_DIR + Y_DES) / 2, "next experiment", ha="center", rotation=90)
 
-line([(MX, 4.15), (MX, 3.57)])
-note(MX + 0.12, 3.8, "stop, or 3 experiments done")
-
-# --- thesis writing, grading, output ---------------------------------------------------------------
-box(MX, 2.95, MW, 1.2, "Thesis writing",
-    "fact sheet per experiment → fixed section plans\n"
-    "→ deterministic + LLM checks, ≤ 2 repairs per section")
-line([(MX, 2.35), (MX, 1.97)])
-box(MX, 1.4, MW, 1.1, "Grading",
-    "official UGent rubric: 16 applicable criteria,\ntwo passes, no total score")
-line([(MX, 0.85), (MX, 0.57)])
-box(MX, 0.275, MW, 0.55, "Output: thesis + LaTeX project + grading report", fill=IO, title_fs=7)
-note(6.4, 1.6, "every stage is timed,\nfailures are caught,\ncheckpoint for --resume")
+# --- after the experiments ---------------------------------------------------------------------------
+down(Y_DIR, Y_WR)
+box(MX, Y_WR, MW, "Thesis writing", "fact sheets, section plans and checks")
+down(Y_WR, Y_GR)
+box(MX, Y_GR, MW, "Grading", "UGent rubric, 16 criteria")
+down(Y_GR, Y_OUT, h2=0.5)
+box(MX, Y_OUT, MW, "Output: thesis and grading report", fill=IO, h=0.5)
+ax.set_ylim(-0.5, H)
 
 for ext in ("pdf", "png"):
     fig.savefig(os.path.join(OUT_DIR, f"pipeline_overview.{ext}"), bbox_inches="tight", dpi=200)

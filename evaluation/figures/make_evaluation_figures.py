@@ -54,45 +54,34 @@ def save(fig, name):
 # ---------------------------------------------------------------------------------------------------
 # Evaluation overview: the pipeline as a row of stages, each evaluation attached where it measures.
 # ---------------------------------------------------------------------------------------------------
-fig, ax = new_axes(10.4, 6.4)
-stages = [(0.9, "Literature"), (2.6, "Research\nprogramme"), (4.4, "Experiments\n(agent, judge,\ngate, director)"),
-          (6.2, "Thesis\nwriting"), (7.9, "Grading"), (9.55, "Final\nthesis")]
-SY, SH = 3.3, 1.0
+fig, ax = new_axes(10.7, 5.0)
+stages = [(0.9, "Literature"), (2.6, "Research\nprogramme"), (4.35, "Experiments"), (6.1, "Thesis\nwriting"),
+          (7.8, "Grading"), (9.5, "Final\nthesis")]
+SY, SH, SWD = 2.4, 0.85, 1.42
 for i, (x, name) in enumerate(stages):
-    w = 1.55 if i == 2 else (1.2 if i == 5 else 1.4)
-    box(ax, x, SY, w, name, fill=STAGE if i < 5 else IO, fs=6.4, h=SH)
-widths = [1.4, 1.4, 1.55, 1.4, 1.4, 1.2]
-for (x1, _), (x2, _), w1, w2 in zip(stages[:-1], stages[1:], widths[:-1], widths[1:]):
-    arrow(ax, (x1 + w1 / 2 + 0.02, SY), (x2 - w2 / 2 - 0.02, SY))
-ax.text(5.2, SY - 0.78, "one run of the frozen pipeline (architecture-v1.1) per topic, eight topics",
-        ha="center", fontsize=6.3, style="italic", color="#444444")
+    box(ax, x, SY, SWD, name, fill=STAGE if i < 5 else IO, fs=6.3, h=SH)
+for (x1, _), (x2, _) in zip(stages[:-1], stages[1:]):
+    arrow(ax, (x1 + SWD / 2 + 0.02, SY), (x2 - SWD / 2 - 0.02, SY))
 
-# evaluations above the row
-top = [(1.75, "E3  Fault injection", "plant one known fault in a saved\nstage, rerun it: is it caught?",
-        [0.9, 2.6, 4.4, 6.2]),
-       (5.3, "E2  Gate agreement", "blind LLM label per round\nvs. the gate's decision", [4.4]),
-       (8.75, "E4  Process, cost, time", "completion, cost, wall-clock\nfrom the run report", [9.55])]
-for x, t, b, targets in top:
-    box(ax, x, 5.55, 3.2, t, b, fill=EVAL)
-    for tx in targets:
-        ax.plot([x, x], [5.0, 4.6], color=EDGE, lw=0.8, ls=DASH) if len(targets) > 1 else None
-        if len(targets) > 1:
-            ax.plot([min(targets), max(targets)], [4.6, 4.6], color=EDGE, lw=0.8, ls=DASH)
-            arrow(ax, (tx, 4.6), (tx, SY + SH / 2), dashed=True)
-        else:
-            arrow(ax, (x, 5.0), (tx, SY + SH / 2), dashed=True)
+# above the row: E2 on the gate, E3 on the judged experiments and the written text, E5 on the grading and the
+# finished thesis, E1 on the finished thesis
+EH, TOP_Y = 0.85, 4.35
+top, up = SY + SH / 2 + 0.02, TOP_Y - EH / 2 - 0.02
+for x, name in ((3.05, "E2\nGate agreement"), (5.2, "E3\nFault injection"), (7.35, "E5\nHuman evaluation"),
+                (9.55, "E1\nGrounding audit")):
+    box(ax, x, TOP_Y, 2.05, name, fill=EVAL, fs=6.3, h=EH)
+for x in (3.85, 4.7, 5.9, 7.5, 9.8):
+    arrow(ax, (x, up), (x, top), dashed=True)
+mid = (top + up) / 2
+ax.plot([8.05, 8.05, 9.2], [up, mid, mid], color=EDGE, lw=0.8, ls=DASH)
+arrow(ax, (9.2, mid), (9.2, top), dashed=True)
 
-# evaluations below the row
-bottom = [(3.0, "E1  Grounding audit", "numbers, references and sampled\nclaims traced to their sources", [9.55]),
-          (7.2, "E5  Human evaluation", "humans rate six pipeline theses;\ncompared with the grader",
-           [7.9, 9.55])]
-for x, t, b, _ in bottom:
-    box(ax, x, 0.95, 3.35, t, b, fill=EVAL)
-ax.plot([3.0, 9.55], [2.05, 2.05], color=EDGE, lw=0.8, ls=DASH)
-for x, _, _, _ in bottom:
-    ax.plot([x, x], [1.5, 2.05], color=EDGE, lw=0.8, ls=DASH)
-arrow(ax, (7.9, 2.05), (7.9, SY - SH / 2), dashed=True)
-arrow(ax, (9.55, 2.05), (9.55, SY - SH / 2), dashed=True)
+# below the row: E4 on the whole run
+low = SY - SH / 2 - 0.12
+left, right = stages[0][0] - SWD / 2, stages[-1][0] + SWD / 2
+ax.plot([left, left, right, right], [low, low - 0.15, low - 0.15, low], color=EDGE, lw=0.8)
+box(ax, 5.2, 0.6, 2.8, "E4\nProcess, cost and time", fill=EVAL, fs=6.3, h=EH)
+arrow(ax, (5.2, 0.6 + EH / 2 + 0.02), (5.2, low - 0.17), dashed=True)
 save(fig, "evaluation_overview")
 
 # ---------------------------------------------------------------------------------------------------
